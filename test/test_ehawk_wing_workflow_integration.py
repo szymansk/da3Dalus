@@ -17,6 +17,10 @@ def _assert_non_empty_solid(shape) -> None:
     assert bbox.zlen > 0
 
 
+# gh-1481: one vase-mode eHawk build takes about 160 s on an M-series Mac and
+# about 3.5 times as long on the CI runner (measured in run 46174078299:
+# 582 s for this test). The limits are the measured values times about 1.5.
+@pytest.mark.timeout(900)
 @pytest.mark.slow
 @pytest.mark.requires_cadquery
 @pytest.mark.requires_aerosandbox
