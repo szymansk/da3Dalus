@@ -292,3 +292,18 @@ Noch offen aus der Restliste: Fragen P4-F17, P6b-F12, P8-F03, P1-F09 Rest, P6b-F
   gemergt (d42ece2c). Nightly 46132242722 abgebrochen, ersetzt durch **46133045619** (Branch-Head
   mit #1491-Fix). Erwartung in `rest`: höchstens die vier #1481-Tests rot.
 - ledger: #1492 merged, nightly 46133045619 on #1496
+- 2026-11-28 abends: #1496 gemergt (ab8f042b). Parallel (andere Sitzung) gemergt: #1495 (#1493,
+  Profildraht liegt in der Schnittebene — das war die Ursache von `test_shape_tolerant` auf x86),
+  #1497 (#1481, Fortschrittswächter der Rippenschleife), #1498 (#1475, Pool-Teardown über Sentinel).
+  Diagnoseläufe auf `diag/gh-1481-linux-shape` (nie mergen): 46165338888 = exakter Nightly-Befehl
+  auf ab8f042b → `test_shape_tolerant` grün, nur noch 3 rot. Main-Nightly 46150087461 (bf4bfcae):
+  dieselben 3 rot: `test_ehawk_wing_workflow_end_to_end` (pytest-Limit 360 s),
+  `test_ehawk_designer_workflow_stepwise` und
+  `test_rest_wing_vase_mode_step_export_workflow_via_wingconfig` (je 240 s Warten auf die CAD-Aufgabe).
+- Messlauf **46174078299** (diag-Branch, Wartezeiten dort auf 3000 s): die drei Tests allein, ohne
+  und mit Coverage → echte Laufzeit auf dem Runner. Danach Zahlen dem Maintainer vorlegen; kein
+  Limit ohne Entscheidung ändern.
+- Wiedereinstieg: (1) 46174078299 auswerten, (2) Vorlage Zeitbudget, (3) nach Entscheidung PR,
+  Nightly, #1475/#1481 schließen, (4) diag-Branch, Worktree `.worktrees/linux-shape` und Image
+  `da3dalus-gh1481-repro` entfernen, (5) #1490 und #1494 Stufen 2–4.
+- ledger: shape failure fixed by #1495, three time-budget tests left, measuring run 46174078299
