@@ -11,6 +11,7 @@ from concurrent.futures.process import BrokenProcessPool
 
 import pytest
 
+from app.core import process_pool
 from app.services import operating_point_generator_service as opg
 
 BUSY_S = 30.0  # long against the test, short enough that a leftover worker ends by itself
@@ -39,7 +40,7 @@ def test_shutdown_ends_a_worker_that_is_still_busy(monkeypatch):
 
     opg.shutdown_opg_executor()
 
-    assert not any(w.is_alive() for w in workers)
+    assert all(process_pool.has_ended(w) for w in workers)
     assert opg._opg_executor is None
     with pytest.raises(BrokenProcessPool):
         call.result(timeout=10.0)
