@@ -307,3 +307,8 @@ Noch offen aus der Restliste: Fragen P4-F17, P6b-F12, P8-F03, P1-F09 Rest, P6b-F
   Nightly, #1475/#1481 schließen, (4) diag-Branch, Worktree `.worktrees/linux-shape` und Image
   `da3dalus-gh1481-repro` entfernen, (5) #1490 und #1494 Stufen 2–4.
 - ledger: shape failure fixed by #1495, three time-budget tests left, measuring run 46174078299
+- Messlauf 46174078299 ausgewertet (Runner: 4 Kerne AMD EPYC 7763, Python 3.12, alle 3 grün bei
+  hochgesetzten Limits): stepwise 1039 s / 1048 s, REST-Vase 591 s / 592 s, end_to_end 582 s / 584 s
+  (ohne / mit Coverage). Coverage spielt für diese drei keine Rolle; der Bau ist auf dem Runner
+  etwa 3,5-mal langsamer als auf dem Mac (160 s). Entscheidung Zeitbudget beim Maintainer angefragt.
+- ledger: runner timings of the three eHawk tests measured (run 46174078299)
