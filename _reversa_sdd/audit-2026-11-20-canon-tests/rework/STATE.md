@@ -312,3 +312,10 @@ Noch offen aus der Restliste: Fragen P4-F17, P6b-F12, P8-F03, P1-F09 Rest, P6b-F
   (ohne / mit Coverage). Coverage spielt für diese drei keine Rolle; der Bau ist auf dem Runner
   etwa 3,5-mal langsamer als auf dem Mac (160 s). Entscheidung Zeitbudget beim Maintainer angefragt.
 - ledger: runner timings of the three eHawk tests measured (run 46174078299)
+- Maintainer-Entscheidung 2026-11-28: am Bau-Code nichts ändern (CAD-Kern instabil, daher die
+  Sperre), **nur Timeouts anpassen**. PR **#1499** (Branch `fix/gh-1481-ehawk-time-budget`,
+  Worktree `.worktrees/ehawk-budget`): stepwise 900 s Warten / 1600 s gesamt, REST-Vase 800 / 900,
+  end_to_end 900. Nightly auf dem Branch: **46189018322**.
+- Wiedereinstieg: 46189018322 auswerten → wenn `rest` grün: #1499 mergen (schließt #1481),
+  #1475 schließen, dann aufräumen (diag-Branch, Worktrees `linux-shape`/`ehawk-budget`, Image).
+- ledger: timeouts-only decision, PR #1499, nightly 46189018322
