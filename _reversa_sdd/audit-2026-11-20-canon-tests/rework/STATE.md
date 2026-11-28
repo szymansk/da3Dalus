@@ -319,3 +319,9 @@ Noch offen aus der Restliste: Fragen P4-F17, P6b-F12, P8-F03, P1-F09 Rest, P6b-F
 - Wiedereinstieg: 46189018322 auswerten → wenn `rest` grün: #1499 mergen (schließt #1481),
   #1475 schließen, dann aufräumen (diag-Branch, Worktrees `linux-shape`/`ehawk-budget`, Image).
 - ledger: timeouts-only decision, PR #1499, nightly 46189018322
+- 2026-11-29: Nightly 46189018322 komplett grün (18 Jobs, 3.11 und 3.12). **#1499 gemergt
+  (c48106f2), #1481 und #1475 geschlossen.** Aufgeräumt: diag-Branch (lokal und remote), Worktrees
+  `linux-shape` und `ehawk-budget`, Image `da3dalus-gh1481-repro`. **Auftrag „CI wieder grün" erledigt.**
+- Offen: #1490 (AVL-Laufzeit nahe `AVL_MAX_RUN_S`, Maintainer-Entscheidung), #1494 Stufen 2–4 und
+  Python 3.12, PR für diesen Ledger-Branch, ältere Maintainer-Fragen (siehe oben).
+- ledger: nightly green, #1499 merged, #1475 and #1481 closed
