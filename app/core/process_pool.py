@@ -57,4 +57,4 @@ def end_workers(workers: list[BaseProcess], *, pool_name: str) -> None:
             worker.kill()
             if not has_ended(worker, timeout=WORKER_GRACE_S):
                 logger.error("%s worker %s is still alive after kill", pool_name, worker.pid)
-        worker.join(timeout=0)  # reap it; it has ended, or was reported above
+        worker.join(timeout=0)  # collect the exit status, where it is still ours to collect

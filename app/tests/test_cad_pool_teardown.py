@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import multiprocessing
 import os
+import signal
 import time
 from concurrent.futures.process import BrokenProcessPool
 
@@ -123,10 +124,17 @@ def test_a_worker_reaped_by_somebody_else_counts_as_ended(caplog):
     worker.start()
     worker.kill()
     os.waitpid(worker.pid, 0)
-    assert worker.is_alive(), "the premise: is_alive() does not see the exit"
+    try:
+        assert worker.is_alive(), "the premise: is_alive() does not see the exit"
 
-    with caplog.at_level("WARNING", logger=process_pool.logger.name):
-        process_pool.end_workers([worker], pool_name="CAD")
+        with caplog.at_level("WARNING", logger=process_pool.logger.name):
+            process_pool.end_workers([worker], pool_name="CAD")
 
-    assert process_pool.has_ended(worker)
-    assert caplog.text == ""
+        assert process_pool.has_ended(worker)
+        assert caplog.text == ""
+    finally:
+        # multiprocessing never learns the exit status of a child reaped behind
+        # its back: it would keep the process registered and call ``waitpid`` on
+        # its pid at every later ``Process.start()`` in this test session.
+        worker._popen.returncode = -signal.SIGKILL
+        worker.close()
