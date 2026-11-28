@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from concurrent.futures import ProcessPoolExecutor
+from multiprocessing.connection import wait
 from multiprocessing.process import BaseProcess
 
 logger = logging.getLogger(__name__)
@@ -32,18 +33,28 @@ def worker_table(executor: ProcessPoolExecutor) -> dict[int, BaseProcess]:
     return getattr(executor, "_processes", None) or {}
 
 
+def has_ended(worker: BaseProcess, *, timeout: float = 0.0) -> bool:
+    """Tell whether the process has exited, waiting up to ``timeout`` seconds for it.
+
+    It reads the process sentinel and not ``is_alive()``: ``is_alive()`` asks
+    ``waitpid``, and when the child was already reaped by somebody else in the
+    process it keeps answering ``True`` for a process that is gone (gh-1475,
+    seen on the Linux runner as "still alive after kill").
+    """
+    return bool(wait([worker.sentinel], timeout=timeout))
+
+
 def end_workers(workers: list[BaseProcess], *, pool_name: str) -> None:
     """Terminate the workers, and kill those that do not end within the grace time."""
     for worker in workers:
-        if worker.is_alive():
+        if not has_ended(worker):
             worker.terminate()
     for worker in workers:
-        worker.join(timeout=WORKER_GRACE_S)
-        if worker.is_alive():
+        if not has_ended(worker, timeout=WORKER_GRACE_S):
             logger.warning(
                 "%s worker %s did not end on terminate; killing it", pool_name, worker.pid
             )
             worker.kill()
-            worker.join(timeout=WORKER_GRACE_S)
-            if worker.is_alive():
+            if not has_ended(worker, timeout=WORKER_GRACE_S):
                 logger.error("%s worker %s is still alive after kill", pool_name, worker.pid)
+        worker.join(timeout=0)  # reap it; it has ended, or was reported above
