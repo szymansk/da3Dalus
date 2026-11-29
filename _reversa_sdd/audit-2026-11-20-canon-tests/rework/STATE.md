@@ -325,3 +325,14 @@ Noch offen aus der Restliste: Fragen P4-F17, P6b-F12, P8-F03, P1-F09 Rest, P6b-F
 - Offen: #1490 (AVL-Laufzeit nahe `AVL_MAX_RUN_S`, Maintainer-Entscheidung), #1494 Stufen 2–4 und
   Python 3.12, PR für diesen Ledger-Branch, ältere Maintainer-Fragen (siehe oben).
 - ledger: nightly green, #1499 merged, #1475 and #1481 closed
+- 2026-11-29: Maintainer „Ja machen" zu #1490 und #1494.
+  - #1494 Stufe 2: PR **#1500** (Branch `chore/gh-1494-small-updates`, Worktree `.worktrees/deps-small`,
+    venv `--gPqo5A8-py3.11` per VIRTUAL_ENV). Lokal 6658 schnell grün. `pytest-timeout` war nur
+    transitiv über kaleido da → jetzt deklariert. Nightly auf dem Branch: **46235803907**.
+  - #1490 gemessen (Subagent, Läufe 46235080675 / 46235827026, Branch `diag/gh-1490-avl-timing`,
+    Worktree `.worktrees/avl-timing`, nie mergen): verfeinerter Roll-Lauf MINI_FUNTANA 46–76 s auf
+    dem Runner (Mac 30 s), 14 Modelle 38–63 s, >120 s nicht reproduziert. Kommentar im Ticket.
+    Entscheidung zu `AVL_MAX_RUN_S` beim Maintainer angefragt.
+- Wiedereinstieg: 46235803907 auswerten → #1500 mergen; dann #1494 Stufe 3 (casadi, aerosandbox,
+  nlopt gegen die Goldens, Nightly vor Merge); #1490 nach Entscheidung; diag-Branch 1490 aufräumen.
+- ledger: #1500 stage 2, #1490 measured
