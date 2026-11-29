@@ -20,3 +20,5 @@ if not any(isinstance(handler, logging.NullHandler) for handler in _logger.handl
     _logger.addHandler(logging.NullHandler())
 
 __all__ = ["CachedKernel", "compute"]
+
+# gh-1502 probe: a kernel-only change, to see the kernel test scope on CI. Not to be merged.
