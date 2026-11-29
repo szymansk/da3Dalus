@@ -76,6 +76,9 @@ ruff = "^0.15.10"
 pydeps = "^3.0.3"
 pyright = "^1.1.409"
 pytest-asyncio = "^1.0"
+# The test configuration below uses it (`timeout`, `@pytest.mark.timeout`). It used to arrive
+# only as a dependency of kaleido (gh-1494).
+pytest-timeout = "^2.4"
 jsonschema = "^4.26"
 pyyaml = "^6.0"
 
