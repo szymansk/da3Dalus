@@ -4,6 +4,8 @@ name: test
 #   fast    — PRs + push to main; Python 3.12 only; PR-tier marker filter
 #             excludes @slow, @e2e, @requires_cadquery, @requires_aerosandbox,
 #             @requires_avl. Runs with pytest-xdist. Target: <= 12 min.
+#             A PR that changes only the kernel and the canon runs the kernel
+#             tests and the tests that use the kernel (gh-1502).
 #   full    — Opt-in via the `ci-full` PR label or manual dispatch. Adds back
 #             requires_cadquery / requires_aerosandbox / requires_avl, still
 #             excludes @slow and @e2e. Target: <= 15 min.
@@ -39,6 +41,7 @@ jobs:
       pull-requests: read
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
+      outside_kernel: ${{ steps.scope.outputs.outside_kernel }}
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
       - name: Check out repository
@@ -60,6 +63,24 @@ jobs:
               - 'alembic/**'
             frontend:
               - 'frontend/**'
+
+      - name: Detect changes outside the kernel
+        # True when any changed file lies outside the kernel, the specification and the
+        # frontend. `every` makes a file match only if it matches all patterns, that is,
+        # none of the excluded trees. A pull request for which this is false can only
+        # break the kernel and the code that imports it, and `fast` runs the kernel
+        # scope (gh-1502). Anything else -- app, CAD, scripts, the workflows, the lock
+        # file, a file nobody listed -- keeps the whole fast tier.
+        id: scope
+        uses: dorny/paths-filter@v3
+        with:
+          predicate-quantifier: every
+          filters: |
+            outside_kernel:
+              - '**'
+              - '!aero_kernel/**'
+              - '!_reversa_sdd/**'
+              - '!frontend/**'
 
   fast:
     needs: changes
@@ -133,23 +154,52 @@ jobs:
         # The structural rules are the importer's; this keeps what it never reads (#1174).
         run: poetry run python scripts/check_canon.py
 
+      - name: Choose the test scope
+        # `kernel`: a pull request that changes only aero_kernel/ and the canon. The
+        # kernel imports nothing from app/ or cad_designer/, so such a change can only
+        # break the kernel and the code that imports it (gh-1502). Everything else --
+        # any other change, every push to main, a manual dispatch, a filter that gave
+        # no answer -- is `all`.
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && \
+             [ "${{ needs.changes.outputs.outside_kernel }}" = "false" ]; then
+            echo "scope=kernel" >> "$GITHUB_OUTPUT"
+            echo "Test scope: kernel (aero_kernel/tests and the tests that use the kernel)"
+          else
+            echo "scope=all" >> "$GITHUB_OUTPUT"
+            echo "Test scope: all"
+          fi
+
       - name: Run PR-fast test tier with coverage
         # Excludes the heavy tiers (slow, e2e) and tests that need
         # external tooling (CadQuery / Aerosandbox / AVL). pytest-xdist
         # parallelises across CPU cores. SQLite in-memory DBs are per-test
         # so workers do not share state; the cad_service task pool is reset
         # by the autouse `clean_cad_task_state` fixture.
+        #
+        # In the kernel scope the tests outside the kernel are the ones
+        # scripts/kernel_dependent_tests.py derives from the imports, and coverage
+        # is measured for aero_kernel alone: 95 % on 2026-11-29, threshold 90.
+        # The script exits non-zero on an empty selection.
         run: |
+          if [ "${{ steps.scope.outputs.scope }}" = "kernel" ]; then
+            # Its own assignment, so that a failing script stops the step (`bash -e`).
+            selected=$(poetry run python scripts/kernel_dependent_tests.py)
+            targets="aero_kernel/tests $(echo "$selected" | tr '\n' ' ')"
+            coverage="--cov=aero_kernel --cov-fail-under=90"
+          else
+            targets=""
+            coverage="--cov=app --cov=cad_designer --cov=aero_kernel --cov-fail-under=70"
+          fi
           poetry run pytest \
             -m "not slow and not e2e and not requires_cadquery and not requires_aerosandbox and not requires_avl and not aero" \
             -n auto --dist worksteal \
             --tb=short \
-            --cov=app \
-            --cov=cad_designer \
-            --cov=aero_kernel \
+            $coverage \
             --cov-report=term-missing \
             --cov-report=xml \
-            --cov-fail-under=70
+            $targets
         env:
           QT_QPA_PLATFORM: offscreen
 
