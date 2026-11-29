@@ -336,3 +336,12 @@ Noch offen aus der Restliste: Fragen P4-F17, P6b-F12, P8-F03, P1-F09 Rest, P6b-F
 - Wiedereinstieg: 46235803907 auswerten → #1500 mergen; dann #1494 Stufe 3 (casadi, aerosandbox,
   nlopt gegen die Goldens, Nightly vor Merge); #1490 nach Entscheidung; diag-Branch 1490 aufräumen.
 - ledger: #1500 stage 2, #1490 measured
+- 2026-11-29 abends: **#1500 gemergt (deccfd34)**, Nightly 46235803907 grün. #1494 Stufe 3: Branch
+  `chore/gh-1494-numerics` (Worktree `.worktrees/deps-num`, kein PR), Nightly **46251910739 rot**:
+  35 Tests je Python-Version — 24 Goldens mit Versions-Pin (aerosandbox 4.2.9), 4 geänderte Zahlen
+  (spiral-criterion, weathercock), 4 Rollrate/Optimierung, 3 CRRCSim-Skript (ASB 4.2.10 schreibt alle
+  Ruder als `all_deflections`). Kommentar in #1494. **Nicht gemergt, nichts angepasst;
+  Maintainer-Entscheidung offen** (bei 4.2.9 bleiben / Pakete einzeln trennen / Goldens neu erzeugen).
+- Offen außerdem: #1490-Entscheidung (Empfehlung: lassen und beobachten); diag-Branch
+  `diag/gh-1490-avl-timing` + Worktree `.worktrees/avl-timing` noch aufzuräumen.
+- ledger: #1500 merged, stage 3 nightly red and not merged
