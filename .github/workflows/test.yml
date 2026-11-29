@@ -4,6 +4,8 @@ name: test
 #   fast    — PRs + push to main; Python 3.12 only; PR-tier marker filter
 #             excludes @slow, @e2e, @requires_cadquery, @requires_aerosandbox,
 #             @requires_avl. Runs with pytest-xdist. Target: <= 12 min.
+#             A PR that changes only the kernel and the canon runs the kernel
+#             tests and the tests that use the kernel (gh-1502).
 #   full    — Opt-in via the `ci-full` PR label or manual dispatch. Adds back
 #             requires_cadquery / requires_aerosandbox / requires_avl, still
 #             excludes @slow and @e2e. Target: <= 15 min.
@@ -39,6 +41,7 @@ jobs:
       pull-requests: read
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
+      backend_outside_kernel: ${{ steps.filter.outputs.backend_outside_kernel }}
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
       - name: Check out repository
@@ -54,6 +57,16 @@ jobs:
               - 'cad_designer/**'
               - 'aero_kernel/**'
               - '_reversa_sdd/calculations/canon/**'
+              - 'scripts/**'
+              - 'pyproject.toml'
+              - 'poetry.lock'
+              - 'alembic/**'
+            # The backend paths without the kernel and the canon. A pull request that
+            # matches `backend` but not this one can only break the kernel and the code
+            # that imports it, and `fast` runs the kernel scope (gh-1502).
+            backend_outside_kernel:
+              - 'app/**'
+              - 'cad_designer/**'
               - 'scripts/**'
               - 'pyproject.toml'
               - 'poetry.lock'
@@ -133,23 +146,48 @@ jobs:
         # The structural rules are the importer's; this keeps what it never reads (#1174).
         run: poetry run python scripts/check_canon.py
 
+      - name: Choose the test scope
+        # `kernel`: a pull request that changes only aero_kernel/ and the canon. The
+        # kernel imports nothing from app/ or cad_designer/, so such a change can only
+        # break the kernel and the code that imports it (gh-1502). Everything else --
+        # any other backend change, every push to main, a manual dispatch -- is `all`.
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && \
+             [ "${{ needs.changes.outputs.backend_outside_kernel }}" != "true" ]; then
+            echo "scope=kernel" >> "$GITHUB_OUTPUT"
+            echo "Test scope: kernel (aero_kernel/tests and the tests that use the kernel)"
+          else
+            echo "scope=all" >> "$GITHUB_OUTPUT"
+            echo "Test scope: all"
+          fi
+
       - name: Run PR-fast test tier with coverage
         # Excludes the heavy tiers (slow, e2e) and tests that need
         # external tooling (CadQuery / Aerosandbox / AVL). pytest-xdist
         # parallelises across CPU cores. SQLite in-memory DBs are per-test
         # so workers do not share state; the cad_service task pool is reset
         # by the autouse `clean_cad_task_state` fixture.
+        #
+        # In the kernel scope the tests outside the kernel are the ones
+        # scripts/kernel_dependent_tests.py derives from the imports, and coverage
+        # is measured for aero_kernel alone: 95 % on 2026-11-29, threshold 90.
         run: |
+          if [ "${{ steps.scope.outputs.scope }}" = "kernel" ]; then
+            targets="aero_kernel/tests $(poetry run python scripts/kernel_dependent_tests.py | tr '\n' ' ')"
+            coverage="--cov=aero_kernel --cov-fail-under=90"
+          else
+            targets=""
+            coverage="--cov=app --cov=cad_designer --cov=aero_kernel --cov-fail-under=70"
+          fi
           poetry run pytest \
             -m "not slow and not e2e and not requires_cadquery and not requires_aerosandbox and not requires_avl and not aero" \
             -n auto --dist worksteal \
             --tb=short \
-            --cov=app \
-            --cov=cad_designer \
-            --cov=aero_kernel \
+            $coverage \
             --cov-report=term-missing \
             --cov-report=xml \
-            --cov-fail-under=70
+            $targets
         env:
           QT_QPA_PLATFORM: offscreen
 
