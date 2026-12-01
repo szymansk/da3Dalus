@@ -31,7 +31,7 @@ def client(client_and_db):
 
 
 def _wait_for_task_completion(
-    client: TestClient, aeroplane_id: str, timeout_seconds: float = 240.0
+    client: TestClient, aeroplane_id: str, timeout_seconds: float = 800.0
 ) -> dict:
     deadline = time.monotonic() + timeout_seconds
     last_payload: dict | None = None
@@ -101,6 +101,10 @@ def _build_ehawk_wingconfig_payload() -> dict:
     return payload
 
 
+# gh-1481: one vase-mode eHawk build takes about 160 s on an M-series Mac and
+# about 3.5 times as long on the CI runner (measured in run 46174078299:
+# 591 s for this test). The limits are the measured values times about 1.5.
+@pytest.mark.timeout(900)
 @pytest.mark.slow
 @pytest.mark.requires_cadquery
 @pytest.mark.requires_aerosandbox
@@ -194,7 +198,7 @@ def test_rest_wing_vase_mode_step_export_workflow_via_wingconfig(client: TestCli
     }
 
     status_payload = _wait_for_task_completion(
-        client, aeroplane_id=aeroplane_id, timeout_seconds=240.0
+        client, aeroplane_id=aeroplane_id, timeout_seconds=800.0
     )
     assert status_payload["result"] is not None
     assert "zipfile" in status_payload["result"]

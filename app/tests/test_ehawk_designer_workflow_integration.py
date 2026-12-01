@@ -79,7 +79,7 @@ def client(client_and_db):
 def _wait_for_task_completion(
     client: TestClient,
     aeroplane_id: str,
-    timeout_seconds: float = 240.0,
+    timeout_seconds: float = 900.0,
 ) -> dict:
     deadline = time.monotonic() + timeout_seconds
     last_payload: dict | None = None
@@ -131,7 +131,7 @@ def _export_and_fetch_zip(
         f"[{stage_label}] POST {creator_url_type}/{exporter_url_type} "
         f"returned {create_response.status_code}: {create_response.text}"
     )
-    _wait_for_task_completion(client, aeroplane_id=aeroplane_id, timeout_seconds=240.0)
+    _wait_for_task_completion(client, aeroplane_id=aeroplane_id, timeout_seconds=900.0)
     download_meta_response = client.get(
         f"/aeroplanes/{aeroplane_id}/wings/{wing_name}/{creator_url_type}/{exporter_url_type}/zip",
     )
@@ -299,6 +299,10 @@ def _assert_valid_stl(
         )
 
 
+# gh-1481: one vase-mode eHawk build takes about 160 s on an M-series Mac and
+# about 3.5 times as long on the CI runner (measured in run 46174078299:
+# 1039 s for this test). The limits are the measured values times about 1.5.
+@pytest.mark.timeout(1600)
 @pytest.mark.slow
 @pytest.mark.requires_cadquery
 @pytest.mark.requires_aerosandbox
@@ -594,7 +598,19 @@ def test_ehawk_designer_workflow_stepwise(client: TestClient):
         if not x_sec.spare_list:
             continue
         for spare in x_sec.spare_list:
+            # The schema derived from the WingConfiguration carries spar
+            # dimensions in mm; POST /spars takes metres (gh-366).
             payload = spare.model_dump()
+            for field in (
+                "spare_support_dimension_width",
+                "spare_support_dimension_height",
+                "spare_length",
+                "spare_start",
+            ):
+                if payload[field] is not None:
+                    payload[field] = payload[field] * 0.001
+            if payload["spare_origin"] is not None:
+                payload["spare_origin"] = [v * 0.001 for v in payload["spare_origin"]]
             spar_response = client.post(
                 f"/aeroplanes/{aeroplane_id}/wings/{wing_name}"
                 f"/cross_sections/{cross_section_index}/spars",
