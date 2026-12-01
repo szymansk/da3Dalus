@@ -11,7 +11,7 @@ dependencies = [
     "shapely",
     "jsonpickle",
     "fastapi",
-    "fastmcp>=3.0.0b2,<4.0.0",
+    "fastmcp>=4.2.6,<5.0.0",
     "pydantic",
     "sqlalchemy",
     "alembic",
@@ -80,6 +80,9 @@ pytest-asyncio = "^1.0"
 # The test configuration below uses it (`timeout`, `@pytest.mark.timeout`). It used to arrive
 # only as a dependency of kaleido (gh-1494).
 pytest-timeout = "^2.4"
+# FastAPI's TestClient needs it. It used to arrive only as a dependency of fastmcp 3;
+# fastmcp 4 uses httpx2 instead (gh-1494).
+httpx = "^0.28"
 jsonschema = "^4.26"
 pyyaml = "^6.0"
 
