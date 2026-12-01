@@ -10,6 +10,7 @@ from aero_kernel.formulas.stall_speed import (
     cl_max_at_stall_reynolds_number,
     optimum_at_main_cl_peak,
     optimum_at_main_cl_trough,
+    sweep_grid,
 )
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.schema import Polar
@@ -249,8 +250,8 @@ def test_the_peak_check_holds_at_the_main_maximum_behind_a_shoulder() -> None:
 
 
 def test_the_peak_check_is_violated_on_a_shoulder_below_the_main_maximum() -> None:
-    """An optimum on the shoulder is a local maximum, but not the one with the largest fall behind it
-    (0.01 against 0.44 behind 1.34 at 16.5 deg)."""
+    """An optimum on the shoulder is a local maximum, but not the one that matches the stall template:
+    the curve falls 0.01 behind it and climbs on, against 0.44 behind 1.34 at 16.5 deg."""
     result = optimum_at_main_cl_peak(x_of(), y_of(shoulder_polar(), 8.0))
     assert result.state == "violated"
     assert "is not the main sampled peak 1.34" in result.message
@@ -324,7 +325,7 @@ def plateau_polar() -> Polar:
 
 
 def test_the_peak_check_holds_at_the_stall_below_a_higher_plateau() -> None:
-    """The main peak is the maximum with the largest fall behind it (0.116 against 0.011), not the
+    """The main peak is the maximum the curve really falls behind (0.116 against 0.011), not the
     highest one: C_L,max 0.860 is held although the plateau reaches 0.885."""
     assert optimum_at_main_cl_peak(x_of(), y_of(plateau_polar(), 9.5)).state == "held"
 
@@ -360,3 +361,35 @@ def test_the_peak_check_is_violated_on_the_higher_hump_before_the_stall() -> Non
     result = optimum_at_main_cl_peak(x_of(), y_of(hump_polar(), 7.25))
     assert result.state == "violated"
     assert "at 13.0 deg: the optimum is on another peak" in result.message
+
+
+def with_sample(polar: Polar, alpha: float, cl: float) -> Polar:
+    """The polar with one more sample, as the solver publishes it with ``alpha_S`` added."""
+    at = next(k for k, a in enumerate(polar.alpha_deg) if a > alpha)
+    return Polar(
+        alpha_deg=(*polar.alpha_deg[:at], alpha, *polar.alpha_deg[at:]),
+        cl=(*polar.cl[:at], cl, *polar.cl[at:]),
+        cd=(0.05,) * (len(polar.cl) + 1),
+    )
+
+
+def test_the_check_reads_the_sweep_grid_without_the_sample_added_at_alpha_s() -> None:
+    """The published polar is the 0.25 deg grid plus alpha_S. The stall template counts grid
+    samples, so the added sample (13.1 deg, between 13.0 and 13.25) is left out before the main
+    peak is picked; a sample on the grid is kept."""
+    grid = hump_polar()
+    published = with_sample(grid, 13.1, 1.4201)
+    assert sweep_grid(published, 13.1) == (list(grid.alpha_deg), list(grid.cl))
+    assert sweep_grid(grid, 13.0) == (list(grid.alpha_deg), list(grid.cl))
+    assert sweep_grid(grid, 13.1) == (list(grid.alpha_deg), list(grid.cl))
+
+
+def test_the_peak_check_holds_with_alpha_s_between_two_grid_samples() -> None:
+    """alpha_S = 13.1 deg lies within one sweep step of the main sampled peak at 13 deg and is not
+    short of it; on the hump (7.3 deg, added the same way) the check is violated as before."""
+    published = with_sample(hump_polar(), 13.1, 1.4201)
+    y = {"v_s": 8.0, "cl_max": 1.4201, "alpha_s": 13.1, "polar": published}
+    assert optimum_at_main_cl_peak(x_of(), y).state == "held"
+    on_hump = with_sample(hump_polar(), 7.3, 1.4471)
+    y = {"v_s": 8.0, "cl_max": 1.4471, "alpha_s": 7.3, "polar": on_hump}
+    assert optimum_at_main_cl_peak(x_of(), y).state == "violated"

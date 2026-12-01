@@ -80,12 +80,26 @@ opt_peak_tolerance:
   basis: numerical
   source: "float noise between two samples of one sweep"
 
-opt_stall_recovery_fraction:
-  value: 0.5
-  unit: "1"
-  guards: "Stall bracket (stall-speed and every problem bracketed at the stall): the fall behind a local maximum of the lift curve ends once C_L has climbed back from its lowest value by more than this fraction of what it had fallen so far. A ledge inside a descent therefore does not end the fall, a real recovery does. The stall is the local maximum with the largest fall."
+opt_stall_template_rise_deg:
+  value: 2.0
+  unit: "deg"
+  guards: "Stall bracket (stall-speed and every problem bracketed at the stall): the width of the stall template before a local maximum of the lift curve. The stall is the local maximum above alpha = 0 whose neighbourhood matches the template 'rise, maximum, sharp fall' best: the C_L samples from this many degrees before the maximum to opt_stall_template_fall_deg behind it, mean removed, projected on the template (a projection, not a correlation: the size of the fall counts)."
   basis: decision
-  source: "Maintainer 2026-11-27 (#1423): the stall is the maximum 'wo es danach richtig abstuerzt' (EXTRA_300_EP 13 deg, WINDFREAK 9.5 deg, SNOOPY 13 deg). The fraction is the operational reading of that decision, not yet confirmed by the maintainer; measured on the reference fleet 2026-11-27 (36 aircraft, 61 speeds 3-40 m/s, 0.25 deg sweep): the picks are identical for 0.25, 0.5 and 0.75 over each member's range of 0.5 to 1.5 times its mass, except one sample (BF109_E at 0.75). A ratio of two lift-coefficient differences of one curve: dimensionless and not tied to a Reynolds or Mach range (ADR 0028)."
+  source: "Maintainer 2026-12-01 (#1423): match a template 'rise, maximum, sharp fall' at each maximum. Chosen on the reference fleet 2026-12-01 (36 aircraft, 61 speeds 3-40 m/s, 0.25 deg sweep, 2196 lift curves), not derived: with rise 2 deg, fall 6 deg and rise weight 0.3 every pick at fleet mass equals that of the rule it replaces (largest fall behind the maximum, 2026-11-27), and within 0.5 to 2 times the fleet mass the stall angle jumps by more than 2 deg between neighbouring speeds twice (P39 at 0.72-0.79 times its mass, SUPER_TRIDENT at the lower edge, 0.45-0.52 times) instead of three times (SNOOPY, SUPER_TRIDENT, P39). Sensitivity, measured on the same curves: rise 2-3 deg, fall 5-6 deg and rise weight 0.3-0.5 give the same picture; fall 7 deg makes BF109_E and FW190_A8 jump inside that mass range; fall 4 deg with rise weight 0.3 changes EXTRA_300_EP at fleet mass. Regime (ADR 0028): the fleet's curves are AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3e4 to 1e6 and Mach below 0.15, the RC/UAV regime; the widths are tied to stalls as that method draws them there and are not taken from transport-category literature."
+
+opt_stall_template_fall_deg:
+  value: 6.0
+  unit: "deg"
+  guards: "Stall bracket: the width of the stall template behind a local maximum, over which the template falls linearly to -1. It is the 'ueber mehrere Grad dahinter' of the decision of 2026-11-27: a dip that recovers within this width scores low, a fall that lasts scores high. A maximum closer than this to the end of the sweep is scored on the samples the sweep has."
+  basis: decision
+  source: "Maintainer 2026-11-27 ('mit dem staerksten Einbruch ueber mehrere Grad dahinter') and 2026-12-01 (#1423). Chosen on the reference fleet 2026-12-01 (36 aircraft, 61 speeds 3-40 m/s, 0.25 deg sweep, 2196 lift curves), not derived: with rise 2 deg, fall 6 deg and rise weight 0.3 every pick at fleet mass equals that of the rule it replaces (largest fall behind the maximum, 2026-11-27), and within 0.5 to 2 times the fleet mass the stall angle jumps by more than 2 deg between neighbouring speeds twice (P39 at 0.72-0.79 times its mass, SUPER_TRIDENT at the lower edge, 0.45-0.52 times) instead of three times (SNOOPY, SUPER_TRIDENT, P39). Sensitivity, measured on the same curves: rise 2-3 deg, fall 5-6 deg and rise weight 0.3-0.5 give the same picture; fall 7 deg makes BF109_E and FW190_A8 jump inside that mass range; fall 4 deg with rise weight 0.3 changes EXTRA_300_EP at fleet mass. Regime (ADR 0028): the fleet's curves are AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3e4 to 1e6 and Mach below 0.15, the RC/UAV regime; the widths are tied to stalls as that method draws them there and are not taken from transport-category literature."
+
+opt_stall_template_rise_weight:
+  value: 0.3
+  unit: "1"
+  guards: "Stall bracket: the depth of the template's rise before the maximum relative to its fall behind it (the template is -weight at its first sample, 0 at the maximum and -1 at its last sample). Below 1 the fall decides and the rise only tells a maximum reached by a climb from a ledge inside a descent."
+  basis: decision
+  source: "Maintainer 2026-12-01 (#1423). Chosen on the reference fleet 2026-12-01 (36 aircraft, 61 speeds 3-40 m/s, 0.25 deg sweep, 2196 lift curves), not derived: with rise 2 deg, fall 6 deg and rise weight 0.3 every pick at fleet mass equals that of the rule it replaces (largest fall behind the maximum, 2026-11-27), and within 0.5 to 2 times the fleet mass the stall angle jumps by more than 2 deg between neighbouring speeds twice (P39 at 0.72-0.79 times its mass, SUPER_TRIDENT at the lower edge, 0.45-0.52 times) instead of three times (SNOOPY, SUPER_TRIDENT, P39). Sensitivity, measured on the same curves: rise 2-3 deg, fall 5-6 deg and rise weight 0.3-0.5 give the same picture; fall 7 deg makes BF109_E and FW190_A8 jump inside that mass range; fall 4 deg with rise weight 0.3 changes EXTRA_300_EP at fleet mass. Regime (ADR 0028): the fleet's curves are AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3e4 to 1e6 and Mach below 0.15, the RC/UAV regime; the widths are tied to stalls as that method draws them there and are not taken from transport-category literature. A ratio of two template depths: dimensionless."
 
 opt_level_lift_tolerance:
   value: 0.000001

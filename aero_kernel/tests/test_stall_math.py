@@ -1,11 +1,18 @@
 """Polar, air state and the main-extremum search of the stall problem (ch. 8.12, canon K32)."""
 
 import math
+from collections.abc import Sequence
+from itertools import pairwise
 
 import pytest
 from aero_kernel.schema import Polar
 from aero_kernel.solvers.air import AirState, FixedAtmosphere
-from aero_kernel.solvers.stall_math import main_extremum, main_extremum_from_zero
+from aero_kernel.solvers.stall_math import (
+    StallTemplate,
+    main_extremum,
+    main_extremum_from_zero,
+    template_score,
+)
 from pydantic import ValidationError
 
 ALPHAS = (-2.0, 0.0, 2.0, 4.0, 6.0)
@@ -59,88 +66,156 @@ def test_an_air_state_must_be_positive_and_finite(field: str, bad: float) -> Non
         AirState(**fields)
 
 
-R = 0.5  # the recovery fraction of the kernel's configuration (opt_stall_recovery_fraction)
+# A small template for hand values: one sample of rise weighted 0.5, two samples of fall. Raw values
+# over the offsets -1, 0, 1, 2: -0.5, 0, -0.5, -1; mean -0.5 removed: 0, 0.5, 0, -0.5; norm
+# sqrt(0.5): 0, 1/sqrt(2), 0, -1/sqrt(2). The score of a maximum with its full window is therefore
+# (C_L at the maximum - C_L two samples behind it) / sqrt(2).
+T = StallTemplate(rise=1, fall=2, rise_weight=0.5)
+S = 1.0 / math.sqrt(2.0)
+# A template that weighs the rise as much as the fall: raw -1, -0.5, 0, -0.5, -1 over -2..2, mean
+# -0.6 removed: -0.4, 0.1, 0.6, 0.1, -0.4, norm sqrt(0.7).
+SYMMETRIC = StallTemplate(rise=2, fall=2, rise_weight=1.0)
 
 
-def test_the_main_peak_is_the_maximum_with_the_largest_fall_behind_it() -> None:
-    """A shoulder (0.9 at index 2: falls 0.02, then the curve recovers) precedes the real maximum
-    (1.2 at index 5, falls 0.3 to the end), gh-1423."""
+def close_to(found: Sequence[float], expected: Sequence[float]) -> bool:
+    return len(found) == len(expected) and all(
+        math.isclose(f, e, abs_tol=1e-15) for f, e in zip(found, expected, strict=True)
+    )
+
+
+def test_the_template_is_a_rise_and_a_fall_with_the_mean_removed_and_unit_norm() -> None:
+    assert close_to(T.weights(), (0.0, S, 0.0, -S))
+    n = math.sqrt(0.7)
+    assert close_to(SYMMETRIC.weights(), (-0.4 / n, 0.1 / n, 0.6 / n, 0.1 / n, -0.4 / n))
+    kernel = StallTemplate(rise=8, fall=24, rise_weight=0.3).weights()
+    assert len(kernel) == 33
+    assert math.isclose(sum(kernel), 0.0, abs_tol=1e-15)
+    assert math.isclose(sum(w * w for w in kernel), 1.0, rel_tol=1e-12)
+
+
+def test_a_template_on_a_grid_counts_its_samples_from_the_angles() -> None:
+    """2 deg and 6 deg on the 0.25 deg sweep are 8 and 24 samples."""
+    assert StallTemplate.on_grid(0.25, rise_deg=2.0, fall_deg=6.0, rise_weight=0.3) == (
+        StallTemplate(rise=8, fall=24, rise_weight=0.3)
+    )
+
+
+def test_the_score_is_the_projection_of_the_window_on_the_template() -> None:
+    """Window 0.2, 1.0, 0.7, 0.4 around index 1: (1.0 - 0.4) / sqrt(2) = 0.42426."""
+    assert math.isclose(template_score([0.2, 1.0, 0.7, 0.4], 1, T), 0.6 * S, rel_tol=1e-12)
+
+
+def test_the_score_grows_with_the_amplitude_not_only_with_the_shape() -> None:
+    """The same shape ten times as high scores ten times as much (a projection, not a correlation:
+    a correlation would give both the value 1)."""
+    small = [0.0, 0.01, 0.0, -0.01]
+    large = [0.0, 0.1, 0.0, -0.1]
+    assert math.isclose(template_score(small, 1, T), 0.02 * S, rel_tol=1e-12)
+    assert math.isclose(template_score(large, 1, T), 0.2 * S, rel_tol=1e-12)
+
+
+def test_a_window_cut_off_by_the_end_of_the_series_is_scored_on_what_is_there() -> None:
+    """The maximum at index 2 has one sample behind it instead of two: the window is 0.9, 1.0, 0.8
+    (mean 0.9 removed: 0, 0.1, -0.1) and the template is cut to 0, 1/sqrt(2), 0: 0.1 / sqrt(2). The
+    fall the series does not show is not credited."""
+    assert math.isclose(template_score([0.0, 0.9, 1.0, 0.8], 2, T), 0.1 * S, rel_tol=1e-12)
+
+
+def test_a_window_cut_off_by_the_start_of_the_series_is_scored_on_what_is_there() -> None:
+    """Index 1 of 0.0, 1.0, 0.5, 0.2 with two samples of rise asked for and one there: the window
+    is the whole series (mean 0.425 removed), the template -0.4, 0.1, 0.6, 0.1, -0.4 over sqrt(0.7)
+    cut to its last four values: (0.1 * -0.425 + 0.6 * 0.575 + 0.1 * 0.075 - 0.4 * -0.225) / sqrt(0.7)
+    = 0.4 / sqrt(0.7)."""
+    found = template_score([0.0, 1.0, 0.5, 0.2], 1, SYMMETRIC)
+    assert math.isclose(found, 0.4 / math.sqrt(0.7), rel_tol=1e-12)
+
+
+def test_the_main_peak_is_the_maximum_that_matches_the_template_best() -> None:
+    """A shoulder (0.9 at index 2, the curve two samples on is at 1.0: score -0.1 / sqrt(2)) precedes
+    the real maximum (1.2 at index 5, 0.9 two samples on: 0.3 / sqrt(2)), gh-1423."""
     cl = [0.0, 0.5, 0.9, 0.88, 1.0, 1.2, 1.0, 0.9]
-    assert main_extremum(cl, maximum=True, recovery_fraction=R) == 5
+    assert main_extremum(cl, maximum=True, template=T) == 5
 
 
 def test_the_main_peak_stays_the_first_one_when_a_lower_maximum_follows() -> None:
-    """The BRYAN shape: 1.2 at index 4 falls to 0.9, recovers 0.1 (not more than half of 0.3) and
-    falls on to 0.8: a fall of 0.4. The post-stall maximum 1.0 at index 7 falls 0.2."""
+    """The BRYAN shape: 1.2 at index 4 scores (1.2 - 0.9) / sqrt(2); the post-stall maximum 1.0 at
+    index 7 has one sample behind it and scores 0.1 / sqrt(2) on its cut window."""
     cl = [0.0, 0.4, 0.8, 1.1, 1.2, 1.0, 0.9, 1.0, 0.8]
-    assert main_extremum(cl, maximum=True, recovery_fraction=R) == 4
+    assert main_extremum(cl, maximum=True, template=T) == 4
 
 
 def test_a_slightly_higher_plateau_behind_the_stall_is_not_the_main_peak() -> None:
-    """The WINDFREAK shape: 0.860 at index 2 falls by 0.116 to 0.744 before the curve recovers; the
-    plateau maximum 0.885 at index 5 is higher but falls only 0.011. The fall decides, not the
-    height."""
+    """The WINDFREAK shape: 0.860 at index 2 scores (0.860 - 0.80) / sqrt(2); the plateau maximum
+    0.885 at index 5 is higher but scores (0.885 - 0.88) / sqrt(2). The shape decides, not the height."""
     cl = [0.0, 0.5, 0.860, 0.744, 0.80, 0.885, 0.874, 0.88]
-    assert main_extremum(cl, maximum=True, recovery_fraction=R) == 2
+    assert main_extremum(cl, maximum=True, template=T) == 2
 
 
-def test_a_ledge_inside_a_descent_does_not_end_the_fall() -> None:
-    """The EXTRA_300_EP shape: 1.130 at index 2 falls 0.045 to 1.085, a ledge climbs back 0.002 to
-    1.087 (index 4, less than half of 0.045), then the curve falls to 0.851. The fall behind index 2
-    is 1.130 - 0.851 = 0.279, behind the ledge 0.236: the stall is index 2."""
-    cl = [0.0, 0.8, 1.130, 1.085, 1.087, 0.95, 0.851]
-    assert main_extremum(cl, maximum=True, recovery_fraction=R) == 2
+def test_a_small_bump_of_perfect_shape_loses_against_a_large_stall() -> None:
+    """Index 1..4 is the template itself times 0.01 (correlation 1, score 0.01); the stall at index 7
+    is ragged (it climbs back before it falls on) but large: (1.0 - 0.6) / sqrt(2)."""
+    bump = [0.5 + 0.01 * w for w in T.weights()]
+    cl = [0.4, *bump, 0.7, 0.9, 1.0, 0.95, 0.6, 0.5]
+    assert math.isclose(template_score(cl, 2, T), 0.01, rel_tol=1e-9)
+    assert main_extremum(cl, maximum=True, template=T) == 7
 
 
-def test_a_lower_maximum_before_the_real_crash_wins_over_a_higher_hump_before_it() -> None:
-    """The SNOOPY shape: a front hump 1.447 at index 2 falls 0.12 to 1.327 and the curve recovers
-    0.093 (more than half of 0.12), which ends its fall; the maximum 1.420 at index 4 is lower but
-    falls 0.42 to the end. The stall is where the curve really drops: index 4."""
-    cl = [0.0, 1.0, 1.447, 1.327, 1.420, 1.2, 1.0]
-    assert main_extremum(cl, maximum=True, recovery_fraction=R) == 4
-
-
-def test_a_recovery_of_exactly_the_fraction_does_not_end_the_fall_a_larger_one_does() -> None:
-    """1.0 falls 0.5 to 0.5. A climb back of 0.25 (exactly half) does not end the fall, which goes
-    on to 0.25: 0.75 behind index 1 against 0.5 behind index 3. A climb back of 0.3 ends it: 0.5
-    behind index 1 against 0.8 - 0.25 = 0.55 behind index 3."""
-    assert main_extremum([0.0, 1.0, 0.5, 0.75, 0.25], maximum=True, recovery_fraction=R) == 1
-    assert main_extremum([0.0, 1.0, 0.5, 0.8, 0.25], maximum=True, recovery_fraction=R) == 3
-
-
-def test_the_recovery_fraction_is_the_callers() -> None:
-    """The same series with a fraction of 0.75: the climb back of 0.3 (0.6 of the fall) no longer
-    ends the fall behind index 1."""
-    assert main_extremum([0.0, 1.0, 0.5, 0.8, 0.25], maximum=True, recovery_fraction=0.75) == 1
+def test_of_two_maxima_with_the_same_fall_the_one_with_the_rise_before_it_wins() -> None:
+    """Both maxima fall 0.4 over two samples; the first is reached by a rise of 0.4, the second
+    from a level stretch. With the rise weighed, on the windows with their means (0.76, 0.91)
+    removed: (-0.4 * -0.16 + 0.1 * 0.04 + 0.6 * 0.24 + 0.1 * 0.04 - 0.4 * -0.16) / sqrt(0.7)
+    = 0.28 / sqrt(0.7) against (-0.4 * 0.09 + 0.1 * 0.09 + 0.6 * 0.14 + 0.1 * -0.06 - 0.4 * -0.26)
+    / sqrt(0.7) = 0.155 / sqrt(0.7)."""
+    cl = [0.6, 0.8, 1.0, 0.8, 0.6, 1.0, 1.0, 1.05, 0.85, 0.65]
+    assert math.isclose(template_score(cl, 2, SYMMETRIC), 0.28 / math.sqrt(0.7), rel_tol=1e-9)
+    assert math.isclose(template_score(cl, 7, SYMMETRIC), 0.155 / math.sqrt(0.7), rel_tol=1e-9)
+    assert main_extremum(cl, maximum=True, template=SYMMETRIC) == 2
 
 
 def test_a_series_still_rising_at_its_end_keeps_its_interior_maximum() -> None:
     """The end of the sweep is no maximum: 1.5 at the last sample does not replace 1.1 at index 2
-    (falls 0.2 before the curve recovers); 0.95 at index 4 falls 0.02."""
+    ((1.1 - 0.95) / sqrt(2)); 0.95 at index 4 scores (0.95 - 1.3) / sqrt(2)."""
     cl = [0.0, 0.6, 1.1, 0.9, 0.95, 0.93, 1.3, 1.5]
-    assert main_extremum(cl, maximum=True, recovery_fraction=R) == 2
+    assert main_extremum(cl, maximum=True, template=T) == 2
 
 
-def test_of_two_maxima_with_the_same_fall_the_first_in_scan_order_is_taken() -> None:
-    """1.0 (index 1) falls 0.5 before the recovery, 1.5 (index 3) falls 0.5 to the end."""
-    assert main_extremum([0.0, 1.0, 0.5, 1.5, 1.0], maximum=True, recovery_fraction=R) == 1
+def test_of_two_maxima_with_the_same_score_the_first_in_scan_order_is_taken() -> None:
+    """Windows 0, 1, 0.5, 0.5 and 0.5, 1.5, 1, 1: both score 0.5 / sqrt(2), bit for bit."""
+    cl = [0.0, 1.0, 0.5, 0.5, 1.5, 1.0, 1.0]
+    assert template_score(cl, 1, T) == template_score(cl, 4, T)
+    assert main_extremum(cl, maximum=True, template=T) == 1
 
 
 def test_a_plateau_peak_is_the_last_sample_of_the_plateau() -> None:
-    assert main_extremum([0.0, 0.5, 1.0, 1.0, 0.9], maximum=True, recovery_fraction=R) == 3
+    assert main_extremum([0.0, 0.5, 1.0, 1.0, 0.9], maximum=True, template=T) == 3
 
 
-def test_the_main_trough_is_the_minimum_with_the_largest_rise_behind_it() -> None:
-    """Mirror. -0.8 (index 2) rises 0.3 to -0.5 before the curve drops back by 0.2 (more than half);
-    -0.95 (index 5) rises 0.05 to the end: index 2, although index 5 is lower."""
-    cl = [0.0, -0.4, -0.8, -0.5, -0.7, -0.95, -0.9]
-    assert main_extremum(cl, maximum=False, recovery_fraction=R) == 2
+def test_the_main_trough_is_the_mirror() -> None:
+    """The series is scored with its sign turned. -0.8 (index 2) is followed two samples on by
+    -0.6: (0.8 - 0.6) / sqrt(2). -0.95 (index 5) is lower but has one sample behind it: its cut
+    window 0.6, 0.95, 0.9 (mean 0.8167 removed) scores 0.1333 / sqrt(2)."""
+    cl = [0.0, -0.4, -0.8, -0.5, -0.6, -0.95, -0.9]
+    assert math.isclose(template_score([-v for v in cl], 2, T), (0.8 - 0.6) * S, rel_tol=1e-12)
+    assert main_extremum(cl, maximum=False, template=T) == 2
+    assert main_extremum([-v for v in cl], maximum=True, template=T) == 2
+
+
+def test_only_the_extrema_from_the_start_count_but_the_window_reads_before_it() -> None:
+    """Scanning from index 3 the maximum at index 1 is not seen; the maximum at index 4 reads the
+    sample before the start in its window (two samples of rise)."""
+    cl = [0.0, 2.0, 0.0, 0.2, 1.0, 0.5, 0.2]
+    assert main_extremum(cl, maximum=True, template=SYMMETRIC) == 1
+    assert main_extremum(cl, maximum=True, template=SYMMETRIC, start=3) == 4
+    window = [0.0, 0.2, 1.0, 0.5, 0.2]
+    mean = sum(window) / 5
+    by_hand = sum(w * (v - mean) for w, v in zip(SYMMETRIC.weights(), window, strict=True))
+    assert math.isclose(template_score(cl, 4, SYMMETRIC), by_hand, rel_tol=1e-12)
 
 
 def test_a_series_that_never_turns_has_no_extremum() -> None:
-    assert main_extremum([0.0, 0.5, 1.0, 1.5], maximum=True, recovery_fraction=R) is None
-    assert main_extremum([0.0, 0.5], maximum=True, recovery_fraction=R) is None
-    assert main_extremum([], maximum=True, recovery_fraction=R) is None
+    assert main_extremum([0.0, 0.5, 1.0, 1.5], maximum=True, template=T) is None
+    assert main_extremum([0.0, 0.5], maximum=True, template=T) is None
+    assert main_extremum([], maximum=True, template=T) is None
 
 
 def test_a_fixed_atmosphere_answers_from_its_state_with_ideal_gas_temperature_and_pressure() -> (
@@ -160,10 +235,10 @@ def test_a_fixed_atmosphere_answers_from_its_state_with_ideal_gas_temperature_an
 def test_a_boundary_sample_is_never_an_extremum() -> None:
     """A falling series has its maximum at the first sample, a rising one at the last: neither
     is a turning point (ADR 0020), and a wrapped index must not make it one."""
-    assert main_extremum([3.0, 2.0, 1.0], maximum=True, recovery_fraction=R) is None
-    assert main_extremum([1.0, 2.0, 3.0], maximum=False, recovery_fraction=R) is None
-    assert main_extremum([1.0, 2.0, 3.0], maximum=True, recovery_fraction=R) is None
-    assert main_extremum([3.0, 2.0, 1.0], maximum=False, recovery_fraction=R) is None
+    assert main_extremum([3.0, 2.0, 1.0], maximum=True, template=T) is None
+    assert main_extremum([1.0, 2.0, 3.0], maximum=False, template=T) is None
+    assert main_extremum([1.0, 2.0, 3.0], maximum=True, template=T) is None
+    assert main_extremum([3.0, 2.0, 1.0], maximum=False, template=T) is None
 
 
 # --- main_extremum_from_zero (canon K32: the scan starts at alpha = 0, P2-F02) -----------------
@@ -179,7 +254,7 @@ def test_an_upright_scan_ignores_a_local_maximum_below_alpha_zero() -> None:
     """
     alphas = (-4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0)
     cl = (-0.4, -0.3, -0.5, -0.2, 0.0, 0.3, 0.6, 0.5, 0.4)
-    assert main_extremum_from_zero(alphas, cl, upright=True, recovery_fraction=R) == 6
+    assert main_extremum_from_zero(alphas, cl, upright=True, template=T) == 6
 
 
 def test_an_inverted_scan_takes_the_trough_below_zero_not_the_one_above() -> None:
@@ -189,7 +264,7 @@ def test_an_inverted_scan_takes_the_trough_below_zero_not_the_one_above() -> Non
     """
     alphas = (-4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0)
     cl = (-0.4, -0.5, -0.6, -0.3, 0.0, -0.2, -0.9, -0.1, 0.2)
-    assert main_extremum_from_zero(alphas, cl, upright=False, recovery_fraction=R) == 2
+    assert main_extremum_from_zero(alphas, cl, upright=False, template=T) == 2
 
 
 def test_a_grid_without_alpha_zero_starts_at_the_nearest_sample() -> None:
@@ -200,19 +275,16 @@ def test_a_grid_without_alpha_zero_starts_at_the_nearest_sample() -> None:
     """
     alphas = (-3.0, -1.5, 0.5, 2.0, 3.5, 5.0)
     cl = (0.1, 0.5, 0.4, 0.6, 0.9, 0.7)
-    assert main_extremum_from_zero(alphas, cl, upright=True, recovery_fraction=R) == 4
+    assert main_extremum_from_zero(alphas, cl, upright=True, template=T) == 4
 
 
 def test_an_empty_series_and_a_series_that_does_not_turn_have_no_extremum() -> None:
-    assert main_extremum_from_zero((), (), upright=True, recovery_fraction=R) is None
+    assert main_extremum_from_zero((), (), upright=True, template=T) is None
     assert (
-        main_extremum_from_zero((0.0, 1.0, 2.0), (0.0, 0.5, 1.0), upright=True, recovery_fraction=R)
-        is None
+        main_extremum_from_zero((0.0, 1.0, 2.0), (0.0, 0.5, 1.0), upright=True, template=T) is None
     )
     assert (
-        main_extremum_from_zero(
-            (-2.0, -1.0, 0.0), (0.0, -0.5, -1.0), upright=False, recovery_fraction=R
-        )
+        main_extremum_from_zero((-2.0, -1.0, 0.0), (0.0, -0.5, -1.0), upright=False, template=T)
         is None
     )
 
@@ -224,7 +296,7 @@ def test_an_upright_scan_takes_the_main_maximum_above_alpha_zero_past_a_shoulder
     """
     alphas = (-4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0)
     cl = (-0.4, -0.3, -0.5, -0.2, 0.0, 0.3, 0.6, 0.59, 0.8, 0.9, 0.7)
-    assert main_extremum_from_zero(alphas, cl, upright=True, recovery_fraction=R) == 9
+    assert main_extremum_from_zero(alphas, cl, upright=True, template=T) == 9
 
 
 def test_an_inverted_scan_takes_the_main_minimum_below_alpha_zero() -> None:
@@ -232,4 +304,110 @@ def test_an_inverted_scan_takes_the_main_minimum_below_alpha_zero() -> None:
     the one at -4 deg has the larger rise behind it."""
     alphas = (-5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.0)
     cl = (-0.7, -0.8, -0.55, -0.6, -0.3, 0.0, 0.3)
-    assert main_extremum_from_zero(alphas, cl, upright=False, recovery_fraction=R) == 1
+    assert main_extremum_from_zero(alphas, cl, upright=False, template=T) == 1
+
+
+# --- the kernel's template on the 0.25 deg sweep: shapes of the reference fleet (gh-1423) ----------
+
+KERNEL = StallTemplate.on_grid(0.25, rise_deg=2.0, fall_deg=6.0, rise_weight=0.3)
+SWEEP = tuple(-15.0 + 0.25 * k for k in range(161))
+Knots = Sequence[tuple[float, float]]
+
+
+def sampled(knots: Knots) -> tuple[float, ...]:
+    """The piecewise-linear lift curve through ``knots`` on the sweep -15..25 deg."""
+
+    def cl(alpha: float) -> float:
+        for (a0, c0), (a1, c1) in pairwise(knots):
+            if alpha <= a1:
+                return c0 + (c1 - c0) * (alpha - a0) / (a1 - a0)
+        return knots[-1][1]
+
+    return tuple(cl(a) for a in SWEEP)
+
+
+def stall_angle(knots: Knots, *, upright: bool = True) -> float | None:
+    found = main_extremum_from_zero(SWEEP, sampled(knots), upright=upright, template=KERNEL)
+    return None if found is None else SWEEP[found]
+
+
+def test_on_a_flat_top_with_two_maxima_the_one_before_the_fall_is_the_stall() -> None:
+    """The P39 shape: maxima at 14 and 17 deg on a flat top, 0.007 apart, a dip of 0.01 between
+    them and the fall behind 17 deg. Whichever of the two is the higher, the stall is the one the
+    curve falls behind over the whole 6 deg; the window of the other starts with 3 deg of flat top."""
+    rear_higher = (
+        (-15.0, -0.6),
+        (14.0, 1.300),
+        (15.5, 1.290),
+        (17.0, 1.307),
+        (21.0, 0.9),
+        (25.0, 0.85),
+    )
+    front_higher = (
+        (-15.0, -0.6),
+        (14.0, 1.307),
+        (15.5, 1.290),
+        (17.0, 1.300),
+        (21.0, 0.9),
+        (25.0, 0.85),
+    )
+    assert stall_angle(rear_higher) == 17.0
+    assert stall_angle(front_higher) == 17.0
+
+
+def test_a_hump_the_curve_recovers_behind_loses_to_the_lower_maximum_before_the_crash() -> None:
+    """The SNOOPY shape: 1.447 at 7.25 deg, a dip to 1.327 at 10 deg, 1.420 at 13 deg, then the
+    crash to 1.0 at 17 deg."""
+    knots = ((-15.0, -0.6), (7.25, 1.447), (10.0, 1.327), (13.0, 1.420), (17.0, 1.0), (25.0, 0.95))
+    assert stall_angle(knots) == 13.0
+
+
+def test_a_ledge_inside_the_descent_is_not_the_stall() -> None:
+    """The EXTRA_300_EP shape (its sweep at fleet mass, 7.43 m/s): 1.130 at 13 deg, down to 1.085 at
+    13.75 deg, a ledge that climbs back 0.002 by 14.5 deg, then the cliff from 15.25 deg (1.066) to
+    0.818 at 16.5 deg and a slow climb behind it. The stall is the maximum the descent starts at."""
+    knots = (
+        (-15.0, -0.7),
+        (13.0, 1.130),
+        (13.75, 1.085),
+        (14.5, 1.087),
+        (15.25, 1.066),
+        (16.5, 0.818),
+        (25.0, 1.048),
+    )
+    assert stall_angle(knots) == 13.0
+
+
+def test_a_ledge_followed_by_a_long_even_descent_is_taken_for_the_stall() -> None:
+    """A limit of the template, stated: if the curve falls on evenly for 4.5 deg behind the ledge
+    (to 0.851 at 19 deg), the ledge at 14.5 deg has the longer fall inside its window and scores
+    higher than the maximum at 13 deg, 0.043 above it."""
+    knots = ((-15.0, -0.7), (13.0, 1.130), (14.0, 1.085), (14.5, 1.087), (19.0, 0.851), (25.0, 0.8))
+    assert stall_angle(knots) == 14.5
+
+
+def test_a_stall_near_the_end_of_the_sweep_wins_on_its_cut_window_against_a_shoulder() -> None:
+    """A shoulder at 8 deg (0.03 deep, full window) and the stall at 23 deg with only 2 deg of the
+    sweep behind it, over which C_L falls 0.3: the cut window shows enough of the fall."""
+    knots = ((-15.0, -0.6), (8.0, 0.90), (9.0, 0.87), (23.0, 1.40), (25.0, 1.10))
+    assert stall_angle(knots) == 23.0
+
+
+def test_a_maximum_at_the_end_of_the_sweep_is_credited_only_with_the_fall_the_sweep_shows() -> None:
+    """The same curve, but the sweep shows only 0.25 deg behind the late maximum (C_L down 0.04):
+    the earlier maximum, which falls 0.2 inside its full window, is the stall. What lies beyond the
+    sweep is not assumed."""
+    knots = ((-15.0, -0.6), (8.0, 0.90), (12.0, 0.70), (24.75, 1.40), (25.0, 1.36))
+    assert stall_angle(knots) == 8.0
+
+
+def test_the_main_trough_on_the_sweep_is_the_mirror_and_reads_a_cut_window_at_minus_15_deg() -> (
+    None
+):
+    """Inverted: a shoulder trough -0.5 at -6 deg (the curve goes on down behind it) and the main
+    trough -0.7 at -11 deg, 4 deg before the end of the sweep, behind which C_L climbs to -0.4."""
+    knots = ((-15.0, -0.4), (-11.0, -0.7), (-6.5, -0.49), (-6.0, -0.5), (25.0, 1.5))
+    assert stall_angle(knots, upright=False) == -11.0
+    mirrored = tuple((-a, -c) for a, c in reversed(knots))
+    full = ((-25.0, -1.5), *mirrored[1:-1], (15.0, 0.4), (25.0, 0.4))
+    assert main_extremum(sampled(full), maximum=True, template=KERNEL, start=100) == 104

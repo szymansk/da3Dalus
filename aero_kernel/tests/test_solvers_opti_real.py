@@ -14,8 +14,14 @@ from aero_kernel.runtime import SolverRuntime
 from aero_kernel.solvers import opti as opti_module
 from aero_kernel.solvers.air import AirState
 from aero_kernel.solvers.asb_airplane import load_aerosandbox
-from aero_kernel.solvers.opti import ALPHA_STEP_DEG, OptiAdapter, StallRequest, StallSolution
-from aero_kernel.solvers.stall_math import main_extremum
+from aero_kernel.solvers.opti import (
+    ALPHA_STEP_DEG,
+    OptiAdapter,
+    StallRequest,
+    StallSolution,
+    stall_template,
+)
+from aero_kernel.solvers.stall_math import main_extremum_from_zero
 from aero_kernel.tests.solver_builders import K_E_D0
 
 pytestmark = [pytest.mark.aero, pytest.mark.asyncio]
@@ -96,11 +102,11 @@ async def test_the_polar_contains_alpha_s_and_the_optimum_is_the_first_peak() ->
     polar = solution.polar
     assert solution.alpha_s in polar.alpha_deg
     assert polar.cl[polar.alpha_deg.index(solution.alpha_s)] == solution.cl_max
-    peak = main_extremum(
-        list(polar.cl[polar.alpha_deg.index(0.0) :]), maximum=True, recovery_fraction=0.5
+    peak = main_extremum_from_zero(
+        polar.alpha_deg, polar.cl, upright=True, template=stall_template()
     )
     assert peak is not None
-    sampled_peak_alpha = polar.alpha_deg[polar.alpha_deg.index(0.0) + peak]
+    sampled_peak_alpha = polar.alpha_deg[peak]
     assert abs(sampled_peak_alpha - solution.alpha_s) <= ALPHA_STEP_DEG + 1e-9
     assert polar.alpha_deg[-1] - solution.alpha_s > 3.0  # the sweep runs past the peak
     assert (polar.alpha_deg[0], polar.alpha_deg[-1]) == (-15.0, 25.0)
@@ -138,11 +144,11 @@ async def test_the_inverted_stall_obeys_the_lift_balance_and_is_the_first_trough
     )
     assert math.isclose(solution.v_s, balance, rel_tol=1e-6)
     polar = solution.polar
-    zero = polar.alpha_deg.index(0.0)
-    downwards = list(reversed(polar.cl[: zero + 1]))
-    trough = main_extremum(downwards, maximum=False, recovery_fraction=0.5)
+    trough = main_extremum_from_zero(
+        polar.alpha_deg, polar.cl, upright=False, template=stall_template()
+    )
     assert trough is not None
-    sampled_trough_alpha = polar.alpha_deg[zero - trough]
+    sampled_trough_alpha = polar.alpha_deg[trough]
     assert abs(sampled_trough_alpha - solution.alpha_s) <= ALPHA_STEP_DEG + 1e-9
 
 

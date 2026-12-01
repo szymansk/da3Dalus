@@ -1,13 +1,18 @@
 """Pure helpers of the stall problem (canon ``stall-speed``, K32)."""
 
+import math
 from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Self
 
 __all__ = [
+    "StallTemplate",
     "first_crossing_below",
     "local_extrema",
     "local_extrema_from_zero",
     "main_extremum",
     "main_extremum_from_zero",
+    "template_score",
 ]
 
 
@@ -34,32 +39,108 @@ def local_extrema(values: Sequence[float], *, maximum: bool) -> list[int]:
     return found
 
 
+@dataclass(frozen=True)
+class StallTemplate:
+    """The shape a stall has on a sampled lift curve: a rise, the maximum, a sharp fall (gh-1423).
+
+    Over the offset ``x`` from the maximum, in samples: ``rise_weight * x / rise`` before it (so
+    ``-rise_weight`` at the first sample of the window) and ``-x / fall`` behind it (``-1`` at the
+    last sample). The fall weighs more than the rise: a stall is told by what follows it.
+
+    Attributes:
+        rise: The samples of the window before the maximum, >= 1.
+        fall: The samples of the window behind the maximum, >= 1.
+        rise_weight: The depth of the rise relative to the fall, > 0.
+    """
+
+    rise: int
+    fall: int
+    rise_weight: float
+
+    @classmethod
+    def on_grid(
+        cls, step_deg: float, *, rise_deg: float, fall_deg: float, rise_weight: float
+    ) -> Self:
+        """The template on a sweep of spacing ``step_deg``, from its widths in degrees.
+
+        Args:
+            step_deg: The spacing of the sweep in degrees.
+            rise_deg: The width of the window before the maximum in degrees.
+            fall_deg: The width of the window behind the maximum in degrees.
+            rise_weight: The depth of the rise relative to the fall.
+
+        Returns:
+            The template with the widths in samples, each at least one.
+        """
+        return cls(
+            rise=max(1, round(rise_deg / step_deg)),
+            fall=max(1, round(fall_deg / step_deg)),
+            rise_weight=rise_weight,
+        )
+
+    def weights(self) -> tuple[float, ...]:
+        """The template's values over the window, with the mean removed and scaled to unit norm."""
+        raw = [
+            self.rise_weight * offset / self.rise if offset < 0 else -offset / self.fall
+            for offset in range(-self.rise, self.fall + 1)
+        ]
+        mean = math.fsum(raw) / len(raw)
+        centred = [value - mean for value in raw]
+        norm = math.sqrt(math.fsum(value * value for value in centred))
+        return tuple(value / norm for value in centred)
+
+
+def template_score(values: Sequence[float], index: int, template: StallTemplate) -> float:
+    """How strongly the series around ``index`` follows the stall template: a projection.
+
+    The samples of the window (``template.rise`` before ``index`` to ``template.fall`` behind it),
+    with their mean removed, are multiplied with the template and summed. The score has the unit of
+    the series: it grows with the size of the rise and the fall, not only with their shape (a
+    normalised correlation would rate a tiny bump of the right shape as high as a stall).
+
+    A window that reaches past either end of the series is cut there, and the template with it: the
+    score is that of the samples the series has, with their own mean removed. What the series does
+    not show is not credited.
+
+    Args:
+        values: The series, e.g. ``C_L`` over rising angle of attack.
+        index: The sample to score, normally a local maximum.
+        template: The template.
+
+    Returns:
+        The score.
+    """
+    low, high = max(0, index - template.rise), min(len(values) - 1, index + template.fall)
+    window = values[low : high + 1]
+    mean = math.fsum(window) / len(window)
+    weights = template.weights()[low - (index - template.rise) :]
+    return math.fsum(
+        weight * (value - mean) for weight, value in zip(weights, window, strict=False)
+    )
+
+
 def main_extremum(
-    values: Sequence[float], *, maximum: bool, recovery_fraction: float
+    values: Sequence[float], *, maximum: bool, template: StallTemplate, start: int = 0
 ) -> int | None:
     """Return the index of the main extremum of a series: the stall of a lift curve.
 
-    The rule (maintainer, 2026-11-27, gh-1423: the maximum "wo es danach richtig abstuerzt", "mit
-    dem staerksten Einbruch ueber mehrere Grad dahinter"), for a maximum:
+    The rule (maintainer, 2026-11-27 and 2026-12-01, gh-1423: the maximum "wo es danach richtig
+    abstuerzt"; a template "rise, maximum, sharp fall" matched at each maximum), for a maximum: of
+    the local maxima (:func:`local_extrema`) the one whose neighbourhood matches the stall template
+    best (:func:`template_score`); of two with the same score the first in scan order.
 
-    1. The fall behind a local maximum (:func:`local_extrema`) is its value minus the lowest value
-       reached behind it before the series has climbed back from that lowest value by more than
-       ``recovery_fraction`` of what it had fallen so far, or up to the end of the series.
-    2. The main maximum is the local maximum with the largest fall; of two with the same fall the
-       first in scan order.
-
-    A minimum is the mirror (the largest rise behind). A shoulder before the real maximum has a
-    small fall because the curve recovers at once; a ledge inside a descent does not end the fall;
-    a flat post-stall plateau has a small fall although it may be the highest maximum; a hump before
-    the stall that is higher than the stall loses to it if the curve recovers behind the hump and
-    drops behind the stall. The main maximum is therefore not always the highest one. The end of
-    the series is no extremum.
+    A minimum is the mirror. A shoulder before the real maximum scores low because the curve goes
+    on rising behind it; a flat post-stall plateau scores low although it may be the highest
+    maximum; a hump before the stall that is higher than the stall loses to it if the curve recovers
+    behind the hump and drops behind the stall. The main maximum is therefore not always the highest
+    one. The end of the series is no extremum.
 
     Args:
         values: The series in scan order, e.g. ``C_L`` over rising angle of attack.
         maximum: ``True`` for the main peak, ``False`` for the main trough.
-        recovery_fraction: The share of a fall the series must climb back to end that fall
-            (``opt_stall_recovery_fraction`` of the kernel's configuration).
+        template: The stall template, its widths in samples of this series.
+        start: The first sample of the scan. Extrema are sought from it on; the window of an
+            extremum also reads the samples before it.
 
     Returns:
         The index of the extremum, or ``None`` if the series does not turn inside its range.
@@ -67,22 +148,13 @@ def main_extremum(
     sign = 1.0 if maximum else -1.0
     series = [sign * value for value in values]
     best: int | None = None
-    best_fall = 0.0
-    for index in local_extrema(series, maximum=True):
-        fall = _fall_behind(series, index, recovery_fraction)
-        if best is None or fall > best_fall:
-            best, best_fall = index, fall
+    best_score = 0.0
+    for found in local_extrema(series[start:], maximum=True):
+        index = start + found
+        score = template_score(series, index, template)
+        if best is None or score > best_score:
+            best, best_score = index, score
     return best
-
-
-def _fall_behind(series: Sequence[float], index: int, recovery_fraction: float) -> float:
-    """How far ``series`` falls behind ``index`` before it recovers by more than the fraction."""
-    top = lowest = series[index]
-    for value in series[index + 1 :]:
-        lowest = min(lowest, value)
-        if value - lowest > recovery_fraction * (top - lowest):
-            break
-    return top - lowest
 
 
 def _scan_from_zero(alphas_deg: Sequence[float], *, upright: bool) -> list[int]:
@@ -111,29 +183,33 @@ def local_extrema_from_zero(
 
 
 def main_extremum_from_zero(
-    alphas_deg: Sequence[float], cl: Sequence[float], *, upright: bool, recovery_fraction: float
+    alphas_deg: Sequence[float], cl: Sequence[float], *, upright: bool, template: StallTemplate
 ) -> int | None:
     """Return the sample index of the main C_L peak (upright) or trough (inverted) from alpha = 0.
 
     The scan starts at the sample nearest alpha = 0 and runs towards rising alpha for a peak and
     falling alpha for a trough (canon K32); the main extremum is the local maximum (minimum) of
-    that side with the largest fall (rise) behind it (:func:`main_extremum`).
+    that side that matches the stall template best (:func:`main_extremum`). The window of an
+    extremum near alpha = 0 reads the samples on the other side of it.
 
     Args:
-        alphas_deg: Angles of attack in degrees, rising.
+        alphas_deg: Angles of attack in degrees, rising and equally spaced.
         cl: Lift coefficient per sample.
         upright: ``True`` for the C_L,max branch (n > 0), ``False`` for the C_L,min branch.
-        recovery_fraction: The share of a fall the curve must climb back to end that fall
-            (``opt_stall_recovery_fraction``).
+        template: The stall template, its widths in samples of this sweep
+            (:meth:`StallTemplate.on_grid`).
 
     Returns:
         The index into the series, or ``None`` if the curve does not turn inside the range.
     """
-    scan = _scan_from_zero(alphas_deg, upright=upright)
-    found = main_extremum(
-        [cl[k] for k in scan], maximum=upright, recovery_fraction=recovery_fraction
-    )
-    return None if found is None else scan[found]
+    if not alphas_deg:
+        return None
+    start = min(range(len(alphas_deg)), key=lambda k: abs(alphas_deg[k]))
+    if upright:
+        return main_extremum(cl, maximum=True, template=template, start=start)
+    last = len(cl) - 1
+    found = main_extremum(cl[::-1], maximum=False, template=template, start=last - start)
+    return None if found is None else last - found
 
 
 def first_crossing_below(

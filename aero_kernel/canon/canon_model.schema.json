@@ -704,7 +704,13 @@
         "opt_roll_target_tolerance": {
           "$ref": "#/$defs/ConfigValue"
         },
-        "opt_stall_recovery_fraction": {
+        "opt_stall_template_fall_deg": {
+          "$ref": "#/$defs/ConfigValue"
+        },
+        "opt_stall_template_rise_deg": {
+          "$ref": "#/$defs/ConfigValue"
+        },
+        "opt_stall_template_rise_weight": {
           "$ref": "#/$defs/ConfigValue"
         },
         "opt_zero_span": {
@@ -750,7 +756,9 @@
         "avl_cl_tolerance",
         "opt_probe_tolerance",
         "opt_peak_tolerance",
-        "opt_stall_recovery_fraction",
+        "opt_stall_template_rise_deg",
+        "opt_stall_template_fall_deg",
+        "opt_stall_template_rise_weight",
         "opt_zero_span",
         "opt_level_lift_tolerance",
         "opt_level_max_steps",

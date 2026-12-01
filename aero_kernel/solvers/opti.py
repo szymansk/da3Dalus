@@ -62,7 +62,7 @@ from aero_kernel.solvers.roll_math import (
     enclosing_sample,
     stability_rolling_moment,
 )
-from aero_kernel.solvers.stall_math import main_extremum_from_zero
+from aero_kernel.solvers.stall_math import StallTemplate, main_extremum_from_zero
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 logger = logging.getLogger(__name__)
@@ -103,6 +103,7 @@ __all__ = [
     "level_point_worker",
     "level_polar_worker",
     "min_sink_worker",
+    "stall_template",
     "stall_worker",
     "steady_roll_worker",
     "sweep_worker",
@@ -449,23 +450,37 @@ def _grid() -> list[float]:
     return [ALPHA_MIN_DEG + k * ALPHA_STEP_DEG for k in range(count + 1)]
 
 
+def stall_template() -> StallTemplate:
+    """The stall template of the kernel's configuration on the sweep grid (gh-1423).
+
+    ``opt_stall_template_rise_deg`` before the maximum, ``opt_stall_template_fall_deg`` behind it,
+    the rise weighted ``opt_stall_template_rise_weight`` (``config.yaml``), in samples of
+    ``ALPHA_STEP_DEG``. The one template of the solver's bracket and of the postcondition
+    ``optimum_at_main_cl_peak`` (ADR 0022).
+    """
+    settings = config()
+    return StallTemplate.on_grid(
+        ALPHA_STEP_DEG,
+        rise_deg=settings.opt_stall_template_rise_deg.value,
+        fall_deg=settings.opt_stall_template_fall_deg.value,
+        rise_weight=settings.opt_stall_template_rise_weight.value,
+    )
+
+
 def _bracket(polar: LiftCurve, upright: bool) -> int:
     """The sample index of the main C_L peak (upright) or trough (inverted) from alpha = 0.
 
-    The main peak is the one :func:`stall_math.main_extremum_from_zero` picks (maintainer 2026-11-27,
-    gh-1423): above alpha = 0, the local maximum with the largest fall behind it, a fall ending
-    once the curve has recovered by more than ``opt_stall_recovery_fraction`` of it; mirrored for the
-    trough. Neither the first local maximum (a shoulder) nor simply the highest (a flat post-stall
-    plateau, a hump before the stall). The end of the sweep is no maximum.
+    The main peak is the one :func:`stall_math.main_extremum_from_zero` picks (maintainer 2026-11-27
+    and 2026-12-01, gh-1423): above alpha = 0, the local maximum whose neighbourhood matches the
+    template "rise, maximum, sharp fall" (:func:`stall_template`) best; mirrored for the trough.
+    Neither the first local maximum (a shoulder) nor simply the highest (a flat post-stall plateau,
+    a hump before the stall). The end of the sweep is no maximum.
 
     Raises:
         FormulaError: ``not_converged`` if the series does not turn inside the sampled range.
     """
     index = main_extremum_from_zero(
-        polar.alpha_deg,
-        polar.cl,
-        upright=upright,
-        recovery_fraction=config().opt_stall_recovery_fraction.value,
+        polar.alpha_deg, polar.cl, upright=upright, template=stall_template()
     )
     if index is None:
         what = "peak" if upright else "trough"
@@ -679,8 +694,8 @@ def stall_worker(request: StallRequest) -> WorkerOutcome[StallSolution]:
     """Solve the stall problem in the pool worker (canon ``stall-speed``).
 
     1. Sweep alpha at the bracketing speed and find the main C_L peak (n > 0) or trough (n < 0)
-       from alpha = 0: the local maximum (minimum) with the largest fall (rise) behind it, not
-       the first one (maintainer 2026-11-27, gh-1423).
+       from alpha = 0: the local maximum (minimum) that matches the stall template best, not
+       the first one (maintainer 2026-11-27 and 2026-12-01, gh-1423).
     2. Minimise V with IPOPT subject to ``L = n m g``, alpha restricted to the branch up to that
        extremum plus one sweep step.
     3. Refuse the solution if a bound is active at the optimum.
@@ -2120,7 +2135,9 @@ class OptiAdapter(SolverAdapter):
             "opt_effectiveness_exponent": EFFECTIVENESS_EXPONENT,
             "opt_probe_tolerance": config().opt_probe_tolerance.value,
             "opt_peak_tolerance": config().opt_peak_tolerance.value,
-            "opt_stall_recovery_fraction": config().opt_stall_recovery_fraction.value,
+            "opt_stall_template_rise_deg": config().opt_stall_template_rise_deg.value,
+            "opt_stall_template_fall_deg": config().opt_stall_template_fall_deg.value,
+            "opt_stall_template_rise_weight": config().opt_stall_template_rise_weight.value,
             "opt_zero_span": config().opt_zero_span.value,
             "opt_level_lift_tolerance": config().opt_level_lift_tolerance.value,
             "opt_level_max_steps": config().opt_level_max_steps.value,

@@ -4,8 +4,8 @@ Real AeroSandbox and IPOPT through the public compute(), sea level. With the sta
 peak a band of masses had no stall speed on AVISTAR_ELITE (8.50 to 9.44 kg), AERONCA_CHAMP (about
 0.365 to 0.384 kg, and its nominal 0.39 kg did not converge) and CHEKKER (about 0.295 to 0.336 kg):
 an early shoulder of the lift curve exists only in a range of Reynolds numbers, so the first peak
-jumped with the speed. The stall is at the main maximum (maintainer 2026-11-27): the local maximum
-above alpha = 0 with the largest fall behind it.
+jumped with the speed. The stall is at the main maximum (maintainer 2026-11-27 and 2026-12-01): the
+local maximum above alpha = 0 that matches the template "rise, maximum, sharp fall" best.
 
 Each value is checked twice. Against an independent brute force made in this file (its own
 AeroBuildup call and its own search for that maximum, no kernel function): the lift
@@ -14,6 +14,7 @@ balance closes at that maximum. And against pinned numbers, which are **regressi
 sweep).
 """
 
+import math
 from typing import Any
 
 import pytest
@@ -68,9 +69,10 @@ def main_maximum(member: FleetMember, speed: float) -> tuple[float, float, float
 
     One AeroBuildup run over the 0.25 deg sweep at sea level (AeroSandbox's own ISA atmosphere, not
     the kernel's air state). Above alpha = 0 (index 60) every sample not lower than its predecessor
-    and higher than its successor is a local maximum. Its fall is its C_L minus the lowest C_L
-    behind it before the curve has climbed back by more than half of the fall so far (or up to the
-    end of the sweep). The local maximum with the largest fall is the main maximum.
+    and higher than its successor is a local maximum. Its score is the dot product of the 33 samples
+    from 2 deg before it to 6 deg behind it (cut at the end of the sweep), their mean removed, with
+    the template: 0.3 x / 2 before the maximum and -x / 6 behind it (x the offset in deg), its mean
+    removed and scaled to unit norm. The local maximum with the highest score is the main maximum.
     """
     asb: Any = load_aerosandbox()
     airplane = to_asb_airplane(AirplaneGeometry.model_validate(reference_document(member)))
@@ -78,18 +80,19 @@ def main_maximum(member: FleetMember, speed: float) -> tuple[float, float, float
         atmosphere=asb.Atmosphere(altitude=0.0), velocity=speed, alpha=asb.numpy.array(SWEEP_DEG)
     )
     cl = [float(v) for v in asb.AeroBuildup(airplane, point, model_size="xlarge").run()["CL"]]
-    falls: dict[int, float] = {}
+    offsets = [0.25 * j for j in range(-8, 25)]
+    raw = [0.3 * x / 2.0 if x < 0.0 else -x / 6.0 for x in offsets]
+    centred = [t - sum(raw) / 33 for t in raw]
+    template = [t / math.sqrt(sum(c * c for c in centred)) for t in centred]
+    scores: dict[int, float] = {}
     for k in range(61, 160):
         if not (cl[k] >= cl[k - 1] and cl[k] > cl[k + 1]):
             continue
-        low = cl[k]
-        for j in range(k + 1, 161):
-            low = min(low, cl[j])
-            if cl[j] - low > 0.5 * (cl[k] - low):
-                break
-        falls[k] = cl[k] - low
-    assert falls
-    best = max(falls, key=lambda k: (falls[k], -k))
+        window = cl[k - 8 : min(k + 24, 160) + 1]
+        mean = sum(window) / len(window)
+        scores[k] = sum(t * (c - mean) for t, c in zip(template, window, strict=False))
+    assert scores
+    best = max(scores, key=lambda k: (scores[k], -k))
     return SWEEP_DEG[best], cl[best], float(airplane.s_ref)
 
 

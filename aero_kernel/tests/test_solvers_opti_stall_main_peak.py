@@ -1,5 +1,6 @@
 """The stall bracket is the main C_L maximum, not the first local one (gh-1423, maintainer 2026-11-27):
-the local maximum above alpha = 0 with the largest fall behind it.
+the local maximum above alpha = 0 that matches the template "rise, maximum, sharp fall" best
+(maintainer 2026-12-01).
 
 Faked sweeps with more than one local maximum (the solver boundary is the recording fake): the
 bracket, the window of alpha and the start IPOPT receives are read off the problem the worker states.
@@ -35,9 +36,9 @@ SHOULDER: Knots = (
     (23.0, 1.07),
     (25.0, 0.95),
 )
-# Two maxima whose falls depend on the speed: at 8 deg and at 18 deg. LOW_FIRST: 1.25 at 8 deg falls
-# 0.35 to the end (the climb back to 1.10 is 0.1, less than half of 0.25), 1.10 at 18 deg falls 0.2.
-# HIGH_SECOND: 1.20 at 8 deg falls 0.2 before the curve recovers, 1.25 at 18 deg falls 0.35.
+# Two maxima whose shape depends on the speed: at 8 deg and at 18 deg. LOW_FIRST: 1.25 at 8 deg falls
+# 0.25 over 4 deg and the curve climbs back only 0.1; 1.10 at 18 deg falls 0.17 inside its window.
+# HIGH_SECOND: 1.20 at 8 deg falls 0.2 and the curve climbs past it; 1.25 at 18 deg falls 0.3.
 LOW_FIRST: Knots = ((-15.0, -0.6), (8.0, 1.25), (12.0, 1.0), (18.0, 1.10), (25.0, 0.9))
 HIGH_SECOND: Knots = ((-15.0, -0.6), (8.0, 1.20), (12.0, 1.0), (18.0, 1.25), (25.0, 0.9))
 # The WINDFREAK shape: the stall at 9.5 deg (0.860, falling to 0.744) and a higher flat plateau
