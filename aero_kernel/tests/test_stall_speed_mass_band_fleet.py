@@ -15,6 +15,7 @@ sweep).
 """
 
 import math
+from itertools import pairwise
 from typing import Any
 
 import pytest
@@ -132,4 +133,66 @@ async def test_the_stall_speed_rises_with_the_mass_across_the_former_band_of_the
     coefficients = [number(r["max-lift-coefficient"]) for r in results]
     assert speeds == sorted(speeds)
     assert len(set(speeds)) == len(speeds)
+    assert max(coefficients) - min(coefficients) < 5e-3
+
+
+# (member, mass in kg, V_S in m/s, C_L,max, alpha_S in deg): 1.7, 1.9, 2.0 and 2.5 times the fleet
+# mass, across the speed (about 7.1 m/s) at which the largest-fall rule of 2026-11-27 switched to the
+# front maximum. Under that rule: SNOOPY 1.9 times `postcondition_violated`, 2.0 times 7.2514 m/s at
+# 7.04 deg (C_L 1.503), 2.5 times 8.0196 m/s at 7.06 deg; SUPER_TRIDENT 1.9 times
+# `postcondition_violated`, 2.0 times 7.1671 m/s at 9.05 deg (C_L 1.552), 2.5 times 7.8848 m/s at
+# 8.98 deg.
+FORMER_JUMP = [
+    (FleetMember.SNOOPY, 2.5058, 6.875775494087271, 1.4208449176809748, 13.045783568822413),
+    (FleetMember.SNOOPY, 2.8006, 7.269074550080062, 1.4208115780119874, 13.075804611181857),
+    (FleetMember.SNOOPY, 2.948, 7.458129061681227, 1.4207293061497521, 13.089524053728319),
+    (FleetMember.SNOOPY, 3.685, 8.34029465328988, 1.420098121441681, 13.144886960334475),
+    (FleetMember.SUPER_TRIDENT, 1.785, 6.72835151111224, 1.497097926182793, 14.236294626682598),
+    (FleetMember.SUPER_TRIDENT, 1.995, 7.111262044269362, 1.4978863680326744, 14.357880695742354),
+    (FleetMember.SUPER_TRIDENT, 2.1, 7.295842245864393, 1.4979515198143896, 14.409113110262911),
+    (FleetMember.SUPER_TRIDENT, 2.625, 8.161048362382116, 1.4964655992823217, 14.58630732704127),
+]
+
+
+async def clean_stall(member: FleetMember, mass_kg: float) -> tuple[float, float, float]:
+    """``(V_S, C_L,max, alpha_S)`` of the clean configuration at a mass, through compute()."""
+    values = {"altitude": 0.0, "aircraft-mass": mass_kg}
+    result = await compute(aircraft_input(member, values), request(*SLUGS[:3]))
+    got = {q.slug: number(q) for q in result.quantities}
+    return got["stall-speed"], got["max-lift-coefficient"], got["angle-of-attack-stall"]
+
+
+@pytest.mark.parametrize(
+    ("member", "mass_kg", "v_s", "cl_max", "alpha_s"),
+    FORMER_JUMP,
+    ids=lambda v: getattr(v, "name", str(v)),
+)
+async def test_a_mass_across_the_former_jump_stalls_at_the_main_maximum(
+    member: FleetMember, mass_kg: float, v_s: float, cl_max: float, alpha_s: float
+) -> None:
+    """As for the former band: the kernel's stall is the main maximum of the brute-force sweep at
+    the kernel's V_S, the lift balance closes there, and the values are the pinned ones."""
+    speed, lift_coefficient, angle = await clean_stall(member, mass_kg)
+    peak_alpha, peak_cl, area = main_maximum(member, speed)
+    assert -1e-6 <= lift_coefficient - peak_cl <= 1e-3
+    assert abs(angle - peak_alpha) <= 0.25
+    lift = 0.5 * RHO_SEA_LEVEL * speed * speed * area * lift_coefficient
+    assert close(lift, mass_kg * GRAVITY, 1e-6)
+    assert close(speed, v_s, REL)
+    assert close(lift_coefficient, cl_max, REL)
+    assert close(angle, alpha_s, REL)
+
+
+@pytest.mark.parametrize("member", [FleetMember.SNOOPY, FleetMember.SUPER_TRIDENT])
+async def test_the_stall_angle_does_not_jump_across_the_former_switch(member: FleetMember) -> None:
+    """From 1.7 to 2.5 times the fleet mass the stall angle moves by less than 0.5 deg from one
+    mass to the next (the largest-fall rule stepped 6 deg at SNOOPY and 5.3 deg at SUPER_TRIDENT),
+    the stall speed rises with the mass and C_L,max stays within 5e-3."""
+    masses = [mass for found, mass, *_ in FORMER_JUMP if found is member]
+    stalls = [await clean_stall(member, mass) for mass in masses]
+    speeds = [speed for speed, _, _ in stalls]
+    coefficients = [cl for _, cl, _ in stalls]
+    angles = [angle for _, _, angle in stalls]
+    assert all(abs(after - before) < 0.5 for before, after in pairwise(angles))
+    assert speeds == sorted(speeds)
     assert max(coefficients) - min(coefficients) < 5e-3
