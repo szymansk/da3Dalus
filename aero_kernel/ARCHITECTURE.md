@@ -1424,14 +1424,15 @@ computes; if something is missing, that was the caller's mistake or intent.* The
 of the kernel of any kind — no provider, no lookup, no database access, no file read.
 
 ```python
-class AircraftInput(BaseModel):          # extra="forbid"
-    airplane: AirplaneGeometry           # docs/geometry-format/airplane-geometry.schema.json
-    components: Components | None = None # the fitted components, a contract of its own (below)
-    values: dict[str, float]             # canon slug → value in the quantity's canon unit
+class AircraftInput(BaseModel):  # extra="forbid"
+    airplane: AirplaneGeometry  # docs/geometry-format/airplane-geometry.schema.json
+    components: Components | None = None  # the fitted components, a contract of its own (below)
+    values: dict[str, float]  # canon slug → value in the quantity's canon unit
+
 
 class ComputeRequest(BaseModel):
-    quantities: list[str]                # canon quantity slugs, not formula slugs
-    include_long_runs: bool = False      # ch. 8.7
+    quantities: list[str]  # canon quantity slugs, not formula slugs
+    include_long_runs: bool = False  # ch. 8.7
     # time_budget_s: added with the solver path (ch. 8.10)
 ```
 
@@ -1704,9 +1705,9 @@ requested output is its own `QuantityResult`. Requesting two outputs of the same
 ```python
 @formula("stall-speed")
 async def stall_speed(x: Inputs, ctx: Context) -> dict[str, Value]:
-    stall = await ctx.solvers.opti.stall(x["airplane"], ...)   # leaves the loop
+    stall = await ctx.solvers.opti.stall(x["airplane"], ...)  # leaves the loop
     ...
-    return {"stall_speed": v_s, "cl_max": cl_max}       # output parameter names, snake_case
+    return {"stall_speed": v_s, "cl_max": cl_max}  # output parameter names, snake_case
 ```
 
 - **One coroutine per formula.** `x` maps the formula's **parameter names** (canon `inputs:`) to values, as
