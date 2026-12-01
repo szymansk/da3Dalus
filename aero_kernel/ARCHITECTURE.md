@@ -1064,6 +1064,15 @@ caller's responsibility.
       and the main maximum, formerly the wing limit, is now a value.
     - No relocation and no retry (ADR 0020, ADR 0021). A first peak with a minimum depth was measured
       and rejected: the depth is itself continuous in the speed, so the jump only moves.
+    - **Open, measured 2026-12-01 and not patched.** The template values were chosen on clean lift
+      curves. On SPIRIT_100 with 30 deg landing flap the template picks a post-stall bump (10.75 deg,
+      C_L 1.356) instead of the maximum before it (6.75 deg, 1.487; the curve falls 0.15 behind it and
+      climbs back only 0.017); IPOPT ends on the maximum and the postcondition refuses it, so the
+      landing stall speed of that configuration is `postcondition_violated`. No value near the chosen
+      ones changes the pick. And BF109_E has no stall speed for most masses between about 0.257 and
+      0.288 kg (0.71 to 0.80 times its mass): the template picks the rear of two maxima 2 deg apart,
+      the front one is 2 to 3 % higher, and IPOPT, whose window holds both, can end on it. Both are
+      the case "a higher maximum before the picked one inside IPOPT's window"; canon `stall-speed`.
   - **The AVL adapter** (`solvers/avl.py`, #1203): `neutral_point(airplane, cl)`. One own writer
     (`avl_writer.py`) emits the `.avl` text: no BODY (no fuselage is modelled), no CONTROL, Mach 0, `SREF`,
     `CREF`, `BREF` from the kernel's projected geometry function (one authority, ADR 0022), the reference

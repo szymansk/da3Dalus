@@ -691,6 +691,11 @@ New in `config.yaml`: `opt_stall_template_rise_deg` = 2, `opt_stall_template_fal
 `opt_stall_template_rise_weight` = 0.3, chosen on the reference fleet (36 aircraft, 61 speeds) with their
 sensitivity stated there; `opt_stall_recovery_fraction` is removed (ADR 0021). Every pick at fleet mass is
 unchanged; SNOOPY and SUPER_TRIDENT keep their stall branch up to 11 and 5.8 times their mass; P39 keeps a
-jump (16.75° → 14.25° at 0.72 to 0.79 times its mass, two maxima on a flat top 0.007 apart in `C_L`), and
-SUPER_TRIDENT has one at the lower edge of the range (17° → 13° at 0.45 to 0.52 times its mass). The
+jump (16.75° → 14.25° at 0.72 to 0.79 times its mass, two maxima on a flat top about 0.01 apart in `C_L`),
+SUPER_TRIDENT has one at the lower edge of the range (17° → 13° at 0.45 to 0.52 times its mass), and
+BF109_E's band of masses without a stall speed moved from 0.2382–0.2540 kg to about 0.257–0.288 kg (the
+rear of two maxima is picked, the front one is 2 to 3 % higher and IPOPT can end on it; not patched).
+**Open:** on SPIRIT_100 with 30° landing flap the template picks a post-stall bump (10.75°, `C_L` 1.356)
+instead of the maximum (6.75°, 1.487), and `stall-speed.landing` has no value there
+(`postcondition_violated`); no value of the template's neighbourhood changes that (`stall-speed.md`). The
 postcondition ids stay. No approval box was changed.

@@ -141,8 +141,27 @@ angle jumped inside the mass range of three aircraft (SNOOPY 13° → 7° and SU
 over the speed means the wrong maximum on one side. With the template SNOOPY stays on the 13° branch up to
 17.6 m/s (11 times its mass) and SUPER_TRIDENT on the 14.25° branch up to 12.5 m/s (5.8 times). **P39
 keeps a jump, the known weak spot:** 16.75° → 14.25° between 9.2 and 9.6 m/s (0.72 to 0.79 times its
-mass), where two maxima on a flat top differ by about 0.007 in `C_L`; and SUPER_TRIDENT jumps 17° → 13°
-between 4.06 and 4.24 m/s, at the lower edge of the range (0.45 to 0.52 times its mass).
+mass), where two maxima on a flat top differ by about 0.01 in `C_L` and the rear one stops being a local
+maximum above 9.2 m/s (through the solver: 16.8° at 0.70 times, 14.3° at 0.78 times its mass, no value at
+0.74 times); and SUPER_TRIDENT jumps 17° → 13° between 4.06 and 4.24 m/s, at the lower edge of the range
+(0.45 to 0.52 times its mass). **BF109_E keeps a band of masses without a stall speed, moved:** between
+about 0.71 and 0.80 times its mass (0.257 to 0.288 kg) the template picks the rear of two maxima 2° apart
+(12.75°, `C_L` 1.19) while the front one is 2 to 3 % higher; IPOPT, whose window of α holds both, ends on
+either, and the postcondition refuses the front one: 6 of 10 masses tried there have no value. The band of
+the rule of 2026-11-27 (0.2382 to 0.2540 kg) has values now. Not patched (ADR 0020); a window of α that
+starts behind the dip before the picked maximum would be a decision of its own.
+
+**Open — the template fails on a flapped curve (measured 2026-12-01, not patched).** The three values were
+chosen on clean curves only. SPIRIT_100 with 30° landing flap has its maximum at 6.75° (`C_L` 1.487),
+falls 0.15 to 9.5°, climbs back 0.017 to a bump at 10.75° (1.356) and then falls on to 1.03. By the
+decision of 2026-11-27 the stall is the first of the two (the highest maximum, and the curve never comes
+back to it); the rule of 2026-11-27 picked it (fall 0.455 against 0.32). The template scores the bump
+higher (0.70 against 0.35), because inside 6° behind the first maximum the curve pauses at the bump while
+behind the bump it falls without a pause. IPOPT then ends on the first maximum, the postcondition refuses
+it, and `stall-speed.landing` of that configuration has no value (`postcondition_violated`). No value of
+the neighbourhood named in point 5 changes the pick (rise 2–3°, fall 4–6°, weight 0.3–1.0; the only
+exception, 3° / 4° / 1.0, brings back three jumps on the clean fleet). The other three flapped plan models
+(ALBATROS_4, P39, GEE_BEE_R3) keep their values.
 
 The end of the sweep is not a maximum: a curve that still rises at 25° and has no local maximum keeps the
 "no peak" failure. A shoulder scores low (the curve goes on rising behind it); a ledge in the descent
