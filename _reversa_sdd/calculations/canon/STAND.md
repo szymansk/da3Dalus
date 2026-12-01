@@ -679,3 +679,18 @@ entries of this file keep `optimum_at_first_cl_*`); every bracket of the OPT ada
 sink, level-flight point, steady roll) reads the same extremum (ADR 0022). ANFORDERUNGEN §3.4.2, K32 and O3
 carry a dated note. No approval box was changed; the changed sentences of the approved entries are listed
 in the pull request for confirmation.
+
+**The main `C_L` maximum is found by a template match (maintainer 2026-12-01, #1423).** The operational
+reading of 2026-11-27 above ("largest fall behind it", `opt_stall_recovery_fraction`) is replaced, not
+extended: with it the pick switched between two maxima as the speed changed, and the stall angle jumped
+inside the mass range of SNOOPY (13° → 7°), SUPER_TRIDENT (14.25° → 9°) and P39. Now: of the local maxima
+above α = 0 the one whose neighbourhood, 2° before to 6° behind it, projects highest on the template
+"rise (weight 0.3), maximum, sharp fall" (a projection, not a normalised correlation; equal scores: the
+lower angle; a window past the end of the sweep is cut there; mirrored for the inverted application).
+New in `config.yaml`: `opt_stall_template_rise_deg` = 2, `opt_stall_template_fall_deg` = 6,
+`opt_stall_template_rise_weight` = 0.3, chosen on the reference fleet (36 aircraft, 61 speeds) with their
+sensitivity stated there; `opt_stall_recovery_fraction` is removed (ADR 0021). Every pick at fleet mass is
+unchanged; SNOOPY and SUPER_TRIDENT keep their stall branch up to 11 and 5.8 times their mass; P39 keeps a
+jump (16.75° → 14.25° at 0.72 to 0.79 times its mass, two maxima on a flat top 0.007 apart in `C_L`), and
+SUPER_TRIDENT has one at the lower edge of the range (17° → 13° at 0.45 to 0.52 times its mass). The
+postcondition ids stay. No approval box was changed.

@@ -1194,9 +1194,16 @@ Gipfel verschiedene Punkte (K32).
 **Geändert 27.11.2026 (Maintainer, #1423: „Natürlich gilt hier nur das Hauptmaximum."):** Maßgeblich ist
 nicht der erste, sondern der **Hauptgipfel**: „Das höchste Maximum mit dem stärksten Einbruch über mehrere
 Grad dahinter." und zu SNOOPY: „Also da, wo es danach richtig abstürzt." Operativ: Unter den lokalen
-Maxima oberhalb $\alpha = 0$ gilt das mit dem größten Einbruch dahinter; der Einbruch endet, sobald die
-Kurve vom tiefsten Punkt um mehr als den Anteil $R = 0{,}5$ des bisherigen Einbruchs wieder gestiegen ist
-(`opt_stall_recovery_fraction`), sonst am Ende der Abtastung (Rückenflug gespiegelt). Der Hauptgipfel ist
+Maxima oberhalb $\alpha = 0$ gilt das, dessen Umgebung am besten zur Schablone „Anstieg, Maximum,
+steiler Abfall" passt (**geändert 01.12.2026, Maintainer, #1423**; ersetzt „größter Einbruch dahinter" mit
+`opt_stall_recovery_fraction` vom 27.11.2026, weil damit der Abrisswinkel über der Geschwindigkeit zwischen
+zwei Maxima sprang: SNOOPY 13° → 7°, SUPER_TRIDENT 14,25° → 9°): Die $C_L$-Werte im Fenster von 2° vor bis
+6° hinter dem Maximum werden, mittelwertbereinigt, auf die Schablone projiziert (Anstieg mit Gewicht 0,3,
+Abfall mit Gewicht 1, mittelwertfrei, Norm 1; Skalarprodukt, **keine** normierte Korrelation, damit die
+Größe des Einbruchs zählt); das Maximum mit dem höchsten Wert gilt, bei Gleichstand der kleinere Winkel
+(`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`, `opt_stall_template_rise_weight`, an der
+Referenzflotte gewählt, nicht hergeleitet). Ein Fenster, das über das Ende der Abtastung reicht, wird dort
+abgeschnitten (Rückenflug gespiegelt). Der Hauptgipfel ist
 damit nicht immer das höchste Maximum. Das Ende der Abtastung ist kein Maximum.
 Wo oben „erster Gipfel" und $\alpha_1$ steht, gilt seither der Hauptgipfel. Grund: Eine Schulter vor dem
 eigentlichen Maximum (AVISTAR_ELITE: 3·10⁻⁴ tief bei 8°, Maximum 1,34 bei 16,5°) besteht nur in einem

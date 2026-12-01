@@ -1001,24 +1001,34 @@ caller's responsibility.
     extremum implies. The main C_L extremum moves with the Reynolds number; at the estimate alone the
     inverted trough lay about three sweep steps outside IPOPT's window. It is unconditional (never
     triggered by a failure) and not a fixed point; an optimum on the edge of the window is still an error.
-  - **The stall is at the main C_L maximum (maintainer 2026-11-27, gh-1423).** The extremum every
+  - **The stall is at the main C_L maximum (maintainer 2026-11-27 and 2026-12-01, gh-1423).** The extremum every
     bracket of the OPT adapter reads (`_bracket`: stall, best glide, minimum sink, the steady roll's
     window, the level-flight point) is picked by one pure function, `stall_math.main_extremum`
-    (`main_extremum_from_zero` adds the side of alpha = 0); one function, one authority (ADR 0022).
+    (`main_extremum_from_zero` adds the side of alpha = 0), with one template, `opti.stall_template()`;
+    one function, one authority (ADR 0022).
     The decision, verbatim: "Das höchste Maximum mit dem stärksten Einbruch über mehrere Grad dahinter.
     Bei der Extra 300 ist der eine Punkt kein Maximum mehr, da wir schon ein höheres Maximum gefunden
     hatten. Ich gehe davon aus, dass wir von links durch die Kurve scannen und beim Windfreak haben wir
     auch nur ein Maximum mit einem signifikanten Einbruch über mehrere Grad dahinter." And on SNOOPY: "Beim
     Snoopy wäre es der zweite niedrigere Punkt. Also da, wo es danach richtig abstürzt." Its operational
-    reading (to be confirmed with the canon entry): the local maximum in front of the real crash.
-    1. For each local maximum of the 0.25 deg sweep above alpha = 0 (a sample not lower than its
-       predecessor and higher than its successor), the fall behind it is its C_L minus the lowest C_L
-       reached behind it before the curve has climbed back from that lowest value by more than the
-       fraction `opt_stall_recovery_fraction` (0.5, `config.yaml`) of what it had fallen so far;
-       otherwise the fall runs to the end of the sweep. A ledge inside a descent does not end the fall,
-       a real recovery does.
-    2. The stall is the local maximum with the largest fall; of two with the same fall the lower angle.
-    3. Inverted: mirrored (local minima below alpha = 0, the largest rise behind).
+    form is a **template match** (maintainer 2026-12-01: a template "rise, maximum, sharp fall" matched
+    at each maximum):
+    1. The candidates are the local maxima of the 0.25 deg sweep above alpha = 0 (a sample not lower
+       than its predecessor and higher than its successor).
+    2. The template (`stall_math.StallTemplate`) over the offset x from the maximum is
+       `rise_weight * x / rise` before it and `-x / fall` behind it, sampled on the sweep grid, its mean
+       removed and scaled to unit norm; `rise` = 2 deg, `fall` = 6 deg, `rise_weight` = 0.3
+       (`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`, `opt_stall_template_rise_weight`
+       in `config.yaml`: chosen on the reference fleet, their sensitivity stated there).
+    3. The score of a candidate (`stall_math.template_score`) is the sum of the C_L samples of the
+       window, their mean removed, times the template: a projection, **not** a normalised correlation,
+       which ignores the size of the fall and picks tiny bumps of the right shape.
+    4. The stall is the candidate with the highest score; of two with the same score the lower angle
+       (the first in scan order).
+    5. A window that reaches past the end of the sweep is cut there and the template with it; the
+       candidate is scored on the samples the sweep has. A fall the sweep does not show is not
+       credited and nothing is extrapolated (ADR 0020).
+    6. Inverted: mirrored (local minima below alpha = 0, the series reversed with its sign turned).
 
     It replaces the *first* local maximum: several fleet aircraft have a shoulder before the real
     maximum that exists only in a range of Reynolds numbers (AVISTAR_ELITE: 3·10⁻⁴ deep at 8 deg, the
@@ -1026,7 +1036,11 @@ caller's responsibility.
     stall speed (AVISTAR_ELITE 8.5–9.4 kg). It is not the highest maximum either: WINDFREAK stalls at
     9.5 deg (C_L 0.860, falling to 0.744) and has a higher flat plateau behind it (0.885 at 22 deg,
     falling 0.011); SNOOPY has a front hump (1.447 at 7.25 deg, falling 0.12) higher than its stall
-    (1.420 at 13 deg, falling 0.42). Consequences:
+    (1.420 at 13 deg, falling 0.42). It also replaces the first operational reading of 2026-11-27 (the
+    local maximum with the largest fall behind it, a fall ending at a recovery of more than
+    `opt_stall_recovery_fraction`; function and constant are removed, ADR 0021): with it the pick
+    switched between two maxima as the speed changed (SNOOPY 13 → 7 deg, SUPER_TRIDENT 14.25 → 9 deg
+    near 7.1 m/s, inside their mass range). Consequences:
     - The end of the sweep is no maximum. A curve without a local maximum above alpha = 0 is
       `not_converged` ("no peak"), as before.
     - IPOPT's window of alpha is unchanged in form: from the end of the sweep to one step past the
@@ -1034,12 +1048,13 @@ caller's responsibility.
       hump); IPOPT starts at the main one, and a solution on another is refused by the postcondition.
     - The postcondition `optimum_at_main_cl_peak` / `_trough` (formerly `optimum_at_first_cl_*`) holds
       when `alpha_S` lies within one sweep step of the extremum this function picks on the sweep at
-      `V_S`, or of another local extremum of the same height to `opt_peak_tolerance`, **and** `C_L,max`
+      `V_S` (on its grid: the sample the solver adds at `alpha_S` is left out, `stall_speed.sweep_grid`,
+      so the template counts the same samples as on the bracketing sweep), or of another local extremum of the same height to `opt_peak_tolerance`, **and** `C_L,max`
       is not short of the picked one by more than that tolerance. Two equally high maxima are one lift
       value: the sweep that bracketed the solve and the sweep at `V_S` run at slightly different speeds
       and may each name the other.
     - The pick is not always the highest maximum, so `C_L,max` is not guaranteed continuous in the
-      speed: where the largest fall changes from one maximum to another of different height, `C_L,max`
+      speed: where the best match changes from one maximum to another of different height, `C_L,max`
       steps, and a mass inside such a step has no speed at which the picked maximum carries it (the
       solve then fails, `not_converged` or `postcondition_violated`). Nothing in the solver smooths or
       relocates it (ADR 0020).
@@ -2003,7 +2018,7 @@ They are the first thing a developer or an agent reads to check a change and to 
   - K27: lateral stability from AVL
   - K28/K29: triggering
   - K30: ISA
-  - K32: stall up to the main C_L peak (the local maximum with the largest fall behind it; maintainer 2026-11-27, gh-1423)
+  - K32: stall up to the main C_L peak (the local maximum that matches the template "rise, maximum, sharp fall" best; maintainer 2026-11-27 and 2026-12-01, gh-1423)
 - **Canon rules** A1–A11 in `ANFORDERUNGEN.md` §4.
 
 ## 10. Quality scenarios (= test cases)
