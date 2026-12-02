@@ -398,8 +398,8 @@ class VaseModeWingCreator(AbstractShapeCreator):
             for (k, v) in teds.items():
                 teds[k] = v.mirror("XZ")
         elif self.wing_side == "BOTH":
-            left_right_wing = final_right_wing.mirror("XZ")
-            final_right_wing = final_right_wing.union(left_right_wing, glue=True)
+            right_half = Workplane().add(final_right_wing.solids().vals()).combine(glue=True)
+            final_right_wing = right_half.union(right_half.mirror("XZ"), glue=True)
 
             _teds: dict[str, Workplane] = teds.copy()
             for (k, v) in teds.items():
