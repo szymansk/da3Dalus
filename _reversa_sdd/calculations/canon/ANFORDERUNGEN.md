@@ -1203,7 +1203,13 @@ Abfall mit Gewicht 1, mittelwertfrei, Norm 1; Skalarprodukt, **keine** normierte
 Größe des Einbruchs zählt); das Maximum mit dem höchsten Wert gilt, bei Gleichstand der kleinere Winkel
 (`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`, `opt_stall_template_rise_weight`, an der
 Referenzflotte gewählt, nicht hergeleitet). Ein Fenster, das über das Ende der Abtastung reicht, wird dort
-abgeschnitten (Rückenflug gespiegelt). Der Hauptgipfel ist
+abgeschnitten (Rückenflug gespiegelt). **Ergänzt 02.12.2026 (Maintainer, #1423):** Kandidaten sind nur die
+lokalen Maxima, die höher sind als jedes lokale Maximum davor (von $\alpha = 0$ aus; echt höher, bei
+gleicher Höhe gilt das erste). Liegt vor dem Maximum mit dem steilen Abfall ein höheres, so ist das
+vordere, höhere der Abriss: $V_S$ ist die kleinste stationäre Geschwindigkeit, ein niedrigeres Maximum
+hinter einem höheren kann sie nicht bestimmen. Das ersetzt die Aussage vom 27.11.2026 zu SNOOPY („der
+zweite niedrigere Punkt"): SNOOPY und SUPER_TRIDENT wechseln oberhalb von etwa 1,4- bzw. 1,7-facher Masse
+auf ihr vorderes Maximum (hingenommen). Der Hauptgipfel ist
 damit nicht immer das höchste Maximum. Das Ende der Abtastung ist kein Maximum.
 Wo oben „erster Gipfel" und $\alpha_1$ steht, gilt seither der Hauptgipfel. Grund: Eine Schulter vor dem
 eigentlichen Maximum (AVISTAR_ELITE: 3·10⁻⁴ tief bei 8°, Maximum 1,34 bei 16,5°) besteht nur in einem

@@ -699,3 +699,17 @@ rear of two maxima is picked, the front one is 2 to 3 % higher and IPOPT can end
 instead of the maximum (6.75°, 1.487), and `stall-speed.landing` has no value there
 (`postcondition_violated`); no value of the template's neighbourhood changes that (`stall-speed.md`). The
 postcondition ids stay. No approval box was changed.
+
+**Only a maximum higher than every maximum before it can be the stall (maintainer 2026-12-02, #1423,
+"option A").** When a higher maximum lies before the one with the steep drop, the stall is the higher
+maximum in front: `V_S` is the smallest steady speed. The template match of 2026-12-01 is now asked only
+at the local maxima above α = 0 that are strictly higher than every local maximum before them (of two of
+the same height the first; mirrored for the trough). It replaces the statement of 2026-11-27 on SNOOPY
+("der zweite niedrigere Punkt") and closes the three findings of 2026-12-01 in which the template took a
+lower maximum behind a higher one: SPIRIT_100 with 30° landing flap has its landing stall speed again
+(4.701 m/s at 6.64°), BF109_E has values from 0.240 to 0.285 kg, P39 switches outside the mass range (0.36
+to 0.39 times). Accepted: SNOOPY switches from 13.0° to 7.2° between 1.35 and 1.5 times its mass and
+SUPER_TRIDENT from 14.2° to 9.3° between 1.6 and 1.8 times, each to a higher `C_L,max`; a few masses
+between the two sides have no value (the bracketing sweep and the solve lie on different sides of the
+switch), as do BF109_E's 0.225 to 0.236 kg. No pick at fleet mass and no golden value changed. The three
+template values are unchanged. No approval box was changed.
