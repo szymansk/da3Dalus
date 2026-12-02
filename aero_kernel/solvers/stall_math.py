@@ -124,23 +124,31 @@ def main_extremum(
 ) -> int | None:
     """Return the index of the main extremum of a series: the stall of a lift curve.
 
-    The rule (maintainer, 2026-11-27 and 2026-12-01, gh-1423: the maximum "wo es danach richtig
-    abstuerzt"; a template "rise, maximum, sharp fall" matched at each maximum), for a maximum: of
-    the local maxima (:func:`local_extrema`) the one whose neighbourhood matches the stall template
-    best (:func:`template_score`); of two with the same score the first in scan order.
+    The rule (maintainer, gh-1423), for a maximum:
 
-    A minimum is the mirror. A shoulder before the real maximum scores low because the curve goes
-    on rising behind it; a flat post-stall plateau scores low although it may be the highest
-    maximum; a hump before the stall that is higher than the stall loses to it if the curve recovers
-    behind the hump and drops behind the stall. The main maximum is therefore not always the highest
-    one. The end of the series is no extremum.
+    1. The candidates are the local maxima (:func:`local_extrema`) from ``start`` on that are
+       strictly higher than every local maximum before them in scan order (2026-12-02: the stall
+       speed is the smallest steady speed, so a maximum lower than one before it cannot set it; a
+       later maximum of exactly the same height is no candidate either: the same lift at the lower
+       angle).
+    2. Of the candidates the one whose neighbourhood matches the stall template best
+       (:func:`template_score`; 2026-11-27: the maximum "wo es danach richtig abstuerzt",
+       2026-12-01: a template "rise, maximum, sharp fall" matched at each maximum); of two with
+       the same score the first in scan order.
+
+    A minimum is the mirror (strictly lower than every local minimum before it). A shoulder before
+    the real maximum is a candidate and scores low because the curve goes on rising behind it; a
+    flat post-stall plateau higher than the stall is a candidate and scores low; a hump before the
+    stall that is higher than the stall is the stall, whatever falls behind the later maximum; a
+    ledge or bump inside the descent is no candidate. The main maximum is therefore not always the
+    highest one, but nothing higher lies before it. The end of the series is no extremum.
 
     Args:
         values: The series in scan order, e.g. ``C_L`` over rising angle of attack.
         maximum: ``True`` for the main peak, ``False`` for the main trough.
         template: The stall template, its widths in samples of this series.
-        start: The first sample of the scan. Extrema are sought from it on; the window of an
-            extremum also reads the samples before it.
+        start: The first sample of the scan. Extrema are sought from it on, and only they set the
+            record; the window of an extremum also reads the samples before it.
 
     Returns:
         The index of the extremum, or ``None`` if the series does not turn inside its range.
@@ -149,8 +157,12 @@ def main_extremum(
     series = [sign * value for value in values]
     best: int | None = None
     best_score = 0.0
+    record = -math.inf
     for found in local_extrema(series[start:], maximum=True):
         index = start + found
+        if series[index] <= record:
+            continue
+        record = series[index]
         score = template_score(series, index, template)
         if best is None or score > best_score:
             best, best_score = index, score
@@ -188,8 +200,9 @@ def main_extremum_from_zero(
     """Return the sample index of the main C_L peak (upright) or trough (inverted) from alpha = 0.
 
     The scan starts at the sample nearest alpha = 0 and runs towards rising alpha for a peak and
-    falling alpha for a trough (canon K32); the main extremum is the local maximum (minimum) of
-    that side that matches the stall template best (:func:`main_extremum`). The window of an
+    falling alpha for a trough (canon K32); the main extremum is, of the local maxima (minima) of
+    that side that are higher (lower) than every one before them in scan order, the one that
+    matches the stall template best (:func:`main_extremum`). The window of an
     extremum near alpha = 0 reads the samples on the other side of it.
 
     Args:

@@ -4,8 +4,9 @@ Real AeroSandbox and IPOPT through the public compute(), sea level. With the sta
 peak a band of masses had no stall speed on AVISTAR_ELITE (8.50 to 9.44 kg), AERONCA_CHAMP (about
 0.365 to 0.384 kg, and its nominal 0.39 kg did not converge) and CHEKKER (about 0.295 to 0.336 kg):
 an early shoulder of the lift curve exists only in a range of Reynolds numbers, so the first peak
-jumped with the speed. The stall is at the main maximum (maintainer 2026-11-27 and 2026-12-01): the
-local maximum above alpha = 0 that matches the template "rise, maximum, sharp fall" best.
+jumped with the speed. The stall is at the main maximum (maintainer 2026-11-27, 2026-12-01 and
+2026-12-02): of the local maxima above alpha = 0 that are higher than every one before them, the one
+that matches the template "rise, maximum, sharp fall" best.
 
 Each value is checked twice. Against an independent brute force made in this file (its own
 AeroBuildup call and its own search for that maximum, no kernel function): the lift
@@ -15,7 +16,6 @@ sweep).
 """
 
 import math
-from itertools import pairwise
 from typing import Any
 
 import pytest
@@ -73,7 +73,8 @@ def main_maximum(member: FleetMember, speed: float) -> tuple[float, float, float
     and higher than its successor is a local maximum. Its score is the dot product of the 33 samples
     from 2 deg before it to 6 deg behind it (cut at the end of the sweep), their mean removed, with
     the template: 0.3 x / 2 before the maximum and -x / 6 behind it (x the offset in deg), its mean
-    removed and scaled to unit norm. The local maximum with the highest score is the main maximum.
+    removed and scaled to unit norm. Only a local maximum higher than every local maximum before it
+    is asked (maintainer 2026-12-02); of those the one with the highest score is the main maximum.
     """
     asb: Any = load_aerosandbox()
     airplane = to_asb_airplane(AirplaneGeometry.model_validate(reference_document(member)))
@@ -86,9 +87,13 @@ def main_maximum(member: FleetMember, speed: float) -> tuple[float, float, float
     centred = [t - sum(raw) / 33 for t in raw]
     template = [t / math.sqrt(sum(c * c for c in centred)) for t in centred]
     scores: dict[int, float] = {}
+    highest = -math.inf
     for k in range(61, 160):
         if not (cl[k] >= cl[k - 1] and cl[k] > cl[k + 1]):
             continue
+        if cl[k] <= highest:
+            continue
+        highest = cl[k]
         window = cl[k - 8 : min(k + 24, 160) + 1]
         mean = sum(window) / len(window)
         scores[k] = sum(t * (c - mean) for t, c in zip(template, window, strict=False))
@@ -136,21 +141,23 @@ async def test_the_stall_speed_rises_with_the_mass_across_the_former_band_of_the
     assert max(coefficients) - min(coefficients) < 5e-3
 
 
-# (member, mass in kg, V_S in m/s, C_L,max, alpha_S in deg): 1.7, 1.9, 2.0 and 2.5 times the fleet
-# mass, across the speed (about 7.1 m/s) at which the largest-fall rule of 2026-11-27 switched to the
-# front maximum. Under that rule: SNOOPY 1.9 times `postcondition_violated`, 2.0 times 7.2514 m/s at
-# 7.04 deg (C_L 1.503), 2.5 times 8.0196 m/s at 7.06 deg; SUPER_TRIDENT 1.9 times
-# `postcondition_violated`, 2.0 times 7.1671 m/s at 9.05 deg (C_L 1.552), 2.5 times 7.8848 m/s at
-# 8.98 deg.
-FORMER_JUMP = [
-    (FleetMember.SNOOPY, 2.5058, 6.875775494087271, 1.4208449176809748, 13.045783568822413),
-    (FleetMember.SNOOPY, 2.8006, 7.269074550080062, 1.4208115780119874, 13.075804611181857),
-    (FleetMember.SNOOPY, 2.948, 7.458129061681227, 1.4207293061497521, 13.089524053728319),
-    (FleetMember.SNOOPY, 3.685, 8.34029465328988, 1.420098121441681, 13.144886960334475),
-    (FleetMember.SUPER_TRIDENT, 1.785, 6.72835151111224, 1.497097926182793, 14.236294626682598),
-    (FleetMember.SUPER_TRIDENT, 1.995, 7.111262044269362, 1.4978863680326744, 14.357880695742354),
-    (FleetMember.SUPER_TRIDENT, 2.1, 7.295842245864393, 1.4979515198143896, 14.409113110262911),
-    (FleetMember.SUPER_TRIDENT, 2.625, 8.161048362382116, 1.4964655992823217, 14.58630732704127),
+# (member, mass in kg, V_S in m/s, C_L,max, alpha_S in deg) on both sides of the mass above which a
+# front maximum is higher than the maximum before the crash and is therefore the stall (maintainer
+# 2026-12-02: V_S is the smallest steady speed). SNOOPY at 1.2 and 1.35 times its fleet mass stalls
+# at 13 deg, at 1.5 and 2.0 times at 7 deg; SUPER_TRIDENT at 1.5 and 1.6 times at 14 deg, at 1.8 and
+# 2.0 times at 9 deg. (Template alone, 2026-12-01: SNOOPY 2.0 times 7.4581 m/s at 13.09 deg, C_L
+# 1.4207; SUPER_TRIDENT 2.0 times 7.2958 m/s at 14.41 deg, C_L 1.4980.) Between the two sides the
+# solver has no value for a few masses (SNOOPY 1.40 and 1.45 times, SUPER_TRIDENT 1.65 to 1.75
+# times: `postcondition_violated`), which is not asserted here.
+SWITCH_TO_THE_FRONT_MAXIMUM = [
+    (FleetMember.SNOOPY, 1.7688, 5.788612974186658, 1.4150551004091145, 12.969626911295519),
+    (FleetMember.SNOOPY, 1.9899, 6.131641810114823, 1.4188005463675168, 13.000548399047224),
+    (FleetMember.SNOOPY, 2.211, 6.412352983878528, 1.4414432510401811, 7.175341673886342),
+    (FleetMember.SNOOPY, 2.948, 7.251441516504122, 1.5028735137110822, 7.035693570179882),
+    (FleetMember.SUPER_TRIDENT, 1.575, 6.325638150898885, 1.4945181751421592, 14.082740728958155),
+    (FleetMember.SUPER_TRIDENT, 1.68, 6.529526319262677, 1.4961504278670588, 14.164072519112144),
+    (FleetMember.SUPER_TRIDENT, 1.89, 6.8536879940044, 1.5277154740959709, 9.307003779271287),
+    (FleetMember.SUPER_TRIDENT, 2.1, 7.167075643378539, 1.5522606615001653, 9.046437993156257),
 ]
 
 
@@ -164,10 +171,10 @@ async def clean_stall(member: FleetMember, mass_kg: float) -> tuple[float, float
 
 @pytest.mark.parametrize(
     ("member", "mass_kg", "v_s", "cl_max", "alpha_s"),
-    FORMER_JUMP,
+    SWITCH_TO_THE_FRONT_MAXIMUM,
     ids=lambda v: getattr(v, "name", str(v)),
 )
-async def test_a_mass_across_the_former_jump_stalls_at_the_main_maximum(
+async def test_a_mass_on_either_side_of_the_switch_stalls_at_the_main_maximum(
     member: FleetMember, mass_kg: float, v_s: float, cl_max: float, alpha_s: float
 ) -> None:
     """As for the former band: the kernel's stall is the main maximum of the brute-force sweep at
@@ -184,15 +191,19 @@ async def test_a_mass_across_the_former_jump_stalls_at_the_main_maximum(
 
 
 @pytest.mark.parametrize("member", [FleetMember.SNOOPY, FleetMember.SUPER_TRIDENT])
-async def test_the_stall_angle_does_not_jump_across_the_former_switch(member: FleetMember) -> None:
-    """From 1.7 to 2.5 times the fleet mass the stall angle moves by less than 0.5 deg from one
-    mass to the next (the largest-fall rule stepped 6 deg at SNOOPY and 5.3 deg at SUPER_TRIDENT),
-    the stall speed rises with the mass and C_L,max stays within 5e-3."""
-    masses = [mass for found, mass, *_ in FORMER_JUMP if found is member]
+async def test_above_the_switch_the_stall_is_the_higher_maximum_in_front(
+    member: FleetMember,
+) -> None:
+    """The two lighter masses stall at the maximum before the crash, the two heavier ones at least
+    4 deg earlier, at a C_L,max that is higher, never lower: the stall speed is the smallest steady
+    speed and rises with the mass."""
+    masses = [mass for found, mass, *_ in SWITCH_TO_THE_FRONT_MAXIMUM if found is member]
     stalls = [await clean_stall(member, mass) for mass in masses]
     speeds = [speed for speed, _, _ in stalls]
     coefficients = [cl for _, cl, _ in stalls]
     angles = [angle for _, _, angle in stalls]
-    assert all(abs(after - before) < 0.5 for before, after in pairwise(angles))
+    assert abs(angles[1] - angles[0]) < 0.5
+    assert abs(angles[3] - angles[2]) < 0.5
+    assert angles[1] - angles[2] > 4.0
     assert speeds == sorted(speeds)
-    assert max(coefficients) - min(coefficients) < 5e-3
+    assert coefficients == sorted(coefficients)

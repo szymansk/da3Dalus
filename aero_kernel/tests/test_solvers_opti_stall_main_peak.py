@@ -1,6 +1,6 @@
 """The stall bracket is the main C_L maximum, not the first local one (gh-1423, maintainer 2026-11-27):
 the local maximum above alpha = 0 that matches the template "rise, maximum, sharp fall" best
-(maintainer 2026-12-01).
+(maintainer 2026-12-01), among the maxima higher than every one before them (2026-12-02).
 
 Faked sweeps with more than one local maximum (the solver boundary is the recording fake): the
 bracket, the window of alpha and the start IPOPT receives are read off the problem the worker states.
@@ -44,7 +44,7 @@ HIGH_SECOND: Knots = ((-15.0, -0.6), (8.0, 1.20), (12.0, 1.0), (18.0, 1.25), (25
 # The WINDFREAK shape: the stall at 9.5 deg (0.860, falling to 0.744) and a higher flat plateau
 # behind it (0.885 at 22 deg, 0.874 at the end of the sweep).
 PLATEAU: Knots = ((-15.0, -0.6), (9.5, 0.860), (13.0, 0.744), (22.0, 0.885), (25.0, 0.874))
-# The SNOOPY shape: a front hump 1.447 at 7.25 deg falling 0.12, then 1.420 at 13 deg falling 0.42.
+# The SNOOPY shape above 1.5 times its mass: a front hump 1.447 at 7.25 deg, then 1.420 at 13 deg.
 HUMP: Knots = ((-15.0, -0.6), (7.25, 1.447), (10.0, 1.327), (13.0, 1.420), (25.0, 1.0))
 # No interior maximum above alpha = 0: the curve rises to the end of the sweep.
 RISING: Knots = ((-15.0, -0.6), (25.0, 1.4))
@@ -208,16 +208,43 @@ async def test_the_stall_is_bracketed_before_a_higher_plateau_with_a_small_fall_
     assert math.isclose(outcome.value.cl_max, 0.86, abs_tol=1e-12)
 
 
-async def test_the_stall_is_bracketed_at_the_lower_maximum_before_the_real_crash(
+async def test_the_stall_is_bracketed_at_a_higher_hump_before_the_crash(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The front hump (1.447 at 7.25 deg) is higher, but the curve recovers behind it; the stall is
-    1.420 at 13 deg, where it falls 0.42: the window ends at 13.25 deg, the start is 13 deg and the
-    second sweep runs at the speed 1.420 implies."""
-    request, boundary, swept = install(monkeypatch, lambda _v: HUMP, (speed_for(1.42), 13.0))
+    """The front hump (1.447 at 7.25 deg) is higher than the maximum before the crash (1.420 at
+    13 deg), which is therefore no candidate (maintainer 2026-12-02: V_S is the smallest steady
+    speed): the window ends at 7.5 deg, the start is 7.25 deg and the second sweep runs at the speed
+    1.447 implies."""
+    request, boundary, swept = install(monkeypatch, lambda _v: HUMP, (speed_for(1.447), 7.25))
     outcome = opti_module.stall_worker(request)
     (problem,) = boundary.problems
     alpha = problem.variables["alpha"]
-    assert (alpha["upper_bound"], alpha["init_guess"]) == (13.25, 13.0)
-    assert math.isclose(swept[1], speed_for(1.42), rel_tol=1e-12)
-    assert math.isclose(outcome.value.cl_max, 1.42, abs_tol=1e-12)
+    assert (alpha["upper_bound"], alpha["init_guess"]) == (7.5, 7.25)
+    assert math.isclose(swept[1], speed_for(1.447), rel_tol=1e-12)
+    assert math.isclose(outcome.value.cl_max, 1.447, abs_tol=1e-12)
+
+
+# The SPIRIT_100 shape with 30 deg landing flap: the maximum 1.487 at 6.75 deg, a bump 1.356 at
+# 10.75 deg inside the descent behind it.
+BUMP: Knots = (
+    (-15.0, -0.5),
+    (6.75, 1.487),
+    (9.5, 1.336),
+    (10.75, 1.356),
+    (14.0, 1.108),
+    (25.0, 1.03),
+)
+
+
+async def test_the_stall_is_bracketed_at_the_maximum_before_a_bump_in_the_descent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The bump is lower than the maximum before it and no candidate: the window ends at 7 deg,
+    the start is 6.75 deg, the second sweep runs at the speed 1.487 implies."""
+    request, boundary, swept = install(monkeypatch, lambda _v: BUMP, (speed_for(1.487), 6.75))
+    outcome = opti_module.stall_worker(request)
+    (problem,) = boundary.problems
+    alpha = problem.variables["alpha"]
+    assert (alpha["upper_bound"], alpha["init_guess"]) == (7.0, 6.75)
+    assert math.isclose(swept[1], speed_for(1.487), rel_tol=1e-12)
+    assert math.isclose(outcome.value.cl_max, 1.487, abs_tol=1e-12)

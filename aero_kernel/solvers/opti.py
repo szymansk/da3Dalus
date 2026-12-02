@@ -470,11 +470,13 @@ def stall_template() -> StallTemplate:
 def _bracket(polar: LiftCurve, upright: bool) -> int:
     """The sample index of the main C_L peak (upright) or trough (inverted) from alpha = 0.
 
-    The main peak is the one :func:`stall_math.main_extremum_from_zero` picks (maintainer 2026-11-27
-    and 2026-12-01, gh-1423): above alpha = 0, the local maximum whose neighbourhood matches the
-    template "rise, maximum, sharp fall" (:func:`stall_template`) best; mirrored for the trough.
-    Neither the first local maximum (a shoulder) nor simply the highest (a flat post-stall plateau,
-    a hump before the stall). The end of the sweep is no maximum.
+    The main peak is the one :func:`stall_math.main_extremum_from_zero` picks (maintainer 2026-11-27,
+    2026-12-01 and 2026-12-02, gh-1423): above alpha = 0, of the local maxima higher than every
+    local maximum before them, the one whose neighbourhood matches the template "rise, maximum,
+    sharp fall" (:func:`stall_template`) best; mirrored for the trough. Neither the first local
+    maximum (a shoulder) nor simply the highest (a flat post-stall plateau); never a maximum with a
+    higher one before it, because the stall speed is the smallest steady speed. The end of the
+    sweep is no maximum.
 
     Raises:
         FormulaError: ``not_converged`` if the series does not turn inside the sampled range.
@@ -547,8 +549,8 @@ def _bracketed(request: StallRequest, *, peak_margin_deg: float = ALPHA_STEP_DEG
     sweep is made at the speed a first estimate implies (one refinement, not a loop); the window of
     alpha then reaches ``peak_margin_deg`` beyond that extremum, and an optimum on its edge is an
     error. The window starts at the end of the sweep, so it holds every local maximum before the
-    main one (a shoulder, or a hump that may be higher); IPOPT starts at the main one, and the
-    postcondition refuses a solution on another.
+    main one (a shoulder; none of them is higher on the bracketing sweep, 2026-12-02); IPOPT
+    starts at the main one, and the postcondition refuses a solution on another.
 
     Args:
         request: The problem.
@@ -694,8 +696,9 @@ def stall_worker(request: StallRequest) -> WorkerOutcome[StallSolution]:
     """Solve the stall problem in the pool worker (canon ``stall-speed``).
 
     1. Sweep alpha at the bracketing speed and find the main C_L peak (n > 0) or trough (n < 0)
-       from alpha = 0: the local maximum (minimum) that matches the stall template best, not
-       the first one (maintainer 2026-11-27 and 2026-12-01, gh-1423).
+       from alpha = 0: of the local maxima (minima) higher (lower) than every one before them,
+       the one that matches the stall template best, not the first one (maintainer 2026-11-27,
+       2026-12-01 and 2026-12-02, gh-1423).
     2. Minimise V with IPOPT subject to ``L = n m g``, alpha restricted to the branch up to that
        extremum plus one sweep step.
     3. Refuse the solution if a bound is active at the optimum.
