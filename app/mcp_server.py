@@ -16,7 +16,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import NotFoundError
-from fastmcp.resources.resource import ResourceContent, ResourceResult
+from fastmcp.resources import ResourceContent, ResourceResult
 from fastmcp.server.dependencies import get_http_request
 from pydantic import UUID4
 

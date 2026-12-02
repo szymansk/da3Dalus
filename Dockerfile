@@ -89,7 +89,8 @@ RUN micromamba create -y -n py311 -c conda-forge  \
         cadquery-ocp==7.9.3.1.1 \
         vtk==9.6.2 \
     #&& micromamba run -n py311 pip install ocp_vscode \
-    && micromamba run -n py311 pip install aerosandbox[full] \
+    # aerosandbox stays at 4.2.9 until gh-1511 is done.
+    && micromamba run -n py311 pip install "aerosandbox[full]==4.2.9" \
     && micromamba clean -a -y
 
 # Install Chromium and its dependencies for headless rendering
