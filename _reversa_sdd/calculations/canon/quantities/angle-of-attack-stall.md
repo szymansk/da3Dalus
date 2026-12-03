@@ -11,6 +11,7 @@ tags:
   - group/aero-stall
   - role/derived
 type: scalar
+figure: main-cl-maximum
 ---
 
 # Angle of attack at the stall · `alpha_stall`

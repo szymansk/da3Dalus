@@ -90,66 +90,89 @@ and not a fixed point (aero_kernel ARCHITECTURE §8.8, #1201). Since #1181 the c
 `optimum_at_main_cl_trough` for the inverted application), from K32: without it a wrong-branch value
 would be returned silently (ADR 0020).
 
-**The stall is at the main maximum of `C_L`, not at the first local one (maintainer, 2026-11-27,
-#1423).** Until then this entry asked for the *first* `C_L` peak counted from α = 0. Several reference
-aircraft have a small shoulder before the real maximum (AVISTAR_ELITE: a local maximum at about 8° only
-3·10⁻⁴ deep in `C_L`, the real maximum 1.34 at 16.5°). The shoulder exists only in a range of Reynolds
-numbers, so the first peak jumped with the speed, and for a band of masses no speed satisfied "the first
-peak carries the weight" (AVISTAR_ELITE 8.5–9.4 kg; also AERONCA_CHAMP and CHEKKER). The decisions, verbatim:
-"Natürlich gilt hier nur das Hauptmaximum." and, on which maximum that is: "Das höchste Maximum mit dem
-stärksten Einbruch über mehrere Grad dahinter. Bei der Extra 300 ist der eine Punkt kein Maximum mehr, da
-wir schon ein höheres Maximum gefunden hatten. Ich gehe davon aus, dass wir von links durch die Kurve
-scannen und beim Windfreak haben wir auch nur ein Maximum mit einem signifikanten Einbruch über mehrere
-Grad dahinter." And on SNOOPY, whose front hump (1.447 at 7.25°) is higher than its stall (1.420 at 13°):
-"Beim Snoopy wäre es der zweite niedrigere Punkt. Also da, wo es danach richtig abstürzt."
+### Which maximum is the stall — the main `C_L` maximum (maintainer, #1423)
 
-**Operational reading — a template match (maintainer, 2026-12-01, #1423: match a template "rise,
-maximum, sharp fall" at each maximum).** The stall is the local maximum in front of the real crash.
+Decided 2026-11-27, 2026-12-01 and 2026-12-02. Wherever this entry or K32 says "first `C_L` peak", the
+main maximum applies.
 
-1. The candidates are the local maxima of `C_L` on the 0.25° sweep above α = 0 (a sample not lower than
-   its predecessor and higher than its successor) **that are higher than every local maximum before them**
-   (maintainer, 2026-12-02; scanning from α = 0 upwards; strictly higher, so of two maxima of exactly the
-   same height only the first is a candidate). `V_S` is the smallest steady speed: a maximum that is lower
-   than one before it carries the weight only at a higher speed than that one and cannot set `V_S`,
-   whatever falls behind it.
-2. The **template** over the angle offset `x` from the maximum: `ρ · x / a` for `x < 0` (a rise, `−ρ` at
-   `x = −a`), `−x / b` for `x > 0` (a fall, `−1` at `x = b`); sampled on the sweep grid, its mean removed
-   and scaled to unit norm.
-3. The **score** of a candidate is the projection of the lift curve on the template: the `C_L` samples in
-   the window `[−a, +b]` around it, their mean removed, multiplied with the template and summed. It is a
-   projection, **not a normalised correlation**: the size of the fall counts. A correlation ignores the
-   amplitude and picks tiny bumps of the right shape; it was measured and rejected.
-4. The stall is the candidate with the highest score; of two with the same score the lower angle.
-5. `a = 2°`, `b = 6°`, `ρ = 0.3` (`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`,
-   `opt_stall_template_rise_weight`, `config.yaml`). **Chosen on the reference fleet, not derived**
-   (36 aircraft, 61 speeds 3–40 m/s, 2026-12-01): every pick at fleet mass is the one of the rule of
-   2026-11-27, and within 0.5 to 2 times the fleet mass the stall angle jumps by more than 2° between
-   neighbouring speeds twice instead of three times (see below). Stable neighbours: `a` 2–3°, `b` 5–6°,
-   `ρ` 0.3–0.5. `b = 7°` makes BF109_E and FW190_A8 jump inside that mass range; `b = 4°` with `ρ = 0.3`
-   changes EXTRA_300_EP at fleet mass. Regime (ADR 0028): the curves are AeroBuildup/NeuralFoil sweeps of
-   RC aircraft at chord Reynolds numbers of about 3·10⁴ to 10⁶ and Mach below 0.15; the widths describe
-   stalls as that method draws them there.
-6. A window that reaches past the end of the sweep is cut there, and the template with it: the candidate
-   is scored on the samples the sweep has, with their own mean removed. The fall the sweep does not show
-   is not credited, so a maximum close to 25° (or, inverted, to −15°) can lose against an earlier one
-   with a full window; nothing is extrapolated (ADR 0020).
-7. Inverted application: mirrored (local minima below α = 0 that are lower than every local minimum
-   before them scanning towards −15°, the template with its sign turned).
+A lift curve `C_L(α)` often has more than one local maximum: a small shoulder before the real stall, a
+bump in the descent behind it, or a flat plateau far behind it. The stall is the maximum behind which the
+curve breaks down clearly over several degrees. It is found on the α sweep (0.25° spacing) in two steps:
 
-The template **replaces the rule of 2026-11-27** ("the local maximum with the largest fall behind it, a
-fall ending once the curve has climbed back by more than half of it", `opt_stall_recovery_fraction`,
-removed): one rule, one function (`stall_math.main_extremum`), read by the solver's bracket and by the
-postcondition. Reason: with the largest fall the pick switched between two maxima as the speed changed.
+1. **Candidates.** The curve is read from α = 0 upwards. A local maximum (a sample not lower than its
+   predecessor and higher than its successor) is a candidate only if it is **strictly higher than every
+   local maximum before it**. Reason: `V_S` is the smallest speed at which the lift still carries the
+   weight. A maximum lower than one before it carries the weight only at a higher speed than that one, so
+   it cannot set `V_S`, however steeply the curve falls behind it. Of two maxima of exactly the same height
+   the first counts: the same lift at the lower angle.
+2. **Template match.** Over each candidate the template "rise, maximum, sharp fall" is laid: over the
+   offset `x` from the maximum, `ρ · x / a` for `x < 0` (a rise, `−ρ` at `x = −a`) and `−x / b` for
+   `x > 0` (a fall, `−1` at `x = b`), sampled on the sweep, its mean removed and scaled to unit norm. The
+   `C_L` samples in the window `[−a, +b]`, their mean removed, are multiplied with it and summed. This is a
+   projection, **not a normalised correlation**: the size of the fall counts, otherwise a tiny bump of
+   the right shape would beat a large stall (a correlation was measured and rejected). The candidate with
+   the highest score is the stall; of two with the same score the lower angle.
 
-**The record condition of point 1 (maintainer, 2026-12-02: "option A"; when a higher maximum lies before
-the one with the steep drop, the stall is the higher maximum in front).** It replaces the statement of
-2026-11-27 on SNOOPY ("der zweite niedrigere Punkt"). The template alone, measured on 2026-12-01, took a
-lower maximum behind a higher one in three cases, and each left masses without a stall speed, because
-IPOPT, whose window of α holds both maxima, ends on the higher one and the postcondition refused it:
-SPIRIT_100 with 30° landing flap (the maximum 1.487 at 6.75°, a bump 1.356 at 10.75° inside the descent
-behind it: the template scored the bump 0.70 against 0.35, and `stall-speed.landing` had no value),
-BF109_E between 0.257 and 0.288 kg, and P39 at 0.74 times its mass. With the record condition, measured
-through the solver (2026-12-02, casadi 3.8.2):
+`a = 2°`, `b = 6°`, `ρ = 0.3` (`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`,
+`opt_stall_template_rise_weight`, `config.yaml`), **chosen on a reference fleet of 36 RC aircraft, not
+derived**; the measurement and the sensitivity are stated there. Regime (ADR 0028): the curves are
+AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3·10⁴ to 10⁶ and Mach below 0.15; the
+widths describe stalls as that method draws them there.
+
+The end of the sweep is not a maximum: a curve that still rises at 25° keeps the "no peak" failure. A
+window that reaches past the end of the sweep is cut there, and the template with it; a fall the sweep
+does not show is not credited, and nothing is extrapolated (ADR 0020). The inverted application is the
+mirror: local minima below α = 0, read downwards to −15°, each lower than every one before it, the
+template with its sign turned.
+
+![Which maximum is the stall: the template and four typical curve shapes](../figures/main-cl-maximum.svg)
+
+The figure shows the template and four typical shapes (hand examples; the pick is computed by the kernel's
+own function, `stall_math.main_extremum`):
+
+| Shape | What the rule makes of it |
+|---|---|
+| **1 One maximum, sharp fall** | the only candidate, so the stall |
+| **2 A shoulder before the stall** | The shoulder is a candidate but scores low, because the curve goes on rising behind it. The stall is the later, higher maximum. |
+| **3 A higher hump before the crash** | The later maximum is lower than the hump and therefore no candidate, although the sharp fall only comes behind it. The stall is the hump in front. |
+| **4 A plateau after the stall** | The plateau is higher than the stall, so a candidate, but it barely falls behind it: low score. The stall stays in front. |
+
+The main maximum is therefore not always the highest one of the sweep, but no higher one lies before it.
+The curve changes with the Reynolds number, so with the speed; the stall can therefore switch from one
+maximum to another at some mass. The stall angle and `C_L,max` step there, `C_L,max` always upwards. This
+is accepted (2026-12-02). Right at such a switch the procedure finds no value today (#1484).
+
+One rule, one function (`stall_math.main_extremum`), read by the solver's bracket and by the
+postcondition (ADR 0022).
+The postcondition `optimum_at_main_cl_peak` (formerly `optimum_at_first_cl_peak`; `_trough` likewise) asks
+that `α_S` is at the maximum this rule picks on the sweep at `V_S` (or at another of the same height) and
+that `C_L,max` is not short of it. The rule is evaluated on the sweep grid: the sample the solver adds at
+`α_S` is left out, so the template counts the same samples as on the bracketing sweep. A first peak that
+counts only above a minimum depth was measured and rejected: the depth is continuous in the speed, so the
+jump only moves. A choice among candidates along neighbouring speeds (fewest jumps of the stall angle) was
+measured and dropped on 2026-12-01: it needs 16 more sweeps per solve and only moved the jumps of SNOOPY
+and SUPER_TRIDENT to about 8.5 m/s.
+
+#### Record of the decision (#1423)
+
+- **2026-10-05:** the first `C_L` peak from α = 0 (O3).
+- **2026-11-27:** the main maximum. "Natürlich gilt hier nur das Hauptmaximum." — "Das höchste Maximum
+  mit dem stärksten Einbruch über mehrere Grad dahinter." Reason: several reference aircraft have a small
+  shoulder before the real maximum (AVISTAR_ELITE: a local maximum at about 8° only 3·10⁻⁴ deep in
+  `C_L`, the real maximum 1.34 at 16.5°). The shoulder exists only in a range of Reynolds numbers, so the
+  first peak jumped with the speed, and for a band of masses no stall speed existed (AVISTAR_ELITE
+  8.5–9.4 kg; also AERONCA_CHAMP and CHEKKER). First implemented as "the largest fall behind it"
+  (`opt_stall_recovery_fraction`, removed, ADR 0021).
+- **2026-12-01:** the template match replaces the largest fall, because with it the pick switched between
+  two maxima as the speed changed (stall angle SNOOPY 13° → 7°, SUPER_TRIDENT 14.25° → 9°, and P39).
+- **2026-12-02 ("option A"):** the candidate condition of step 1. It replaces the statement of 2026-11-27
+  on SNOOPY ("Beim Snoopy wäre es der zweite niedrigere Punkt."). The template alone took a lower maximum
+  behind a higher one in three cases, and each left masses without a stall speed, because IPOPT, whose
+  window of α holds both maxima, ends on the higher one and the postcondition refused it: SPIRIT_100 with
+  30° landing flap (the maximum 1.487 at 6.75°, a bump 1.356 at 10.75° inside the descent behind it),
+  BF109_E between 0.257 and 0.288 kg, and P39 at 0.74 times its mass.
+
+#### Measured on the reference fleet (2026-12-02, through the solver, casadi 3.8.2)
 
 - SPIRIT_100 with 30° landing flap stalls at 6.64° (`V_S` 4.701 m/s, `C_L,max` 1.485).
 - BF109_E has values from 0.240 to 0.285 kg on the front maximum (10.4° to 11.0°); its switch from the
@@ -171,24 +194,14 @@ through the solver (2026-12-02, casadi 3.8.2):
   between neighbouring speeds four times within 0.5 to 2 times the fleet mass (BF109_E, SNOOPY and twice
   SUPER_TRIDENT), each time to a higher `C_L,max`.
 
-The end of the sweep is not a maximum: a curve that still rises at 25° and has no local maximum keeps the
-"no peak" failure. A shoulder is a candidate and scores low (the curve goes on rising behind it); a ledge
-or a bump in the descent is no candidate (EXTRA_300_EP: 1.130 at 13°, the ledge 1.087 at 14.5°;
-SPIRIT_100 with landing flap); a flat post-stall plateau that is higher than the stall is a candidate and
-scores low (WINDFREAK: the stall 0.860 at 9.5° falling to 0.744, the plateau 0.885 at 22° falling 0.011);
-a hump before the crash that is higher than the maximum before the crash is the stall (SNOOPY above 1.5
-times its mass), a lower one is a shoulder (SNOOPY at fleet mass). The BRYAN case above is unchanged: its
-first peak (1.26 at 12°) is the stall, not the 23° plateau (1.07). **The main maximum is therefore not
-always the highest one of the sweep, but no higher one lies before it**; where the pick changes with the
-speed from one maximum to another, `C_L,max` steps.
-The postcondition `optimum_at_main_cl_peak` (formerly `optimum_at_first_cl_peak`; `_trough` likewise) asks
-that `α_S` is at the maximum this rule picks on the sweep at `V_S` (or at another of the same height) and
-that `C_L,max` is not short of it. The rule is evaluated on the sweep grid: the sample the solver adds at
-`α_S` is left out, so the template counts the same samples as on the bracketing sweep. A first peak that
-counts only above a minimum depth was measured and rejected: the depth is continuous in the speed, so the
-jump only moves. A choice among candidates along neighbouring speeds (fewest jumps of the stall angle) was
-measured and dropped on 2026-12-01: it needs 16 more sweeps per solve and only moved the jumps of SNOOPY
-and SUPER_TRIDENT to about 8.5 m/s.
+Examples of the four shapes in the fleet: a shoulder (AVISTAR_ELITE, SNOOPY at fleet mass); a ledge or a
+bump in the descent, which is no candidate (EXTRA_300_EP: 1.130 at 13°, the ledge 1.087 at 14.5°;
+SPIRIT_100 with landing flap); a flat post-stall plateau higher than the stall (WINDFREAK: the stall 0.860
+at 9.5° falling to 0.744, the plateau 0.885 at 22° falling 0.011); a hump before the crash higher than the
+maximum before the crash (SNOOPY above 1.5 times its mass). The BRYAN case above is unchanged: its first
+peak (1.26 at 12°) is the stall, not the 23° plateau (1.07).
+
+### Further outputs
 
 **Third output: `α_S`, the stall angle** (maintainer, 2026-10-14, D2) — the optimum α at the main
 `C_L` peak, clean application. α is a decision variable of this optimisation, so the stall angle comes

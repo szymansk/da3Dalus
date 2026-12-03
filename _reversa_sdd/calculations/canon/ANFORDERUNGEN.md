@@ -1191,35 +1191,76 @@ Probleme ohne Schranke fallen.
 (`np.argmax`). Kanonisch ist der **erste** Gipfel, sonst greifen beide Verfahren bei einem höheren zweiten
 Gipfel verschiedene Punkte (K32).
 
-**Geändert 27.11.2026 (Maintainer, #1423: „Natürlich gilt hier nur das Hauptmaximum."):** Maßgeblich ist
-nicht der erste, sondern der **Hauptgipfel**: „Das höchste Maximum mit dem stärksten Einbruch über mehrere
-Grad dahinter." und zu SNOOPY: „Also da, wo es danach richtig abstürzt." Operativ: Unter den lokalen
-Maxima oberhalb $\alpha = 0$ gilt das, dessen Umgebung am besten zur Schablone „Anstieg, Maximum,
-steiler Abfall" passt (**geändert 01.12.2026, Maintainer, #1423**; ersetzt „größter Einbruch dahinter" mit
-`opt_stall_recovery_fraction` vom 27.11.2026, weil damit der Abrisswinkel über der Geschwindigkeit zwischen
-zwei Maxima sprang: SNOOPY 13° → 7°, SUPER_TRIDENT 14,25° → 9°): Die $C_L$-Werte im Fenster von 2° vor bis
-6° hinter dem Maximum werden, mittelwertbereinigt, auf die Schablone projiziert (Anstieg mit Gewicht 0,3,
-Abfall mit Gewicht 1, mittelwertfrei, Norm 1; Skalarprodukt, **keine** normierte Korrelation, damit die
-Größe des Einbruchs zählt); das Maximum mit dem höchsten Wert gilt, bei Gleichstand der kleinere Winkel
-(`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`, `opt_stall_template_rise_weight`, an der
-Referenzflotte gewählt, nicht hergeleitet). Ein Fenster, das über das Ende der Abtastung reicht, wird dort
-abgeschnitten (Rückenflug gespiegelt). **Ergänzt 02.12.2026 (Maintainer, #1423):** Kandidaten sind nur die
-lokalen Maxima, die höher sind als jedes lokale Maximum davor (von $\alpha = 0$ aus; echt höher, bei
-gleicher Höhe gilt das erste). Liegt vor dem Maximum mit dem steilen Abfall ein höheres, so ist das
-vordere, höhere der Abriss: $V_S$ ist die kleinste stationäre Geschwindigkeit, ein niedrigeres Maximum
-hinter einem höheren kann sie nicht bestimmen. Das ersetzt die Aussage vom 27.11.2026 zu SNOOPY („der
-zweite niedrigere Punkt"): SNOOPY und SUPER_TRIDENT wechseln oberhalb von etwa 1,4- bzw. 1,7-facher Masse
-auf ihr vorderes Maximum (hingenommen). Der Hauptgipfel ist
-damit nicht immer das höchste Maximum. Das Ende der Abtastung ist kein Maximum.
-Wo oben „erster Gipfel" und $\alpha_1$ steht, gilt seither der Hauptgipfel. Grund: Eine Schulter vor dem
-eigentlichen Maximum (AVISTAR_ELITE: 3·10⁻⁴ tief bei 8°, Maximum 1,34 bei 16,5°) besteht nur in einem
-Reynolds-Bereich; der erste Gipfel springt deshalb mit der Geschwindigkeit, und für ein Band von Massen
-gab es keine Abrissgeschwindigkeit. Der BRYAN-Befund bleibt: sein erster Gipfel (1,26 bei 12°) ist auch der
-Hauptgipfel; WINDFREAK zeigt den umgekehrten Fall (Plateau 0,885 bei 22° höher als der Abriss 0,860 bei
-9,5°, aber fast ohne Einbruch dahinter). **Folge für die Annahme oben:** Vor dem Hauptgipfel ist $L$ in $\alpha$ nicht mehr überall
-monoton (im Bereich einer Schulter gibt es bis zu drei Anstellwinkel mit demselben Auftrieb); der
-Kernel liefert den Schnittpunkt, der dem Hauptgipfel von unten am nächsten liegt (aero_kernel ARCHITECTURE
-§8.8). Ob dort stattdessen der kleinste Anstellwinkel gelten soll, ist nicht entschieden.
+**Welches Maximum der Abriss ist — der Hauptgipfel (Maintainer, #1423; entschieden 27.11.,
+01.12. und 02.12.2026).** Diese Regel ersetzt in der Tabelle oben den „ersten Gipfel“: Wo dort
+„erster Gipfel“ oder $\alpha_1$ steht, gilt der Hauptgipfel.
+
+Eine Auftriebskurve $C_L(\alpha)$ hat oft mehr als ein lokales Maximum: eine kleine Schulter vor dem
+eigentlichen Abriss, einen Buckel im Abfall danach oder ein flaches Plateau weit dahinter. Der Abriss
+ist das Maximum, hinter dem die Kurve über mehrere Grad deutlich einbricht. Bestimmt wird er auf der
+$\alpha$-Abtastung (Schritt 0,25°) in zwei Schritten:
+
+1. **Kandidaten.** Die Kurve wird von $\alpha = 0$ aufwärts gelesen. Ein lokales Maximum ist nur dann
+   Kandidat, wenn es **echt höher ist als jedes lokale Maximum davor**. Grund: $V_S$ ist die kleinste
+   Geschwindigkeit, bei der der Auftrieb das Gewicht noch trägt. Ein niedrigeres Maximum hinter einem
+   höheren trägt das Gewicht erst bei einer höheren Geschwindigkeit als das vordere und kann $V_S$
+   deshalb nicht bestimmen, gleich wie stark die Kurve dahinter einbricht. Bei genau gleicher Höhe
+   zählt das vordere: gleicher Auftrieb bei kleinerem Anstellwinkel.
+2. **Musterabgleich.** Über jeden Kandidaten wird die Schablone „Anstieg, Maximum, steiler Abfall“
+   gelegt: von $a = 2°$ vor bis $b = 6°$ hinter dem Maximum, der Anstieg mit dem Gewicht
+   $\rho = 0{,}3$, der Abfall mit 1. Die $C_L$-Werte in diesem Fenster werden um ihren Mittelwert
+   bereinigt und auf die Schablone projiziert (Skalarprodukt). Das ist bewusst **keine** normierte
+   Korrelation: Die Größe des Einbruchs zählt mit, sonst gewänne ein winziger Buckel der richtigen
+   Form gegen einen großen Abriss. Der Kandidat mit dem höchsten Wert ist der Abriss, bei Gleichstand
+   der mit dem kleineren Anstellwinkel.
+
+Das Ende der Abtastung ist kein Maximum. Reicht ein Fenster über das Ende hinaus, wird es dort
+abgeschnitten; Abfall, den die Abtastung nicht zeigt, zählt nicht. Im Rückenflug gilt alles gespiegelt
+(Minima unterhalb $\alpha = 0$, abwärts gelesen).
+
+![Welches Maximum der Abriss ist: die Schablone und vier typische Kurvenformen](figures/main-cl-maximum.svg)
+
+Die Abbildung zeigt die Schablone und vier typische Kurvenformen. Die Kurven sind Handbeispiele, der
+gewählte Abriss ist mit der Funktion des Kernels gerechnet:
+
+| Kurvenform | Was die Regel daraus macht |
+|---|---|
+| **1 Ein Maximum, steiler Abfall** | einziger Kandidat, also der Abriss |
+| **2 Schulter vor dem Abriss** | Die Schulter ist Kandidat, bekommt aber einen niedrigen Wert, weil die Kurve dahinter weiter steigt. Der Abriss ist das spätere, höhere Maximum. |
+| **3 Höherer Buckel vor dem Einbruch** | Das spätere Maximum ist niedriger als der Buckel und deshalb kein Kandidat, obwohl erst hinter ihm der steile Abfall kommt. Der Abriss ist der vordere Buckel. |
+| **4 Plateau nach dem Abriss** | Das Plateau ist höher als der Abriss und damit Kandidat, fällt dahinter aber kaum ab: niedriger Wert. Der Abriss bleibt vorn. |
+
+Der Hauptgipfel ist also nicht immer das höchste Maximum der Abtastung, aber vor ihm liegt nie ein
+höheres.
+
+**Folgen.**
+
+- Vor dem Hauptgipfel ist $L$ in $\alpha$ nicht überall monoton: An einer Schulter gibt es bis zu drei
+  Anstellwinkel mit demselben Auftrieb. Der Kernel liefert den Schnittpunkt, der dem Hauptgipfel von
+  unten am nächsten liegt (aero_kernel ARCHITECTURE §8.8). Ob dort stattdessen der kleinste
+  Anstellwinkel gelten soll, ist nicht entschieden.
+- Die Kurve ändert sich mit der Reynoldszahl, also mit der Geschwindigkeit. Deshalb kann der Abriss ab
+  einer bestimmten Masse von einem Maximum auf ein anderes wechseln. Abrisswinkel und $C_{L,\max}$
+  springen dort, $C_{L,\max}$ immer nach oben. Das ist hingenommen (02.12.2026). Unmittelbar an einem
+  solchen Wechsel findet das Verfahren heute keinen Wert (#1484).
+- Die drei Schablonenwerte (`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`,
+  `opt_stall_template_rise_weight` in `config.yaml`) sind an einer Referenzflotte von 36 RC-Modellen
+  gewählt, nicht hergeleitet. Messung und Empfindlichkeit stehen dort.
+
+**Entscheidungsverlauf (#1423).**
+
+- **05.10.2026:** erster $C_L$-Gipfel ab $\alpha = 0$ (O3, Tabelle oben).
+- **27.11.2026:** „Natürlich gilt hier nur das Hauptmaximum.“ — „Das höchste Maximum mit dem stärksten
+  Einbruch über mehrere Grad dahinter.“ Grund: Eine Schulter vor dem eigentlichen Maximum besteht nur in
+  einem Bereich von Reynoldszahlen; der erste Gipfel sprang deshalb mit der Geschwindigkeit, und für ein
+  Band von Massen gab es keine Abrissgeschwindigkeit. Umgesetzt zunächst als „größter Einbruch dahinter“.
+- **01.12.2026:** Musterabgleich statt „größter Einbruch“, weil der Abrisswinkel damit über der
+  Geschwindigkeit zwischen zwei Maxima hin- und hersprang.
+- **02.12.2026:** Kandidatenbedingung (Schritt 1). Sie ersetzt die Aussage vom 27.11.2026, bei einem
+  höheren Buckel vorn sei der spätere, niedrigere Punkt der Abriss. Ohne sie wählte der Musterabgleich
+  dort das spätere Maximum, der Löser endete aber auf dem vorderen, höheren, und es gab keinen Wert.
+
+Die Messungen an einzelnen Flugzeugen der Referenzflotte stehen im Eintrag `stall-speed`.
 
 ---
 
@@ -2443,7 +2484,7 @@ Was schon ein Ticket hat, steht mit Nummer dabei und fällt dann nicht noch einm
 | K29 | Sekunden-Rechnungen beim Verlassen der Konstruktionsansicht statt bei jeder Änderung; Änderungen markieren abhängige Werte sofort als veraltet (Kanon-Graph liefert den Unterbaum). Veraltete Werte ausgegraut, alter Wert per Mouse-over. Entschieden 05.10.2026 | O14 | `invalidation_service`, `background_jobs` (heute: entprellt 2 s nach Änderung), Frontend-Werteanzeige |
 | K30 | Luftdichte aus der exakten ISA: `asb.Atmosphere(..., method="isa")` an allen Aufrufstellen statt der geglätteten Standard-Näherung. Entschieden 05.10.2026 | O5 | 15 Aufrufstellen von `asb.Atmosphere` (`analysis_service`, `operating_point_generator_service`, `avl_trim_service`, `aerobuildup_trim_service`, `section_aoa_service`, `neuralfoil_cdcl_service`, `mass_cg_service`, `api/utils.py`) |
 | K31 | Auslegungsrechnungen (Korrekturzweig: Flügelversatz, Leitwerksskalierung, `a_VH`, Empfindlichkeiten, 5·MAC-Klemme) gehören in einen **eigenen Auslegungskanon**; der Rechenkanon enthält nur Analyse eines gegebenen Flugzeugs. Entschieden 05.10.2026 | O1 | `sm_sizing_service`, `tail_sizing_service` (gh-1145) |
-| K32 | Anstellwinkel aus $L = n\,W$ nach §3.4.2 (Abtastung, erster $C_L$-Gipfel als Schranke, IPOPT, ohne Lösung kein Wert + `DesignWarning`); `stall-onset-detection` ab dem **ersten** statt dem globalen $C_L$-Maximum. Entschieden 05.10.2026. **Geändert 27.11.2026 (Maintainer, #1423):** Schranke ist der Hauptgipfel (Maximum mit dem stärksten Einbruch dahinter), nicht der erste, siehe §3.4.2 | O3, §3.4.2 | `analysis_service.py:169` (`np.argmax`), Anstellwinkel-Löser der Trimm- und Betriebspunkt-Dienste |
+| K32 | Anstellwinkel aus $L = n\,W$ nach §3.4.2 (Abtastung, erster $C_L$-Gipfel als Schranke, IPOPT, ohne Lösung kein Wert + `DesignWarning`); `stall-onset-detection` ab dem **ersten** statt dem globalen $C_L$-Maximum. Entschieden 05.10.2026. **Geändert 27.11.2026 (Maintainer, #1423):** Schranke ist der Hauptgipfel, nicht der erste, siehe §3.4.2 | O3, §3.4.2 | `analysis_service.py:169` (`np.argmax`), Anstellwinkel-Löser der Trimm- und Betriebspunkt-Dienste |
 
 ## Arbeitsregeln
 
