@@ -1191,6 +1191,77 @@ Probleme ohne Schranke fallen.
 (`np.argmax`). Kanonisch ist der **erste** Gipfel, sonst greifen beide Verfahren bei einem höheren zweiten
 Gipfel verschiedene Punkte (K32).
 
+**Welches Maximum der Abriss ist — der Hauptgipfel (Maintainer, #1423; entschieden 27.11.,
+01.12. und 02.12.2026).** Diese Regel ersetzt in der Tabelle oben den „ersten Gipfel“: Wo dort
+„erster Gipfel“ oder $\alpha_1$ steht, gilt der Hauptgipfel.
+
+Eine Auftriebskurve $C_L(\alpha)$ hat oft mehr als ein lokales Maximum: eine kleine Schulter vor dem
+eigentlichen Abriss, einen Buckel im Abfall danach oder ein flaches Plateau weit dahinter. Der Abriss
+ist das Maximum, hinter dem die Kurve über mehrere Grad deutlich einbricht. Bestimmt wird er auf der
+$\alpha$-Abtastung (Schritt 0,25°) in zwei Schritten:
+
+1. **Kandidaten.** Die Kurve wird von $\alpha = 0$ aufwärts gelesen. Ein lokales Maximum ist nur dann
+   Kandidat, wenn es **echt höher ist als jedes lokale Maximum davor**. Grund: $V_S$ ist die kleinste
+   Geschwindigkeit, bei der der Auftrieb das Gewicht noch trägt. Ein niedrigeres Maximum hinter einem
+   höheren trägt das Gewicht erst bei einer höheren Geschwindigkeit als das vordere und kann $V_S$
+   deshalb nicht bestimmen, gleich wie stark die Kurve dahinter einbricht. Bei genau gleicher Höhe
+   zählt das vordere: gleicher Auftrieb bei kleinerem Anstellwinkel.
+2. **Musterabgleich.** Über jeden Kandidaten wird die Schablone „Anstieg, Maximum, steiler Abfall“
+   gelegt: von $a = 2°$ vor bis $b = 6°$ hinter dem Maximum, der Anstieg mit dem Gewicht
+   $\rho = 0{,}3$, der Abfall mit 1. Die $C_L$-Werte in diesem Fenster werden um ihren Mittelwert
+   bereinigt und auf die Schablone projiziert (Skalarprodukt). Das ist bewusst **keine** normierte
+   Korrelation: Die Größe des Einbruchs zählt mit, sonst gewänne ein winziger Buckel der richtigen
+   Form gegen einen großen Abriss. Der Kandidat mit dem höchsten Wert ist der Abriss, bei Gleichstand
+   der mit dem kleineren Anstellwinkel.
+
+Das Ende der Abtastung ist kein Maximum. Reicht ein Fenster über das Ende hinaus, wird es dort
+abgeschnitten; Abfall, den die Abtastung nicht zeigt, zählt nicht. Im Rückenflug gilt alles gespiegelt
+(Minima unterhalb $\alpha = 0$, abwärts gelesen).
+
+![Welches Maximum der Abriss ist: die Schablone und vier typische Kurvenformen](figures/main-cl-maximum.svg)
+
+Die Abbildung zeigt die Schablone und vier typische Kurvenformen. Die Kurven sind Handbeispiele, der
+gewählte Abriss ist mit der Funktion des Kernels gerechnet:
+
+| Kurvenform | Was die Regel daraus macht |
+|---|---|
+| **1 Ein Maximum, steiler Abfall** | einziger Kandidat, also der Abriss |
+| **2 Schulter vor dem Abriss** | Die Schulter ist Kandidat, bekommt aber einen niedrigen Wert, weil die Kurve dahinter weiter steigt. Der Abriss ist das spätere, höhere Maximum. |
+| **3 Höherer Buckel vor dem Einbruch** | Das spätere Maximum ist niedriger als der Buckel und deshalb kein Kandidat, obwohl erst hinter ihm der steile Abfall kommt. Der Abriss ist der vordere Buckel. |
+| **4 Plateau nach dem Abriss** | Das Plateau ist höher als der Abriss und damit Kandidat, fällt dahinter aber kaum ab: niedriger Wert. Der Abriss bleibt vorn. |
+
+Der Hauptgipfel ist also nicht immer das höchste Maximum der Abtastung, aber vor ihm liegt nie ein
+höheres.
+
+**Folgen.**
+
+- Vor dem Hauptgipfel ist $L$ in $\alpha$ nicht überall monoton: An einer Schulter gibt es bis zu drei
+  Anstellwinkel mit demselben Auftrieb. Der Kernel liefert den Schnittpunkt, der dem Hauptgipfel von
+  unten am nächsten liegt (aero_kernel ARCHITECTURE §8.8). Ob dort stattdessen der kleinste
+  Anstellwinkel gelten soll, ist nicht entschieden.
+- Die Kurve ändert sich mit der Reynoldszahl, also mit der Geschwindigkeit. Deshalb kann der Abriss ab
+  einer bestimmten Masse von einem Maximum auf ein anderes wechseln. Abrisswinkel und $C_{L,\max}$
+  springen dort, $C_{L,\max}$ immer nach oben. Das ist hingenommen (02.12.2026). Unmittelbar an einem
+  solchen Wechsel findet das Verfahren heute keinen Wert (#1484).
+- Die drei Schablonenwerte (`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`,
+  `opt_stall_template_rise_weight` in `config.yaml`) sind an einer Referenzflotte von 36 RC-Modellen
+  gewählt, nicht hergeleitet. Messung und Empfindlichkeit stehen dort.
+
+**Entscheidungsverlauf (#1423).**
+
+- **05.10.2026:** erster $C_L$-Gipfel ab $\alpha = 0$ (O3, Tabelle oben).
+- **27.11.2026:** „Natürlich gilt hier nur das Hauptmaximum.“ — „Das höchste Maximum mit dem stärksten
+  Einbruch über mehrere Grad dahinter.“ Grund: Eine Schulter vor dem eigentlichen Maximum besteht nur in
+  einem Bereich von Reynoldszahlen; der erste Gipfel sprang deshalb mit der Geschwindigkeit, und für ein
+  Band von Massen gab es keine Abrissgeschwindigkeit. Umgesetzt zunächst als „größter Einbruch dahinter“.
+- **01.12.2026:** Musterabgleich statt „größter Einbruch“, weil der Abrisswinkel damit über der
+  Geschwindigkeit zwischen zwei Maxima hin- und hersprang.
+- **02.12.2026:** Kandidatenbedingung (Schritt 1). Sie ersetzt die Aussage vom 27.11.2026, bei einem
+  höheren Buckel vorn sei der spätere, niedrigere Punkt der Abriss. Ohne sie wählte der Musterabgleich
+  dort das spätere Maximum, der Löser endete aber auf dem vorderen, höheren, und es gab keinen Wert.
+
+Die Messungen an einzelnen Flugzeugen der Referenzflotte stehen im Eintrag `stall-speed`.
+
 ---
 
 ### 3.5 Der erste Punkt: Reiseflug
@@ -2282,7 +2353,7 @@ eines ohne Abbruchbedingung.
 |---|---|---|
 | **O1** | ✅ **Entschieden 05.10.2026 (Maintainer):** Der Korrekturzweig — Flügelversatz, Leitwerksskalierung (`alpha-vh`, `dsm-dx-wing`, `dsm-dsh` → `wing-shift-lever`, `htail-chord-scale`, 5·MAC-Klemme) — sind **Auslegungsrechnungen und gehören in einen eigenen Kanon**, nicht in diesen. Dieser Kanon rechnet, was ein gegebenes Flugzeug kann; der Auslegungskanon rechnet, was man ändern muss, um ein Ziel zu erreichen. Die Einträge werden hier nicht aufgenommen (K31). **Grenzfälle bleiben hier** (Maintainer 05.10.2026): `cg-for-target-margin`, `stall-wing-loading-limit` und `aileron-throw-fraction` rechnen zwar ein Ziel in eine Konstruktionsgröße um, bleiben aber im Rechenkanon — der Urmodell-Generator braucht sie (O12). Der Ist-Fehler gh-1145 (Leitwerksgeometrie erreicht `sm_sizing_service` nie) bleibt ein Bug im heutigen Code. | Abschluss von §2.1 |
 | **O2** | *Geklärt 01.10.2026, siehe §3.4.1 — als Optimierungsproblem, Methode IPOPT über `asb.Opti`.* Die **drei fehlenden Angaben** zum Fixpunkt $V_S \leftrightarrow C_{L,\max,\mathrm{stall}}$. | Freigabe von `stall-speed` als Anwendung |
-| **O3** | ✅ **Entschieden 05.10.2026 (Maintainer), siehe §3.4.2:** α-Abtastung → erster $C_L$-Gipfel $\alpha_1$ als Schranke, IPOPT über `asb.Opti`; Lösung nur auf dem Ast vor $\alpha_1$; ohne Lösung kein Wert, sondern `DesignWarning` „unterhalb Abriss“. Freigabetor für Probleme nahe am Abriss bleibt (Befund BRYAN: Plateau mit zweitem Maximum). `stall-onset-detection` wird auf den ersten Gipfel angeglichen (K32). | Freigabe von §2.1 und aller Probleme nahe am Abriss |
+| **O3** | ✅ **Entschieden 05.10.2026 (Maintainer), siehe §3.4.2:** α-Abtastung → erster $C_L$-Gipfel $\alpha_1$ als Schranke, IPOPT über `asb.Opti`; Lösung nur auf dem Ast vor $\alpha_1$; ohne Lösung kein Wert, sondern `DesignWarning` „unterhalb Abriss“. Freigabetor für Probleme nahe am Abriss bleibt (Befund BRYAN: Plateau mit zweitem Maximum). `stall-onset-detection` wird auf den ersten Gipfel angeglichen (seit 27.11.2026 Hauptgipfel statt erster Gipfel, #1423, siehe §3.4.2) (K32). | Freigabe von §2.1 und aller Probleme nahe am Abriss |
 | **O4** | Welche **Prozessschritte** es wirklich gibt und wo ihre Grenzen liegen. | §1, und damit die Struktur aller weiteren Schritte |
 | **O5** | ✅ **Entschieden 05.10.2026 (Maintainer):** Kanonisch ist die **exakte ISA** (U.S. 1976 / ICAO, AeroSandbox `method="isa"`) — genau das Gesetz, das `air-density-isa` nennt. Die geglättete Standard-Näherung (`method="differentiable"`) wird nicht gebraucht: Die Höhe ist je Betriebspunkt fest (O10), nicht Optimierungsvariable. Gemessen: Näherung −339 ppm bei 500 m, −0,2 % bei 3 km in der Dichte; exakte ISA 0,06 ms je Aufruf. Ist: alle 15 Aufrufer nutzen die Näherung (K30). Die ISA bleibt eine Nennbedingung, nicht das Tageswetter (§3.2). | Eindeutigkeit von $\rho$ |
 | **O7** | Wird **Finger, Bil & Braun, *Drag Estimation of Small Fixed-Wing UAVs*** (Aeronautical Journal 122/1248, 2018) die zitierte Quelle für $c_{D0}$ und $e$ **in unserer Größenklasse**? ADR 0028 (früher 0023) verlangt für das RC/UAV-Regime geprüfte Konstanten; `DEFAULT_E_OSWALD = 0.8` hat bis heute keine. | Freigabe von `induced-drag-factor`, `zero-lift-drag-from-sweep` |
@@ -2413,7 +2484,7 @@ Was schon ein Ticket hat, steht mit Nummer dabei und fällt dann nicht noch einm
 | K29 | Sekunden-Rechnungen beim Verlassen der Konstruktionsansicht statt bei jeder Änderung; Änderungen markieren abhängige Werte sofort als veraltet (Kanon-Graph liefert den Unterbaum). Veraltete Werte ausgegraut, alter Wert per Mouse-over. Entschieden 05.10.2026 | O14 | `invalidation_service`, `background_jobs` (heute: entprellt 2 s nach Änderung), Frontend-Werteanzeige |
 | K30 | Luftdichte aus der exakten ISA: `asb.Atmosphere(..., method="isa")` an allen Aufrufstellen statt der geglätteten Standard-Näherung. Entschieden 05.10.2026 | O5 | 15 Aufrufstellen von `asb.Atmosphere` (`analysis_service`, `operating_point_generator_service`, `avl_trim_service`, `aerobuildup_trim_service`, `section_aoa_service`, `neuralfoil_cdcl_service`, `mass_cg_service`, `api/utils.py`) |
 | K31 | Auslegungsrechnungen (Korrekturzweig: Flügelversatz, Leitwerksskalierung, `a_VH`, Empfindlichkeiten, 5·MAC-Klemme) gehören in einen **eigenen Auslegungskanon**; der Rechenkanon enthält nur Analyse eines gegebenen Flugzeugs. Entschieden 05.10.2026 | O1 | `sm_sizing_service`, `tail_sizing_service` (gh-1145) |
-| K32 | Anstellwinkel aus $L = n\,W$ nach §3.4.2 (Abtastung, erster $C_L$-Gipfel als Schranke, IPOPT, ohne Lösung kein Wert + `DesignWarning`); `stall-onset-detection` ab dem **ersten** statt dem globalen $C_L$-Maximum. Entschieden 05.10.2026 | O3, §3.4.2 | `analysis_service.py:169` (`np.argmax`), Anstellwinkel-Löser der Trimm- und Betriebspunkt-Dienste |
+| K32 | Anstellwinkel aus $L = n\,W$ nach §3.4.2 (Abtastung, erster $C_L$-Gipfel als Schranke, IPOPT, ohne Lösung kein Wert + `DesignWarning`); `stall-onset-detection` ab dem **ersten** statt dem globalen $C_L$-Maximum. Entschieden 05.10.2026. **Geändert 27.11.2026 (Maintainer, #1423):** Schranke ist der Hauptgipfel, nicht der erste, siehe §3.4.2 | O3, §3.4.2 | `analysis_service.py:169` (`np.argmax`), Anstellwinkel-Löser der Trimm- und Betriebspunkt-Dienste |
 
 ## Arbeitsregeln
 

@@ -684,6 +684,9 @@ class KernelConfig(BaseModel):
     avl_cl_tolerance: ConfigValue
     opt_probe_tolerance: ConfigValue
     opt_peak_tolerance: ConfigValue
+    opt_stall_template_rise_deg: ConfigValue
+    opt_stall_template_fall_deg: ConfigValue
+    opt_stall_template_rise_weight: ConfigValue
     opt_zero_span: ConfigValue
     opt_level_lift_tolerance: ConfigValue
     opt_level_max_steps: ConfigValue
