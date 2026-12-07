@@ -1,10 +1,12 @@
 """The generated ``IMPORT_REPORT.md`` and the stable text of ``canon_model.json`` (ch. 8.7, 8.9)."""
 
 import json
+from collections.abc import Sequence
 
 from aero_kernel.canon.model import CanonModel
 from aero_kernel.errors import DEFAULT_NAMESPACE
 from aero_kernel.importer.approval import Approval, FormulaApproval
+from aero_kernel.importer.diff import NO_COMMITTED_MODEL
 
 __all__ = ["model_text", "report_text"]
 
@@ -17,7 +19,9 @@ def model_text(model: CanonModel) -> str:
     )
 
 
-def report_text(model: CanonModel, approval: Approval) -> str:
+def report_text(
+    model: CanonModel, approval: Approval, changes: Sequence[str] = (NO_COMMITTED_MODEL,)
+) -> str:
     """Render the import report: provenance, counts and the table of formulas (Appendix A).
 
     The report holds no timestamp and no path, so importing the same canon twice gives the same
@@ -26,6 +30,7 @@ def report_text(model: CanonModel, approval: Approval) -> str:
     Args:
         model: The imported model.
         approval: The derived two-stage approval of its formulas and quantities.
+        changes: The lines of the diff against the committed model (stage 4, ch. 8.9).
 
     Returns:
         The Markdown text.
@@ -43,6 +48,10 @@ def report_text(model: CanonModel, approval: Approval) -> str:
         f"- defaults: {len(content.defaults)}",
         f"- rules: {len(content.rules)}",
         f"- kernel configuration values: {0 if content.config is None else len(type(content.config).model_fields)}",
+        "",
+        "## Changes against the committed model",
+        "",
+        *changes,
         "",
         "## Appendix A: formulas",
         "",

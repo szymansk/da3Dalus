@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:c7f3a2b58068f1a20d7d3bae73c4da28ea30eb2abeac734a3f59b75e3d02c723",
+  "content_hash": "sha256:2fb701ad0a2554c35ccc49665e363ffa873f92097b9b2ea82648d6ee11a00c02",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -1712,7 +1712,14 @@
             "t_max": "calc:max-endurance"
           },
           "postconditions": [],
-          "preconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "stall_speed_usable",
+              "on_violation": "error",
+              "parameter": "v_s"
+            }
+          ],
           "tool": "OPT",
           "uncertainty": null,
           "variables": [
@@ -2020,7 +2027,14 @@
             "cl_req": "calc:lift-coefficient"
           },
           "postconditions": [],
-          "preconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "dynamic_pressure_positive",
+              "on_violation": "error",
+              "parameter": "q"
+            }
+          ],
           "tool": "APP",
           "uncertainty": null,
           "variables": [],
@@ -7881,7 +7895,8 @@
             "quantity": "airplane"
           },
           "codes": [
-            "non_positive_length"
+            "non_positive_length",
+            "non_positive_exponent"
           ],
           "criterion": "Every chord, every fuselage semi-axis (zero allowed at an end section) and every fuselage shape exponent is greater than zero, and the leading-edge chain of a wing has a length greater than zero.",
           "kind": "input",

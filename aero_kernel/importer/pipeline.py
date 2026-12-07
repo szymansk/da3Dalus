@@ -1,4 +1,4 @@
-"""The import pipeline: stages 1 to 3 over a canon directory, producing the texts to write."""
+"""The import pipeline: stages 1 to 4 over a canon directory, producing the texts to write."""
 
 import logging
 from pathlib import Path
@@ -12,6 +12,7 @@ from aero_kernel.importer.data_sources import (
     find_repo_root,
     load_catalogue,
 )
+from aero_kernel.importer.diff import NO_COMMITTED_MODEL, diff_lines
 from aero_kernel.importer.findings import Finding
 from aero_kernel.importer.normalise import normalise
 from aero_kernel.importer.parse import parse_canon
@@ -48,8 +49,12 @@ def _status(front: dict[str, object]) -> str:
     return status if isinstance(status, str) else "draft"
 
 
-def import_canon(canon_dir: Path, repo_root: Path | None = None) -> ImportResult:
-    """Run stages 1 to 3 and render the outputs; all or nothing.
+def import_canon(
+    canon_dir: Path,
+    repo_root: Path | None = None,
+    committed: CanonModel | str | None = None,
+) -> ImportResult:
+    """Run stages 1 to 4 and render the outputs; all or nothing.
 
     A stage that finds something stops the pipeline after reporting all of its own findings.
 
@@ -57,6 +62,8 @@ def import_canon(canon_dir: Path, repo_root: Path | None = None) -> ImportResult
         canon_dir: The canon document directory.
         repo_root: The repository the ``data:`` locations are checked against; ``None`` finds the
             repository above the canon directory, and without one only defaults are checked.
+        committed: The committed canon model the report compares with (stage 4); ``None`` means
+            there is none, a string is the report line saying why it cannot be compared.
 
     Returns:
         The result; it holds either findings or the model and the texts to write.
@@ -83,9 +90,16 @@ def import_canon(canon_dir: Path, repo_root: Path | None = None) -> ImportResult
         len(model.namespaces["calc"].quantities),
         model.content_hash,
     )
+    changes = (
+        [NO_COMMITTED_MODEL]
+        if committed is None
+        else [committed]
+        if isinstance(committed, str)
+        else diff_lines(committed, model)
+    )
     stage1 = {slug: _status(entry.front) for slug, entry in parsed.formulas.items()}
     return ImportResult(
         model=model,
         model_json=model_text(model),
-        report=report_text(model, derive_approval(model, stage1)),
+        report=report_text(model, derive_approval(model, stage1), changes),
     )

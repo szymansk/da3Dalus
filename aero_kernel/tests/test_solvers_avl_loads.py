@@ -13,7 +13,7 @@ from aero_kernel.solvers.avl import AvlLoads
 from aero_kernel.tests.formula_builders import all_near
 from aero_kernel.tests.np_builders import CONVENTIONAL, airplane_with
 from aero_kernel.tests.solver_builders import airplane
-from aero_kernel.tests.test_avl_writer_loads import SHEAR_MOMENT, STRIPS
+from aero_kernel.tests.test_avl_writer_loads import SHEAR_MOMENT, STRIPS, strip_table
 from aero_kernel.tests.test_solvers_avl import FakeAvl
 
 pytestmark = pytest.mark.asyncio
@@ -59,14 +59,16 @@ async def test_the_rows_of_the_first_surface_come_back_in_metres_per_dynamic_pre
     fake: Path,
 ) -> None:
     found = await loads()
-    assert found.y_strip == (0.0146, 0.0437, 0.0729)
-    assert found.c_cl == (0.1392, 0.1391, 0.1389)
+    assert len(found.y_strip) == 24
+    assert len(found.y_station) == 26
+    assert found.y_strip[:3] == (0.0146, 0.0437, 0.0729)
+    assert found.c_cl[:3] == (0.1392, 0.1391, 0.1389)
     assert found.y_station[0] == 0.0
     assert found.warnings == ()
     # the airplane's references (S 0.28 m^2, b 1.4 m: half span 0.7 m, chord 0.2 m) undo the
     # normalisations; the hand values are those of test_avl_writer_loads.py: y = (2Y/Bref) Bref/2,
     # V/q = Vz/(q Sref) Sref, M/q = Mx/(q Bref Sref) Bref Sref (a swap of Sref and Bref fails all)
-    assert all_near(found.y_station, (0.0, 0.0208 * 0.7, 0.7), 1e-12)
+    assert all_near((*found.y_station[:2], found.y_station[-1]), (0.0, 0.0208 * 0.7, 0.7), 1e-12)
     assert math.isclose(found.shear[0], 0.298353 * 0.28, rel_tol=1e-9)
     assert math.isclose(found.moment[0], 0.0669065 * 0.28 * 1.4, rel_tol=1e-9)
 
@@ -85,6 +87,13 @@ async def test_a_run_that_trimmed_to_another_lift_coefficient_is_a_defect(fake: 
 
 async def test_a_missing_file_is_a_run_that_did_not_complete(fake: Path) -> None:
     configure(fake, STRIPS, None)
+    with pytest.raises(RuntimeError, match="did not complete"):
+        await loads()
+
+
+async def test_a_strip_table_cut_short_is_a_run_that_did_not_complete(fake: Path) -> None:
+    """gh-1444: a clean exit with 10 of the 24 declared strip rows is not a result."""
+    configure(fake, strip_table(10), SHEAR_MOMENT)
     with pytest.raises(RuntimeError, match="did not complete"):
         await loads()
 
