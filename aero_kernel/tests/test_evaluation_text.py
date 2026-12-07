@@ -190,3 +190,26 @@ def test_a_lower_only_inclusive_band_is_worded_as_a_minimum() -> None:
     """P7b-F03: the band "at least 5" (inclusive) is stated as "≥ 5"."""
     text = verdict_text(4.0, band={"min": 5.0}, above=None)
     assert "= 4 lies below the band ≥ 5 — bad: Negative: unstable." in text
+
+
+def test_a_lower_exclusive_band_is_worded_as_strictly_greater() -> None:
+    """gh-1440, P7b-F03: B = 5 lies below "B > 5"; the text must not say "≥ 5" for it."""
+    text = verdict_text(5.0, band={"min": 5.0, "min_inclusive": False}, above=None)
+    assert "= 5 lies below the band > 5 — bad: Negative: unstable." in text
+
+
+def test_an_upper_exclusive_band_is_worded_as_strictly_less() -> None:
+    """gh-1440: the limit "below 15 deg", end excluded, is stated as "< 15"."""
+    text = verdict_text(15.0, unit="deg", band={"max": 15.0, "max_inclusive": False}, below=None)
+    assert "= 15 deg lies above the band < 15 — bad: Large trim changes with speed." in text
+
+
+def test_the_shipped_spiral_rule_words_its_exclusive_limit_as_greater_than() -> None:
+    """gh-1440: the maintained table says B > 5 is stable; B = 5 is neutral."""
+    table = load_rule_table(DRELA)
+    verdicts = evaluate_rules(
+        table, result_of(ok("spiral-parameter-md", 5.0)), facts(has_vertical_tail=True)
+    )
+    (spiral,) = (v for v in verdicts if v.rule_id == "spiral-stability")
+    assert spiral.status is RuleStatus.BELOW
+    assert "= 5 lies below the band > 5" in spiral.text
