@@ -288,12 +288,16 @@ def _status_of(positions: set[Position]) -> RuleStatus:
 
 
 def _band_text(band: Band) -> str:
-    """Write a band as ``low…high``, ``≥ low`` or ``≤ high``."""
+    """Write a band as ``low…high``, ``≥ low`` / ``> low`` or ``≤ high`` / ``< high``.
+
+    A one-sided band shows whether its end is inside (``≥``, ``≤``) or excluded (``>``, ``<``).
+    A two-sided band keeps ``low…high`` whatever its ends (no shipped rule has an exclusive end).
+    """
     if band.min is not None and band.max is not None:
         return f"{band.min:g}…{band.max:g}"
     if band.min is not None:
-        return f"≥ {band.min:g}"
-    return f"≤ {band.max:g}"
+        return f"{'≥' if band.min_inclusive else '>'} {band.min:g}"
+    return f"{'≤' if band.max_inclusive else '<'} {band.max:g}"
 
 
 def _unit(rule: Rule) -> str:

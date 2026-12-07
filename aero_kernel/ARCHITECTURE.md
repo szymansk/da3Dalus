@@ -870,7 +870,7 @@ caller's responsibility.
   - **The parabolic polar fit (#1401).** `polar_fit_residual` (`notice`, every fit of `parabolic-polar-fit`; `detail`: `points`, `cl_min`, `cl_max`, `v_min_ms`, `v_max_ms`, `rms`, `max_abs`, `max_relative`), `polar_fit_nonphysical` (`error`: a fitted slope or `C_D0` at or below zero, or an Oswald factor above `max_oswald`; the fitted numbers are returned and declared, never replaced; `detail`: `reasons`, `cd0`, `k`, `e_osw`) and `small_glide_angle` (`warning`, `sink-rate` below the glide-ratio floor of the rule `small-glide-angle`; `detail`: `glide_ratio`, `glide_angle_deg`, `from_tan_for_sin`, `from_lift_equals_weight`, `floor`).
   - **`minimum_sink_stall_limited`** (`notice`, #1268): the OPT adapter adds it to a minimum-sink solution whose optimum is the stall boundary (the sink power still falling at the first C_L peak); the value is returned there, with the boundary alpha and C_L in `detail`.
   - **The lateral chain (#1277).** The static-margin probe and its warnings (`aerobuildup_no_downwash`, `static_margin_probe_disagrees`, `static_margin_probe_sign_disagrees`) are deleted (maintainer 2026-11-05, #1347; reasons in the canon's `STAND.md`). `avl_body_equivalent_round` (`notice`): the AVL adapter models each fuselage as a round BODY of the area-equivalent radius on a straight axis (AVL's body is round and axisymmetric); the bodies are named in `detail`. `spiral_halving_time_reported` (`notice`): the spiral is stable, so no doubling time exists and the reported time is the time to halve, with the sign marked negative.
-  - **Spanwise loads (#1398).** `spanwise_loads_scope` (`notice`, on every result of `spanwise-loads`): the loads are those of the right half of the main wing from one AVL solution at `L = n m g`, aerodynamic load only (no inertial relief), pitch untrimmed, controls undeflected, normal force only. The three outputs are `curve` results over the spanwise station (gh-1424). No Reynolds or Mach warning is raised for them: the entry's inputs carry neither the viscosity nor the speed of sound (open, maintainer).
+  - **Spanwise loads (#1398).** `spanwise_loads_scope` (`notice`, on every result of `spanwise-loads`): the loads are those of the right half of the main wing from one AVL solution at `L = n m g`, aerodynamic load only (no inertial relief), pitch untrimmed, controls undeflected, normal force only. The three outputs are `curve` results over the spanwise station (gh-1424). The two tables of the AVL output must be complete (gh-1444): the strip-force table has as many rows as the `# Spanwise = N` of its surface header and the shear-moment table N + 2 (the root and every strip end); otherwise the solver fails with `the vortex lattice run did not complete`, never a shorter curve (ADR 0020). No Reynolds or Mach warning is raised for them: the entry's inputs carry neither the viscosity nor the speed of sound (open, maintainer).
   - **Tool validity warnings belong to the adapter**, like the regime: they hold for every formula that uses
     the tool, so no canon entry repeats them and they are no precondition. Each names its source. AVL:
     `|p·b/2V| > 0.10`, the documented range of the primer (`warning`). AeroBuildup with a deflected
@@ -1199,7 +1199,7 @@ python -m aero_kernel.importer <canon-document-dir> [--check]
 | 1 Parse | reads the front matter of every formula and quantity entry (fields above); never prose | a required field is missing or malformed |
 | 2 Normalise | slugs, unit spellings to one closed symbol set (`1` for dimensionless, `—` folded into it), roles, kinds, tools to closed vocabularies; resolves `[[…]]` references | an unknown unit, kind, tool or role |
 | 3 Validate | JSON Schema of the canon model; consistency rules (ch. 8.6); dimensional check | any rule is violated |
-| 4 Diff | compares with the committed canon model: entries added, removed or changed; marks **breaking** changes (inputs, units, outputs, applications) and lists the affected implementations and golden tests | — (only reports) |
+| 4 Diff | compares with the committed `canon_model.json` in the output directory and reports, per formula, changed `inputs`, `outputs` and application bindings (parameter → slug), formulas added or removed, and per quantity added, removed or changed `unit`; it names no affected implementation or test and classifies nothing as breaking (decision 2026-11-21, gh-1443) | — (only reports; without a committed or loadable model the report says so) |
 | 5 Write | writes `canon_model.json` (sorted, stable formatting), its content hash and the importer version; writes `IMPORT_REPORT.md` (diff, findings, Appendix A table, stage-2 approval table and unmapped inputs) | — |
 
 **What the importer reads (maintainer decision 2026-10-14, migration in #1181).** Every entry carries its
@@ -1791,8 +1791,8 @@ async def stall_speed(x: Inputs, ctx: Context) -> dict[str, Value]:
     ok)` reports a registered slug or check id the model does not have (`unknown_formula`,
     `unknown_check`) and a check registered on the wrong side (`check_kind_mismatch`); loading the `Build`
     runs it, and the formulas unit asserts it is `ok` on the shipped model. A model formula without an implementation
-    is no finding but `not_implemented` at runtime (Q1). `@relation` and the embedding checks arrive with the
-    first embedded formula (ADR 0021); a working version exists in commit `13dde61b` to restore from.
+    is no finding but `not_implemented` at runtime (Q1). A registered `@relation` counts as a registration: a
+    relation for a slug the model does not have is `unknown_formula` (gh-1436).
 
 ### 8.13 Graph semantics
 
@@ -1928,7 +1928,7 @@ They are the first thing a developer or an agent reads to check a change and to 
   unit and source, `extra` = `call_id`, `quantity` (the slug), `role`. Always `INFO` (maintainer,
   2026-10-17), whatever the role (ch. 8.11). The same applies to an `optional:` parameter that
   is absent: one `INFO` line per call and parameter, `"optional input absent: %s.%s, route %s"` (formula,
-  parameter, route), alongside its result warning (ch. 8.5).
+  parameter, route), alongside its result warning (ch. 8.5), `extra` = `call_id`, `formula`, `application`. The engine does not know which route a formula selects by data, so `route` is the node's application id (`default` for a formula without `applications:`); a route with a result warning names itself in that warning (`detail.route`) (gh-1442).
 - **Otherwise not logged as `WARNING`:** domain warnings (regime, preconditions, `conflicting_mass`) and
   expected outcomes (`not_applicable`, `skipped`, `not_converged`). They are in the result; at most `DEBUG`.
 - **No bulk data.** Geometry and polars are never logged in full, only their hash, size and the values that
