@@ -8,6 +8,7 @@ import pytest
 from aero_kernel import compute
 from aero_kernel.build import shipped_build
 from aero_kernel.canon.model import CanonModel
+from aero_kernel.errors import CODE_CATALOGUE
 from aero_kernel.rules import Rules, rule_override_errors
 from aero_kernel.schema import AircraftInput
 from aero_kernel.tests.canon_builders import base_namespaces, with_hash
@@ -187,6 +188,20 @@ def test_every_code_a_rule_names_is_a_code_the_kernel_reports() -> None:
         if f'"{code}"' not in sources
     ]
     assert missing == []
+
+
+def test_every_code_validate_aircraft_can_report_is_named_by_a_rule() -> None:
+    """The reverse trace (gh-1445, P5-F06): a code the kernel reports for the aircraft has its canon rule.
+
+    The codes are the quoted literals of ``validate.py`` that the error catalogue knows.
+    ``unknown_quantity`` and ``not_an_input`` belong to ``validate_values`` (a slug the caller
+    names, not a geometry input) and have no geometry rule.
+    """
+    source = (Path(__file__).resolve().parent.parent / "validate.py").read_text(encoding="utf-8")
+    reported = {code for code in CODE_CATALOGUE if f'"{code}"' in source}
+    named = {code for rule in MODEL.namespaces["calc"].rules.values() for code in rule.codes}
+    exempt = {"unknown_quantity", "not_an_input"}
+    assert sorted(reported - named - exempt) == []
 
 
 def test_the_test_builders_state_the_geometry_rules_as_the_shipped_canon_does() -> None:

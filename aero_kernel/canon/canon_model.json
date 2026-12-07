@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:d0ef489a35fd5aef9535e532d911c35e16b5f65c439e88b5208b01754e568e8a",
+  "content_hash": "sha256:5e7ad18e51cf59aad8890d620f6bc1252913ed170d6bdabf2d7678be358e89f9",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -7868,7 +7868,8 @@
             "quantity": "airplane"
           },
           "codes": [
-            "non_positive_length"
+            "non_positive_length",
+            "non_positive_exponent"
           ],
           "criterion": "Every chord, every fuselage semi-axis (zero allowed at an end section) and every fuselage shape exponent is greater than zero, and the leading-edge chain of a wing has a length greater than zero.",
           "kind": "input",
