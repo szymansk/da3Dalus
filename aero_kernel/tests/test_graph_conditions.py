@@ -151,57 +151,12 @@ def test_devices_on_different_wings_are_distinct() -> None:
     assert held.has_separate_flap_and_aileron is True
 
 
-def fin(x: float = 0.9) -> dict[str, Any]:
-    return wing(sec(x, 0.0, 0.15), sec(x + 0.05, 0.0, 0.1), symmetric=False)
-
-
-def test_a_conventional_fin_behind_the_wing_is_a_vertical_tail() -> None:
-    assert facts({"main": MAIN, "fin": fin()}).has_vertical_tail is True
-
-
-def test_a_v_tail_with_ruddervators_is_a_vertical_tail() -> None:
-    v_tail = wing(sec(0.9, 0.0, 0.15, "ruddervator"), sec(0.95, 0.3, 0.1))
-    assert facts({"main": MAIN, "vtail": v_tail}).has_vertical_tail is True
-
-
-def test_a_rudder_on_a_symmetric_wing_is_a_vertical_tail() -> None:
-    surface = wing(sec(0.9, 0.0, 0.15, "rudder"), sec(0.95, 0.3, 0.1))
-    assert facts({"main": MAIN, "t": surface}).has_vertical_tail is True
-
-
-def test_a_horizontal_tail_is_no_vertical_tail() -> None:
-    stabiliser = wing(sec(0.9, 0.0, 0.1, "elevator"), sec(0.9, 0.3, 0.1))
-    assert facts({"main": MAIN, "tail": stabiliser}).has_vertical_tail is False
-
-
-def test_a_tailless_centre_fin_overlapping_the_root_chord_is_none() -> None:
-    assert facts({"main": MAIN, "fin": fin(0.1)}).has_vertical_tail is False
-
-
-def test_a_fin_exactly_at_the_trailing_edge_counts() -> None:
-    assert facts({"main": MAIN, "fin": fin(0.2)}).has_vertical_tail is True
-
-
-def test_winglets_are_sections_of_the_main_wing_and_no_tail() -> None:
-    winglet = wing(sec(0, 0, 0.2), sec(0, 0.5, 0.15), sec(0.05, 0.55, 0.1))
+def test_a_main_wing_with_winglet_sections_has_no_vertical_tail() -> None:
+    winglet = {
+        **wing(sec(0, 0, 0.2), sec(0, 0.5, 0.15), sec(0.05, 0.55, 0.1)),
+        "surface_type": "main_wing",
+    }
     assert facts({"main": winglet}).has_vertical_tail is False
-
-
-def test_the_main_wing_is_the_largest_symmetric_planform() -> None:
-    big = wing(sec(0.0, 0.0, 0.3), sec(0.0, 1.0, 0.3))
-    small = wing(sec(0.0, 0.0, 0.1), sec(0.0, 0.2, 0.1))
-    held = facts({"small": small, "fin": fin(0.5), "big": big})
-    assert held.has_vertical_tail is True
-    assert facts({"small": small, "fin": fin(0.25), "big": big}).has_vertical_tail is False
-
-
-def test_a_fin_alone_has_no_main_wing_to_stand_behind() -> None:
-    assert facts({"fin": fin()}).has_vertical_tail is False
-
-
-def test_a_wing_without_ribs_is_ignored() -> None:
-    assert facts({"empty": wing(), "main": MAIN, "fin": fin()}).has_vertical_tail is True
-    assert facts({"empty": wing()}).has_vertical_tail is False
 
 
 def node_of(model: CanonModel, formula: str, application: str) -> Node:
@@ -264,38 +219,6 @@ def test_flaperons_never_make_a_butterfly_layout() -> None:
     assert (held.has_aileron, held.has_separate_flap_and_aileron) == (True, False)
 
 
-def test_the_main_wing_is_chosen_by_area_not_by_span() -> None:
-    narrow = wing(sec(0, 0, 0.05), sec(0, 1.0, 0.05))  # area .05, span 1.0, trailing edge .05
-    wide = wing(sec(0, 0, 0.5), sec(0, 0.4, 0.5))  # area .2, span .4, trailing edge .5
-    assert facts({"narrow": narrow, "wide": wide, "fin": fin(0.3)}).has_vertical_tail is False
-
-
-def test_a_larger_fin_does_not_take_over_as_main_wing() -> None:
-    main = wing(sec(0, 0, 0.2), sec(0, 1.0, 0.2))  # area .2
-    big_fin = wing(sec(0.9, 0, 1.0), sec(0.95, 0.3, 1.0), symmetric=False)  # area .3
-    assert facts({"main": main, "fin": big_fin}).has_vertical_tail is True
-
-
-def test_the_root_of_the_main_wing_is_its_first_rib() -> None:
-    swept = wing(sec(0, 0, 0.2), sec(0.5, 0.5, 0.1))  # root trailing edge .2, tip's .6
-    assert facts({"main": swept, "fin": fin(0.3)}).has_vertical_tail is True
-
-
-def test_the_area_weights_chords_by_segment_length() -> None:
-    long_segment = wing(sec(0, 0, 0.3), sec(0, 1.0, 0.3))  # area .3
-    short_segments = wing(sec(0, 0, 0.2), sec(0, 0.1, 0.2), sec(0, 0.2, 0.2), sec(0, 0.3, 0.2))
-    held = facts({"a": long_segment, "b": short_segments, "fin": fin(0.25)})
-    assert held.has_vertical_tail is False  # a is main (trailing edge .3), the fin is not behind
-
-
-def test_sweep_does_not_count_towards_the_planform_area() -> None:
-    swept = wing(sec(0, 0, 0.2), sec(1.0, 0.5, 0.2))  # y-z area .1, Euclidean .22
-    straight = wing(sec(0, 0, 0.3), sec(0, 0.5, 0.3))  # area .15, trailing edge .3
-    assert (
-        facts({"swept": swept, "straight": straight, "fin": fin(0.25)}).has_vertical_tail is False
-    )
-
-
 def test_a_missing_given_of_another_namespace_is_written_qualified() -> None:
     model = model_of(
         {"t": quantity("target"), "r": quantity("derived")},
@@ -306,13 +229,6 @@ def test_a_missing_given_of_another_namespace_is_written_qualified() -> None:
     reason = unmet_condition(node, NONE, set())
     assert reason is not None
     assert "`other:t`" in reason.message
-
-
-def test_dihedral_counts_towards_the_planform_area() -> None:
-    flat = wing(sec(0, 0, 0.2), sec(0, 0.5, 0.2))  # area .1, trailing edge .2
-    dihedral = wing(sec(0, 0, 0.3), sec(0, 0.1, 0.3, z=0.5))  # y-z area .153, by y alone .03
-    held = facts({"flat": flat, "dihedral": dihedral, "fin": fin(0.25)})
-    assert held.has_vertical_tail is False  # the dihedral wing is main, its trailing edge .3
 
 
 @pytest.mark.parametrize(
@@ -332,6 +248,52 @@ def test_the_horizontal_tail_is_read_from_the_surface_type(
     """A V-tail counts as a horizontal tail (ontology D9); the fact never looks at the planform."""
     surface = {**wing(sec(1.0, 0.0, 0.1), sec(1.0, 0.2, 0.1)), "surface_type": surface_type}
     assert facts({"main": MAIN, "tail": surface}).has_horizontal_tail is expected
+
+
+@pytest.mark.parametrize(
+    ("surface_type", "expected"),
+    [
+        ("vertical_tail", True),
+        ("v_tail", True),
+        ("horizontal_tail", False),
+        ("canard", False),
+        ("winglet", False),
+        ("main_wing", False),
+        ("tandem_wing", False),
+        (None, False),
+    ],
+)
+def test_the_vertical_tail_is_read_from_the_surface_type(
+    surface_type: str | None, expected: bool
+) -> None:
+    """A V-tail counts as a vertical tail (ontology D9); the fact never looks at the planform.
+
+    The surface sits at x = 0.1, overlapping the root chord of the main wing, which the dropped
+    planform rule refused as a tailless centre fin.
+    """
+    surface = {**wing(sec(0.1, 0.0, 0.15), sec(0.15, 0.3, 0.1)), "surface_type": surface_type}
+    assert facts({"main": MAIN, "tail": surface}).has_vertical_tail is expected
+
+
+@pytest.mark.parametrize("symmetric", [True, False])
+@pytest.mark.parametrize("role", [None, "rudder", "ruddervator", "elevator"])
+@pytest.mark.parametrize("x", [0.1, 0.9])
+def test_a_vertical_tail_counts_whatever_its_symmetry_position_or_device(
+    symmetric: bool, role: str | None, x: float
+) -> None:
+    surface = {
+        **wing(sec(x, 0.0, 0.15, role), sec(x + 0.05, 0.3, 0.1), symmetric=symmetric),
+        "surface_type": "vertical_tail",
+    }
+    assert facts({"main": MAIN, "fin": surface}).has_vertical_tail is True
+
+
+def test_a_wing_that_is_only_a_geometric_fin_is_no_vertical_tail_without_the_type() -> None:
+    """Non-symmetric, behind the wing, with a rudder: the dropped planform rule said yes."""
+    untyped = wing(sec(0.9, 0.0, 0.15, "rudder"), sec(0.95, 0.0, 0.1), symmetric=False)
+    typed_as_canard = {**untyped, "surface_type": "canard"}
+    assert facts({"main": MAIN, "fin": untyped}).has_vertical_tail is False
+    assert facts({"main": MAIN, "fin": typed_as_canard}).has_vertical_tail is False
 
 
 def test_a_pending_term_is_a_declared_not_implemented_error(
