@@ -50,10 +50,18 @@ never a value.
 **Why a solve, not a straight line through one point (maintainer, 2026-10-31).** These two numbers were
 outputs of [[aerobuildup-evaluation]], which is one evaluation at the caller's `(V, α)`. Read off that
 one point with `α_0 = α − C_L/C_Lα`, they depend on where the caller happens to evaluate, because the
-computed lift curve is not linear there. Measured on BRYAN at 8 m/s, sea level:
-- **Slope at 4°:** `C_Lα` = 4.48 /rad, against 5.29 /rad at the zero-lift point.
-- **Straight line through 4°:** gives `α_0` = −7.2°.
-- **The root:** −3.6°.
+computed lift curve is not linear there. Measured on BRYAN at 8 m/s, sea level (re-measured
+2026-12-07, #1438 T28, after #1355 and #1358 moved the model):
+- **Slope at 4°:** `C_Lα` = 4.42 /rad, against 5.14 /rad at the zero-lift point.
+- **Straight line through 4°:** gives `α_0` = −7.3°.
+- **The root:** −3.7°.
+
+These numbers fit together although both end slopes lie below the mean slope between them
+(`C_L(4°) = 0.874` over 7.7° is 6.5 /rad): the computed curve is S-shaped. Its slope rises from
+5.1 /rad at the root to 8.0 /rad near −1° and falls to 4.4 /rad at 4° (central differences of the
+same AeroBuildup model, 1e-3° step). A straight line through any one point therefore misses the
+root, in either direction. That the peak slope of a finite wing exceeds 2π is plausibly the
+low-Reynolds section behaviour NeuralFoil models; it is not examined here.
 
 The root of `C_L` is a property of the aircraft at that speed. A sweep would give the same root, but it
 needs a range and a step the canon does not have. The solve needs neither: no constant beyond IPOPT's own.
@@ -61,7 +69,7 @@ Measured cost: about 6 s per solve, of which 3.3 s build the symbolic AeroBuildu
 worker reuses that model across solves of the same airplane, so a repeat solve costs about 1–2 s.
 
 **Why two applications, at `V_md` and `V_mp`.** The zero-lift angle moves with the Reynolds number:
-- BRYAN, sea level: −3.6° at 8 m/s, −4.3° at 12 m/s, −5.3° at 20 m/s.
+- BRYAN, sea level: −3.7° at 8 m/s, −4.4° at 12 m/s, −5.3° at 20 m/s (2026-12-07).
 
 So the zero-lift angle has no single value. Each application binds the speed of one optimum,
 [[minimum-drag-speed]] and [[minimum-sink-speed]], so its α_0 and C_Lα hold at that
