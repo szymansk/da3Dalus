@@ -127,7 +127,7 @@ class _NodeRun:
     elapsed_s: float | None = None
     from_cache: bool = False
 
-    def timed(self, elapsed_s: float | None) -> "_NodeRun":
+    def timed(self, elapsed_s: float | None) -> _NodeRun:
         """The same run with its measured seconds."""
         return _NodeRun(
             outcome=self.outcome,
@@ -448,7 +448,7 @@ class _Call:
         return _NodeRun(outcome=NodeOutcome(status=status), anchor=anchor, reason_for=reason_for)
 
     async def _evaluate_node(
-        self, node: Node, key: str | None, assignment: Mapping[str, str], clock: "_Clock"
+        self, node: Node, key: str | None, assignment: Mapping[str, str], clock: _Clock
     ) -> _NodeRun:
         """The status order of ch. 8.13, row by row; the first row that applies decides.
 
@@ -575,7 +575,7 @@ class _Call:
         return await self.cache.claim(node_key)
 
     async def _through_cache(
-        self, node: Node, formula: Formula, call: "_FormulaCall", lease: Lease, clock: "_Clock"
+        self, node: Node, formula: Formula, call: _FormulaCall, lease: Lease, clock: _Clock
     ) -> _NodeRun:
         """Serve the node from its stored entry, or run it and release what is to be stored.
 
@@ -594,7 +594,7 @@ class _Call:
         finally:
             lease.release(stored)
 
-    def _entry_of(self, node: Node, run: _NodeRun, clock: "_Clock") -> Entry:
+    def _entry_of(self, node: Node, run: _NodeRun, clock: _Clock) -> Entry:
         """The entry of an ``ok`` run: its exposed outputs, warnings, thresholds read and time.
 
         An output the canon does not expose (``produce: null``) is not stored: no quantity carries
@@ -637,7 +637,7 @@ class _Call:
 
     # --- computing a node --------------------------------------------------------------------
 
-    async def _compute(self, node: Node, formula: Formula, call: "_FormulaCall") -> _NodeRun:
+    async def _compute(self, node: Node, formula: Formula, call: _FormulaCall) -> _NodeRun:
         """Run the preconditions, the formula and the postconditions of a node (ch. 8.5, 8.12)."""
         anchor = self._anchor(node)
         formula_slug = display_slug(node.id.formula)

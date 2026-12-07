@@ -240,7 +240,7 @@ def thin_airfoil_flap_coefficient(flap_chord_ratio: float) -> float:
     x = 0.5 * (1.0 - np.cos(theta))
     x_hinge = 0.5 * (1.0 - math.cos(theta_h))
 
-    def hinge(loading: "np.ndarray") -> float:
+    def hinge(loading: np.ndarray) -> float:
         return -float(np.trapezoid(4.0 * loading * (x - x_hinge) * 0.5 * np.sin(theta), theta))
 
     alpha_loading = (1.0 + np.cos(theta)) / np.sin(theta)

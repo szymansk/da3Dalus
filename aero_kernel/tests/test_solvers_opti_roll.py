@@ -239,7 +239,7 @@ class Variable(float):
 
     name: str
 
-    def __new__(cls, name: str, value: float) -> "Variable":
+    def __new__(cls, name: str, value: float) -> Variable:
         instance = super().__new__(cls, value)
         instance.name = name
         return instance

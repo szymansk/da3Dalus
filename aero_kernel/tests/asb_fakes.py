@@ -34,7 +34,7 @@ class FakeAirfoil:
 
     def add_control_surface(
         self, deflection: float = 0.0, hinge_point_x: float = 0.75
-    ) -> "FakeAirfoil":
+    ) -> FakeAirfoil:
         """The deflected contour, recorded: ``coordinates`` says which contour, angle and hinge."""
         return FakeAirfoil(
             name=self.name, coordinates=("deflected", self.name, deflection, hinge_point_x)
@@ -310,7 +310,7 @@ class RecordedExpression:
         name: str,
         value: float = 0.0,
         operator: str = "",
-        operands: "tuple[RecordedExpression | float, ...]" = (),
+        operands: tuple[RecordedExpression | float, ...] = (),
     ) -> None:
         self.name = name
         self.value = value
@@ -319,22 +319,22 @@ class RecordedExpression:
 
     # CasADi's ``==`` returns a constraint, not a bool; the fake mirrors that so the constraint a
     # worker builds with ``aero["L"] == lift`` can be recorded.
-    def __eq__(self, other: object) -> "RecordedConstraint":  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __eq__(self, other: object) -> RecordedConstraint:  # pyright: ignore[reportIncompatibleMethodOverride]
         return RecordedConstraint(left=self, right=other)
 
     __hash__ = object.__hash__
 
-    def __mul__(self, other: "RecordedExpression | float") -> "RecordedExpression":
+    def __mul__(self, other: RecordedExpression | float) -> RecordedExpression:
         if isinstance(other, RecordedExpression):
             return RecordedExpression(
                 f"{self.name}*{other.name}", self.value * other.value, "*", (self, other)
             )
         return RecordedExpression(f"{self.name}*{other}", self.value * other, "*", (self, other))
 
-    def __rmul__(self, other: float) -> "RecordedExpression":
+    def __rmul__(self, other: float) -> RecordedExpression:
         return RecordedExpression(f"{other}*{self.name}", other * self.value, "*", (other, self))
 
-    def __add__(self, other: "RecordedExpression") -> "RecordedExpression":
+    def __add__(self, other: RecordedExpression) -> RecordedExpression:
         return RecordedExpression(
             f"({self.name}+{other.name})", self.value + other.value, "+", (self, other)
         )

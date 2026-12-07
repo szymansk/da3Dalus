@@ -237,7 +237,7 @@ class FleetMember(Enum):
         return self.display_name.lower()
 
     @classmethod
-    def from_fleet_id(cls, fleet_id: str) -> "FleetMember | None":
+    def from_fleet_id(cls, fleet_id: str) -> FleetMember | None:
         """Return the member with this identifier, or ``None`` if the fleet has none."""
         return next((member for member in cls if member.fleet_id == fleet_id), None)
 

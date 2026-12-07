@@ -314,7 +314,7 @@ class DedupedCache:
         if entry is not None:
             self._store.put(key, entry)
 
-    def _finish(self, key: str, future: "asyncio.Future[str | None]", entry: Entry | None) -> None:
+    def _finish(self, key: str, future: asyncio.Future[str | None], entry: Entry | None) -> None:
         """Store the outcome of a claimed run and wake its waiters."""
         self._store_only(key, entry)
         if self._in_flight.get(key) is future:
