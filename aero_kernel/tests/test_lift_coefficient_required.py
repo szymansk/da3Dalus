@@ -104,7 +104,7 @@ async def test_a_flight_speed_without_dynamic_pressure_is_a_declared_error() -> 
     assert only.error.detail == {"precondition": "dynamic_pressure_positive"}
 
 
-def test_the_dynamic_pressure_precondition_holds_for_a_positive_value_only() -> None:
+async def test_the_dynamic_pressure_precondition_holds_for_a_positive_value_only() -> None:
     assert dynamic_pressure_positive(inputs(1.0)).state == "held"
     for bad in (0.0, -1.0, math.nan):
         given = inputs(1.0)
