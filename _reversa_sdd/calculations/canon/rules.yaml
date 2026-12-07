@@ -29,7 +29,7 @@ positive-lengths:
   kind: input
   on_violation: error
   criterion: "Every chord, every fuselage semi-axis (zero allowed at an end section) and every fuselage shape exponent is greater than zero, and the leading-edge chain of a wing has a length greater than zero."
-  codes: [non_positive_length]
+  codes: [non_positive_length, non_positive_exponent]
 
 components-finite-numbers:
   applies_to: {quantity: components}

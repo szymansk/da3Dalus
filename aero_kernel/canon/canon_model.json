@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:d0ef489a35fd5aef9535e532d911c35e16b5f65c439e88b5208b01754e568e8a",
+  "content_hash": "sha256:cc495e8e9d8478b67fe0695a95ba34d6ed605651ac7d5a5f0e0cb92d3eae09f5",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -1712,7 +1712,14 @@
             "t_max": "calc:max-endurance"
           },
           "postconditions": [],
-          "preconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "stall_speed_usable",
+              "on_violation": "error",
+              "parameter": "v_s"
+            }
+          ],
           "tool": "OPT",
           "uncertainty": null,
           "variables": [
@@ -7868,7 +7875,8 @@
             "quantity": "airplane"
           },
           "codes": [
-            "non_positive_length"
+            "non_positive_length",
+            "non_positive_exponent"
           ],
           "criterion": "Every chord, every fuselage semi-axis (zero allowed at an end section) and every fuselage shape exponent is greater than zero, and the leading-edge chain of a wing has a length greater than zero.",
           "kind": "input",
