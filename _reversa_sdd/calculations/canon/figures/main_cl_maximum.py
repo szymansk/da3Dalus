@@ -1,4 +1,4 @@
-"""Which maximum of a lift curve is the stall: the record condition and the template match."""
+"""Which maximum of a lift curve is the stall: the candidate condition and the template match."""
 
 from pathlib import Path
 
@@ -6,15 +6,21 @@ import yaml
 
 from _svg import Svg
 
-from aero_kernel.solvers.stall_math import StallTemplate, main_extremum, template_score
+from aero_kernel.solvers.stall_math import (
+    StallTemplate,
+    local_extrema,
+    main_extremum,
+    template_score,
+)
 
 CAPTION = (
-    "Which maximum of the lift curve is the stall. Scanning from alpha = 0 upwards, only a local "
-    "maximum higher than every maximum before it is a candidate (filled or open circle); a lower one "
-    "is none (cross). Each candidate is scored by how well the curve from a before to b behind it "
-    "follows the template 'rise, maximum, sharp fall'; the highest score is the stall (filled). "
-    "Four illustrative curves (hand examples, not computed polars), picked by the kernel's own "
-    "function on a 0.25 deg sweep with the canon's template values."
+    "Which maximum of the lift curve is the stall. Scanning from alpha = 0 upwards, a local maximum "
+    "is a candidate (filled or open circle) if it is higher than every maximum before it, or if the "
+    "curve climbs back to it by at least q of the dip behind a higher one; a bump that climbs back "
+    "less is none (cross). Each candidate is scored by how well the curve from a before to b behind "
+    "it follows the template 'rise, maximum, sharp fall'; the highest score is the stall (filled). "
+    "Five illustrative curves (hand examples, not computed polars), picked by the kernel's own "
+    "function on a 0.25 deg sweep with the canon's values."
 )
 
 STEP = 0.25  # deg, the sweep spacing of the kernel
@@ -46,7 +52,7 @@ CASES = (
     ),
     (
         "3  A higher hump before the crash",
-        "The later maximum is lower: no candidate.",
+        "The curve climbs back to the later maximum: it wins.",
         (
             (-4, -0.1),
             (0, 0.35),
@@ -74,6 +80,21 @@ CASES = (
             (25, 0.874),
         ),
     ),
+    (
+        "5  A bump inside the descent",
+        "It climbs back too little: no candidate.",
+        (
+            (-4, -0.2),
+            (0, 0.3),
+            (5, 1.1),
+            (7, 1.40),
+            (9.5, 1.22),
+            (10.75, 1.245),
+            (14, 1.0),
+            (18, 0.93),
+            (25, 0.92),
+        ),
+    ),
 )
 
 
@@ -85,6 +106,7 @@ def template() -> StallTemplate:
         rise_deg=config["opt_stall_template_rise_deg"]["value"],
         fall_deg=config["opt_stall_template_fall_deg"]["value"],
         rise_weight=config["opt_stall_template_rise_weight"]["value"],
+        recovery=config["opt_stall_candidate_recovery_fraction"]["value"],
     )
 
 
@@ -121,21 +143,33 @@ def sweep(knots: tuple[tuple[float, float], ...]) -> tuple[list[float], list[flo
 
 def classify(
     alphas: list[float], cl: list[float], tmpl: StallTemplate
-) -> list[tuple[int, str, float]]:
-    """Every local maximum above alpha = 0: (index, 'stall' | 'candidate' | 'lower', score)."""
+) -> list[tuple[int, str, float, float | None]]:
+    """Every local maximum above alpha = 0: (index, 'stall' | 'candidate' | 'none', score, recovery).
+
+    The recovery is the share of the dip behind a higher earlier maximum the curve climbs back to the
+    maximum, ``None`` where nothing higher lies before it. The stall is the kernel's own pick; the
+    classification of the others restates its candidate condition for the labels.
+    """
     start = min(range(len(alphas)), key=lambda k: abs(alphas[k]))
     pick = main_extremum(cl, maximum=True, template=tmpl, start=start)
-    marks, record = [], float("-inf")
-    for k in range(start + 1, len(cl) - 1):
-        if cl[k - 1] <= cl[k] > cl[k + 1]:
-            score = template_score(cl, k, tmpl)
-            if k == pick:
-                marks.append((k, "stall", score))
-            elif cl[k] > record:
-                marks.append((k, "candidate", score))
-            else:
-                marks.append((k, "lower", score))
-            record = max(record, cl[k])
+    marks: list[tuple[int, str, float, float | None]] = []
+    record_at: int | None = None
+    for found in local_extrema(cl[start:], maximum=True):
+        k = start + found
+        score = template_score(cl, k, tmpl)
+        recovery = None
+        if record_at is not None and cl[k] <= cl[record_at]:
+            valley = min(cl[record_at : k + 1])
+            recovery = (cl[k] - valley) / (cl[record_at] - valley)
+        if k == pick:
+            kind = "stall"
+        elif recovery is None or recovery >= tmpl.recovery:
+            kind = "candidate"
+        else:
+            kind = "none"
+        marks.append((k, kind, score, recovery))
+        if record_at is None or cl[k] > cl[record_at]:
+            record_at = k
     return marks
 
 
@@ -144,7 +178,7 @@ def panel(svg: Svg, x0: float, y0: float, case: tuple, tmpl: StallTemplate) -> N
     title, note, knots = case
     alphas, cl = sweep(knots)
     w, h = 400.0, 170.0
-    c_lo, c_hi = -0.3, 1.8
+    c_lo, c_hi = -0.3, 2.0
 
     def px(a: float, c: float) -> tuple[float, float]:
         return x0 + (a - ALPHA_LO) / (ALPHA_HI - ALPHA_LO) * w, y0 + h - (c - c_lo) / (
@@ -154,7 +188,7 @@ def panel(svg: Svg, x0: float, y0: float, case: tuple, tmpl: StallTemplate) -> N
     svg.text(x0, y0 - 26, title, "fg-h")
     svg.text(x0, y0 - 10, note, "fg-m")
     marks = classify(alphas, cl, tmpl)
-    for k, kind, _ in marks:
+    for k, kind, _, _ in marks:
         if kind == "stall":
             a = alphas[k]
             left, _ = px(a - tmpl.rise * STEP, 0)
@@ -165,19 +199,22 @@ def panel(svg: Svg, x0: float, y0: float, case: tuple, tmpl: StallTemplate) -> N
     svg.text(px(ALPHA_HI, 0)[0], px(0, 0)[1] + 14, "alpha (deg)", "fg-m", "end")
     svg.text(px(0, c_hi)[0] + 5, y0 + 10, "C_L", "fg-m")
     svg.poly([px(a, c) for a, c in zip(alphas, cl, strict=True)], "fg-ln", close=False)
-    for k, kind, score in marks:
+    for k, kind, score, recovery in marks:
         x, y = px(alphas[k], cl[k])
+        back = "" if recovery is None else f", climbs back {100 * recovery:.0f} %"
         if kind == "stall":
             svg.circle(x, y, 5.5, "fg-accf")
-            svg.text(x, y - 12, f"stall {alphas[k]:g} deg, score {score:.2f}", "fg-acct", "middle")
+            svg.text(x + 6, y - 26, f"stall {alphas[k]:g} deg, score {score:.2f}", "fg-acct", "end")
+            if back:
+                svg.text(x + 6, y - 12, back.lstrip(", "), "fg-m", "end")
         elif kind == "candidate":
             svg.circle(x, y, 5, "fg-box")
             svg.circle(x, y, 5, "fg-acc")
-            svg.text(x, y - 12, f"candidate, score {score:.2f}", "fg-m", "middle")
+            svg.text(x, y + 20, f"candidate, score {score:.2f}", "fg-m", "middle")
         else:
             svg.line(x - 5, y - 5, x + 5, y + 5, "fg-bad")
             svg.line(x - 5, y + 5, x + 5, y - 5, "fg-bad")
-            svg.text(x + 12, y - 22, "lower than before: none", "fg-badt")
+            svg.text(x + 12, y - 22, f"climbs back {100 * recovery:.0f} %: none", "fg-badt")
             svg.text(x + 12, y - 8, f"(alone it would score {score:.2f})", "fg-m")
 
 
@@ -225,26 +262,29 @@ def template_panel(svg: Svg, x0: float, y0: float, tmpl: StallTemplate) -> None:
 def build() -> str:
     """The figure as SVG text."""
     tmpl = template()
-    svg = Svg(900, 840, "Which maximum is the stall", CAPTION)
+    svg = Svg(900, 1010, "Which maximum is the stall", CAPTION)
     template_panel(svg, 30, 50, tmpl)
     panel(svg, 470, 50, CASES[0], tmpl)
     panel(svg, 30, 330, CASES[1], tmpl)
     panel(svg, 470, 330, CASES[2], tmpl)
     panel(svg, 30, 610, CASES[3], tmpl)
-    tx = 470
-    svg.text(tx, 600, "Legend", "fg-h")
-    svg.circle(tx + 6, 624, 5.5, "fg-accf")
-    svg.text(tx + 20, 628, "the stall: best score among the candidates", "fg-t")
-    svg.circle(tx + 6, 648, 5, "fg-box")
-    svg.circle(tx + 6, 648, 5, "fg-acc")
-    svg.text(tx + 20, 652, "candidate: higher than every maximum before it", "fg-t")
-    svg.line(tx + 1, 667, tx + 11, 677, "fg-bad")
-    svg.line(tx + 1, 677, tx + 11, 667, "fg-bad")
-    svg.text(tx + 20, 676, "lower than or equal to one before it: no candidate", "fg-t")
-    svg.rect(tx, 690, 12, 12, "fg-gap")
-    svg.text(tx + 20, 700, "the template window around the stall", "fg-t")
-    svg.text(tx, 734, "Why a lower later maximum never counts: the stall", "fg-m")
-    svg.text(tx, 750, "speed is the smallest speed that still carries the", "fg-m")
-    svg.text(tx, 766, "weight, and the higher maximum before it reaches", "fg-m")
-    svg.text(tx, 782, "that at a lower speed.", "fg-m")
+    panel(svg, 470, 610, CASES[4], tmpl)
+    q = round(100 * tmpl.recovery)
+    y = 880
+    svg.text(30, y, "Legend", "fg-h")
+    svg.circle(36, y + 24, 5.5, "fg-accf")
+    svg.text(50, y + 28, "the stall: best score among the candidates", "fg-t")
+    svg.circle(36, y + 48, 5, "fg-box")
+    svg.circle(36, y + 48, 5, "fg-acc")
+    svg.text(50, y + 52, "candidate: higher than every maximum before it,", "fg-t")
+    svg.text(50, y + 68, f"or the curve climbs back at least q = {q} % of the dip to it", "fg-t")
+    svg.line(31, y + 83, 41, y + 93, "fg-bad")
+    svg.line(31, y + 93, 41, y + 83, "fg-bad")
+    svg.text(50, y + 92, f"climbs back less than {q} %: no candidate", "fg-t")
+    svg.rect(470, y + 18, 12, 12, "fg-gap")
+    svg.text(490, y + 28, "the template window around the stall", "fg-t")
+    svg.text(470, y + 52, "Climbs back: (C_L - lowest C_L of the dip) divided by", "fg-m")
+    svg.text(470, y + 68, "(higher maximum before - lowest C_L of the dip).", "fg-m")
+    svg.text(470, y + 92, "Where a higher maximum lies before the stall, the", "fg-m")
+    svg.text(470, y + 108, "solver's window of alpha starts in the dip.", "fg-m")
     return svg.render()

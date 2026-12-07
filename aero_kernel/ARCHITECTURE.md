@@ -1001,7 +1001,7 @@ caller's responsibility.
     extremum implies. The main C_L extremum moves with the Reynolds number; at the estimate alone the
     inverted trough lay about three sweep steps outside IPOPT's window. It is unconditional (never
     triggered by a failure) and not a fixed point; an optimum on the edge of the window is still an error.
-  - **The stall is at the main C_L maximum (maintainer 2026-11-27, 2026-12-01 and 2026-12-02, gh-1423).** The extremum every
+  - **The stall is at the main C_L maximum (maintainer 2026-11-27, 2026-12-01 and 2026-12-07, gh-1423).** The extremum every
     bracket of the OPT adapter reads (`_bracket`: stall, best glide, minimum sink, the steady roll's
     window, the level-flight point) is picked by one pure function, `stall_math.main_extremum`
     (`main_extremum_from_zero` adds the side of alpha = 0), with one template, `opti.stall_template()`;
@@ -1014,11 +1014,13 @@ caller's responsibility.
     form is a **template match** (maintainer 2026-12-01: a template "rise, maximum, sharp fall" matched
     at each maximum):
     1. The candidates are the local maxima of the 0.25 deg sweep above alpha = 0 (a sample not lower
-       than its predecessor and higher than its successor) that are **strictly higher than every local
-       maximum before them** in scan order (maintainer 2026-12-02: when a higher maximum lies before
-       the one with the steep drop, the stall is the higher one in front; `V_S` is the smallest steady
-       speed, and a lower maximum behind a higher one cannot set it). Of two maxima of exactly the
-       same height only the first is a candidate.
+       than its predecessor and higher than its successor) that are **higher than every local maximum
+       before them** in scan order, and those that are not but **climb back at least
+       `opt_stall_candidate_recovery_fraction` (0.2) of the dip** behind the highest earlier maximum:
+       `C_L - valley >= q (C_L,record - valley)`, `valley` the lowest sample between the two
+       (maintainer 2026-12-07, replacing the strict record condition of 2026-12-02: "Bei dem Bild 3,
+       wuerde ich den Stall auf das zweite Maximum legen"). The recovery fraction travels in the
+       template, so the bracket and the postcondition read one object.
     2. The template (`stall_math.StallTemplate`) over the offset x from the maximum is
        `rise_weight * x / rise` before it and `-x / fall` behind it, sampled on the sweep grid, its mean
        removed and scaled to unit norm; `rise` = 2 deg, `fall` = 6 deg, `rise_weight` = 0.3
@@ -1032,27 +1034,33 @@ caller's responsibility.
     5. A window that reaches past the end of the sweep is cut there and the template with it; the
        candidate is scored on the samples the sweep has. A fall the sweep does not show is not
        credited and nothing is extrapolated (ADR 0020).
-    6. Inverted: mirrored (local minima below alpha = 0 lower than every one before them scanning
-       towards negative alpha; the series reversed with its sign turned).
+    6. Inverted: mirrored (local minima below alpha = 0 scanning towards negative alpha, the candidate
+       condition and the template on the series reversed with its sign turned).
 
     It replaces the *first* local maximum: several fleet aircraft have a shoulder before the real
     maximum that exists only in a range of Reynolds numbers (AVISTAR_ELITE: 3·10⁻⁴ deep at 8 deg, the
     maximum 1.34 at 16.5 deg), so the first maximum jumped with the speed and a band of masses had no
     stall speed (AVISTAR_ELITE 8.5–9.4 kg). It is not the highest maximum either: WINDFREAK stalls at
     9.5 deg (C_L 0.860, falling to 0.744) and has a higher flat plateau behind it (0.885 at 22 deg,
-    falling 0.011). Where a front hump is higher than the maximum before the crash, the hump is the
-    stall (SNOOPY above about 1.4 times its mass: 1.447 at 7.25 deg against 1.420 at 13 deg; at fleet
-    mass the hump is the lower one, a shoulder, and the stall is at 12.85 deg). It also replaces the first operational reading of 2026-11-27 (the
+    falling 0.011). Where a front hump is higher than the maximum before the crash and the curve climbs
+    back to that maximum, the maximum before the crash is the stall (SNOOPY above about 1.4 times its
+    mass: 1.447 at 7.25 deg against 1.420 at 13 deg, a recovery of 78 %; at fleet mass the hump is the
+    lower one, a shoulder). A bump inside the descent climbs back too little and is none (SPIRIT_100
+    with 30 deg flap: 13 %). It also replaces the first operational reading of 2026-11-27 (the
     local maximum with the largest fall behind it, a fall ending at a recovery of more than
     `opt_stall_recovery_fraction`; function and constant are removed, ADR 0021): with it the pick
     switched between two maxima as the speed changed (SNOOPY 13 → 7 deg, SUPER_TRIDENT 14.25 → 9 deg
     near 7.1 m/s, inside their mass range). Consequences:
     - The end of the sweep is no maximum. A curve without a local maximum above alpha = 0 is
       `not_converged` ("no peak"), as before.
-    - IPOPT's window of alpha is unchanged in form: from the end of the sweep to one step past the
-      extremum. It holds every local maximum before the main one; on the bracketing sweep none of
-      them is higher (the record condition). IPOPT starts at the main one, and a solution on another
-      is refused by the postcondition.
+    - IPOPT's window of alpha runs from the end of the sweep to one step past the extremum, and holds
+      every local maximum before the main one (a shoulder). **For the stall problem**, where a higher
+      maximum lies before the main one on the bracketing sweep, the window starts at the dip between
+      the two (`stall_math.dip_before_from_zero`, `_bracketed(from_dip=True)`): minimising the speed
+      would otherwise run onto the higher hump. An optimum on that bound is refused like on every
+      bound (`_reject_active_bound`; ADR 0020), it is no clamp. Best glide and minimum sink keep the
+      window from the end of the sweep, because their optima lie on the whole pre-stall branch.
+      IPOPT starts at the main extremum, and a solution on another is refused by the postcondition.
     - The postcondition `optimum_at_main_cl_peak` / `_trough` (formerly `optimum_at_first_cl_*`) holds
       when `alpha_S` lies within one sweep step of the extremum this function picks on the sweep at
       `V_S` (on its grid: the sample the solver adds at `alpha_S` is left out, `stall_speed.sweep_grid`,
@@ -1071,7 +1079,7 @@ caller's responsibility.
       and the main maximum, formerly the wing limit, is now a value.
     - No relocation and no retry (ADR 0020, ADR 0021). A first peak with a minimum depth was measured
       and rejected: the depth is itself continuous in the speed, so the jump only moves.
-    - **Why the record condition (measured 2026-12-01 and 2026-12-02).** The template alone took a
+    - **Why the record condition (measured 2026-12-01 and 2026-12-02; replaced 2026-12-07).** The template alone took a
       lower maximum behind a higher one on SPIRIT_100 with 30 deg landing flap (a bump 1.356 at
       10.75 deg behind the maximum 1.487 at 6.75 deg), on BF109_E between 0.257 and 0.288 kg and on
       P39 at 0.74 times its mass; IPOPT, whose window holds both, ended on the higher one and the
@@ -1081,6 +1089,15 @@ caller's responsibility.
       range, each to a higher `C_L,max`; a few masses between the two sides have no value, because
       the bracketing sweep and the solve lie on different sides of the switch (also BF109_E 0.225
       to 0.236 kg). Canon `stall-speed`.
+    - **Why the recovery condition (2026-12-07).** Prototyped on the fleet (41 configurations: 36
+      clean, 5 also with 30 deg flaps; 0.5 to 2.5 times the mass; the bracket emulated with a check
+      sweep at `V_S`): a minimum share of the highest maximum (90-97 %) only moves the switch of
+      SNOOPY and SUPER_TRIDENT to a higher mass, because the front hump grows with the speed (SNOOPY:
+      98 % at 1.5 times, 92 % at 2.5 times) while the SPIRIT_100 bump also sits at 91 %. The recovery
+      out of the dip separates them: SNOOPY 30-93 %, SUPER_TRIDENT 21-50 %, the SPIRIT_100 bump
+      0-19 %. With 0.2 SNOOPY and SUPER_TRIDENT keep their stall angle over the whole range and
+      SPIRIT_100 stays at its maximum; P39 still switches 17 to 14 deg below 0.8 times its mass. The
+      margin is narrow (19 against 21 %), stated with the constant.
   - **The AVL adapter** (`solvers/avl.py`, #1203): `neutral_point(airplane, cl)`. One own writer
     (`avl_writer.py`) emits the `.avl` text: no BODY (no fuselage is modelled), no CONTROL, Mach 0, `SREF`,
     `CREF`, `BREF` from the kernel's projected geometry function (one authority, ADR 0022), the reference
@@ -2036,7 +2053,7 @@ They are the first thing a developer or an agent reads to check a change and to 
   - K27: lateral stability from AVL
   - K28/K29: triggering
   - K30: ISA
-  - K32: stall up to the main C_L peak (of the local maxima higher than every one before them, the one that matches the template "rise, maximum, sharp fall" best; maintainer 2026-11-27, 2026-12-01 and 2026-12-02, gh-1423)
+  - K32: stall up to the main C_L peak (of the candidate local maxima, higher than every one before them or climbing back 20 % of the dip behind a higher one, the one that matches the template "rise, maximum, sharp fall" best; maintainer 2026-11-27, 2026-12-01 and 2026-12-07, gh-1423)
 - **Canon rules** A1–A11 in `ANFORDERUNGEN.md` §4.
 
 ## 10. Quality scenarios (= test cases)

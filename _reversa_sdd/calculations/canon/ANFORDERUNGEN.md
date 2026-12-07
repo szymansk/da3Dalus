@@ -1192,7 +1192,7 @@ Probleme ohne Schranke fallen.
 Gipfel verschiedene Punkte (K32).
 
 **Welches Maximum der Abriss ist — der Hauptgipfel (Maintainer, #1423; entschieden 27.11.,
-01.12. und 02.12.2026).** Diese Regel ersetzt in der Tabelle oben den „ersten Gipfel“: Wo dort
+01.12. und 07.12.2026).** Diese Regel ersetzt in der Tabelle oben den „ersten Gipfel“: Wo dort
 „erster Gipfel“ oder $\alpha_1$ steht, gilt der Hauptgipfel.
 
 Eine Auftriebskurve $C_L(\alpha)$ hat oft mehr als ein lokales Maximum: eine kleine Schulter vor dem
@@ -1200,12 +1200,13 @@ eigentlichen Abriss, einen Buckel im Abfall danach oder ein flaches Plateau weit
 ist das Maximum, hinter dem die Kurve über mehrere Grad deutlich einbricht. Bestimmt wird er auf der
 $\alpha$-Abtastung (Schritt 0,25°) in zwei Schritten:
 
-1. **Kandidaten.** Die Kurve wird von $\alpha = 0$ aufwärts gelesen. Ein lokales Maximum ist nur dann
-   Kandidat, wenn es **echt höher ist als jedes lokale Maximum davor**. Grund: $V_S$ ist die kleinste
-   Geschwindigkeit, bei der der Auftrieb das Gewicht noch trägt. Ein niedrigeres Maximum hinter einem
-   höheren trägt das Gewicht erst bei einer höheren Geschwindigkeit als das vordere und kann $V_S$
-   deshalb nicht bestimmen, gleich wie stark die Kurve dahinter einbricht. Bei genau gleicher Höhe
-   zählt das vordere: gleicher Auftrieb bei kleinerem Anstellwinkel.
+1. **Kandidaten.** Die Kurve wird von $\alpha = 0$ aufwärts gelesen. Ein lokales Maximum ist
+   Kandidat, wenn es **höher ist als jedes lokale Maximum davor** – oder, wenn nicht, wenn sich die
+   Kurve aus dem Tal hinter dem höchsten Maximum davor **um mindestens den Anteil $q$ dieses Tals
+   wieder erholt**: $C_L - C_{L,\mathrm{Tal}} \ge q\,(C_{L,\mathrm{vorn}} - C_{L,\mathrm{Tal}})$, mit
+   dem tiefsten Wert zwischen beiden als Tal. Ein niedrigeres Maximum, zu dem die Kurve aus dem Tal
+   hinter einem höheren Buckel zurückkommt, ist ein Abriss, dem der Buckel nur vorausgeht. Eine kleine
+   Erhebung oder Stufe im Abfall hinter dem Abriss erholt sich kaum und ist kein Kandidat.
 2. **Musterabgleich.** Über jeden Kandidaten wird die Schablone „Anstieg, Maximum, steiler Abfall“
    gelegt: von $a = 2°$ vor bis $b = 6°$ hinter dem Maximum, der Anstieg mit dem Gewicht
    $\rho = 0{,}3$, der Abfall mit 1. Die $C_L$-Werte in diesem Fenster werden um ihren Mittelwert
@@ -1218,20 +1219,26 @@ Das Ende der Abtastung ist kein Maximum. Reicht ein Fenster über das Ende hinau
 abgeschnitten; Abfall, den die Abtastung nicht zeigt, zählt nicht. Im Rückenflug gilt alles gespiegelt
 (Minima unterhalb $\alpha = 0$, abwärts gelesen).
 
-![Welches Maximum der Abriss ist: die Schablone und vier typische Kurvenformen](figures/main-cl-maximum.svg)
+Liegt vor dem so gewählten Abriss ein höheres Maximum, beginnt das $\alpha$-Fenster der Optimierung im
+Tal zwischen beiden; sonst liefe die Suche nach der kleinsten Geschwindigkeit auf den höheren Buckel.
+Ein Optimum auf dieser Grenze ist wie an jeder Grenze kein Wert (ADR 0020).
 
-Die Abbildung zeigt die Schablone und vier typische Kurvenformen. Die Kurven sind Handbeispiele, der
+![Welches Maximum der Abriss ist: die Schablone und fünf typische Kurvenformen](figures/main-cl-maximum.svg)
+
+Die Abbildung zeigt die Schablone und fünf typische Kurvenformen. Die Kurven sind Handbeispiele, der
 gewählte Abriss ist mit der Funktion des Kernels gerechnet:
 
 | Kurvenform | Was die Regel daraus macht |
 |---|---|
 | **1 Ein Maximum, steiler Abfall** | einziger Kandidat, also der Abriss |
 | **2 Schulter vor dem Abriss** | Die Schulter ist Kandidat, bekommt aber einen niedrigen Wert, weil die Kurve dahinter weiter steigt. Der Abriss ist das spätere, höhere Maximum. |
-| **3 Höherer Buckel vor dem Einbruch** | Das spätere Maximum ist niedriger als der Buckel und deshalb kein Kandidat, obwohl erst hinter ihm der steile Abfall kommt. Der Abriss ist der vordere Buckel. |
+| **3 Höherer Buckel vor dem Einbruch** | Das spätere Maximum ist niedriger als der Buckel, aber die Kurve erholt sich aus dem Tal fast ganz zu ihm zurück: Es ist Kandidat, und der steile Abfall dahinter gewinnt. Der Abriss ist das spätere Maximum. |
 | **4 Plateau nach dem Abriss** | Das Plateau ist höher als der Abriss und damit Kandidat, fällt dahinter aber kaum ab: niedriger Wert. Der Abriss bleibt vorn. |
+| **5 Erhebung im Abfall** | Die Erhebung erholt sich nur um einen kleinen Teil des Tals und ist kein Kandidat, obwohl die Schablone allein sie höher bewerten würde. Der Abriss ist das Maximum davor. |
 
-Der Hauptgipfel ist also nicht immer das höchste Maximum der Abtastung, aber vor ihm liegt nie ein
-höheres.
+Der Hauptgipfel ist also nicht immer das höchste Maximum der Abtastung. Liegt ein höherer Buckel vor
+ihm, ist $V_S$ die Geschwindigkeit, bei der der Hauptgipfel das Gewicht trägt – etwas höher als beim
+Buckel, also auf der vorsichtigen Seite.
 
 **Folgen.**
 
@@ -1239,13 +1246,15 @@ höheres.
   Anstellwinkel mit demselben Auftrieb. Der Kernel liefert den Schnittpunkt, der dem Hauptgipfel von
   unten am nächsten liegt (aero_kernel ARCHITECTURE §8.8). Ob dort stattdessen der kleinste
   Anstellwinkel gelten soll, ist nicht entschieden.
-- Die Kurve ändert sich mit der Reynoldszahl, also mit der Geschwindigkeit. Deshalb kann der Abriss ab
-  einer bestimmten Masse von einem Maximum auf ein anderes wechseln. Abrisswinkel und $C_{L,\max}$
-  springen dort, $C_{L,\max}$ immer nach oben. Das ist hingenommen (02.12.2026). Unmittelbar an einem
+- Die Kurve ändert sich mit der Reynoldszahl, also mit der Geschwindigkeit. Wo die Erholung des
+  späteren Maximums die Schwelle $q$ kreuzt, wechselt der Abriss von einem Maximum auf ein anderes.
+  Abrisswinkel und $C_{L,\max}$ springen dort. Das ist hingenommen (02.12.2026). Unmittelbar an einem
   solchen Wechsel findet das Verfahren heute keinen Wert (#1484).
 - Die drei Schablonenwerte (`opt_stall_template_rise_deg`, `opt_stall_template_fall_deg`,
-  `opt_stall_template_rise_weight` in `config.yaml`) sind an einer Referenzflotte von 36 RC-Modellen
-  gewählt, nicht hergeleitet. Messung und Empfindlichkeit stehen dort.
+  `opt_stall_template_rise_weight`) und $q = 0{,}2$ (`opt_stall_candidate_recovery_fraction`, alle in
+  `config.yaml`) sind an einer Referenzflotte von 36 RC-Modellen gewählt, nicht hergeleitet. Messung und
+  Empfindlichkeit stehen dort. Der Abstand bei $q$ ist knapp: Die kleinste gemessene Erholung eines
+  Maximums vor dem Einbruch ist 21 %, die größte einer Erhebung im Abfall 19 %.
 
 **Entscheidungsverlauf (#1423).**
 
@@ -1256,9 +1265,18 @@ höheres.
   Band von Massen gab es keine Abrissgeschwindigkeit. Umgesetzt zunächst als „größter Einbruch dahinter“.
 - **01.12.2026:** Musterabgleich statt „größter Einbruch“, weil der Abrisswinkel damit über der
   Geschwindigkeit zwischen zwei Maxima hin- und hersprang.
-- **02.12.2026:** Kandidatenbedingung (Schritt 1). Sie ersetzt die Aussage vom 27.11.2026, bei einem
-  höheren Buckel vorn sei der spätere, niedrigere Punkt der Abriss. Ohne sie wählte der Musterabgleich
-  dort das spätere Maximum, der Löser endete aber auf dem vorderen, höheren, und es gab keinen Wert.
+- **02.12.2026:** strenge Kandidatenbedingung: Kandidat nur, wer höher ist als jedes Maximum davor. Sie
+  ersetzte die Aussage vom 27.11.2026, bei einem höheren Buckel vorn sei der spätere, niedrigere Punkt
+  der Abriss. Ohne sie wählte der Musterabgleich auch eine Erhebung im Abfall, der Löser endete auf dem
+  vorderen, höheren Maximum, und es gab keinen Wert.
+- **07.12.2026:** Erholungsbedingung statt der strengen Bedingung, und das Fenster des Lösers beginnt im
+  Tal hinter einem höheren Buckel. „Bei dem Bild 3, würde ich den Stall auf das zweite Maximum legen.“ —
+  „Genau für den Fall haben wir ja die Schablonen-Methode eingeführt.“ Die Lehrbücher definieren
+  $C_{L,\max}$ als höchstes Maximum (Anderson §4.13, Sadraey §5.4.3); der Doppelgipfel steckt aber schon
+  in den 2D-Profilpolaren bei Reynoldszahlen von $5\cdot10^4$ bis $10^5$ (laminare Ablöseblase, wie
+  NeuralFoil sie zeichnet). Gewählt ist das Maximum vor dem Einbruch, zugleich das vorsichtigere $V_S$.
+  Vorher an der Flotte erprobt: Ein Mindestanteil am höchsten Maximum verschob den Wechsel nur zu
+  höherer Masse, weil der Buckel mit der Geschwindigkeit wächst; die Erholung trennt die Fälle.
 
 Die Messungen an einzelnen Flugzeugen der Referenzflotte stehen im Eintrag `stall-speed`.
 
