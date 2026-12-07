@@ -55,6 +55,8 @@ GEOMETRY_FILE = "airplane.avl"
 STRIP_FORCES_FILE = "strips.txt"
 SHEAR_MOMENT_FILE = "shearmoment.txt"
 LOADS_FILES = (STRIP_FORCES_FILE, SHEAR_MOMENT_FILE)
+# The shear-moment table of a surface has this many rows more than the surface has strips.
+SHEAR_EXTRA_ROWS = 2
 # Source and doublet nodes along a body axis, and their spacing: cosine (1.0), as for the strips. The
 # primer's own example uses 15 nodes (avl_doc.txt:947-949); a fuselage of 20-60 sections is resolved
 # by 20 cosine-spaced nodes, the line being smooth between the sections.
@@ -537,9 +539,17 @@ def _numbers(line: str) -> list[float] | None:
 
 
 def _first_strip_table(text: str) -> tuple[list[float], list[float]] | None:
-    """``Yle`` and ``c_cl`` of the strips of the first surface of an AVL strip-force file."""
+    """``Yle`` and ``c_cl`` of the strips of the first surface of an AVL strip-force file.
+
+    The table is complete only if it has one row per strip, as the surface header of the same file
+    declares (``# Spanwise = N``): a row the reader cannot parse ends the table early, and the
+    shorter table is then no result (gh-1444).
+    """
     start = text.find("Strip Forces referred to Strip Area, Chord")
     if start < 0:
+        return None
+    declared = _declared_strips(text[:start])
+    if declared is None:
         return None
     y: list[float] = []
     c_cl: list[float] = []
@@ -550,13 +560,22 @@ def _first_strip_table(text: str) -> tuple[list[float], list[float]] | None:
             break
         y.append(row[2])
         c_cl.append(row[6])
-    return (y, c_cl) if y else None
+    return (y, c_cl) if len(y) == declared else None
 
 
-def _first_shear_table(text: str, b_ref: float, s_ref: float) -> tuple[list[float], ...] | None:
+def _declared_strips(header: str) -> int | None:
+    """The ``# Spanwise = N`` of the surface header last printed in ``header``, or ``None``."""
+    found = re.findall(r"# Spanwise\s*=\s*(\d+)", header)
+    return int(found[-1]) if found else None
+
+
+def _first_shear_table(
+    text: str, b_ref: float, s_ref: float, rows: int
+) -> tuple[list[float], ...] | None:
     """The ``Y``, ``Vz / q`` and ``Mx / q`` rows of the first surface of an AVL shear-moment file.
 
-    The file normalises ``Y`` by ``B_ref / 2``, the shear by ``q S_ref`` and the moment by
+    The table is complete only with ``rows`` rows (a row the reader cannot parse ends it early;
+    gh-1444). The file normalises ``Y`` by ``B_ref / 2``, the shear by ``q S_ref`` and the moment by
     ``q B_ref S_ref`` (``getvm.f``).
     """
     start = text.find("Mx/(q*Bref*Sref)")
@@ -572,7 +591,7 @@ def _first_shear_table(text: str, b_ref: float, s_ref: float) -> tuple[list[floa
         y.append(row[0] * b_ref / 2.0)
         shear.append(row[1] * s_ref)
         moment.append(row[2] * s_ref * b_ref)
-    return (y, shear, moment) if y else None
+    return (y, shear, moment) if len(y) == rows else None
 
 
 def parse_loads_output(
@@ -591,13 +610,17 @@ def parse_loads_output(
         s_ref: The reference area ``S_ref`` of the run in m^2.
 
     Returns:
-        The values, or ``None`` if a file is missing a table or the output its ``CLtot`` (the run did
+        The values, or ``None`` if a file is missing a table, a table is cut short (fewer rows than
+        the header of the same output declares, gh-1444) or the output has no ``CLtot`` (the run did
         not complete).
     """
     cl = _first(stdout, "CLtot")
     forces = _first_strip_table(strips)
-    table = _first_shear_table(shear_moment, b_ref, s_ref)
-    if cl is None or forces is None or table is None:
+    if cl is None or forces is None:
+        return None
+    # one row per strip end and the root: the strips plus two, as AVL 3.40 writes it
+    table = _first_shear_table(shear_moment, b_ref, s_ref, len(forces[0]) + SHEAR_EXTRA_ROWS)
+    if table is None:
         return None
     return LoadsOutput(
         cl=cl,
