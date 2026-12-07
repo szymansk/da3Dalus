@@ -531,6 +531,64 @@ class TestControlSurface:
         assert _validate(document) == ()
 
 
+def _with_roles(document: dict[str, Any], roles: list[str | None], wing: str = "Main wing") -> None:
+    """Give the sections of a wing the device roles in order (``None``: no device).
+
+    The last section ends the wing and carries no device, so one more section is appended.
+    """
+    wings = document["airplane"]["wings"]
+    x_secs = [_xsec(0.2 * index) for index in range(len(roles) + 1)]
+    for x_sec, role in zip(x_secs, roles, strict=False):
+        if role is not None:
+            x_sec["trailing_edge_device"] = {"role": role}
+    wings[wing]["x_secs"] = x_secs
+
+
+class TestFlaperonExclusivity:
+    """A flaperon is the mix of flap and aileron: flaperons XOR (ailerons + flaps) (D9/D10, #1439)."""
+
+    def test_flaperon_with_separate_flap_and_aileron_is_refused(self) -> None:
+        document = _document()
+        _with_roles(document, ["flaperon", "flap", "aileron", None])
+        errors = _validate(document)
+        assert _codes(errors) == ["flaperon_with_flap_or_aileron"]
+        assert _paths(errors) == ["airplane.wings"]
+        assert errors[0].category is ErrorCategory.INVALID_INPUT
+        assert "Main wing" in errors[0].message
+        for role in ("flaperon", "flap", "aileron"):
+            assert role in errors[0].message
+
+    @pytest.mark.parametrize("other", ["flap", "aileron", "elevon"])
+    def test_flaperon_with_one_other_device_is_refused(self, other: str) -> None:
+        document = _document()
+        _with_roles(document, ["flaperon", other])
+        assert _codes(_validate(document)) == ["flaperon_with_flap_or_aileron"]
+
+    def test_the_conflict_counts_over_the_whole_airplane(self) -> None:
+        document = _document()
+        document["airplane"]["wings"]["Tail"] = {
+            "name": "Tail",
+            "surface_type": "horizontal_tail",
+            "x_secs": [_xsec(0.0), _xsec(0.3)],
+        }
+        _with_roles(document, ["flaperon"])
+        _with_roles(document, ["aileron"], wing="Tail")
+        errors = _validate(document)
+        assert _codes(errors) == ["flaperon_with_flap_or_aileron"]
+        assert "Tail" in errors[0].message
+        assert "Main wing" in errors[0].message
+
+    def test_flaperons_alone_are_admissible(self) -> None:
+        document = _document()
+        _with_roles(document, ["flaperon", "flaperon"])
+        assert _validate(document) == ()
+
+    def test_flap_and_aileron_without_flaperon_are_admissible(self) -> None:
+        document = _document()
+        _with_roles(document, ["flap", "aileron"])
+        assert _validate(document) == ()
+
+
 DIAMOND = [[1.0, 0.0], [0.5, 0.06], [0.0, 0.0], [0.5, -0.06], [1.0, 0.0]]
 
 

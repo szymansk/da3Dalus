@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:d0ef489a35fd5aef9535e532d911c35e16b5f65c439e88b5208b01754e568e8a",
+  "content_hash": "sha256:c7f3a2b58068f1a20d7d3bae73c4da28ea30eb2abeac734a3f59b75e3d02c723",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -7603,6 +7603,19 @@
               "value": 0.85
             }
           }
+        },
+        "flaperon-excludes-flap-and-aileron": {
+          "applies_to": {
+            "formula": null,
+            "quantity": "airplane"
+          },
+          "codes": [
+            "flaperon_with_flap_or_aileron"
+          ],
+          "criterion": "A flaperon is the mix of flap and aileron: an airplane has flaperons, or flaps and ailerons, never both. A device of role flaperon excludes every device of role flap, aileron or elevon (maintainer 2026-11-21, D9/D10).",
+          "kind": "input",
+          "on_violation": "error",
+          "parameters": {}
         },
         "fuselage-axis-straightened": {
           "applies_to": {
