@@ -355,3 +355,4 @@ Noch offen aus der Restliste: Fragen P4-F17, P6b-F12, P8-F03, P1-F09 Rest, P6b-F
 - 2026-12-07 local 3.14 env complete: OpenVSP 3.50.4 wheels built for cp314 into vendor/openvsp/cp314/ (3.11 wheels untouched), VSPAERO symlinks carried over; 407 OpenVSP tests pass on 3.14. User must restart uvicorn :8001.
 - 2026-12-07 maintainer: free-threading (no GIL) is not pursued unless needed; no ticket. User's local shell switched to the 3.14 env.
 - 2026-12-07 #1494 CLOSED. Maintainer: Docker image left as is (unbuilt/untested since the updates) until someone needs it; lock-based install + aarch64 markers deferred with it. Remaining from this thread: #1511 (aerosandbox 4.2.10), #1517 (vase-mode volume, owner open).
+- 2026-12-07 maintainer: #1511 and #1517 deferred (commented on both). Consequence: nightly 'rest' stays red on #1517 until it is picked up. Dependency/Python thread finished; resume with the older open items of the canon test review.
