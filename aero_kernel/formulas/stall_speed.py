@@ -137,9 +137,10 @@ def main_extremum_check(
     """The optimum is at the main sampled C_L peak (trough) of the sweep at ``V_S``.
 
     The main peak is the one :func:`main_extremum_from_zero` picks with the kernel's stall template
-    (maintainer 2026-11-27, 2026-12-01 and 2026-12-02, gh-1423: of the local maxima above alpha = 0
-    that are higher than every one before them, the one that matches "rise, maximum, sharp fall"
-    best; neither the first local maximum nor always the highest), on
+    (maintainer 2026-11-27, 2026-12-01 and 2026-12-07, gh-1423: of the candidate local maxima above
+    alpha = 0, higher than every one before them or climbing back the recovery fraction of the dip
+    behind a higher one, the one that matches "rise, maximum, sharp fall" best; neither the first
+    local maximum nor always the highest), on
     the grid of the sweep (:func:`sweep_grid`): the function and the template of the solver's
     bracket. The check holds when ``alpha_S`` lies within one
     sweep step of that extremum, or of another local extremum of the same height to

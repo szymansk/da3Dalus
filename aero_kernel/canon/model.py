@@ -687,6 +687,7 @@ class KernelConfig(BaseModel):
     opt_stall_template_rise_deg: ConfigValue
     opt_stall_template_fall_deg: ConfigValue
     opt_stall_template_rise_weight: ConfigValue
+    opt_stall_candidate_recovery_fraction: ConfigValue
     opt_zero_span: ConfigValue
     opt_level_lift_tolerance: ConfigValue
     opt_level_max_steps: ConfigValue

@@ -7,6 +7,8 @@ from typing import Self
 
 __all__ = [
     "StallTemplate",
+    "dip_before",
+    "dip_before_from_zero",
     "first_crossing_below",
     "local_extrema",
     "local_extrema_from_zero",
@@ -47,19 +49,32 @@ class StallTemplate:
     ``-rise_weight`` at the first sample of the window) and ``-x / fall`` behind it (``-1`` at the
     last sample). The fall weighs more than the rise: a stall is told by what follows it.
 
+    The template also carries the candidate condition its matches are asked at
+    (:func:`main_extremum`), so that the solver's bracket and the postcondition read one object
+    (ADR 0022).
+
     Attributes:
         rise: The samples of the window before the maximum, >= 1.
         fall: The samples of the window behind the maximum, >= 1.
         rise_weight: The depth of the rise relative to the fall, > 0.
+        recovery: The fraction of the dip behind a higher earlier maximum that a lower maximum must
+            climb back to be a candidate, in [0, 1].
     """
 
     rise: int
     fall: int
     rise_weight: float
+    recovery: float
 
     @classmethod
     def on_grid(
-        cls, step_deg: float, *, rise_deg: float, fall_deg: float, rise_weight: float
+        cls,
+        step_deg: float,
+        *,
+        rise_deg: float,
+        fall_deg: float,
+        rise_weight: float,
+        recovery: float,
     ) -> Self:
         """The template on a sweep of spacing ``step_deg``, from its widths in degrees.
 
@@ -68,6 +83,7 @@ class StallTemplate:
             rise_deg: The width of the window before the maximum in degrees.
             fall_deg: The width of the window behind the maximum in degrees.
             rise_weight: The depth of the rise relative to the fall.
+            recovery: The candidate recovery fraction (:attr:`recovery`).
 
         Returns:
             The template with the widths in samples, each at least one.
@@ -76,6 +92,7 @@ class StallTemplate:
             rise=max(1, round(rise_deg / step_deg)),
             fall=max(1, round(fall_deg / step_deg)),
             rise_weight=rise_weight,
+            recovery=recovery,
         )
 
     def weights(self) -> tuple[float, ...]:
@@ -127,26 +144,29 @@ def main_extremum(
     The rule (maintainer, gh-1423), for a maximum:
 
     1. The candidates are the local maxima (:func:`local_extrema`) from ``start`` on that are
-       strictly higher than every local maximum before them in scan order (2026-12-02: the stall
-       speed is the smallest steady speed, so a maximum lower than one before it cannot set it; a
-       later maximum of exactly the same height is no candidate either: the same lift at the lower
-       angle).
+       higher than every local maximum before them in scan order, and those that are not but climb
+       back at least ``template.recovery`` of the dip between the highest earlier maximum and
+       themselves: ``(c - valley) >= recovery * (record - valley)``, ``valley`` the lowest sample
+       between the two (2026-12-07, replacing the strict record condition of 2026-12-02: a lower
+       maximum the curve climbs back to is a stall that a hump before it only precedes; a bump
+       inside the descent is not).
     2. Of the candidates the one whose neighbourhood matches the stall template best
        (:func:`template_score`; 2026-11-27: the maximum "wo es danach richtig abstuerzt",
        2026-12-01: a template "rise, maximum, sharp fall" matched at each maximum); of two with
        the same score the first in scan order.
 
-    A minimum is the mirror (strictly lower than every local minimum before it). A shoulder before
-    the real maximum is a candidate and scores low because the curve goes on rising behind it; a
-    flat post-stall plateau higher than the stall is a candidate and scores low; a hump before the
-    stall that is higher than the stall is the stall, whatever falls behind the later maximum; a
-    ledge or bump inside the descent is no candidate. The main maximum is therefore not always the
-    highest one, but nothing higher lies before it. The end of the series is no extremum.
+    A minimum is the mirror. A shoulder before the real maximum is a candidate and scores low
+    because the curve goes on rising behind it; a flat post-stall plateau higher than the stall is a
+    candidate and scores low; a lower maximum before the crash that the curve climbs back to from
+    the dip behind a higher hump is a candidate and wins by its fall; a ledge or bump inside the
+    descent climbs back too little and is no candidate. The main maximum is therefore not always the
+    highest one. The end of the series is no extremum.
 
     Args:
         values: The series in scan order, e.g. ``C_L`` over rising angle of attack.
         maximum: ``True`` for the main peak, ``False`` for the main trough.
-        template: The stall template, its widths in samples of this series.
+        template: The stall template, its widths in samples of this series, and the recovery
+            fraction of the candidate condition.
         start: The first sample of the scan. Extrema are sought from it on, and only they set the
             record; the window of an extremum also reads the samples before it.
 
@@ -157,16 +177,58 @@ def main_extremum(
     series = [sign * value for value in values]
     best: int | None = None
     best_score = 0.0
-    record = -math.inf
+    record_at: int | None = None
     for found in local_extrema(series[start:], maximum=True):
         index = start + found
-        if series[index] <= record:
+        higher = record_at is None or series[index] > series[record_at]
+        candidate = higher or _climbs_back(series, record_at, index, template.recovery)
+        if higher:
+            record_at = index
+        if not candidate:
             continue
-        record = series[index]
         score = template_score(series, index, template)
         if best is None or score > best_score:
             best, best_score = index, score
     return best
+
+
+def _climbs_back(
+    series: Sequence[float], record_at: int | None, index: int, fraction: float
+) -> bool:
+    """Whether the maximum at ``index`` climbs back ``fraction`` of the dip behind ``record_at``."""
+    if record_at is None:
+        return True
+    valley = min(series[record_at : index + 1])
+    return series[index] - valley >= fraction * (series[record_at] - valley)
+
+
+def dip_before(values: Sequence[float], index: int, *, maximum: bool, start: int = 0) -> int | None:
+    """Return the lowest sample between ``index`` and a strictly higher maximum before it.
+
+    The highest local maximum from ``start`` before ``index`` is compared with the extremum at
+    ``index``; if it is higher, the lowest sample between the two (the first of equal ones) is the
+    dip the curve climbs back from. The stall problem starts its window of alpha there, so IPOPT
+    cannot run onto the higher hump (gh-1423, 2026-12-07). A minimum is the mirror.
+
+    Args:
+        values: The series in scan order.
+        index: The extremum, normally the one :func:`main_extremum` picks.
+        maximum: ``True`` for a peak, ``False`` for a trough.
+        start: The first sample of the scan.
+
+    Returns:
+        The index of the dip, or ``None`` if nothing higher lies before ``index``.
+    """
+    sign = 1.0 if maximum else -1.0
+    series = [sign * value for value in values]
+    record_at: int | None = None
+    for found in local_extrema(series[start:index], maximum=True):
+        at = start + found
+        if record_at is None or series[at] > series[record_at]:
+            record_at = at
+    if record_at is None or series[record_at] <= series[index]:
+        return None
+    return min(range(record_at, index + 1), key=lambda k: series[k])
 
 
 def _scan_from_zero(alphas_deg: Sequence[float], *, upright: bool) -> list[int]:
@@ -222,6 +284,33 @@ def main_extremum_from_zero(
         return main_extremum(cl, maximum=True, template=template, start=start)
     last = len(cl) - 1
     found = main_extremum(cl[::-1], maximum=False, template=template, start=last - start)
+    return None if found is None else last - found
+
+
+def dip_before_from_zero(
+    alphas_deg: Sequence[float], cl: Sequence[float], index: int, *, upright: bool
+) -> int | None:
+    """Return the dip before the C_L extremum at ``index`` in the scan from alpha = 0.
+
+    :func:`dip_before` on the scan of :func:`main_extremum_from_zero`: towards rising alpha for a
+    peak, towards falling alpha for a trough.
+
+    Args:
+        alphas_deg: Angles of attack in degrees, rising.
+        cl: Lift coefficient per sample.
+        index: The extremum's sample index into the series.
+        upright: ``True`` for a peak above alpha = 0, ``False`` for a trough below it.
+
+    Returns:
+        The sample index of the dip, or ``None`` if nothing higher (lower) lies before it.
+    """
+    if not alphas_deg:
+        return None
+    start = min(range(len(alphas_deg)), key=lambda k: abs(alphas_deg[k]))
+    if upright:
+        return dip_before(cl, index, maximum=True, start=start)
+    last = len(cl) - 1
+    found = dip_before(cl[::-1], last - index, maximum=False, start=last - start)
     return None if found is None else last - found
 
 

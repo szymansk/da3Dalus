@@ -62,7 +62,11 @@ from aero_kernel.solvers.roll_math import (
     enclosing_sample,
     stability_rolling_moment,
 )
-from aero_kernel.solvers.stall_math import StallTemplate, main_extremum_from_zero
+from aero_kernel.solvers.stall_math import (
+    StallTemplate,
+    dip_before_from_zero,
+    main_extremum_from_zero,
+)
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 logger = logging.getLogger(__name__)
@@ -455,7 +459,8 @@ def stall_template() -> StallTemplate:
 
     ``opt_stall_template_rise_deg`` before the maximum, ``opt_stall_template_fall_deg`` behind it,
     the rise weighted ``opt_stall_template_rise_weight`` (``config.yaml``), in samples of
-    ``ALPHA_STEP_DEG``. The one template of the solver's bracket and of the postcondition
+    ``ALPHA_STEP_DEG``, with the candidate condition ``opt_stall_candidate_recovery_fraction``
+    (2026-12-07). The one template of the solver's bracket and of the postcondition
     ``optimum_at_main_cl_peak`` (ADR 0022).
     """
     settings = config()
@@ -464,6 +469,7 @@ def stall_template() -> StallTemplate:
         rise_deg=settings.opt_stall_template_rise_deg.value,
         fall_deg=settings.opt_stall_template_fall_deg.value,
         rise_weight=settings.opt_stall_template_rise_weight.value,
+        recovery=settings.opt_stall_candidate_recovery_fraction.value,
     )
 
 
@@ -471,12 +477,13 @@ def _bracket(polar: LiftCurve, upright: bool) -> int:
     """The sample index of the main C_L peak (upright) or trough (inverted) from alpha = 0.
 
     The main peak is the one :func:`stall_math.main_extremum_from_zero` picks (maintainer 2026-11-27,
-    2026-12-01 and 2026-12-02, gh-1423): above alpha = 0, of the local maxima higher than every
-    local maximum before them, the one whose neighbourhood matches the template "rise, maximum,
+    2026-12-01 and 2026-12-07, gh-1423): above alpha = 0, of the candidate local maxima (higher
+    than every local maximum before them, or climbing back at least the recovery fraction of the
+    dip behind a higher one), the one whose neighbourhood matches the template "rise, maximum,
     sharp fall" (:func:`stall_template`) best; mirrored for the trough. Neither the first local
-    maximum (a shoulder) nor simply the highest (a flat post-stall plateau); never a maximum with a
-    higher one before it, because the stall speed is the smallest steady speed. The end of the
-    sweep is no maximum.
+    maximum (a shoulder) nor simply the highest (a flat post-stall plateau, a hump before the crash
+    the curve climbs back from); never a bump inside the descent. The end of the sweep is no
+    maximum.
 
     Raises:
         FormulaError: ``not_converged`` if the series does not turn inside the sampled range.
@@ -542,21 +549,31 @@ class _Solved:
     note: str = ""
 
 
-def _bracketed(request: StallRequest, *, peak_margin_deg: float = ALPHA_STEP_DEG) -> _Bracketed:
+def _bracketed(
+    request: StallRequest, *, peak_margin_deg: float = ALPHA_STEP_DEG, from_dip: bool = False
+) -> _Bracketed:
     """Locate the main C_L extremum and the bounds of the problem (canon K32).
 
     The main extremum (:func:`_bracket`; gh-1423) moves with the Reynolds number, so the bracketing
     sweep is made at the speed a first estimate implies (one refinement, not a loop); the window of
     alpha then reaches ``peak_margin_deg`` beyond that extremum, and an optimum on its edge is an
     error. The window starts at the end of the sweep, so it holds every local maximum before the
-    main one (a shoulder; none of them is higher on the bracketing sweep, 2026-12-02); IPOPT
-    starts at the main one, and the postcondition refuses a solution on another.
+    main one (a shoulder); IPOPT starts at the main one, and the postcondition refuses a solution
+    on another.
+
+    With ``from_dip`` (the stall problem) and a maximum higher than the main one before it (a hump
+    the curve climbs back from, 2026-12-07), the window starts at the dip between the two
+    (:func:`stall_math.dip_before_from_zero`): minimising the speed would otherwise run onto the
+    hump. An optimum on that bound is refused like on every other bound (ADR 0020); it is no clamp.
+    The problems that live on the whole pre-stall branch (best glide, minimum sink) keep the
+    window from the end of the sweep.
 
     Args:
         request: The problem.
         peak_margin_deg: How far the window of alpha reaches past the main extremum. The stall and
             the best glide take one sweep step, which keeps an optimum at the extremum itself
             interior; a problem whose optimum must lie strictly before the stall takes 0.
+        from_dip: Start the window at the dip behind a higher maximum before the main one.
 
     Raises:
         FormulaError: ``not_converged`` if the sweep has no extremum.
@@ -571,11 +588,19 @@ def _bracketed(request: StallRequest, *, peak_margin_deg: float = ALPHA_STEP_DEG
     cl_first = abs(first.cl[_bracket(first, upright)])
     v_bracket = math.sqrt(2.0 * abs(lift) / (air.density * area * cl_first))
     bracket = sweep_lift(airplane, air, v_bracket, grid, NEURALFOIL_MODEL_SIZE)
-    alpha_peak = bracket.alpha_deg[_bracket(bracket, upright)]
+    peak = _bracket(bracket, upright)
+    alpha_peak = bracket.alpha_deg[peak]
+    dip = (
+        dip_before_from_zero(bracket.alpha_deg, bracket.cl, peak, upright=upright)
+        if from_dip
+        else None
+    )
     if upright:
-        low, high = ALPHA_MIN_DEG, alpha_peak + peak_margin_deg
+        low = ALPHA_MIN_DEG if dip is None else bracket.alpha_deg[dip]
+        high = alpha_peak + peak_margin_deg
     else:
-        low, high = alpha_peak - peak_margin_deg, ALPHA_MAX_DEG
+        low = alpha_peak - peak_margin_deg
+        high = ALPHA_MAX_DEG if dip is None else bracket.alpha_deg[dip]
     return _Bracketed(
         airplane=airplane,
         lift=lift,
@@ -696,11 +721,12 @@ def stall_worker(request: StallRequest) -> WorkerOutcome[StallSolution]:
     """Solve the stall problem in the pool worker (canon ``stall-speed``).
 
     1. Sweep alpha at the bracketing speed and find the main C_L peak (n > 0) or trough (n < 0)
-       from alpha = 0: of the local maxima (minima) higher (lower) than every one before them,
-       the one that matches the stall template best, not the first one (maintainer 2026-11-27,
-       2026-12-01 and 2026-12-02, gh-1423).
+       from alpha = 0: of the candidate local maxima (minima), the one that matches the stall
+       template best, not the first one (maintainer 2026-11-27, 2026-12-01 and 2026-12-07,
+       gh-1423).
     2. Minimise V with IPOPT subject to ``L = n m g``, alpha restricted to the branch up to that
-       extremum plus one sweep step.
+       extremum plus one sweep step, from the dip behind a higher maximum before it if there is
+       one.
     3. Refuse the solution if a bound is active at the optimum.
     4. Sweep again at V_S, with alpha_S among the samples: the published polar.
 
@@ -715,7 +741,7 @@ def stall_worker(request: StallRequest) -> WorkerOutcome[StallSolution]:
             a bound.
     """
     started = time.perf_counter()
-    problem = _bracketed(request)
+    problem = _bracketed(request, from_dip=True)
     optimum = _solve(
         problem,
         request,
@@ -2141,6 +2167,9 @@ class OptiAdapter(SolverAdapter):
             "opt_stall_template_rise_deg": config().opt_stall_template_rise_deg.value,
             "opt_stall_template_fall_deg": config().opt_stall_template_fall_deg.value,
             "opt_stall_template_rise_weight": config().opt_stall_template_rise_weight.value,
+            "opt_stall_candidate_recovery_fraction": (
+                config().opt_stall_candidate_recovery_fraction.value
+            ),
             "opt_zero_span": config().opt_zero_span.value,
             "opt_level_lift_tolerance": config().opt_level_lift_tolerance.value,
             "opt_level_max_steps": config().opt_level_max_steps.value,

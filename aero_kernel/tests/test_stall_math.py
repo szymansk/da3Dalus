@@ -9,6 +9,8 @@ from aero_kernel.schema import Polar
 from aero_kernel.solvers.air import AirState, FixedAtmosphere
 from aero_kernel.solvers.stall_math import (
     StallTemplate,
+    dip_before,
+    dip_before_from_zero,
     main_extremum,
     main_extremum_from_zero,
     template_score,
@@ -69,12 +71,13 @@ def test_an_air_state_must_be_positive_and_finite(field: str, bad: float) -> Non
 # A small template for hand values: one sample of rise weighted 0.5, two samples of fall. Raw values
 # over the offsets -1, 0, 1, 2: -0.5, 0, -0.5, -1; mean -0.5 removed: 0, 0.5, 0, -0.5; norm
 # sqrt(0.5): 0, 1/sqrt(2), 0, -1/sqrt(2). The score of a maximum with its full window is therefore
-# (C_L at the maximum - C_L two samples behind it) / sqrt(2).
-T = StallTemplate(rise=1, fall=2, rise_weight=0.5)
+# (C_L at the maximum - C_L two samples behind it) / sqrt(2). A lower later maximum is a candidate
+# if it climbs back 20 % of the dip before it, the kernel's value.
+T = StallTemplate(rise=1, fall=2, rise_weight=0.5, recovery=0.2)
 S = 1.0 / math.sqrt(2.0)
 # A template that weighs the rise as much as the fall: raw -1, -0.5, 0, -0.5, -1 over -2..2, mean
 # -0.6 removed: -0.4, 0.1, 0.6, 0.1, -0.4, norm sqrt(0.7).
-SYMMETRIC = StallTemplate(rise=2, fall=2, rise_weight=1.0)
+SYMMETRIC = StallTemplate(rise=2, fall=2, rise_weight=1.0, recovery=0.2)
 
 
 def close_to(found: Sequence[float], expected: Sequence[float]) -> bool:
@@ -87,17 +90,17 @@ def test_the_template_is_a_rise_and_a_fall_with_the_mean_removed_and_unit_norm()
     assert close_to(T.weights(), (0.0, S, 0.0, -S))
     n = math.sqrt(0.7)
     assert close_to(SYMMETRIC.weights(), (-0.4 / n, 0.1 / n, 0.6 / n, 0.1 / n, -0.4 / n))
-    kernel = StallTemplate(rise=8, fall=24, rise_weight=0.3).weights()
+    kernel = StallTemplate(rise=8, fall=24, rise_weight=0.3, recovery=0.2).weights()
     assert len(kernel) == 33
     assert math.isclose(sum(kernel), 0.0, abs_tol=1e-15)
     assert math.isclose(sum(w * w for w in kernel), 1.0, rel_tol=1e-12)
 
 
 def test_a_template_on_a_grid_counts_its_samples_from_the_angles() -> None:
-    """2 deg and 6 deg on the 0.25 deg sweep are 8 and 24 samples."""
-    assert StallTemplate.on_grid(0.25, rise_deg=2.0, fall_deg=6.0, rise_weight=0.3) == (
-        StallTemplate(rise=8, fall=24, rise_weight=0.3)
-    )
+    """2 deg and 6 deg on the 0.25 deg sweep are 8 and 24 samples; the recovery is a fraction."""
+    assert StallTemplate.on_grid(
+        0.25, rise_deg=2.0, fall_deg=6.0, rise_weight=0.3, recovery=0.2
+    ) == (StallTemplate(rise=8, fall=24, rise_weight=0.3, recovery=0.2))
 
 
 def test_the_score_is_the_projection_of_the_window_on_the_template() -> None:
@@ -212,37 +215,78 @@ def test_only_the_extrema_from_the_start_count_but_the_window_reads_before_it() 
     assert math.isclose(template_score(cl, 4, SYMMETRIC), by_hand, rel_tol=1e-12)
 
 
-def test_a_lower_maximum_behind_a_higher_one_is_no_candidate_whatever_falls_behind_it() -> None:
-    """The stall speed is the smallest steady speed, so a maximum lower than one before it cannot
-    set it (maintainer 2026-12-02). 1.0 at index 1 scores (1.0 - 0.95) / sqrt(2), 0.95 at index 3
-    would score (0.95 - 0.3) / sqrt(2): the template alone would take index 3; it is no candidate."""
+def test_a_lower_maximum_that_climbs_back_far_enough_is_a_candidate() -> None:
+    """Maintainer 2026-12-07, replacing the record condition of 2026-12-02: 0.95 at index 3 is lower
+    than 1.0 at index 1 but climbs back (0.95 - 0.9) / (1.0 - 0.9) = 50 % of the dip, so it is a
+    candidate, and its fall ((0.95 - 0.3) / sqrt(2)) beats that of 1.0 ((1.0 - 0.95) / sqrt(2)).
+    Under the record condition the stall was index 1."""
     cl = [0.0, 1.0, 0.9, 0.95, 0.5, 0.3]
+    assert template_score(cl, 3, T) > template_score(cl, 1, T)
+    assert main_extremum(cl, maximum=True, template=T) == 3
+
+
+def test_a_lower_maximum_that_climbs_back_too_little_is_no_candidate() -> None:
+    """A bump inside the descent: 0.55 at index 3 climbs back (0.55 - 0.5) / (1.0 - 0.5) = 10 % of
+    the dip behind 1.0. The template alone would take it ((0.55 - 0.0) / sqrt(2) against
+    (1.0 - 0.55) / sqrt(2)); it is no candidate, and the stall is 1.0."""
+    cl = [0.0, 1.0, 0.5, 0.55, 0.2, 0.0]
     assert template_score(cl, 3, T) > template_score(cl, 1, T)
     assert main_extremum(cl, maximum=True, template=T) == 1
 
 
-def test_a_later_maximum_of_exactly_the_same_height_is_no_candidate() -> None:
-    """A candidate must be strictly higher than every local maximum before it: of two equally high
-    maxima the first is the stall (the same lift, the lower angle), although the second falls
-    further behind it."""
+def test_a_maximum_that_climbs_back_exactly_the_recovery_fraction_is_a_candidate() -> None:
+    """The boundary belongs to the candidates: with 25 %, 0.625 climbs back 0.125 of the dip of 0.5
+    behind 1.0 (exact in binary), 0.62 does not."""
+    quarter = StallTemplate(rise=1, fall=2, rise_weight=0.5, recovery=0.25)
+    assert main_extremum([0.0, 1.0, 0.5, 0.625, 0.0, -0.2], maximum=True, template=quarter) == 3
+    assert main_extremum([0.0, 1.0, 0.5, 0.62, 0.0, -0.2], maximum=True, template=quarter) == 1
+
+
+def test_a_later_maximum_of_the_same_height_is_a_candidate() -> None:
+    """It climbs back the whole dip (100 %), so the template decides: the second falls further
+    behind it (maintainer 2026-12-07; under the record condition the first was the stall)."""
     cl = [0.0, 1.0, 0.9, 1.0, 0.5, 0.3]
-    assert main_extremum(cl, maximum=True, template=T) == 1
-    assert main_extremum([0.0, 1.0, 0.9, 1.0 + 1e-12, 0.5, 0.3], maximum=True, template=T) == 3
+    assert main_extremum(cl, maximum=True, template=T) == 3
 
 
-def test_among_the_record_maxima_the_template_decides() -> None:
-    """Three maxima 0.8, 0.9 (lower than nothing before it but with no fall: 0.9 -> 1.0 two on) and
-    1.2; 1.1 behind 1.2 is no record. Scores: (0.8 - 0.85), (0.9 - 1.2) and (1.2 - 1.1) over
-    sqrt(2): the stall is 1.2 at index 5, and the 1.1 at index 7 that falls 0.6 is not asked."""
+def test_the_dip_is_measured_from_the_highest_maximum_before() -> None:
+    """Three maxima 0.8, 0.9 and 1.2, then 1.1 at index 7: it climbs back (1.1 - 1.0) / (1.2 - 1.0)
+    = 50 % of the dip behind 1.2 and is a candidate. Scores: (0.8 - 0.85), (0.9 - 1.2),
+    (1.2 - 1.1) and (1.1 - 0.5) over sqrt(2): the stall is 1.1 at index 7. Under the record
+    condition (2026-12-02) it was 1.2 at index 5."""
     cl = [0.0, 0.8, 0.7, 0.9, 0.85, 1.2, 1.0, 1.1, 0.8, 0.5]
-    assert main_extremum(cl, maximum=True, template=T) == 5
+    assert main_extremum(cl, maximum=True, template=T) == 7
 
 
-def test_the_record_condition_of_the_trough_is_the_mirror() -> None:
-    """A trough higher than one before it in scan order is no candidate: -1.0 at index 1, then
-    -0.95 at index 3 with the steep rise behind it."""
-    cl = [0.0, -1.0, -0.9, -0.95, -0.5, -0.3]
-    assert main_extremum(cl, maximum=False, template=T) == 1
+def test_the_recovery_condition_of_the_trough_is_the_mirror() -> None:
+    """-0.95 at index 3 comes back 50 % of the rise behind -1.0 and is a candidate with the steep
+    rise behind it; -0.55 behind -1.0 and -0.5 comes back only 10 % and is none."""
+    assert main_extremum([0.0, -1.0, -0.9, -0.95, -0.5, -0.3], maximum=False, template=T) == 3
+    assert main_extremum([0.0, -1.0, -0.5, -0.55, -0.2, 0.0], maximum=False, template=T) == 1
+
+
+def test_the_dip_before_a_maximum_is_the_lowest_sample_behind_a_higher_one() -> None:
+    """The solver's window starts there (gh-1423, 2026-12-07): 0.9 at index 2 lies between 1.0 and
+    the lower 0.95. A maximum with nothing higher before it has no dip; neither has one whose
+    earlier maxima lie before the start of the scan."""
+    cl = [0.0, 1.0, 0.9, 0.95, 0.5, 0.3]
+    assert dip_before(cl, 3, maximum=True) == 2
+    assert dip_before(cl, 1, maximum=True) is None
+    assert dip_before([0.0, 0.9, 0.8, 1.0, 0.5], 3, maximum=True) is None
+    assert dip_before(cl, 3, maximum=True, start=2) is None
+    assert dip_before([-v for v in cl], 3, maximum=False) == 2
+
+
+def test_the_dip_before_a_main_extremum_from_zero_is_mirrored_for_the_trough() -> None:
+    """Upright: the dip between the hump at 2 deg and the peak at 4 deg is at 3 deg. Inverted, read
+    downwards from 0: the trough at -2 deg, the higher (shallower) trough at -4 deg, the dip
+    between them at -3 deg."""
+    alphas = (-5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0)
+    cl = (0.0, -0.95, -0.9, -1.0, -0.5, 0.0, 0.5, 1.0, 0.9, 0.95, 0.3)
+    assert dip_before_from_zero(alphas, cl, 9, upright=True) == 8
+    assert dip_before_from_zero(alphas, cl, 7, upright=True) is None
+    assert dip_before_from_zero(alphas, cl, 1, upright=False) == 2
+    assert dip_before_from_zero(alphas, cl, 3, upright=False) is None
 
 
 def test_only_the_maxima_from_the_start_of_the_scan_set_the_record() -> None:
@@ -350,7 +394,7 @@ def test_an_inverted_scan_takes_the_main_minimum_below_alpha_zero() -> None:
 
 # --- the kernel's template on the 0.25 deg sweep: shapes of the reference fleet (gh-1423) ----------
 
-KERNEL = StallTemplate.on_grid(0.25, rise_deg=2.0, fall_deg=6.0, rise_weight=0.3)
+KERNEL = StallTemplate.on_grid(0.25, rise_deg=2.0, fall_deg=6.0, rise_weight=0.3, recovery=0.2)
 SWEEP = tuple(-15.0 + 0.25 * k for k in range(161))
 Knots = Sequence[tuple[float, float]]
 
@@ -372,11 +416,12 @@ def stall_angle(knots: Knots, *, upright: bool = True) -> float | None:
     return None if found is None else SWEEP[found]
 
 
-def test_on_a_flat_top_with_two_maxima_the_higher_one_in_front_is_the_stall() -> None:
-    """The P39 shape: maxima at 14 and 17 deg on a flat top, 0.007 apart, a dip of 0.01 between
-    them and the fall behind 17 deg. Where the rear one is the higher, both are candidates and the
-    template takes the one the curve falls behind over the whole 6 deg; where the front one is the
-    higher, the rear one is no candidate (maintainer 2026-12-02)."""
+def test_on_a_flat_top_with_two_maxima_the_one_before_the_fall_is_the_stall() -> None:
+    """The P39 shape: maxima at 14 and 17 deg on a flat top, 0.007 apart, a dip between them and the
+    fall behind 17 deg. Either way both are candidates (the lower rear one climbs back
+    (1.300 - 1.290) / (1.307 - 1.290) = 59 % of the dip) and the template takes the one the curve
+    falls behind over the whole 6 deg (maintainer 2026-12-07; under the record condition of
+    2026-12-02 the higher front one was the stall)."""
     rear_higher = (
         (-15.0, -0.6),
         (14.0, 1.300),
@@ -394,19 +439,27 @@ def test_on_a_flat_top_with_two_maxima_the_higher_one_in_front_is_the_stall() ->
         (25.0, 0.85),
     )
     assert stall_angle(rear_higher) == 17.0
-    assert stall_angle(front_higher) == 14.0
+    assert stall_angle(front_higher) == 17.0
 
 
-def test_a_higher_hump_before_the_crash_is_the_stall() -> None:
+def test_a_higher_hump_before_the_crash_is_not_the_stall_when_the_curve_climbs_back() -> None:
     """The SNOOPY shape above about 1.5 times its mass: 1.447 at 7.25 deg, a dip to 1.327 at
-    10 deg, 1.420 at 13 deg, then the crash to 1.0 at 17 deg. The template alone takes 13 deg; the
-    hump is higher, carries the weight at the lower speed, and is the stall (maintainer
-    2026-12-02, replacing 'beim Snoopy waere es der zweite niedrigere Punkt' of 2026-11-27)."""
+    10 deg, 1.420 at 13 deg, then the crash to 1.0 at 17 deg. The maximum before the crash climbs
+    back (1.420 - 1.327) / (1.447 - 1.327) = 78 % of the dip, is a candidate, and the template takes
+    it (maintainer 2026-12-07: "Bei dem Bild 3, wuerde ich den Stall auf das zweite Maximum legen";
+    under the record condition of 2026-12-02 the hump was the stall)."""
     knots = ((-15.0, -0.6), (7.25, 1.447), (10.0, 1.327), (13.0, 1.420), (17.0, 1.0), (25.0, 0.95))
     cl = sampled(knots)
     assert template_score(cl, SWEEP.index(13.0), KERNEL) > template_score(
         cl, SWEEP.index(7.25), KERNEL
     )
+    assert stall_angle(knots) == 13.0
+
+
+def test_a_hump_that_grows_until_the_curve_climbs_back_too_little_is_the_stall() -> None:
+    """The same shape with the hump at 1.90: 1.420 climbs back (1.420 - 1.327) / (1.90 - 1.327)
+    = 16 % of the dip, less than 20 %, and is no candidate; the hump is the stall."""
+    knots = ((-15.0, -0.6), (7.25, 1.90), (10.0, 1.327), (13.0, 1.420), (17.0, 1.0), (25.0, 0.95))
     assert stall_angle(knots) == 7.25
 
 
@@ -421,7 +474,8 @@ def test_a_bump_inside_the_descent_behind_the_maximum_is_not_the_stall() -> None
     """The SPIRIT_100 shape with 30 deg landing flap (its sweep at 4.9 m/s): the maximum 1.487 at
     6.75 deg, down 0.15 to 9.5 deg, a bump that climbs back 0.02 to 1.356 at 10.75 deg, then on down
     to 1.03. The template alone scores the bump higher (the curve falls behind it without a pause);
-    the bump is lower than the maximum before it and no candidate."""
+    the bump climbs back (1.356 - 1.336) / (1.487 - 1.336) = 13 % of the dip, less than 20 %, and is
+    no candidate."""
     knots = (
         (-15.0, -0.5),
         (4.0, 1.346),
@@ -458,7 +512,7 @@ def test_a_ledge_inside_the_descent_is_not_the_stall() -> None:
 def test_a_ledge_followed_by_a_long_even_descent_is_not_the_stall_either() -> None:
     """If the curve falls on evenly for 4.5 deg behind the ledge (to 0.851 at 19 deg), the ledge at
     14.5 deg has the longer fall inside its window and the higher template score; it is lower than
-    the maximum at 13 deg and no candidate."""
+    the maximum at 13 deg, climbs back 4 % of the dip and is no candidate."""
     knots = ((-15.0, -0.7), (13.0, 1.130), (14.0, 1.085), (14.5, 1.087), (19.0, 0.851), (25.0, 0.8))
     cl = sampled(knots)
     assert template_score(cl, SWEEP.index(14.5), KERNEL) > template_score(

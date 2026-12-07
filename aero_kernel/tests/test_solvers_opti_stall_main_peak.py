@@ -1,6 +1,8 @@
 """The stall bracket is the main C_L maximum, not the first local one (gh-1423, maintainer 2026-11-27):
 the local maximum above alpha = 0 that matches the template "rise, maximum, sharp fall" best
-(maintainer 2026-12-01), among the maxima higher than every one before them (2026-12-02).
+(maintainer 2026-12-01), among the candidate maxima: higher than every one before them, or climbing
+back at least 20 % of the dip behind a higher one (2026-12-07). Where the stall has a higher maximum
+before it, the window of alpha starts at the dip between them.
 
 Faked sweeps with more than one local maximum (the solver boundary is the recording fake): the
 bracket, the window of alpha and the start IPOPT receives are read off the problem the worker states.
@@ -208,20 +210,52 @@ async def test_the_stall_is_bracketed_before_a_higher_plateau_with_a_small_fall_
     assert math.isclose(outcome.value.cl_max, 0.86, abs_tol=1e-12)
 
 
-async def test_the_stall_is_bracketed_at_a_higher_hump_before_the_crash(
+async def test_the_stall_is_bracketed_at_the_maximum_before_the_crash_behind_a_higher_hump(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The front hump (1.447 at 7.25 deg) is higher than the maximum before the crash (1.420 at
-    13 deg), which is therefore no candidate (maintainer 2026-12-02: V_S is the smallest steady
-    speed): the window ends at 7.5 deg, the start is 7.25 deg and the second sweep runs at the speed
-    1.447 implies."""
-    request, boundary, swept = install(monkeypatch, lambda _v: HUMP, (speed_for(1.447), 7.25))
+    """The maximum before the crash (1.420 at 13 deg) climbs back (1.420 - 1.327) / (1.447 - 1.327)
+    = 78 % of the dip behind the higher front hump and is the stall (maintainer 2026-12-07; under
+    the record condition of 2026-12-02 the hump at 7.25 deg was). The window starts at the dip
+    (10 deg), so minimising the speed cannot run onto the hump, and ends at 13.25 deg; the start is
+    13 deg and the second sweep runs at the speed 1.420 implies."""
+    request, boundary, swept = install(monkeypatch, lambda _v: HUMP, (speed_for(1.42), 13.0))
     outcome = opti_module.stall_worker(request)
     (problem,) = boundary.problems
     alpha = problem.variables["alpha"]
-    assert (alpha["upper_bound"], alpha["init_guess"]) == (7.5, 7.25)
-    assert math.isclose(swept[1], speed_for(1.447), rel_tol=1e-12)
-    assert math.isclose(outcome.value.cl_max, 1.447, abs_tol=1e-12)
+    assert (alpha["lower_bound"], alpha["upper_bound"], alpha["init_guess"]) == (10.0, 13.25, 13.0)
+    assert math.isclose(swept[1], speed_for(1.42), rel_tol=1e-12)
+    assert math.isclose(outcome.value.cl_max, 1.42, abs_tol=1e-12)
+
+
+async def test_the_inverted_window_ends_at_the_dip_behind_a_lower_trough(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mirror of the hump: read downwards from 0, the trough -1.447 at -7.25 deg, the dip -1.327 at
+    -10 deg and the trough before the crash -1.420 at -13 deg. The window runs from -13.25 deg to
+    the dip at -10 deg; the start is -13 deg."""
+    mirrored = tuple((-a, -c) for a, c in reversed(HUMP))
+    request, boundary, _ = install(
+        monkeypatch, lambda _v: mirrored, (speed_for(1.42), -13.0), n_load=-1.0
+    )
+    opti_module.stall_worker(request)
+    (problem,) = boundary.problems
+    alpha = problem.variables["alpha"]
+    assert (alpha["lower_bound"], alpha["upper_bound"], alpha["init_guess"]) == (
+        -13.25,
+        -10.0,
+        -13.0,
+    )
+
+
+async def test_an_optimum_on_the_dip_is_refused_like_every_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The dip is a bound of the problem, not a clamp: an optimum there is no value (ADR 0020)."""
+    request, _, _ = install(monkeypatch, lambda _v: HUMP, (speed_for(1.327), 10.0))
+    with pytest.raises(FormulaError) as failure:
+        opti_module.stall_worker(request)
+    assert failure.value.category is ErrorCategory.NOT_CONVERGED
+    assert "bound of alpha" in failure.value.message
 
 
 # The SPIRIT_100 shape with 30 deg landing flap: the maximum 1.487 at 6.75 deg, a bump 1.356 at
@@ -239,12 +273,14 @@ BUMP: Knots = (
 async def test_the_stall_is_bracketed_at_the_maximum_before_a_bump_in_the_descent(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The bump is lower than the maximum before it and no candidate: the window ends at 7 deg,
-    the start is 6.75 deg, the second sweep runs at the speed 1.487 implies."""
+    """The bump climbs back (1.356 - 1.336) / (1.487 - 1.336) = 13 % of the dip, less than 20 %, and
+    is no candidate: the window ends at 7 deg, the start is 6.75 deg, the second sweep runs at the
+    speed 1.487 implies. Nothing higher lies before the stall, so the window starts at the end of
+    the sweep."""
     request, boundary, swept = install(monkeypatch, lambda _v: BUMP, (speed_for(1.487), 6.75))
     outcome = opti_module.stall_worker(request)
     (problem,) = boundary.problems
     alpha = problem.variables["alpha"]
-    assert (alpha["upper_bound"], alpha["init_guess"]) == (7.0, 6.75)
+    assert (alpha["lower_bound"], alpha["upper_bound"], alpha["init_guess"]) == (-15.0, 7.0, 6.75)
     assert math.isclose(swept[1], speed_for(1.487), rel_tol=1e-12)
     assert math.isclose(outcome.value.cl_max, 1.487, abs_tol=1e-12)

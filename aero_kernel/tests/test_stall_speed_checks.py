@@ -352,16 +352,17 @@ def hump_polar() -> Polar:
     return Polar(alpha_deg=tuple(alphas), cl=tuple(cl(a) for a in alphas), cd=(0.05,) * len(alphas))
 
 
-def test_the_peak_check_holds_on_the_higher_hump_before_the_crash() -> None:
-    """Maintainer 2026-12-02: a higher maximum before the one with the steep drop is the stall (V_S
-    is the smallest steady speed); it replaces "der zweite niedrigere Punkt" of 2026-11-27."""
-    assert optimum_at_main_cl_peak(x_of(), y_of(hump_polar(), 7.25)).state == "held"
+def test_the_peak_check_holds_at_the_maximum_before_the_crash_behind_a_higher_hump() -> None:
+    """Maintainer 2026-12-07: the curve climbs back (1.420 - 1.327) / (1.447 - 1.327) = 78 % of the
+    dip to the maximum before the crash, which is the stall (under the record condition of 2026-12-02
+    the hump at 7.25 deg was). C_L,max 1.420 is held although the hump reaches 1.447."""
+    assert optimum_at_main_cl_peak(x_of(), y_of(hump_polar(), 13.0)).state == "held"
 
 
-def test_the_peak_check_is_violated_on_the_lower_maximum_behind_the_hump() -> None:
-    result = optimum_at_main_cl_peak(x_of(), y_of(hump_polar(), 13.0))
+def test_the_peak_check_is_violated_on_the_higher_hump_before_the_crash() -> None:
+    result = optimum_at_main_cl_peak(x_of(), y_of(hump_polar(), 7.25))
     assert result.state == "violated"
-    assert "at 7.25 deg: the optimum is on another peak" in result.message
+    assert "at 13.0 deg: the optimum is on another peak" in result.message
 
 
 def with_sample(polar: Polar, alpha: float, cl: float) -> Polar:
@@ -386,12 +387,12 @@ def test_the_check_reads_the_sweep_grid_without_the_sample_added_at_alpha_s() ->
 
 
 def test_the_peak_check_holds_with_alpha_s_between_two_grid_samples() -> None:
-    """alpha_S = 7.3 deg lies within one sweep step of the main sampled peak at 7.25 deg and is not
-    short of it; on the lower maximum behind it (13.1 deg, added the same way) the check is
-    violated."""
-    published = with_sample(hump_polar(), 7.3, 1.4471)
-    y = {"v_s": 8.0, "cl_max": 1.4471, "alpha_s": 7.3, "polar": published}
+    """alpha_S = 13.1 deg lies within one sweep step of the main sampled peak at 13.0 deg and is not
+    short of it; on the higher hump before it (7.3 deg, added the same way) the check is violated
+    (2026-12-07; under the record condition of 2026-12-02 the two were the other way round)."""
+    published = with_sample(hump_polar(), 13.1, 1.4201)
+    y = {"v_s": 8.0, "cl_max": 1.4201, "alpha_s": 13.1, "polar": published}
     assert optimum_at_main_cl_peak(x_of(), y).state == "held"
-    behind = with_sample(hump_polar(), 13.1, 1.4201)
-    y = {"v_s": 8.0, "cl_max": 1.4201, "alpha_s": 13.1, "polar": behind}
+    before = with_sample(hump_polar(), 7.3, 1.4471)
+    y = {"v_s": 8.0, "cl_max": 1.4471, "alpha_s": 7.3, "polar": before}
     assert optimum_at_main_cl_peak(x_of(), y).state == "violated"

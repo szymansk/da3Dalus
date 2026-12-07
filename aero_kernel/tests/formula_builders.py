@@ -150,6 +150,7 @@ OPT_SETTINGS: dict[str, JsonValue] = {
     "opt_stall_template_rise_deg": 2.0,
     "opt_stall_template_fall_deg": 6.0,
     "opt_stall_template_rise_weight": 0.3,
+    "opt_stall_candidate_recovery_fraction": 0.2,
     "opt_zero_span": 1e-15,
     "opt_level_lift_tolerance": 1e-6,
     "opt_level_max_steps": 20,
