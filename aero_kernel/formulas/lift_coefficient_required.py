@@ -2,9 +2,24 @@
 
 from aero_kernel.context import Context, Inputs
 from aero_kernel.formulas.values import number
-from aero_kernel.registry import formula
+from aero_kernel.registry import CheckResult, formula, precondition
 
-__all__ = ["lift_coefficient_required"]
+__all__ = ["dynamic_pressure_positive", "lift_coefficient_required"]
+
+
+@precondition("lift-coefficient-required", "dynamic_pressure_positive")
+def dynamic_pressure_positive(x: Inputs) -> CheckResult:
+    """The dynamic pressure must be positive: the lift balance divides by it (gh-1435)."""
+    q = number(x, "q")
+    if q > 0.0:
+        return CheckResult(state="held", message=f"the dynamic pressure {q} Pa is positive")
+    return CheckResult(
+        state="violated",
+        message=(
+            f"the dynamic pressure {q} Pa is not positive, so the lift balance has no lift "
+            "coefficient; give a flight speed above zero"
+        ),
+    )
 
 
 @formula("lift-coefficient-required")
