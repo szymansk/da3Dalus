@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from aero_kernel.build import shipped_build
 from aero_kernel.errors import FormulaError
+from aero_kernel.formulas import powered_flight as pf
 from aero_kernel.formulas.endurance_and_range import endurance_and_range
 from aero_kernel.formulas.endurance_and_range_optimum import endurance_and_range_optimum
 from aero_kernel.schema import KernelWarning
@@ -232,3 +233,23 @@ async def test_a_speed_above_the_full_throttle_edge_is_declared_as_that_bound() 
     assert all(w.detail["bound"] == "full_throttle" for w in bounds)
     assert all(40.0 < float(str(w.detail["edge_v_ms"])) < 46.0 for w in bounds)
     assert "postcondition_violated" not in [w.code for w in ctx.warnings]
+
+
+def test_the_entry_carries_the_stall_speed_precondition_of_the_powered_entries() -> None:
+    """gh-1447: the scan of this entry starts at ``v_s`` like theirs, so it has the same check."""
+    formula = shipped_build().model.formula(SLUG)
+    assert formula is not None
+    (check,) = [p for p in formula.preconditions if p.id == "stall_speed_usable"]
+    assert (check.parameter, check.on_violation) == ("v_s", "error")
+
+
+@pytest.mark.parametrize("v_s", [0.0, -3.0])
+def test_a_stall_speed_that_is_not_positive_violates_the_precondition_instead_of_hanging(
+    v_s: float,
+) -> None:
+    """The scan multiplies ``v`` by a factor: from zero or below it never advances (P3-F04)."""
+    registered = shipped_build().registry.checks(SLUG, "pre")
+    assert pf.stall_speed_usable is registered["stall_speed_usable"]
+    result = registered["stall_speed_usable"](optimum_inputs(v_s))
+    assert result.state == "violated"
+    assert "stall speed" in result.message

@@ -37,6 +37,8 @@ outputs: {t_max: max-endurance, r_max: max-range}
 embeds: [motor-propeller-part-load]
 variables: [flight-speed]
 optional: [r_m, i_0]
+preconditions:
+  - {id: stall_speed_usable, parameter: v_s, on_violation: error}
 ---
 
 # Greatest endurance and greatest range — the optimised values
