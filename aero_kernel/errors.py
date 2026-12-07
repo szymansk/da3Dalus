@@ -100,6 +100,7 @@ CODE_CATALOGUE: Mapping[str, ErrorCategory] = {
     "missing_surface_type": ErrorCategory.INVALID_INPUT,
     "main_wing_count": ErrorCategory.INVALID_INPUT,
     "main_wing_without_spanwise_extent": ErrorCategory.INVALID_INPUT,
+    "flaperon_with_flap_or_aileron": ErrorCategory.INVALID_INPUT,
     "unknown_rule_parameter": ErrorCategory.INVALID_INPUT,
     "rule_parameter_pending": ErrorCategory.INVALID_INPUT,
     "missing_hinge": ErrorCategory.INVALID_INPUT,

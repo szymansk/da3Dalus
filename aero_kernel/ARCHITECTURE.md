@@ -642,8 +642,9 @@ quantity.
     - `has_aileron`: some device has role `aileron`, `flaperon` or `elevon`; `has_no_aileron` is its
       complement (the vocabulary has no negation; user: `turn-sideslip`, #1275).
     - `has_separate_flap_and_aileron`: some device has role `flap` and some device has role `aileron` or
-      `elevon`. Flaperons are ignored for it; a mixed set (flaps, ailerons and flaperons) needs no special
-      rule (KISS, D10).
+      `elevon`. Flaperons are ignored for it; a mixed set (flaps, ailerons and flaperons) is not admissible
+      input: validation refuses it with `flaperon_with_flap_or_aileron` (a flaperon is the mix of flap and
+      aileron, flaperons XOR ailerons + flaps; D10, maintainer 2026-11-21, #1439).
     - `has_elevator`: some device has role `elevator`, `elevon` or `ruddervator`; `has_flap`: role `flap`
       or `flaperon`; `has_rudder`: role `rudder` or `ruddervator` (the rudder role set is shared). A
       `stabilator` counts for none of them.
@@ -1637,6 +1638,7 @@ one code, one test:
 | `invalid_airfoil_contour` | inline coordinates with fewer than 3 points, or whose first and last point do not both lie at the contour's largest `x` (a blunt trailing edge is allowed; no tolerance is invented) |
 | `unresolved_airfoil` | an airfoil string that is not a NACA 4-digit designation (`^naca\d{4}$`, case-insensitive, no spaces): the only kind a solver builds without loading data; a 5-digit or 6-series section is passed inline |
 | `segment_on_last_section` | the last `x_sec` carries a `trailing_edge_device`, `spare_list` or `turbulator`: there is no segment for it, so the kernel would silently drop it |
+| `flaperon_with_flap_or_aileron` | a device of role `flaperon` together with a device of role `flap`, `aileron` or `elevon` anywhere in the airplane: the flaperon is the mix of both, so the set is meaningless |
 | `control_surface_without_device` | a `control_surface` without the `trailing_edge_device` it is a projection of: its role would be unknown |
 | `missing_surface_type` | a wing without its `surface_type` (D9: required, never inferred) |
 | `invalid_spar_extent` | a spar's `spare_start` < 0, `spare_length` <= 0, `spare_position_factor` outside [0, 1], or a zero `spare_vector` (rule `spar-extent-admissible`); non-finite values are `non_finite_number`; `input_path` the field |
