@@ -1791,8 +1791,8 @@ async def stall_speed(x: Inputs, ctx: Context) -> dict[str, Value]:
     ok)` reports a registered slug or check id the model does not have (`unknown_formula`,
     `unknown_check`) and a check registered on the wrong side (`check_kind_mismatch`); loading the `Build`
     runs it, and the formulas unit asserts it is `ok` on the shipped model. A model formula without an implementation
-    is no finding but `not_implemented` at runtime (Q1). `@relation` and the embedding checks arrive with the
-    first embedded formula (ADR 0021); a working version exists in commit `13dde61b` to restore from.
+    is no finding but `not_implemented` at runtime (Q1). A registered `@relation` counts as a registration: a
+    relation for a slug the model does not have is `unknown_formula` (gh-1436).
 
 ### 8.13 Graph semantics
 
