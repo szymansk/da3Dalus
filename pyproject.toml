@@ -6,7 +6,7 @@ authors = [
     {name = "szymanski",email = "marc.szymanski@mac.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.11, <3.14"
+requires-python = ">=3.14, <3.15"
 dependencies = [
     "shapely",
     "jsonpickle",
@@ -42,7 +42,7 @@ build-backend = "poetry.core.masonry.api"
 package-mode = false
 
 [tool.poetry.dependencies]
-python = ">=3.11,<3.13" # because of vtk9.3.1 not in py3.13 yet
+python = ">=3.14,<3.15"
 openai = "^2.41"
 
 [tool.poetry.group.binary.dependencies]
@@ -53,7 +53,7 @@ nlopt = ">=2.9,<3.0"
 # docs/md/openvsp-import-setup.md.
 #
 # The `openvsp` PyPI package is built against a specific CPython
-# version (typically NOT matching our Python 3.11/3.12 runtime), and
+# version (typically NOT matching our Python 3.14 runtime), and
 # at the time of writing has no installable wheel for ANY currently
 # supported Python. Adding it to `[tool.poetry.group.openvsp]` would
 # therefore break `poetry lock` for everyone.
@@ -128,7 +128,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py314"
 # Pre-existing code in cad_designer/, test/, and alembic/ has ~400
 # accumulated violations from years of unlinted development. Including
 # them in the default lint would produce mass churn. They are excluded

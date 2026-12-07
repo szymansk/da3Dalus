@@ -22,7 +22,7 @@ symlinked into the venv-side openvsp package directory:
 VENV=$(poetry env info --path)
 SRC=~/Downloads/OpenVSP-3.50.2-MacOS/python/openvsp/openvsp
 for b in vspaero vspaero_opt vsploads vspviewer; do
-  ln -sf "$SRC/$b" "$VENV/lib/python3.11/site-packages/openvsp/$b"
+  ln -sf "$SRC/$b" "$VENV/lib/python3.14/site-packages/openvsp/$b"
 done
 ```
 
