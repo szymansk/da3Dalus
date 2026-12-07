@@ -1199,7 +1199,7 @@ python -m aero_kernel.importer <canon-document-dir> [--check]
 | 1 Parse | reads the front matter of every formula and quantity entry (fields above); never prose | a required field is missing or malformed |
 | 2 Normalise | slugs, unit spellings to one closed symbol set (`1` for dimensionless, `—` folded into it), roles, kinds, tools to closed vocabularies; resolves `[[…]]` references | an unknown unit, kind, tool or role |
 | 3 Validate | JSON Schema of the canon model; consistency rules (ch. 8.6); dimensional check | any rule is violated |
-| 4 Diff | compares with the committed canon model: entries added, removed or changed; marks **breaking** changes (inputs, units, outputs, applications) and lists the affected implementations and golden tests | — (only reports) |
+| 4 Diff | compares with the committed `canon_model.json` in the output directory and reports, per formula, changed `inputs`, `outputs` and application bindings (parameter → slug), formulas added or removed, and per quantity added, removed or changed `unit`; it names no affected implementation or test and classifies nothing as breaking (decision 2026-11-21, gh-1443) | — (only reports; without a committed or loadable model the report says so) |
 | 5 Write | writes `canon_model.json` (sorted, stable formatting), its content hash and the importer version; writes `IMPORT_REPORT.md` (diff, findings, Appendix A table, stage-2 approval table and unmapped inputs) | — |
 
 **What the importer reads (maintainer decision 2026-10-14, migration in #1181).** Every entry carries its

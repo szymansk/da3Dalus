@@ -7,6 +7,7 @@ from pathlib import Path
 
 from aero_kernel.canon.load import CanonLoadError, default_model_path, load_canon_model
 from aero_kernel.canon.model import CanonModel
+from aero_kernel.importer.diff import unreadable_committed_model
 from aero_kernel.importer.findings import Finding
 from aero_kernel.importer.pipeline import import_canon
 from aero_kernel.importer.write import PartialWriteError, write_outputs
@@ -43,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     canon_dir: Path = arguments.canon_dir
     if arguments.check:
         return _check(canon_dir, arguments.out)
-    result = import_canon(canon_dir)
+    result = import_canon(canon_dir, committed=_committed(arguments.out))
     if result.model is None or result.model_json is None or result.report is None:
         return _report(result.findings)
     try:
@@ -61,6 +62,20 @@ def main(argv: list[str] | None = None) -> int:
         return _report([Finding(file=MODEL_NAME, field="write", message=str(exc))])
     print(f"imported {MODEL_NAME} ({result.model.content_hash}) into {arguments.out}")
     return 0
+
+
+def _committed(out: Path) -> CanonModel | str | None:
+    """Load the committed model for the stage-4 diff.
+
+    Returns:
+        The model; ``None`` if there is none; the report line if it exists but cannot be loaded.
+    """
+    if not (out / MODEL_NAME).exists():
+        return None
+    try:
+        return load_canon_model(out / MODEL_NAME)
+    except CanonLoadError as exc:
+        return unreadable_committed_model(str(exc))
 
 
 def _differences(committed: CanonModel, fresh: CanonModel) -> list[str]:

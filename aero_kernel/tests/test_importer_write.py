@@ -10,7 +10,12 @@ import pytest
 from aero_kernel.canon.load import load_canon_model
 from aero_kernel.importer import IMPORTER_VERSION
 from aero_kernel.importer.cli import main
-from aero_kernel.tests.importer_builders import MINI_CANON, write_canon
+from aero_kernel.tests.importer_builders import (
+    MINI_CANON,
+    formula_text,
+    quantity_text,
+    write_canon,
+)
 from aero_kernel.tests.importer_golden import GOLDEN_DIR
 
 MODEL = "canon_model.json"
@@ -334,3 +339,121 @@ def test_regenerating_the_golden_files_fails_loudly_on_a_failing_import(
     with pytest.raises(SystemExit) as raised:
         importer_golden.regenerate()
     assert raised.value.code == 1
+
+
+# --- stage 4: the diff against the committed model (gh-1443) -------------------------------------
+
+CHANGES = "## Changes against the committed model"
+
+
+def changes_section(report: str) -> str:
+    """Return the text of the report's changes section."""
+    return report.split(CHANGES)[1].split("\n## ")[0]
+
+
+def test_a_first_import_says_there_is_no_committed_model(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    assert import_to(write_canon(tmp_path), out) == 0
+    section = changes_section((out / REPORT).read_text(encoding="utf-8"))
+    assert "No committed canon model to compare with." in section
+
+
+def test_an_unchanged_reimport_lists_no_change(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    canon = write_canon(tmp_path)
+    import_to(canon, out)
+    assert import_to(canon, out) == 0
+    section = changes_section((out / REPORT).read_text(encoding="utf-8"))
+    assert "No changes in formulas, inputs, outputs, applications or units." in section
+    assert "- formula" not in section
+    assert "- quantity" not in section
+
+
+def test_a_changed_input_and_unit_are_named(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    import_to(write_canon(tmp_path), out)
+    changed = write_canon(
+        tmp_path / "second",
+        {
+            "formulas/weight-from-mass.md": MINI_CANON["formulas/weight-from-mass.md"].replace(
+                "inputs: {m: aircraft-mass, g: gravity}", "inputs: {m: aircraft-mass}"
+            ),
+            "quantities/weight.md": MINI_CANON["quantities/weight.md"].replace('"N"', "kg"),
+        },
+    )
+    assert import_to(changed, out) == 0
+    section = changes_section((out / REPORT).read_text(encoding="utf-8"))
+    assert "- formula `weight-from-mass`: input `g` removed (was `calc:gravity`)" in section
+    assert "- quantity `weight`: unit `N` → `kg`" in section
+
+
+def test_added_and_removed_entries_and_a_rebound_output_are_listed(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    import_to(write_canon(tmp_path), out)
+    changed = write_canon(
+        tmp_path / "second",
+        {
+            "quantities/weight-new.md": quantity_text("weight-new", "W_n", "N", "derived"),
+            "quantities/weight-outer.md": None,
+            "quantities/weight-twice.md": None,
+            "formulas/outer.md": None,
+            "formulas/weigh-twice.md": MINI_CANON["formulas/weigh-twice.md"].replace(
+                "outputs: {w: weight-twice}", "outputs: {w: weight-new}"
+            ),
+        },
+    )
+    assert import_to(changed, out) == 0
+    section = changes_section((out / REPORT).read_text(encoding="utf-8"))
+    assert "- quantity added: `weight-new`" in section
+    assert "- quantity removed: `weight-outer`" in section
+    assert "- formula removed: `outer`" in section
+    assert (
+        "- formula `weigh-twice`: output `w` changed `calc:weight-twice` → `calc:weight-new`"
+    ) in section
+
+
+def test_a_formula_added_and_an_application_binding_change_are_listed(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    import_to(write_canon(tmp_path), out)
+    changed = write_canon(
+        tmp_path / "second",
+        {
+            "formulas/weigh-again.md": formula_text(
+                "weigh-again",
+                "kind: procedure\ntool: APP\ninputs: {m: aircraft-mass}\n"
+                "outputs: {w: weight-new}\n",
+            ),
+            "quantities/weight-new.md": quantity_text("weight-new", "W_n", "N", "derived"),
+            "formulas/weighing.md": MINI_CANON["formulas/weighing.md"].replace(
+                "{const: 9.81, source: test source}", "gravity"
+            ),
+        },
+    )
+    assert import_to(changed, out) == 0
+    section = changes_section((out / REPORT).read_text(encoding="utf-8"))
+    assert "- formula added: `weigh-again`" in section
+    assert (
+        "- formula `weighing`: application `flapped` binding `g` changed "
+        '`{"const": 9.81, "source": "test source"}` → `calc:gravity`'
+    ) in section
+
+
+def test_an_unloadable_committed_model_is_named_and_does_not_fail_the_import(
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / MODEL).write_text("not json", encoding="utf-8")
+    assert import_to(write_canon(tmp_path), out) == 0
+    section = changes_section((out / REPORT).read_text(encoding="utf-8"))
+    assert "The committed canon model cannot be compared:" in section
+    assert str(tmp_path) not in section
+
+
+def test_check_ignores_the_changes_section(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    canon = write_canon(tmp_path)
+    import_to(canon, out)
+    report = (out / REPORT).read_bytes()
+    assert import_to(canon, out, "--check") == 0
+    assert (out / REPORT).read_bytes() == report
