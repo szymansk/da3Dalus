@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:d0ef489a35fd5aef9535e532d911c35e16b5f65c439e88b5208b01754e568e8a",
+  "content_hash": "sha256:4d6ef1c58cffa6424ceada4a2351ea0a88449ed14288a0af88b6a9a4804699c5",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -2020,7 +2020,14 @@
             "cl_req": "calc:lift-coefficient"
           },
           "postconditions": [],
-          "preconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "dynamic_pressure_positive",
+              "on_violation": "error",
+              "parameter": "q"
+            }
+          ],
           "tool": "APP",
           "uncertainty": null,
           "variables": [],
