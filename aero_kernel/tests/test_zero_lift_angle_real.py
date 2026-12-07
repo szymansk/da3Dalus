@@ -1,6 +1,6 @@
 """zero-lift-angle and aerobuildup-evaluation against the real AeroBuildup (aero tier).
 
-The BRYAN reference of the canon entry (8 m/s, sea level): root -3.6 deg, C_Lalpha 5.29 /rad, three
+The BRYAN reference of the canon entry (8 m/s, sea level): root -3.7 deg, C_Lalpha 5.14 /rad, three
 IPOPT iterations, residual |C_L| about 1e-9. The slope is the automatic derivative; a central finite
 difference of the same model function at the root checks it (the production code stays AD). Values
 are regression, not validation (aero_kernel/CLAUDE.md).
@@ -104,8 +104,8 @@ def by_slug(result: ComputeResult) -> dict[str, QuantityResult]:
 
 async def test_bryan_zero_lift_angle_and_slope_at_both_optima_through_compute() -> None:
     """Regression goldens at V_md and V_mp (sea level, BRYAN's mass). The root moves with the
-    Reynolds number: at the lower V_mp it lies above that at V_md (canon entry: -3.6 deg at 8 m/s,
-    -4.3 deg at 12 m/s), and the slope there is lower."""
+    Reynolds number: at the lower V_mp it lies above that at V_md (canon entry: -3.7 deg at 8 m/s,
+    -4.4 deg at 12 m/s), and the slope there is lower."""
     aircraft = AircraftInput.model_validate(
         {
             "airplane": reference_document(MEMBER),
