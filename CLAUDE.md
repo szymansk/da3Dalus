@@ -289,7 +289,7 @@ work: `git push` before saying "done". If push fails, resolve and retry.
 
 ## Build & Test
 
-Language: **Python 3.11–3.12**, managed with **Poetry 2.x**.
+Language: **Python 3.14**, managed with **Poetry 2.x**.
 
 ```bash
 # Local development (hot reload)

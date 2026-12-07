@@ -1,7 +1,8 @@
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # Canonical, absolute project paths — the single source of truth.
 #
@@ -36,9 +37,14 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     # API key for the LiteLLM hub (OpenAI-compatible).  SecretStr so it
     # is masked in repr/logs; access the raw value with .get_secret_value().
-    COPILOT_API_KEY: SecretStr | None = None
+    # NoDecode on the two optional strings (gh-1520): on Python 3.14 the
+    # multimethod 1.x that cadquery pins makes issubclass(typing.Union,
+    # Sequence) true once cadquery is imported, so pydantic-settings would
+    # JSON-decode every `X | None` env value. Drop it once cadquery allows
+    # multimethod >= 2.1.
+    COPILOT_API_KEY: Annotated[SecretStr | None, NoDecode] = None
     # Base URL of the LiteLLM hub.  None → use the OpenAI default endpoint.
-    COPILOT_BASE_URL: str | None = None
+    COPILOT_BASE_URL: Annotated[str | None, NoDecode] = None
     # Chat model routed through the hub.
     COPILOT_MODEL: str = "claude-sonnet-4-6"
     # Embedding model (used from Slice 4 / RAG onward).

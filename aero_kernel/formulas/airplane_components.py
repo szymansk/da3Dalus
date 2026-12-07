@@ -6,8 +6,6 @@ pushes the parts, and a value a part does not carry is a failure of this formula
 (gh-1397: no fallback, no default, no estimate).
 """
 
-from typing import TypeVar
-
 from aero_kernel.components import Components
 from aero_kernel.context import Context, Inputs
 from aero_kernel.errors import ErrorCategory, FormulaError
@@ -16,7 +14,6 @@ from pydantic import JsonValue
 
 __all__ = ["airplane_components"]
 
-_T = TypeVar("_T")
 
 # Unit conversions of the read (canon entry): the catalogue's grams, inches and percent to the
 # canon's kg, m and 1. The inch is exactly 25.4 mm (international yard and pound agreement, 1959).
@@ -51,7 +48,7 @@ def _components_of(x: Inputs) -> Components:
     return value
 
 
-def held(value: _T | None, path: str) -> _T:
+def held[T](value: T | None, path: str) -> T:
     """The value of a field ``_absent_fields`` found present.
 
     Raises:

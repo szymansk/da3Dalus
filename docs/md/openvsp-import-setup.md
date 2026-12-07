@@ -92,7 +92,7 @@ git clone --depth 1 --branch OpenVSP_3.50.4 \
 PYBIN=$(poetry run which python)
 PYINC=$(poetry run python -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
 PYLIBDIR=$(poetry run python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')
-PYLIB="$PYLIBDIR/libpython3.11.dylib"   # adjust suffix for Linux (.so)
+PYLIB="$PYLIBDIR/libpython3.14.dylib"   # adjust suffix for Linux (.so)
 
 # 4. Configure SuperProject (unified Libraries + main build).
 mkdir -p /tmp/openvsp-build/build && cd /tmp/openvsp-build/build
