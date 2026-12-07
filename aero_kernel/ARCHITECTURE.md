@@ -1928,7 +1928,7 @@ They are the first thing a developer or an agent reads to check a change and to 
   unit and source, `extra` = `call_id`, `quantity` (the slug), `role`. Always `INFO` (maintainer,
   2026-10-17), whatever the role (ch. 8.11). The same applies to an `optional:` parameter that
   is absent: one `INFO` line per call and parameter, `"optional input absent: %s.%s, route %s"` (formula,
-  parameter, route), alongside its result warning (ch. 8.5).
+  parameter, route), alongside its result warning (ch. 8.5), `extra` = `call_id`, `formula`, `application`. The engine does not know which route a formula selects by data, so `route` is the node's application id (`default` for a formula without `applications:`); a route with a result warning names itself in that warning (`detail.route`) (gh-1442).
 - **Otherwise not logged as `WARNING`:** domain warnings (regime, preconditions, `conflicting_mass`) and
   expected outcomes (`not_applicable`, `skipped`, `not_converged`). They are in the result; at most `DEBUG`.
 - **No bulk data.** Geometry and polars are never logged in full, only their hash, size and the values that
