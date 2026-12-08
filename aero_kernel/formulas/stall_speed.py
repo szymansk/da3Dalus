@@ -18,16 +18,17 @@ from aero_kernel.formulas.values import air_state, airplane_of, forward_warnings
 from aero_kernel.registry import CheckResult, formula, postcondition
 from aero_kernel.schema import Polar
 from aero_kernel.solvers.asb_airplane import main_wing_properties
-from aero_kernel.solvers.opti import ALPHA_STEP_DEG
-from aero_kernel.solvers.stall_math import first_extremum_from_zero
+from aero_kernel.solvers.opti import ALPHA_STEP_DEG, stall_template
+from aero_kernel.solvers.stall_math import local_extrema_from_zero, main_extremum_from_zero
 
 __all__ = [
     "alpha_range_past_inverted_stall",
     "cl_max_at_stall_reynolds_number",
-    "first_extremum_check",
-    "optimum_at_first_cl_peak",
-    "optimum_at_first_cl_trough",
+    "main_extremum_check",
+    "optimum_at_main_cl_peak",
+    "optimum_at_main_cl_trough",
     "stall_speed",
+    "sweep_grid",
 ]
 
 
@@ -112,56 +113,99 @@ def cl_max_at_stall_reynolds_number(
     return CheckResult(state="held", message="V_S closes the lift balance at the sweep's C_L")
 
 
-def first_extremum_check(
+def sweep_grid(polar: Polar, alpha_s: float) -> tuple[list[float], list[float]]:
+    """Return the sweep's angles and lift coefficients on its grid: without the sample added at ``alpha_S``.
+
+    The published polar is the sweep grid plus ``alpha_S`` (K32). The stall template counts samples
+    of the grid, as it does on the sweep that bracketed the solve, so a sample lying between two
+    neighbours one sweep step apart is left out; an ``alpha_S`` on the grid stays.
+    """
+    alphas, cl = list(polar.alpha_deg), list(polar.cl)
+    if alpha_s in alphas:
+        k = alphas.index(alpha_s)
+        added = 0 < k < len(alphas) - 1 and (
+            alphas[k + 1] - alphas[k - 1] <= ALPHA_STEP_DEG + config().opt_alpha_margin_deg.value
+        )
+        if added:
+            del alphas[k], cl[k]
+    return alphas, cl
+
+
+def main_extremum_check(
     polar: Polar, alpha_s: float, cl_max: float, *, upright: bool
 ) -> CheckResult:
-    """The optimum is the first sampled C_L peak (trough) from alpha = 0, within one sweep step.
+    """The optimum is at the main sampled C_L peak (trough) of the sweep at ``V_S``.
 
-    The one implementation of the check ``optimum_at_first_cl_peak`` / ``_trough``: ``stall-speed``
+    The main peak is the one :func:`main_extremum_from_zero` picks with the kernel's stall template
+    (maintainer 2026-11-27, 2026-12-01 and 2026-12-07, gh-1423: of the candidate local maxima above
+    alpha = 0, higher than every one before them or climbing back the recovery fraction of the dip
+    behind a higher one, the one that matches "rise, maximum, sharp fall" best; neither the first
+    local maximum nor always the highest), on
+    the grid of the sweep (:func:`sweep_grid`): the function and the template of the solver's
+    bracket. The check holds when ``alpha_S`` lies within one
+    sweep step of that extremum, or of another local extremum of the same height to
+    ``opt_peak_tolerance`` (two maxima of equal height are one lift value, and the sweep that
+    bracketed the solve and this one may each name the other), and ``C_L,max`` is not short of the
+    main extremum by more than that tolerance.
+
+    The one implementation of the check ``optimum_at_main_cl_peak`` / ``_trough``: ``stall-speed``
     runs it on its polar, ``butterfly-approach`` on the polar of each crow mix (K32).
     """
     what = "peak" if upright else "trough"
-    index = first_extremum_from_zero(polar.alpha_deg, polar.cl, upright=upright)
+    alphas, lift = sweep_grid(polar, alpha_s)
+    index = main_extremum_from_zero(alphas, lift, upright=upright, template=stall_template())
     if index is None:
         return CheckResult(
             state="violated", message=f"the sweep at V_S has no C_L {what} inside its range"
         )
-    peak_alpha, peak_cl = polar.alpha_deg[index], polar.cl[index]
-    if abs(peak_alpha - alpha_s) > ALPHA_STEP_DEG + config().opt_alpha_margin_deg.value:
+    peak_alpha, peak_cl = alphas[index], lift[index]
+    window = ALPHA_STEP_DEG + config().opt_alpha_margin_deg.value
+    tolerance = config().opt_peak_tolerance.value
+    turning = local_extrema_from_zero(alphas, lift, upright=upright)
+    near = [k for k in turning if abs(alphas[k] - alpha_s) <= window]
+    if not near:
         return CheckResult(
             state="violated",
             message=(
-                f"alpha_S = {alpha_s} deg is not at the first C_L {what} of the sweep "
-                f"({peak_alpha} deg): the optimum is on another branch"
+                f"alpha_S = {alpha_s} deg is not at a C_L {what} of the sweep (the main one is at "
+                f"{peak_alpha} deg): the optimum is on another branch"
+            ),
+        )
+    if index not in near and all(abs(lift[k] - peak_cl) > tolerance for k in near):
+        return CheckResult(
+            state="violated",
+            message=(
+                f"C_L = {cl_max} at alpha_S = {alpha_s} deg is not the main sampled {what} "
+                f"{peak_cl} at {peak_alpha} deg: the optimum is on another {what}"
             ),
         )
     beyond = (peak_cl - cl_max) if upright else (cl_max - peak_cl)
-    if beyond > config().opt_peak_tolerance.value:
+    if beyond > tolerance:
         return CheckResult(
             state="violated",
-            message=f"C_L = {cl_max} lies {beyond:.2e} short of the first sampled {what} {peak_cl}",
+            message=f"C_L = {cl_max} lies {beyond:.2e} short of the main sampled {what} {peak_cl}",
         )
-    return CheckResult(state="held", message=f"the optimum is the first C_L {what}")
+    return CheckResult(state="held", message=f"the optimum is the main C_L {what}")
 
 
-def _first_extremum_check(y: Mapping[str, object], *, upright: bool) -> CheckResult:
+def _main_extremum_check(y: Mapping[str, object], *, upright: bool) -> CheckResult:
     polar = _polar(y)
     if polar is None:
         what = "peak" if upright else "trough"
-        return _unchecked(f"the first C_L {what} is read off the sweep")
-    return first_extremum_check(polar, number(y, "alpha_s"), number(y, "cl_max"), upright=upright)
+        return _unchecked(f"the main C_L {what} is read off the sweep")
+    return main_extremum_check(polar, number(y, "alpha_s"), number(y, "cl_max"), upright=upright)
 
 
-@postcondition("stall-speed", "optimum_at_first_cl_peak")
-def optimum_at_first_cl_peak(x: Mapping[str, object], y: Mapping[str, object]) -> CheckResult:
-    """For n > 0: ``alpha_S`` is the first sampled C_L peak of the sweep (K32)."""
-    return _first_extremum_check(y, upright=True)
+@postcondition("stall-speed", "optimum_at_main_cl_peak")
+def optimum_at_main_cl_peak(x: Mapping[str, object], y: Mapping[str, object]) -> CheckResult:
+    """For n > 0: ``alpha_S`` is at the main sampled C_L peak of the sweep (K32, gh-1423)."""
+    return _main_extremum_check(y, upright=True)
 
 
-@postcondition("stall-speed", "optimum_at_first_cl_trough")
-def optimum_at_first_cl_trough(x: Mapping[str, object], y: Mapping[str, object]) -> CheckResult:
-    """For n < 0: ``alpha_S`` is the first sampled C_L trough of the sweep (K32 mirrored)."""
-    return _first_extremum_check(y, upright=False)
+@postcondition("stall-speed", "optimum_at_main_cl_trough")
+def optimum_at_main_cl_trough(x: Mapping[str, object], y: Mapping[str, object]) -> CheckResult:
+    """For n < 0: ``alpha_S`` is at the main sampled C_L trough of the sweep (K32 mirrored)."""
+    return _main_extremum_check(y, upright=False)
 
 
 @postcondition("stall-speed", "alpha_range_past_inverted_stall")
@@ -175,8 +219,7 @@ def alpha_range_past_inverted_stall(
     polar = _polar(y)
     if polar is None:
         return _unchecked("the sweep range is read off the polar")
-    index = first_extremum_from_zero(polar.alpha_deg, polar.cl, upright=False)
-    if index is None:
+    if not local_extrema_from_zero(polar.alpha_deg, polar.cl, upright=False):
         return CheckResult(
             state="violated",
             message=(

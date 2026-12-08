@@ -664,3 +664,52 @@ Measured fuselage C_D change at α = 0 after the canopy merge: CHEKKER −0.0099
 **Formula `aspect-ratio` approved by the maintainer (2026-11-10)**, `AR = b_ref^2 / S_ref` from the approved
 `airplane-geometry`, with two text corrections (Sadraey's caveat stated as a warning against the MAC as c_bar;
 the sentence on the app's 7.0 fallback removed). The computation is unchanged. 34 of 65 formulas are approved.
+
+**The stall is at the main `C_L` maximum (maintainer 2026-11-27, #1423: "Natürlich gilt hier nur das
+Hauptmaximum.").** `stall-speed` no longer asks for the first `C_L` peak from α = 0 but for the main one;
+"Das höchste Maximum mit dem stärksten Einbruch über mehrere Grad dahinter." Operational reading (to be
+confirmed): of the local maxima above α = 0 the one with the largest fall behind it, a fall ending once
+the curve has climbed back by more than `opt_stall_recovery_fraction` = 0.5 of it (new in `config.yaml`,
+fleet measurement), else at the end of the sweep; mirrored for the inverted application; the end of the
+sweep is no maximum; the pick is not always the highest maximum (SNOOPY: "da, wo es danach richtig
+abstürzt"). Reason: a shoulder before the real maximum exists only in a range of Reynolds numbers, so the first
+peak jumped with the speed and a band of masses had no stall speed (AVISTAR_ELITE 8.5–9.4 kg, AERONCA_CHAMP,
+CHEKKER). The postconditions are renamed `optimum_at_main_cl_peak` / `optimum_at_main_cl_trough` (older
+entries of this file keep `optimum_at_first_cl_*`); every bracket of the OPT adapter (best glide, minimum
+sink, level-flight point, steady roll) reads the same extremum (ADR 0022). ANFORDERUNGEN §3.4.2, K32 and O3
+carry a dated note. No approval box was changed; the changed sentences of the approved entries are listed
+in the pull request for confirmation.
+
+**The main `C_L` maximum is found by a template match (maintainer 2026-12-01, #1423).** The operational
+reading of 2026-11-27 above ("largest fall behind it", `opt_stall_recovery_fraction`) is replaced, not
+extended: with it the pick switched between two maxima as the speed changed, and the stall angle jumped
+inside the mass range of SNOOPY (13° → 7°), SUPER_TRIDENT (14.25° → 9°) and P39. Now: of the local maxima
+above α = 0 the one whose neighbourhood, 2° before to 6° behind it, projects highest on the template
+"rise (weight 0.3), maximum, sharp fall" (a projection, not a normalised correlation; equal scores: the
+lower angle; a window past the end of the sweep is cut there; mirrored for the inverted application).
+New in `config.yaml`: `opt_stall_template_rise_deg` = 2, `opt_stall_template_fall_deg` = 6,
+`opt_stall_template_rise_weight` = 0.3, chosen on the reference fleet (36 aircraft, 61 speeds) with their
+sensitivity stated there; `opt_stall_recovery_fraction` is removed (ADR 0021). Every pick at fleet mass is
+unchanged; SNOOPY and SUPER_TRIDENT keep their stall branch up to 11 and 5.8 times their mass; P39 keeps a
+jump (16.75° → 14.25° at 0.72 to 0.79 times its mass, two maxima on a flat top about 0.01 apart in `C_L`),
+SUPER_TRIDENT has one at the lower edge of the range (17° → 13° at 0.45 to 0.52 times its mass), and
+BF109_E's band of masses without a stall speed moved from 0.2382–0.2540 kg to about 0.257–0.288 kg (the
+rear of two maxima is picked, the front one is 2 to 3 % higher and IPOPT can end on it; not patched).
+**Open:** on SPIRIT_100 with 30° landing flap the template picks a post-stall bump (10.75°, `C_L` 1.356)
+instead of the maximum (6.75°, 1.487), and `stall-speed.landing` has no value there
+(`postcondition_violated`); no value of the template's neighbourhood changes that (`stall-speed.md`). The
+postcondition ids stay. No approval box was changed.
+
+**Only a maximum higher than every maximum before it can be the stall (maintainer 2026-12-02, #1423,
+"option A").** When a higher maximum lies before the one with the steep drop, the stall is the higher
+maximum in front: `V_S` is the smallest steady speed. The template match of 2026-12-01 is now asked only
+at the local maxima above α = 0 that are strictly higher than every local maximum before them (of two of
+the same height the first; mirrored for the trough). It replaces the statement of 2026-11-27 on SNOOPY
+("der zweite niedrigere Punkt") and closes the three findings of 2026-12-01 in which the template took a
+lower maximum behind a higher one: SPIRIT_100 with 30° landing flap has its landing stall speed again
+(4.701 m/s at 6.64°), BF109_E has values from 0.240 to 0.285 kg, P39 switches outside the mass range (0.36
+to 0.39 times). Accepted: SNOOPY switches from 13.0° to 7.2° between 1.35 and 1.5 times its mass and
+SUPER_TRIDENT from 14.2° to 9.3° between 1.6 and 1.8 times, each to a higher `C_L,max`; a few masses
+between the two sides have no value (the bracketing sweep and the solve lie on different sides of the
+switch), as do BF109_E's 0.225 to 0.236 kg. No pick at fleet mass and no golden value changed. The three
+template values are unchanged. No approval box was changed.
