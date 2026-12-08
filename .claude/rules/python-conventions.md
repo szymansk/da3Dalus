@@ -107,7 +107,7 @@ supported platforms.
 ## Style
 
 - PEP 8 for everything. When a linter is added (see backlog), it will
-  target `py311`, line length 100.
+  target `py314`, line length 100.
 - Docstrings on public functions and classes; keep them short and
   focused on *why*, not *what*.
 - No `print()` for logging — use the `logging` module with the

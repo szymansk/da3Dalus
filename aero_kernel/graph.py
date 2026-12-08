@@ -221,9 +221,9 @@ class Propagated(BaseModel):
     status: QuantityStatus
     reason: Reason | None = None
     error: KernelError | None = None
-    reword: Callable[[str], "Propagated"] = Field(exclude=True, repr=False)
+    reword: Callable[[str], Propagated] = Field(exclude=True, repr=False)
 
-    def addressed_to(self, quantity: str) -> "Propagated":
+    def addressed_to(self, quantity: str) -> Propagated:
         """Return the same propagation worded for another quantity of the same node.
 
         A node that produces several requested quantities has one status; each of them is told

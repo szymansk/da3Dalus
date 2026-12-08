@@ -1,7 +1,7 @@
 name: test
 
 # Tiered CI strategy (gh-504):
-#   fast    — PRs + push to main; Python 3.12 only; PR-tier marker filter
+#   fast    — PRs + push to main; Python 3.14 only; PR-tier marker filter
 #             excludes @slow, @e2e, @requires_cadquery, @requires_aerosandbox,
 #             @requires_avl. Runs with pytest-xdist. Target: <= 12 min.
 #             A PR that changes only the kernel and the canon runs the kernel
@@ -10,7 +10,7 @@ name: test
 #             requires_cadquery / requires_aerosandbox / requires_avl, still
 #             excludes @slow and @e2e. Target: <= 15 min.
 #   nightly — Cron 03:00 UTC plus manual dispatch. Full suite (all markers),
-#             full Python matrix 3.11 + 3.12. Target: <= 60 min.
+#             Python 3.14. Target: <= 60 min.
 #   frontend — unchanged.
 
 on:
@@ -100,10 +100,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.14
         uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install Poetry
         run: |
@@ -114,7 +114,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .venv
-          key: poetry-${{ runner.os }}-py3.12-${{ hashFiles('poetry.lock') }}
+          key: poetry-${{ runner.os }}-py3.14-${{ hashFiles('poetry.lock') }}
 
       - name: Configure Poetry
         run: poetry config virtualenvs.in-project true
@@ -207,7 +207,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: coverage-xml-py3.12
+          name: coverage-xml-py3.14
           path: coverage.xml
           if-no-files-found: ignore
 
@@ -230,10 +230,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.14
         uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install Poetry
         run: |
@@ -244,7 +244,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .venv
-          key: poetry-${{ runner.os }}-py3.12-${{ hashFiles('poetry.lock') }}
+          key: poetry-${{ runner.os }}-py3.14-${{ hashFiles('poetry.lock') }}
 
       - name: Configure Poetry
         run: poetry config virtualenvs.in-project true
@@ -293,7 +293,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.14"]
         part: [rest, aero-0, aero-1, aero-2, aero-3, aero-4, aero-5, aero-6, aero-7]
 
     steps:
@@ -373,10 +373,10 @@ jobs:
           PYTHONFAULTHANDLER: "1"
 
       - name: Upload coverage report
-        if: always() && matrix.python-version == '3.12'
+        if: always() && matrix.python-version == '3.14'
         uses: actions/upload-artifact@v5
         with:
-          name: coverage-xml-py3.12-nightly-${{ matrix.part }}
+          name: coverage-xml-py3.14-nightly-${{ matrix.part }}
           path: coverage.xml
           if-no-files-found: ignore
 
@@ -452,7 +452,7 @@ jobs:
         if: ${{ needs.fast.result == 'success' }}
         uses: actions/download-artifact@v5
         with:
-          name: coverage-xml-py3.12
+          name: coverage-xml-py3.14
 
       - name: Download frontend coverage report
         if: ${{ needs.frontend.result == 'success' }}

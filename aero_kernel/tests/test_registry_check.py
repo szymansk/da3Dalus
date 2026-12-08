@@ -171,3 +171,27 @@ def test_not_implemented_is_sorted_by_qualified_slug(flight_canon: CanonModel) -
         "calc:a-first",
         "calc:z-last",
     )
+
+
+def _relation(x: float) -> float:
+    return x
+
+
+def test_a_relation_for_a_slug_the_model_does_not_have_is_unknown(
+    flight_canon: CanonModel,
+) -> None:
+    """gh-1436: a misspelt @relation slug is a finding, like any other registration."""
+    registry = Registry()
+    registry.relation("no-such-formula")(_relation)
+    report = registry.check_traceability(flight_canon)
+    assert codes(report) == [("unknown_formula", "calc:no-such-formula", None)]
+    assert not report.ok
+    assert registry.slugs() == frozenset({"calc:no-such-formula"})
+
+
+def test_a_relation_for_a_slug_the_model_has_is_no_finding(flight_canon: CanonModel) -> None:
+    registry = Registry()
+    registry.relation("stall-speed")(_relation)
+    report = registry.check_traceability(flight_canon)
+    assert report.findings == ()
+    assert report.ok

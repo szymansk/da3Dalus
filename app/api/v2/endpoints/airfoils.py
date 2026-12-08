@@ -19,6 +19,7 @@ from fastapi import (
     Body,
     Depends,
 )
+from fastapi import Path as PathParam  # `Path` in this module is pathlib.Path (gh-1519)
 from pydantic import BaseModel, Field, PositiveFloat, model_validator
 
 from sqlalchemy.orm import Session
@@ -702,7 +703,7 @@ async def list_airfoils_db(
     operation_id="get_airfoil_db",
 )
 async def get_airfoil_db(
-    name: Annotated[str, Path(description="Airfoil name (case-insensitive)")],
+    name: Annotated[str, PathParam(description="Airfoil name (case-insensitive)")],
     db: Annotated[Session, Depends(get_db)],
 ) -> AirfoilRead:
     """Get a single airfoil from the database by name (with coordinates)."""

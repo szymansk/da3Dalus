@@ -29,7 +29,7 @@ positive-lengths:
   kind: input
   on_violation: error
   criterion: "Every chord, every fuselage semi-axis (zero allowed at an end section) and every fuselage shape exponent is greater than zero, and the leading-edge chain of a wing has a length greater than zero."
-  codes: [non_positive_length]
+  codes: [non_positive_length, non_positive_exponent]
 
 components-finite-numbers:
   applies_to: {quantity: components}
@@ -174,6 +174,13 @@ surface-type-required:
   on_violation: error
   criterion: "Every wing has a surface_type; the kernel never infers one from the planform (D9)."
   codes: [missing_surface_type]
+
+flaperon-excludes-flap-and-aileron:
+  applies_to: {quantity: airplane}
+  kind: input
+  on_violation: error
+  criterion: "A flaperon is the mix of flap and aileron: an airplane has flaperons, or flaps and ailerons, never both. A device of role flaperon excludes every device of role flap, aileron or elevon (maintainer 2026-11-21, D9/D10)."
+  codes: [flaperon_with_flap_or_aileron]
 
 one-main-wing:
   applies_to: {quantity: airplane}

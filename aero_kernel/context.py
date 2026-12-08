@@ -164,7 +164,7 @@ class Context:
         """
         self._warnings.append(KernelWarning.of(code, message, origin=self._origin, detail=detail))
 
-    def scratch(self) -> "Context":
+    def scratch(self) -> Context:
         """A context with the same solvers, relations and world and its own, empty warnings.
 
         For a formula that runs the same code as other formulas at many states and reports what it found

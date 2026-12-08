@@ -26,9 +26,6 @@ ROOT_ERROR_ISSUES: dict[tuple[FleetMember, str], str] = {
     (FleetMember.VOODOO, "unsupported_layout"): "#1206",
     (FleetMember.WINDFREAK, "unsupported_layout"): "#1206",
 }
-# A pinned root error that no issue owns yet. None at present: the stall of AERONCA_CHAMP
-# (`not_converged`, the optimum on the alpha bound) computes since gh-1423.
-ROOT_ERRORS_AWAITING_AN_ISSUE: set[tuple[FleetMember, str]] = set()
 # Not a defect: the fleet gives these flapped aircraft no flap deflection (FLAP_DEFLECTIONS_DEG),
 # so the landing configuration lacks its input.
 FLAPS_WITHOUT_A_DEFLECTION = {
@@ -146,7 +143,7 @@ def root_errors_of_the_plan_batch() -> set[tuple[FleetMember, str]]:
 def test_every_error_pinned_as_a_golden_is_registered() -> None:
     """A golden may pin an error (the kernel's answer is recorded, never repaired), but only a known
     one: `internal` for a new aircraft cannot be recorded without a line in the register."""
-    registered = set(ROOT_ERROR_ISSUES) | ROOT_ERRORS_AWAITING_AN_ISSUE | FLAPS_WITHOUT_A_DEFLECTION
+    registered = set(ROOT_ERROR_ISSUES) | FLAPS_WITHOUT_A_DEFLECTION
     assert root_errors_of_the_plan_batch() == registered
 
 

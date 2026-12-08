@@ -2114,9 +2114,10 @@ Polarenabfragen werden *bei* einem gegebenen $V$ ausgewertet. Keine Formel erzeu
 $n\,m\,g = \tfrac12\rho V^2 S_\mathrm{ref}\,C_L$ ist **eine** Beziehung, in zwei Richtungen
 benutzt — nach $C_L$ aufgelöst in `lift-coefficient-required`, nach $V$ aufgelöst in
 `stall-speed` bei $C_L = C_{L,\max}$. Die Quellen bestätigen das, und sie bestätigen den
-entscheidenden Punkt: **Jedes Mal, wenn sie nach $V$ auflösen, gehört das $C_L$ zu einer
-benannten Bedingung** — Höchstauftrieb, geringster Widerstand, geringste Leistung (Sadraey
-Gl. 4.30, 4.55, 4.85; Scholz Gl. 5.30, 5.40). Eine generische Geschwindigkeit kommt in den
+entscheidenden Punkt: **Wo sie die Bilanz bei einer bestimmten Geschwindigkeit anschreiben oder
+nach $V$ auflösen, gehört das $C_L$ zu einer benannten Bedingung** — Höchstauftrieb, geringster
+Widerstand, geringste Leistung, Abheben (Sadraey Gl. 4.30, 4.80, 4.85; Scholz Gl. 5.8; Zitate am
+07.12.2026 in den Büchern geprüft, #1438 Q7). Eine generische Geschwindigkeit kommt in den
 Quellen nicht vor.
 
 **AeroSandbox behandelt $V$ genauso.** `velocity` ist in `asb.OperatingPoint` immer

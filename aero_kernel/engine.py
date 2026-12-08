@@ -127,7 +127,7 @@ class _NodeRun:
     elapsed_s: float | None = None
     from_cache: bool = False
 
-    def timed(self, elapsed_s: float | None) -> "_NodeRun":
+    def timed(self, elapsed_s: float | None) -> _NodeRun:
         """The same run with its measured seconds."""
         return _NodeRun(
             outcome=self.outcome,
@@ -286,6 +286,9 @@ class _Call:
         self.solvers = solvers
         # the defaults taken so far, by qualified slug: only nodes that run take one (ch. 8.11)
         self.taken: dict[str, Default] = {}
+        # the absent optional parameters already logged, as (qualified formula, parameter): one
+        # INFO line per call and parameter (ch. 8.14)
+        self.absent_logged: set[tuple[str, str]] = set()
         # the versions of the tools whose formulas this call actually called (ch. 8.4)
         self.tool_versions: dict[str, str] = {}
         # the settings of those solvers, e.g. the NeuralFoil model size (ch. 8.4)
@@ -448,7 +451,7 @@ class _Call:
         return _NodeRun(outcome=NodeOutcome(status=status), anchor=anchor, reason_for=reason_for)
 
     async def _evaluate_node(
-        self, node: Node, key: str | None, assignment: Mapping[str, str], clock: "_Clock"
+        self, node: Node, key: str | None, assignment: Mapping[str, str], clock: _Clock
     ) -> _NodeRun:
         """The status order of ch. 8.13, row by row; the first row that applies decides.
 
@@ -503,7 +506,7 @@ class _Call:
         inherited = self._inherit(node, anchor, QuantityStatus.ERROR, key, assignment)
         if inherited is not None:
             return inherited
-        inputs, missing, defaults = self._inputs(node, formula, assignment)
+        inputs, missing, defaults, absent = self._inputs(node, formula, assignment)
         if missing:
             return self._failed(
                 anchor, lambda slug: self._missing_input(node, slug, formula_slug, missing)
@@ -524,6 +527,7 @@ class _Call:
         world = assignment.get(node.id.formula_slug) if node.worlds else None
         # taken on a hit too: the defaults are part of the provenance and logged (ch. 8.11)
         default_warnings = self._take_defaults(defaults)
+        self._log_absent_optionals(node, absent)
         call = _FormulaCall(implementation, inputs, world, tuple(default_warnings))
         lease = await self._claim(node, key, world, inputs)
         if lease is None:
@@ -575,7 +579,7 @@ class _Call:
         return await self.cache.claim(node_key)
 
     async def _through_cache(
-        self, node: Node, formula: Formula, call: "_FormulaCall", lease: Lease, clock: "_Clock"
+        self, node: Node, formula: Formula, call: _FormulaCall, lease: Lease, clock: _Clock
     ) -> _NodeRun:
         """Serve the node from its stored entry, or run it and release what is to be stored.
 
@@ -594,7 +598,7 @@ class _Call:
         finally:
             lease.release(stored)
 
-    def _entry_of(self, node: Node, run: _NodeRun, clock: "_Clock") -> Entry:
+    def _entry_of(self, node: Node, run: _NodeRun, clock: _Clock) -> Entry:
         """The entry of an ``ok`` run: its exposed outputs, warnings, thresholds read and time.
 
         An output the canon does not expose (``produce: null``) is not stored: no quantity carries
@@ -637,7 +641,7 @@ class _Call:
 
     # --- computing a node --------------------------------------------------------------------
 
-    async def _compute(self, node: Node, formula: Formula, call: "_FormulaCall") -> _NodeRun:
+    async def _compute(self, node: Node, formula: Formula, call: _FormulaCall) -> _NodeRun:
         """Run the preconditions, the formula and the postconditions of a node (ch. 8.5, 8.12)."""
         anchor = self._anchor(node)
         formula_slug = display_slug(node.id.formula)
@@ -850,17 +854,19 @@ class _Call:
 
     def _inputs(
         self, node: Node, formula: Formula, assignment: Mapping[str, str]
-    ) -> tuple[Inputs, list[str], list[_Defaulted]]:
+    ) -> tuple[Inputs, list[str], list[_Defaulted], list[str]]:
         """Bind the formula's parameters.
 
         Returns:
-            ``x``, the qualified slugs of the missing inputs, and the defaults that were bound
-            (taken only if the formula is then called).
+            ``x``, the qualified slugs of the missing inputs, the defaults that were bound
+            (taken only if the formula is then called) and the names of the optional parameters
+            that are absent.
         """
         application = formula.application(node.id.application)
         bound: dict[str, Value | None] = {}
         missing: list[str] = []
         defaulted: list[_Defaulted] = []
+        absent: list[str] = []
         for parameter, binding in application.bind.items():
             if isinstance(binding, ConstBinding):
                 bound[parameter] = binding.const
@@ -877,14 +883,39 @@ class _Call:
                 defaulted.append(_Defaulted(binding, default, role.role))
             elif parameter in formula.optional:
                 bound[parameter] = None
+                absent.append(parameter)
             else:
                 missing.append(binding)
-        return bound, missing, defaulted
+        return bound, missing, defaulted, absent
 
     def _default_of(self, slug: str) -> Default | None:
         """The canon default of a supplied quantity, if the model states one."""
         namespace, _, name = slug.partition(":")
         return self.build.model.namespaces[namespace].defaults.get(name)
+
+    def _log_absent_optionals(self, node: Node, absent: Sequence[str]) -> None:
+        """Log each absent optional parameter once per call, at INFO, with the route taken.
+
+        The route is the node's application: the formula selects its route by data (ch. 8.5) and
+        the engine does not know which, so the line names the application; a route that carries a
+        result warning names itself there as well.
+        """
+        formula = display_slug(node.id.formula)
+        for parameter in absent:
+            if (node.id.formula, parameter) in self.absent_logged:
+                continue
+            self.absent_logged.add((node.id.formula, parameter))
+            logger.info(
+                "optional input absent: %s.%s, route %s",
+                formula,
+                parameter,
+                node.id.application,
+                extra={
+                    "call_id": self.call_id,
+                    "formula": formula,
+                    "application": node.id.application,
+                },
+            )
 
     def _take_defaults(self, bound: Sequence[_Defaulted]) -> list[KernelWarning]:
         """Record the defaults a node that is about to run takes; return their warnings.

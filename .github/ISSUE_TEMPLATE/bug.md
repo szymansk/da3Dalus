@@ -36,7 +36,7 @@ labels: bug
 - **Backend version:** (commit hash or tag)
 - **Frontend version:** (commit hash or tag)
 - **OS:** macOS / Linux / Docker
-- **Python:** 3.11 / 3.12 / 3.13
+- **Python:** 3.14
 - **Node:** (version)
 
 ## Additional Context

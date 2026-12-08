@@ -75,22 +75,22 @@ COPY external/ ./external/
 # Install Python + nlopt from conda-forge (linux/arm64 supported)
 # Then install Python deps with Poetry (excluding CadQuery and its heavy deps)
 # Then install CadQuery and its geometry kernel with pip, pinned to the lock file versions
-RUN micromamba create -y -n py311 -c conda-forge  \
-     python=3.11.5 \
+RUN micromamba create -y -n py314 -c conda-forge  \
+     python=3.14 \
      nlopt \
-    && micromamba install -y -n py311 -c conda-forge "poetry>=2.0.0,<3.0.0" \
-    && micromamba run -n py311 poetry lock --no-cache --regenerate \
-    && micromamba run -n py311 poetry install --no-ansi --without binary \
+    && micromamba install -y -n py314 -c conda-forge "poetry>=2.0.0,<3.0.0" \
+    && micromamba run -n py314 poetry lock --no-cache --regenerate \
+    && micromamba run -n py314 poetry install --no-ansi --without binary \
     # CadQuery and its geometry kernel at the versions of poetry.lock (gh-1494).
     # Since cadquery-ocp 7.9.3 and vtk 9.5 there are linux/arm64 wheels, so pip
     # resolves the dependencies itself.
-    && micromamba run -n py311 pip install \
+    && micromamba run -n py314 pip install \
         cadquery==2.8.0 \
         cadquery-ocp==7.9.3.1.1 \
         vtk==9.6.2 \
-    #&& micromamba run -n py311 pip install ocp_vscode \
+    #&& micromamba run -n py314 pip install ocp_vscode \
     # aerosandbox stays at 4.2.9 until gh-1511 is done.
-    && micromamba run -n py311 pip install "aerosandbox[full]==4.2.9" \
+    && micromamba run -n py314 pip install "aerosandbox[full]==4.2.9" \
     && micromamba clean -a -y
 
 # Install Chromium and its dependencies for headless rendering
@@ -110,7 +110,7 @@ ENV BROWSER_PATH=/usr/bin/chromium
 
 # --- Smoke tests (fail build early if native deps are broken) ---
 COPY docker_smoke_test.py ./
-RUN micromamba run -n py311 python docker_smoke_test.py \
+RUN micromamba run -n py314 python docker_smoke_test.py \
     && (ldd /usr/local/bin/avl | grep -q 'not found' && echo 'Missing shared libs for avl' && ldd /usr/local/bin/avl && exit 1 || true)
 
 # Now copy the rest of the application
@@ -128,4 +128,4 @@ RUN mkdir -p ./tmp/exports
 EXPOSE 8000
 
 # Run without Poetry at runtime (faster, fewer moving parts)
-CMD ["micromamba", "run", "-n", "py311", "python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["micromamba", "run", "-n", "py314", "python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

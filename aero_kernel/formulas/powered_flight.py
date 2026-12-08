@@ -137,6 +137,7 @@ def _not_converged(message: str, hint: str, **detail: JsonValue) -> FormulaError
     )
 
 
+@precondition("endurance-and-range-optimum", "stall_speed_usable")
 @precondition("max-level-speed", "stall_speed_usable")
 @precondition("dive-speed", "stall_speed_usable")
 @precondition("best-rate-of-climb", "stall_speed_usable")
@@ -146,8 +147,10 @@ def _not_converged(message: str, hint: str, **detail: JsonValue) -> FormulaError
 def stall_speed_usable(x: Mapping[str, object]) -> CheckResult:
     """The clean stall speed the scans start from must be positive, finite and inside the scan.
 
-    The one implementation of the check of the six powered-performance entries (gh-1419). The scan runs from the
-    stall speed to ``powered_speed_scan_limit``: a stall speed beyond the limit leaves nothing to scan.
+    The one implementation of the check of the six powered-performance entries (gh-1419) and of
+    ``endurance-and-range-optimum``, whose speed scan starts at the same stall speed (gh-1447). The
+    scan runs from the stall speed to ``powered_speed_scan_limit``: a stall speed beyond the limit
+    leaves nothing to scan.
     """
     v_s = number(x, "v_s")
     limit = config().powered_speed_scan_limit.value

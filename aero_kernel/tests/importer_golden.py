@@ -19,9 +19,15 @@ def regenerate() -> None:
     """Import the mini canon and store the two outputs as the golden files."""
     with tempfile.TemporaryDirectory() as work:
         canon = write_canon(Path(work))
-        status = main([str(canon), "--out", str(GOLDEN_DIR)])
-    if status != 0:
-        raise SystemExit(status)
+        # Import beside, not into, the golden files: the report compares with a committed model
+        # in its output directory, and the golden report is the one of a first import.
+        out = Path(work) / "out"
+        status = main([str(canon), "--out", str(out)])
+        if status != 0:
+            raise SystemExit(status)
+        GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
+        for produced in out.iterdir():
+            (GOLDEN_DIR / produced.name).write_bytes(produced.read_bytes())
 
 
 if __name__ == "__main__":

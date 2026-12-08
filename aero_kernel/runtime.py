@@ -21,7 +21,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Generic, Protocol, Self, TypeVar, cast, runtime_checkable
+from typing import Protocol, Self, TypeVar, cast, runtime_checkable
 
 from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.solvers.aero_model import MAX_MODELS_PER_WORKER, install_model_cache
@@ -62,7 +62,7 @@ class WorkerDiagnostics(BaseModel):
 
 
 @dataclass(frozen=True, slots=True)
-class WorkerOutcome(Generic[T]):  # a dataclass, not a Pydantic model: T is any picklable value
+class WorkerOutcome[T]:  # a dataclass, not a Pydantic model: T is any picklable value
     """What a successful pool worker returns: its value and its diagnostics.
 
     Attributes:
@@ -112,7 +112,7 @@ class WorkerFailure(BaseModel):
         )
 
 
-def run_in_worker(
+def run_in_worker[T](
     fn: Callable[..., WorkerOutcome[T] | WorkerFailure], args: tuple[object, ...]
 ) -> WorkerOutcome[T] | WorkerFailure:
     """Run ``fn`` in the worker so that no exception can break the pool or its siblings.
@@ -201,7 +201,7 @@ def _shut_down(pools: Sequence[ProcessPoolExecutor]) -> None:
         pool.shutdown(wait=True, cancel_futures=True)
 
 
-def _run_in_slot(
+def _run_in_slot[T](
     max_models: int,
     fn: Callable[..., WorkerOutcome[T] | WorkerFailure],
     args: tuple[object, ...],

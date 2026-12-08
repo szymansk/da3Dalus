@@ -89,6 +89,21 @@ def test_a_traceability_finding_is_a_load_failure(caplog: pytest.LogCaptureFixtu
     assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
 
 
+def test_a_relation_for_an_unknown_slug_is_a_load_failure() -> None:
+    """gh-1436: a misspelt @relation slug fails at load, not at run time."""
+    registry = Registry()
+
+    def relation(x: float) -> float:
+        return x
+
+    registry.relation("no-such-formula")(relation)
+    with pytest.raises(CanonLoadError) as caught:
+        load_build(FIXTURE, registry)
+    assert caught.value.error.detail["findings"] == [
+        {"kind": "unknown_formula", "slug": "no-such-formula", "check_id": None}
+    ]
+
+
 def test_a_cyclic_model_is_a_load_failure(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     namespaces = {
         "calc": {

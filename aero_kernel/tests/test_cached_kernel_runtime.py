@@ -18,7 +18,7 @@ REQUEST = ComputeRequest(quantities=("weight",))
 class RecordingRuntime(SolverRuntime):
     """A runtime that records its settings and whether it was closed."""
 
-    made: list["RecordingRuntime"]
+    made: list[RecordingRuntime]
 
     def __init__(
         self,

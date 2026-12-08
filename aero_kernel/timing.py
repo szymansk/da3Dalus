@@ -5,13 +5,10 @@ Pure functions over measured node times; the engine measures, this module only a
 
 import math
 from collections.abc import Hashable, Mapping, Sequence
-from typing import TypeVar
 
 from aero_kernel.schema import TimeBounds, Timing
 
 __all__ = ["chain_timing", "run_bounds"]
-
-N = TypeVar("N", bound=Hashable)
 
 
 def run_bounds(durations: Sequence[float]) -> TimeBounds:
@@ -35,7 +32,7 @@ def run_bounds(durations: Sequence[float]) -> TimeBounds:
     return TimeBounds(lower=max(durations), upper=math.fsum(durations))
 
 
-def _ancestors(node: N, predecessors: Mapping[N, Sequence[N]]) -> set[N]:
+def _ancestors[N: Hashable](node: N, predecessors: Mapping[N, Sequence[N]]) -> set[N]:
     """Every node the node reads, transitively, without the node itself."""
     found: set[N] = set()
     pending = list(predecessors[node])
@@ -47,7 +44,7 @@ def _ancestors(node: N, predecessors: Mapping[N, Sequence[N]]) -> set[N]:
     return found
 
 
-def _longest_path(
+def _longest_path[N: Hashable](
     node: N, own: Mapping[N, TimeBounds], predecessors: Mapping[N, Sequence[N]]
 ) -> float:
     """The longest path by own lower bounds that ends at a direct predecessor of the node."""
@@ -62,7 +59,7 @@ def _longest_path(
     return max((finished(p) for p in predecessors[node]), default=0.0)
 
 
-def chain_timing(
+def chain_timing[N: Hashable](
     producer: N, own: Mapping[N, TimeBounds], predecessors: Mapping[N, Sequence[N]]
 ) -> Timing:
     """The timing of a quantity: its producer's own time and the time of the chain before it.

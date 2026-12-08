@@ -65,7 +65,7 @@ def test_a_whole_model_rule_the_mapping_does_not_know_still_becomes_a_finding() 
 
     class Odd(BaseModel):
         @model_validator(mode="after")
-        def _always(self) -> "Odd":
+        def _always(self) -> Odd:
             msg = "something new"
             raise ValueError(msg)
 

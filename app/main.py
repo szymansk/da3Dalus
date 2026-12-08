@@ -341,6 +341,30 @@ async def request_validation_exception_handler(request: Request, exc: RequestVal
     )
 
 
+@app.exception_handler(Exception)
+async def unexpected_exception_handler(request: Request, exc: Exception):
+    """Answer any otherwise unhandled exception with the one error envelope (ADR 0019).
+
+    The exception text, paths and stack trace stay in the server log.
+    """
+    logging.getLogger(__name__).error(
+        "5xx unhandled exception on %s %s",
+        request.method,
+        request.url.path,
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": {
+                "code": "internal_error",
+                "message": "Internal server error",
+                "details": None,
+            }
+        },
+    )
+
+
 import uvicorn
 
 

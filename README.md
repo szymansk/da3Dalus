@@ -33,7 +33,7 @@ Poetry is the recommended way for local development with hot-reload capabilities
 
 #### Prerequisites
 
-- Python 3.11 or 3.12
+- Python 3.14
 - Poetry installed (`curl -sSL https://install.python-poetry.org | python3 -`)
 
 #### Steps

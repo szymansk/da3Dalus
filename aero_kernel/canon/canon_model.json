@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:49357cb07e0552603beb7a7f43c359c6290223bfcdd4d3254d8a1feaf7965857",
+  "content_hash": "sha256:89cf0d546dbf7a4228081bb2362f9234d216f04edbe271be35a2b2ca8bb85806",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -1740,7 +1740,14 @@
             "t_max": "calc:max-endurance"
           },
           "postconditions": [],
-          "preconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "stall_speed_usable",
+              "on_violation": "error",
+              "parameter": "v_s"
+            }
+          ],
           "tool": "OPT",
           "uncertainty": null,
           "variables": [
@@ -2048,7 +2055,14 @@
             "cl_req": "calc:lift-coefficient"
           },
           "postconditions": [],
-          "preconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "dynamic_pressure_positive",
+              "on_violation": "error",
+              "parameter": "q"
+            }
+          ],
           "tool": "APP",
           "uncertainty": null,
           "variables": [],
@@ -7632,6 +7646,19 @@
             }
           }
         },
+        "flaperon-excludes-flap-and-aileron": {
+          "applies_to": {
+            "formula": null,
+            "quantity": "airplane"
+          },
+          "codes": [
+            "flaperon_with_flap_or_aileron"
+          ],
+          "criterion": "A flaperon is the mix of flap and aileron: an airplane has flaperons, or flaps and ailerons, never both. A device of role flaperon excludes every device of role flap, aileron or elevon (maintainer 2026-11-21, D9/D10).",
+          "kind": "input",
+          "on_violation": "error",
+          "parameters": {}
+        },
         "fuselage-axis-straightened": {
           "applies_to": {
             "formula": null,
@@ -7896,7 +7923,8 @@
             "quantity": "airplane"
           },
           "codes": [
-            "non_positive_length"
+            "non_positive_length",
+            "non_positive_exponent"
           ],
           "criterion": "Every chord, every fuselage semi-axis (zero allowed at an end section) and every fuselage shape exponent is greater than zero, and the leading-edge chain of a wing has a length greater than zero.",
           "kind": "input",
