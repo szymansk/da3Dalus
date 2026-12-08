@@ -178,12 +178,22 @@ async def test_a_vertical_arm_needs_exactly_one_vertical_surface() -> None:
 
 
 @pytest.mark.asyncio
-async def test_a_vertical_arm_does_not_take_a_fin_typed_as_a_winglet() -> None:
-    """A fin-shaped surface typed winglet makes has_vertical_tail hold, but it is no tail arm."""
+async def test_a_fin_typed_as_a_winglet_is_no_vertical_tail_for_the_condition() -> None:
+    """has_vertical_tail reads the surface type (D9): a winglet-typed fin does not make it hold."""
     quantity = only(await run("vertical-tail-arm", airplane=document(fin("winglet", "w"))))
-    assert quantity.status is QuantityStatus.ERROR
-    assert quantity.error is not None
-    assert quantity.error.code == "unsupported_layout"
+    assert quantity.status is QuantityStatus.NOT_APPLICABLE
+    assert quantity.reason is not None
+    assert quantity.reason.code == "condition_not_met"
+
+
+@pytest.mark.asyncio
+async def test_the_vertical_arm_formula_refuses_a_fin_typed_as_a_winglet() -> None:
+    """Called directly (the condition aside), the formula takes only vertical_tail or v_tail."""
+    context = context_with(StubAtmosphere({}))
+    with pytest.raises(FormulaError) as raised:
+        await vertical_tail_arm({"airplane": document(fin("winglet", "w")), "x_cg": 0.1}, context)
+    assert raised.value.category is ErrorCategory.UNSUPPORTED_CONFIGURATION
+    assert raised.value.code == "unsupported_layout"
 
 
 @pytest.mark.parametrize("tail", [False, True])

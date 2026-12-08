@@ -9,7 +9,6 @@ assignments speak the public bare slug.
 
 import itertools
 import logging
-import math
 from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import Self
 
@@ -31,7 +30,7 @@ from aero_kernel.errors import (
     join_names,
     qualify,
 )
-from aero_kernel.geometry import AirplaneGeometry, Wing
+from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.schema import QuantityStatus, Reason, ReasonCode
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -811,7 +810,8 @@ class WhenFacts(BaseModel):
         has_rudder: A device acts as rudder or ruddervator.
         has_separate_flap_and_aileron: A flap and a distinct aileron or elevon exist; a flaperon
             counts as neither (D10).
-        has_vertical_tail: The aircraft has a vertical tail (provisional rule, see below).
+        has_vertical_tail: Some wing has surface_type vertical_tail or v_tail (a V-tail counts
+            as both a horizontal and a vertical tail, ontology D9).
     """
 
     model_config = _FROZEN
@@ -857,6 +857,7 @@ class WhenFacts(BaseModel):
 PENDING_WHEN_TERMS: Mapping[str, str] = {}
 # A V-tail counts as both a horizontal and a vertical tail (ARCHITECTURE ch. 8.5).
 _HORIZONTAL_TAIL_TYPES = frozenset({"horizontal_tail", "v_tail"})
+_VERTICAL_TAIL_TYPES = frozenset({"vertical_tail", "v_tail"})
 AILERON_ROLES = frozenset({"aileron", "flaperon", "elevon"})
 # The hinge-moment terms: a device that has a hinge and acts in that role (a stabilator has none).
 ELEVATOR_ROLES = frozenset({"elevator", "elevon", "ruddervator"})
@@ -865,50 +866,6 @@ FLAP_ROLES = DEVICE_FLAP_ROLES
 _BUTTERFLY_FLAP_ROLES = CROW_FLAP_ROLES
 _BUTTERFLY_AILERON_ROLES = CROW_AILERON_ROLES
 RUDDER_ROLES = frozenset({"rudder", "ruddervator"})
-
-
-def _roles(wing: Wing) -> list[str]:
-    """The roles of a wing's trailing-edge devices, one per rib that carries one."""
-    return [
-        x_sec.trailing_edge_device.role
-        for x_sec in wing.x_secs
-        if x_sec.trailing_edge_device is not None
-    ]
-
-
-def _planform_area(wing: Wing) -> float:
-    """Planform area of one stored half: mean chord times y-z segment span, summed (m^2).
-
-    The span is measured in the y-z plane, so sweep does not count.
-    """
-    return sum(
-        (a.chord + b.chord) / 2 * math.hypot(b.xyz_le[1] - a.xyz_le[1], b.xyz_le[2] - a.xyz_le[2])
-        for a, b in zip(wing.x_secs, wing.x_secs[1:], strict=False)
-    )
-
-
-def _has_vertical_tail(wings: dict[str, Wing]) -> bool:
-    """Tell whether another wing is a fin or V-tail behind the main wing's root chord.
-
-    PROVISIONAL (ARCHITECTURE ch. 8.5, awaiting the maintainer's confirmation as D9). The main
-    wing is the symmetric wing of the largest planform area. A vertical tail is another wing that
-    is not symmetric (a fin) or carries a rudder or ruddervator device (a V-tail), and whose
-    first rib lies at or behind the main wing's root trailing edge. Winglets are ribs of the main
-    wing and a tailless centre fin overlaps the root chord, so neither counts.
-    """
-    ribbed = {name: wing for name, wing in wings.items() if wing.x_secs}
-    symmetric = {name: wing for name, wing in ribbed.items() if wing.symmetric}
-    if not symmetric:
-        return False
-    main_name = max(symmetric, key=lambda name: _planform_area(symmetric[name]))
-    root = ribbed[main_name].x_secs[0]
-    trailing_edge_x = root.xyz_le[0] + root.chord
-    return any(
-        (not wing.symmetric or RUDDER_ROLES & set(_roles(wing)))
-        and wing.x_secs[0].xyz_le[0] >= trailing_edge_x
-        for name, wing in ribbed.items()
-        if name != main_name
-    )
 
 
 def facts_from_geometry(airplane: AirplaneGeometry) -> WhenFacts:
@@ -947,7 +904,7 @@ def facts_from_geometry(airplane: AirplaneGeometry) -> WhenFacts:
             for flap, flap_role in devices
             for aileron, aileron_role in devices
         ),
-        has_vertical_tail=_has_vertical_tail(wings),
+        has_vertical_tail=any(wing.surface_type in _VERTICAL_TAIL_TYPES for wing in wings.values()),
     )
 
 
