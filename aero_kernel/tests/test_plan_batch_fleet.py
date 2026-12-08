@@ -159,9 +159,9 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "turn-sideslip-gain": NOT_APPLICABLE,
         "rudder-roll-authority-md": NOT_APPLICABLE,
         "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": NOT_APPLICABLE,
-        "spiral-parameter-md": NOT_APPLICABLE,
-        "spiral-parameter-mp": NOT_APPLICABLE,
+        "vertical-tail-volume": (0.010325403632505543, 0.010176304780028948, 0.010290001751653566),
+        "spiral-parameter-md": (0.4902496842241566, 0.4831704776433387, 0.48856880456788976),
+        "spiral-parameter-mp": (0.3263367592208275, 0.3216244556584196, 0.3252178746252476),
         "dihedral-effect-md": (-0.058299, -0.05829, -0.058297),
         "weathercock-stability-md": (0.023168, 0.022765, 0.023072),
         "spiral-criterion-md": (-0.0024224427840000002, -0.002375275885, -0.0024111722740000003),
@@ -192,11 +192,11 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "horizontal-tail-volume": (0.35210780489140453, 0.3456392931957352, 0.3416053548185844),
         "turn-sideslip": (10.303868336392854, 10.23897937977017, 10.198512499576704),
         "turn-sideslip-gain": (1.7514511840798475, 1.7404213614734094, 1.7335428025752397),
-        "rudder-roll-authority-md": NOT_APPLICABLE,
-        "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": NOT_APPLICABLE,
-        "spiral-parameter-md": NOT_APPLICABLE,
-        "spiral-parameter-mp": NOT_APPLICABLE,
+        "rudder-roll-authority-md": (0.03859368729250569, 0.03718871623889415, 0.03632572657138889),
+        "rudder-roll-authority-mp": (0.03835052410740504, 0.03695440520709467, 0.03609685288779273),
+        "vertical-tail-volume": (0.023525831749026022, 0.023093642755470892, 0.02282411804108389),
+        "spiral-parameter-md": (1.640481310256054, 1.610344311318496, 1.5915500658558557),
+        "spiral-parameter-mp": (1.630145302258772, 1.6001981843397208, 1.5815223538021332),
         "dihedral-effect-md": (-0.161939, -0.162064, -0.162142),
         "weathercock-stability-md": (0.041872, 0.04057, 0.039758),
         "spiral-criterion-md": (-0.004203611765, -0.0040033920719999986, -0.0038786097600000003),
@@ -1033,11 +1033,21 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "horizontal-tail-volume": NOT_APPLICABLE,
         "turn-sideslip": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
         "turn-sideslip-gain": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "rudder-roll-authority-md": NOT_APPLICABLE,
-        "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": NOT_APPLICABLE,
-        "spiral-parameter-md": NOT_APPLICABLE,
-        "spiral-parameter-mp": NOT_APPLICABLE,
+        "rudder-roll-authority-md": Failed(
+            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        ),
+        "rudder-roll-authority-mp": Failed(
+            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        ),
+        "vertical-tail-volume": Failed(
+            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        ),
+        "spiral-parameter-md": Failed(
+            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        ),
+        "spiral-parameter-mp": Failed(
+            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        ),
         "dihedral-effect-md": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
         "weathercock-stability-md": Failed(
             "upstream_failed", (("neutral-point", "unsupported_layout"),)
