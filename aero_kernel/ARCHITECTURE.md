@@ -1098,6 +1098,11 @@ caller's responsibility.
       0-19 %. With 0.2 SNOOPY and SUPER_TRIDENT keep their stall angle over the whole range and
       SPIRIT_100 stays at its maximum; P39 still switches 17 to 14 deg below 0.8 times its mass. The
       margin is narrow (19 against 21 %), stated with the constant.
+      Through the solver (2026-12-07, 0.5 to 2.5 times the mass in steps of 0.1): SNOOPY 12.4-13.1 deg
+      and SPIRIT_100 with flap have a value at every mass; SUPER_TRIDENT 13.0-14.6 deg from 0.6 times
+      (0.5 times has no value, its old step at the lower edge); P39 switches 17.1 to 14.2 deg between
+      0.6 and 0.7 times and BF109_E 12.8 to 11.0 deg between 0.7 and 0.8 times, both with a value at
+      every tabulated mass. Canon `stall-speed`.
   - **The AVL adapter** (`solvers/avl.py`, #1203): `neutral_point(airplane, cl)`. One own writer
     (`avl_writer.py`) emits the `.avl` text: no BODY (no fuselage is modelled), no CONTROL, Mach 0, `SREF`,
     `CREF`, `BREF` from the kernel's projected geometry function (one authority, ADR 0022), the reference

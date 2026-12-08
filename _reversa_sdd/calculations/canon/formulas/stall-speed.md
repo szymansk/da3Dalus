@@ -195,34 +195,40 @@ and SUPER_TRIDENT to about 8.5 m/s.
   switch of SNOOPY and SUPER_TRIDENT to a higher mass, because the hump grows with the speed; the recovery
   separates the cases (SNOOPY 30–93 %, SUPER_TRIDENT 21–50 %, the SPIRIT_100 bump 0–19 %).
 
-#### Measured on the reference fleet (2026-12-02, through the solver, casadi 3.8.2)
+#### Measured on the reference fleet (2026-12-07, through the solver, casadi 3.8.2)
 
-- SPIRIT_100 with 30° landing flap stalls at 6.64° (`V_S` 4.701 m/s, `C_L,max` 1.485).
-- BF109_E has values from 0.240 to 0.285 kg on the front maximum (10.4° to 11.0°); its switch from the
-  rear to the front maximum (12.75° → 10.4°) now lies between 0.220 and 0.240 kg (0.61 to 0.67 times its
-  mass), and 0.225, 0.230 and 0.236 kg have no value there.
-- P39 switches 17.5° → 13.5° between 0.36 and 0.39 times its mass, outside the range of 0.5 to 2 times;
-  from 0.39 times on its stall angle moves steadily (13.5° to 14.7°).
-- **SNOOPY and SUPER_TRIDENT switch to their front maximum inside the range, and that is accepted**
-  (maintainer, 2026-12-02): SNOOPY stalls at 13.0° up to 1.35 times its mass (`C_L,max` 1.419) and at
-  7.2° from 1.5 times on (1.441, rising to 1.503 at 2 times); SUPER_TRIDENT at 14.2° up to 1.6 times
-  (1.496) and at 9.3° from 1.8 times on (1.528). `C_L,max` steps **up** there, so the mass a speed
-  carries rises through the switch. Between the two sides the solver has no value (SNOOPY 1.40 and 1.45
-  times, SUPER_TRIDENT 1.65 to 1.75 times; `postcondition_violated`): the sweep that brackets the solve
-  runs below the switch speed and the solve ends above it. A stall speed exists there by the rule; the
-  procedure does not find it and nothing relocates it (ADR 0020).
-- SUPER_TRIDENT also steps 17° → 13° between 0.45 and 0.55 times its mass (0.50 times has no value), as
-  under every rule so far.
-- No pick at fleet mass changed (36 aircraft); on the stored curves the stall angle jumps by more than 2°
-  between neighbouring speeds four times within 0.5 to 2 times the fleet mass (BF109_E, SNOOPY and twice
-  SUPER_TRIDENT), each time to a higher `C_L,max`.
+Five aircraft through `compute()` at sea level, 0.5 to 2.5 times the fleet mass in steps of 0.1
+(21 masses each):
 
-Examples of the four shapes in the fleet: a shoulder (AVISTAR_ELITE, SNOOPY at fleet mass); a ledge or a
-bump in the descent, which is no candidate (EXTRA_300_EP: 1.130 at 13°, the ledge 1.087 at 14.5°;
-SPIRIT_100 with landing flap); a flat post-stall plateau higher than the stall (WINDFREAK: the stall 0.860
-at 9.5° falling to 0.744, the plateau 0.885 at 22° falling 0.011); a hump before the crash higher than the
-maximum before the crash (SNOOPY above 1.5 times its mass). The BRYAN case above is unchanged: its first
-peak (1.26 at 12°) is the stall, not the 23° plateau (1.07).
+- **SNOOPY** has a value at every mass and stalls at the maximum before the crash throughout: 12.4° at
+  0.5 times, 12.85° at fleet mass, 13.1° at 2.5 times; `C_L,max` 1.251 to 1.421. No switch to the front
+  hump (under the record condition of 2026-12-02: 7.2° from 1.5 times on, and no value at 1.40 and 1.45
+  times).
+- **SUPER_TRIDENT** stalls at the maximum before the crash from 0.6 to 2.5 times: 13.0° to 14.6°,
+  `C_L,max` 1.237 to 1.498 (2026-12-02: 9.3° from 1.8 times on, no value at 1.65 to 1.75 times). At 0.5
+  times it has no value (`optimum_at_main_cl_peak` violated, the solve ends at 17.04°): the step 17° →
+  13° at its lower edge, as under every rule so far.
+- **SPIRIT_100 with 30° landing flap** has a value at every mass, on the maximum in front of the bump:
+  `V_S` 4.701 m/s and `C_L,max` 1.485 at fleet mass (unchanged), `C_L,max` 1.451 to 1.509 over the range.
+- **P39** has a value at every mass. It stalls at 17.2° and 17.1° at 0.5 and 0.6 times (`C_L,max` 1.261,
+  1.267) and at 14.2° from 0.7 times on (1.284), moving steadily to 15.95° at 2.5 times. The switch lies
+  **inside** the range now, between 0.6 and 0.7 times; under the record condition it lay between 0.36 and
+  0.39 times. Its two maxima are a flat top 0.007 apart, and the rear one is a candidate as long as it
+  climbs back 20 % of the shallow dip.
+- **BF109_E** has a value at every mass. It stalls at 12.4° to 12.8° up to 0.7 times and at 11.0° from 0.8
+  times on (`C_L,max` 1.186 → 1.235), moving steadily to 13.8° at 2.5 times. The switch lay between 0.61
+  and 0.67 times under the record condition.
+
+The masses between two tabulated ones were not measured; right at a switch the procedure may find no
+value (#1484). The fleet-mass values of SNOOPY, SUPER_TRIDENT, P39 and BF109_E are unchanged.
+
+Examples of the shapes in the fleet: a shoulder (AVISTAR_ELITE, SNOOPY at fleet mass); a ledge or a
+bump in the descent, which is no candidate (EXTRA_300_EP: 1.130 at 13°, the ledge 1.087 at 14.5°, a
+recovery of 4 %; SPIRIT_100 with landing flap, 0–19 %); a flat post-stall plateau higher than the stall
+(WINDFREAK: the stall 0.860 at 9.5° falling to 0.744, the plateau 0.885 at 22° falling 0.011); a hump
+higher than the maximum before the crash, to which the curve climbs back (SNOOPY above 1.5 times its
+mass, 30–93 %; SUPER_TRIDENT, 21–50 %). The BRYAN case above is unchanged: its first peak (1.26 at 12°)
+is the stall, not the 23° plateau (1.07).
 
 ### Further outputs
 
