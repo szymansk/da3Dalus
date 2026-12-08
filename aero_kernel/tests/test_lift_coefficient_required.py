@@ -3,12 +3,17 @@
 Fast tier: hand-computed values; the engine run uses the stub ATM and GEO adapters.
 """
 
+import math
+
 import pytest
 from aero_kernel import compute
 from aero_kernel.build import shipped_build
 from aero_kernel.context import Value
 from aero_kernel.engine import evaluate
-from aero_kernel.formulas.lift_coefficient_required import lift_coefficient_required
+from aero_kernel.formulas.lift_coefficient_required import (
+    dynamic_pressure_positive,
+    lift_coefficient_required,
+)
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.schema import AircraftInput, ComputeRequest, QuantityStatus
 from aero_kernel.tests.asb_fakes import stand_in_main_wing_properties
@@ -77,6 +82,34 @@ async def test_the_lift_coefficient_through_the_engine_uses_the_default_load_fac
     assert close(only.value, expected, 1e-12)
     assert (only.unit, only.tool) == ("1", "APP")
     assert {d.slug for d in result.provenance.defaults_used} == {"gravity", "load-factor"}
+
+
+async def test_a_flight_speed_without_dynamic_pressure_is_a_declared_error() -> None:
+    """gh-1435: V = 0 gives q = 0; the lift balance divides by q, so it is refused, not internal."""
+    aircraft = AircraftInput.model_validate(
+        {
+            "airplane": document(),
+            "values": {"aircraft-mass": MASS, "altitude": 0.0, "flight-speed": 0.0},
+        }
+    )
+    solvers = solvers_with(atmosphere=StubAtmosphere({0.0: RHO}))
+    request = ComputeRequest(quantities=("lift-coefficient",))
+    result = await evaluate(shipped_build(), aircraft, request, solvers=solvers)
+    (only,) = result.quantities
+    assert only.status is QuantityStatus.ERROR
+    assert only.error is not None
+    assert only.error.code == "precondition_violated"
+    assert only.error.category.value != "internal"
+    assert only.error.escalate is False
+    assert only.error.detail == {"precondition": "dynamic_pressure_positive"}
+
+
+async def test_the_dynamic_pressure_precondition_holds_for_a_positive_value_only() -> None:
+    assert dynamic_pressure_positive(inputs(1.0)).state == "held"
+    for bad in (0.0, -1.0, math.nan):
+        given = inputs(1.0)
+        given["q"] = bad
+        assert dynamic_pressure_positive(given).state == "violated"
 
 
 @pytest.mark.aero

@@ -935,15 +935,41 @@ async def test_the_input_errors_path_logs_exactly_one_info_line(
     assert isinstance(getattr(info, "call_id", None), str)
 
 
-async def test_an_absent_optional_input_adds_no_info_line(
+def _absent_lines(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [
+        r
+        for r in caplog.records
+        if r.levelno == logging.INFO and r.getMessage().startswith("optional input absent")
+    ]
+
+
+async def test_an_absent_optional_input_writes_one_info_line_with_its_route(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    """ARCHITECTURE ch. 8.5 / 8.14: one INFO line per call and absent optional parameter."""
     only_mass = AircraftInput.model_validate(
         {"airplane": airplane_document(), "values": {"aircraft-mass": 2.0}}
     )
     with caplog.at_level(logging.INFO, logger="aero_kernel"):
         await evaluate(make_build(), only_mass, request("opt-q"), solvers=NO_SOLVERS)
-    assert len([r for r in caplog.records if r.levelno == logging.INFO]) == 1
+    infos = [r for r in caplog.records if r.levelno == logging.INFO]
+    (absent,) = _absent_lines(caplog)
+    assert len(infos) == 2  # the summary line and the absent-optional line
+    assert absent.getMessage() == "optional input absent: optional-g.g, route default"
+    assert isinstance(getattr(absent, "call_id", None), str)
+    summary = next(r for r in infos if r is not absent)
+    assert getattr(absent, "call_id", None) == getattr(summary, "call_id", object())
+
+
+async def test_a_supplied_optional_input_writes_no_absent_line(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    supplied = AircraftInput.model_validate(
+        {"airplane": airplane_document(), "values": {"aircraft-mass": 2.0, "gravity": 9.81}}
+    )
+    with caplog.at_level(logging.INFO, logger="aero_kernel"):
+        await evaluate(make_build(), supplied, request("opt-q"), solvers=NO_SOLVERS)
+    assert _absent_lines(caplog) == []
 
 
 async def test_every_debug_line_of_a_node_carries_formula_and_application(

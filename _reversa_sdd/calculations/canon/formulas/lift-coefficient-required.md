@@ -22,6 +22,8 @@ inputs:
   q: dynamic-pressure
   s_ref: wing-reference-area
 outputs: {cl_req: lift-coefficient}
+preconditions:
+  - {id: dynamic_pressure_positive, parameter: q, on_violation: error}
 ---
 
 # Lift coefficient demanded by the level-flight balance at a load factor
@@ -35,6 +37,8 @@ C_L,req = n * m * g / (q * S_ref)
 **Produces** [[lift-coefficient]]  ·  **from** [[aircraft-mass]] · [[gravity]] · [[load-factor]] · [[dynamic-pressure]] · [[wing-reference-area]]
 
 **One relation, two directions.** This entry is the lift balance solved for C_L at the speed of the operating point. [[stall-speed]] is the same relation, `n·m·g = ½·ρ·V²·S_ref·C_L`, solved the other way. Wherever the sources write it at a particular speed or solve it for one, the C_L belongs to a named condition (Sadraey Eq. 4.30, stall, C_L,max; Eq. 4.80, minimum drag; Eq. 4.85, best rate of climb of a propeller aircraft; Scholz Eq. 5.8, lift-off, C_L,LOF; citations checked against the books 2026-12-07, #1438 Q7) — there is no generic lift-balance speed, which is why `lift-balance-speed` was deleted on 2026-10-01.
+
+Implementation remark (2026-12-07, #1435): the input `q` has the precondition `dynamic_pressure_positive` (a violation is an error, nothing is substituted): the relation divides by `q`, and a flight speed of 0 gives `q = 0`. The quantity `flight-speed` stays without `positive`, because V = 0 is a used operating point for other quantities (static thrust). The inputs of the entry are unchanged.
 
 **Kind: a law.** A closed-form relation. Approval asks for its **source** and its **validity in the RC/UAV regime (ADR 0028)**.
 

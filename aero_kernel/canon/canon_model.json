@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:cc495e8e9d8478b67fe0695a95ba34d6ed605651ac7d5a5f0e0cb92d3eae09f5",
+  "content_hash": "sha256:2fb701ad0a2554c35ccc49665e363ffa873f92097b9b2ea82648d6ee11a00c02",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -2027,7 +2027,14 @@
             "cl_req": "calc:lift-coefficient"
           },
           "postconditions": [],
-          "preconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "dynamic_pressure_positive",
+              "on_violation": "error",
+              "parameter": "q"
+            }
+          ],
           "tool": "APP",
           "uncertainty": null,
           "variables": [],
@@ -7610,6 +7617,19 @@
               "value": 0.85
             }
           }
+        },
+        "flaperon-excludes-flap-and-aileron": {
+          "applies_to": {
+            "formula": null,
+            "quantity": "airplane"
+          },
+          "codes": [
+            "flaperon_with_flap_or_aileron"
+          ],
+          "criterion": "A flaperon is the mix of flap and aileron: an airplane has flaperons, or flaps and ailerons, never both. A device of role flaperon excludes every device of role flap, aileron or elevon (maintainer 2026-11-21, D9/D10).",
+          "kind": "input",
+          "on_violation": "error",
+          "parameters": {}
         },
         "fuselage-axis-straightened": {
           "applies_to": {

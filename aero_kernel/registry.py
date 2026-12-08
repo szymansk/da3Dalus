@@ -257,7 +257,9 @@ class Registry:
 
     def slugs(self) -> frozenset[str]:
         """Return the qualified slugs of every formula with any registration."""
-        return frozenset([*self._implementations, *(slug for slug, _ in self._checks)])
+        return frozenset(
+            [*self._implementations, *self._relations, *(slug for slug, _ in self._checks)]
+        )
 
     def implementation(self, slug: str) -> Implementation | None:
         """Look the implementation of a formula up.

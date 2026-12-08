@@ -175,6 +175,13 @@ surface-type-required:
   criterion: "Every wing has a surface_type; the kernel never infers one from the planform (D9)."
   codes: [missing_surface_type]
 
+flaperon-excludes-flap-and-aileron:
+  applies_to: {quantity: airplane}
+  kind: input
+  on_violation: error
+  criterion: "A flaperon is the mix of flap and aileron: an airplane has flaperons, or flaps and ailerons, never both. A device of role flaperon excludes every device of role flap, aileron or elevon (maintainer 2026-11-21, D9/D10)."
+  codes: [flaperon_with_flap_or_aileron]
+
 one-main-wing:
   applies_to: {quantity: airplane}
   kind: input

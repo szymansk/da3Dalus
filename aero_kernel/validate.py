@@ -26,6 +26,7 @@ from aero_kernel.body_attachment import AttachedBody, attachment_defects
 from aero_kernel.body_axis import AxisStraightening, aerobuildup_bodies
 from aero_kernel.canon.model import CanonModel
 from aero_kernel.components import Components, PropellerTable
+from aero_kernel.devices import CROW_AILERON_ROLES, CROW_FLAP_ROLES
 from aero_kernel.errors import ErrorCategory, KernelError, is_slug
 from aero_kernel.fuselage_contour import (
     contour_defect,
@@ -654,7 +655,12 @@ def _wing_findings(wings: Mapping[str, Wing], rules: Rules) -> list[KernelError]
                 x_sec, f"{path}.x_secs[{index}]", rules, is_last=index == last
             )
         findings += _missing_surface_type(wing, key, path)
-    return findings + _main_wing_count(wings, rules) + _main_wing_inclination(wings, rules)
+    return (
+        findings
+        + _main_wing_count(wings, rules)
+        + _main_wing_inclination(wings, rules)
+        + _flaperon_conflict(wings)
+    )
 
 
 def _missing_surface_type(wing: Wing, key: str, path: str) -> list[KernelError]:
@@ -686,6 +692,50 @@ def _main_wing_count(wings: Mapping[str, Wing], rules: Rules) -> list[KernelErro
             message=f"The airplane has {count} wings with surface_type main_wing; it needs exactly {required}.",
             hint="Mark exactly one wing as main_wing; its area, span and chord are the reference values.",
             detail={"count": count},
+        )
+    ]
+
+
+def _flaperon_conflict(wings: Mapping[str, Wing]) -> list[KernelError]:
+    """Report an airplane that has a flaperon together with a flap or an aileron (D9/D10, #1439).
+
+    A flaperon is the mix of flap and aileron, so flaperons XOR (ailerons + flaps). The roles are
+    those of the graph conditions: a flap is role ``flap``, an aileron-acting device is role
+    ``aileron`` or ``elevon``. The set is the whole airplane's, as the conditions are.
+    """
+    flaperon_wings: set[str] = set()
+    other_roles: dict[str, set[str]] = {}
+    for key, wing in wings.items():
+        for x_sec in wing.x_secs:
+            device = x_sec.trailing_edge_device
+            if device is None:
+                continue
+            if device.role == "flaperon":
+                flaperon_wings.add(key)
+            elif device.role in CROW_FLAP_ROLES | CROW_AILERON_ROLES:
+                other_roles.setdefault(device.role, set()).add(key)
+    if not flaperon_wings or not other_roles:
+        return []
+    conflicting = {
+        "flaperon": sorted(flaperon_wings),
+        **{role: sorted(keys) for role, keys in sorted(other_roles.items())},
+    }
+    listing = "; ".join(f"{role} on {', '.join(keys)}" for role, keys in conflicting.items())
+    logger.debug("finding flaperon_with_flap_or_aileron at airplane.wings: %s", listing)
+    return [
+        KernelError(
+            code="flaperon_with_flap_or_aileron",
+            category=ErrorCategory.INVALID_INPUT,
+            input_path=WINGS_PATH,
+            message=(
+                "The airplane has a flaperon together with a flap or an aileron (" + listing + "); "
+                "a flaperon is the mix of flap and aileron, so the combination is meaningless."
+            ),
+            hint=(
+                "Use flaperons alone, or flaps and ailerons without a flaperon: change the role "
+                "of the conflicting devices."
+            ),
+            detail={"roles": {role: list(keys) for role, keys in conflicting.items()}},
         )
     ]
 
