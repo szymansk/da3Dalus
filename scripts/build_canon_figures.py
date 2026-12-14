@@ -23,7 +23,9 @@ def figure_names() -> list[str]:
 def build_figure(name: str) -> tuple[str, str]:
     """Run one figure script: its caption and its SVG text."""
     path = FIGURES / f"{name.replace('-', '_')}.py"
-    sys.path.insert(0, str(FIGURES))  # the scripts import the shared _svg and _example next to them
+    # The scripts import the shared _svg and _example next to them, and a figure that shows a kernel
+    # procedure imports it from the repository, so the drawing is the kernel's own result.
+    sys.path[:0] = [str(FIGURES), str(REPO)]
     try:
         spec = importlib.util.spec_from_file_location(f"canon_figure_{path.stem}", path)
         assert spec is not None
@@ -32,6 +34,7 @@ def build_figure(name: str) -> tuple[str, str]:
         spec.loader.exec_module(module)
     finally:
         sys.path.remove(str(FIGURES))
+        sys.path.remove(str(REPO))
     return module.CAPTION, module.build()
 
 

@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:2fb701ad0a2554c35ccc49665e363ffa873f92097b9b2ea82648d6ee11a00c02",
+  "content_hash": "sha256:89cf0d546dbf7a4228081bb2362f9234d216f04edbe271be35a2b2ca8bb85806",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -196,13 +196,13 @@
         "opt_level_max_steps": {
           "basis": "numerical",
           "guards": "Parabolic polar fit: the number of secant steps allowed to bring the lift of one level-flight point onto the weight; a point that has not settled by then is declared not converged. Termination only: no result depends on it, since a converged point is accepted at the first step that meets opt_level_lift_tolerance.",
-          "source": "the start is the linear interpolation of a 0.25 deg sweep, within a fraction of a percent of the root, and the lift is smooth below the first C_L peak, so the secant (superlinear) needs a handful of steps; measured on the seven reference aircraft: at most a few steps per point. A limit that is never reached on a smooth curve, high enough not to cut a slow one",
+          "source": "the start is the linear interpolation of a 0.25 deg sweep, within a fraction of a percent of the root, and the lift is smooth below the main C_L peak, so the secant (superlinear) needs a handful of steps; measured on the seven reference aircraft: at most a few steps per point. A limit that is never reached on a smooth curve, high enough not to cut a slow one",
           "unit": "1",
           "value": 20.0
         },
         "opt_peak_tolerance": {
           "basis": "numerical",
-          "guards": "Stall speed, postcondition: C_L,max may fall short of the sampled first peak by this much; both are samples of one curve, so it only absorbs numerical noise.",
+          "guards": "Stall speed, postcondition: C_L,max may fall short of the sampled main peak (the maximum the stall rule picks on the sweep at V_S) by this much; both are samples of one curve, so it only absorbs numerical noise. Two maxima closer in height than this count as equally high.",
           "source": "float noise between two samples of one sweep",
           "unit": "1",
           "value": 1e-06
@@ -241,6 +241,34 @@
           "source": "two decades above IPOPT's convergence tolerance of 1e-8 on the scaled constraint (see opt_probe_tolerance), and far below the 23 % spread between the worlds",
           "unit": "1",
           "value": 0.0001
+        },
+        "opt_stall_candidate_recovery_fraction": {
+          "basis": "decision",
+          "guards": "Stall bracket and the postcondition optimum_at_main_cl_peak: the candidate condition of the stall template. A local maximum above alpha = 0 that is not higher than every local maximum before it is still a candidate if the curve climbs back from the lowest sample between the highest earlier maximum and itself by at least this fraction of that dip: (C_L - valley) >= fraction * (C_L,record - valley). A lower maximum before the crash that the curve recovers to from the dip behind a higher hump is a candidate; a bump or ledge inside the descent behind the stall is not. Where the stall so chosen has a higher maximum before it, the alpha window of the stall problem starts at that dip. Mirrored for the trough.",
+          "source": "Maintainer 2026-12-07 (#1423): 'Bei dem Bild 3, wuerde ich den Stall auf das zweite Maximum legen' and 'Genau fuer den Fall haben wir ja die Schablonen-Methode eingefuehrt'; replaces the strict record condition of 2026-12-02. Chosen on the reference fleet 2026-12-07, not derived: 41 configurations (36 aircraft clean, 5 of them also with every flap at 30 deg), 0.5 to 2.5 times the fleet mass in steps of 0.1, 0.25 deg sweep, the kernel's bracket emulated (sweep at C_L = 1, pick, sweep at the implied speed, pick, check sweep at V_S). Measured recoveries of the lower maximum behind a higher one: SNOOPY 30-93 %, SUPER_TRIDENT 21-50 % (both the maximum before the crash), the bump inside the descent of SPIRIT_100 with 30 deg flap 0-19 %. With 0.20 SNOOPY and SUPER_TRIDENT keep their stall angle over the whole mass range (12-13 deg and 13-14.5 deg) and SPIRIT_100 with flap stays at its maximum (6.3-7.3 deg); P39 still switches 17 to 14 deg below 0.8 times its mass. Sensitivity: 0.15 lets SPIRIT_100 with flap pick the bump at 0.6-0.9 times its mass; 0.25 leaves SUPER_TRIDENT without a value from 2.4 times. The margin is narrow (19 % against 21 %); above 2.5 times the mass the hump of SUPER_TRIDENT keeps growing and the condition will exclude its rear maximum at some mass. Regime (ADR 0028): the curves are AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3e4 to 1e6 and Mach below 0.15, the RC/UAV regime; the double maxima come from the low-Reynolds section polars (a laminar separation bubble as NeuralFoil draws it), and the value is tied to them, not taken from transport-category literature. A ratio of two lift differences: dimensionless.",
+          "unit": "1",
+          "value": 0.2
+        },
+        "opt_stall_template_fall_deg": {
+          "basis": "decision",
+          "guards": "Stall bracket: the width of the stall template behind a local maximum, over which the template falls linearly to -1. It is the 'ueber mehrere Grad dahinter' of the decision of 2026-11-27: a dip that recovers within this width scores low, a fall that lasts scores high. A maximum closer than this to the end of the sweep is scored on the samples the sweep has.",
+          "source": "Maintainer 2026-11-27 ('mit dem staerksten Einbruch ueber mehrere Grad dahinter') and 2026-12-01 (#1423). Chosen on the reference fleet 2026-12-01 (36 aircraft, 61 speeds 3-40 m/s, 0.25 deg sweep, 2196 lift curves), not derived: with rise 2 deg, fall 6 deg and rise weight 0.3 every pick at fleet mass equals that of the rule it replaces (largest fall behind the maximum, 2026-11-27), and within 0.5 to 2 times the fleet mass the stall angle jumps by more than 2 deg between neighbouring speeds twice (P39 at 0.72-0.79 times its mass, SUPER_TRIDENT at the lower edge, 0.45-0.52 times) instead of three times (SNOOPY, SUPER_TRIDENT, P39). Sensitivity, measured on the same curves: rise 2-3 deg, fall 5-6 deg and rise weight 0.3-0.5 give the same picture; fall 7 deg makes BF109_E and FW190_A8 jump inside that mass range; fall 4 deg with rise weight 0.3 changes EXTRA_300_EP at fleet mass. Regime (ADR 0028): the fleet's curves are AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3e4 to 1e6 and Mach below 0.15, the RC/UAV regime; the widths are tied to stalls as that method draws them there and are not taken from transport-category literature. Limit, measured 2026-12-01: the curves the values were chosen on are clean configurations; on SPIRIT_100 with 30 deg landing flap the template alone picked a post-stall bump 0.13 below the maximum. Since 2026-12-07 (maintainer) the template is asked only at candidate maxima: higher than every local maximum before them, or climbing back at least opt_stall_candidate_recovery_fraction of the dip behind a higher one; that bump climbs back 0-19 % and is excluded (from 2026-12-02 to 2026-12-07 a strict record condition excluded it). The three values were not changed and not re-chosen for it.",
+          "unit": "deg",
+          "value": 6.0
+        },
+        "opt_stall_template_rise_deg": {
+          "basis": "decision",
+          "guards": "Stall bracket (stall-speed and every problem bracketed at the stall): the width of the stall template before a local maximum of the lift curve. The stall is, of the candidate local maxima above alpha = 0 (higher than every local maximum before them, or climbing back at least opt_stall_candidate_recovery_fraction of the dip behind a higher one), the one whose neighbourhood matches the template 'rise, maximum, sharp fall' best: the C_L samples from this many degrees before the maximum to opt_stall_template_fall_deg behind it, mean removed, projected on the template (a projection, not a correlation: the size of the fall counts).",
+          "source": "Maintainer 2026-12-01 (#1423): match a template 'rise, maximum, sharp fall' at each maximum. Chosen on the reference fleet 2026-12-01 (36 aircraft, 61 speeds 3-40 m/s, 0.25 deg sweep, 2196 lift curves), not derived: with rise 2 deg, fall 6 deg and rise weight 0.3 every pick at fleet mass equals that of the rule it replaces (largest fall behind the maximum, 2026-11-27), and within 0.5 to 2 times the fleet mass the stall angle jumps by more than 2 deg between neighbouring speeds twice (P39 at 0.72-0.79 times its mass, SUPER_TRIDENT at the lower edge, 0.45-0.52 times) instead of three times (SNOOPY, SUPER_TRIDENT, P39). Sensitivity, measured on the same curves: rise 2-3 deg, fall 5-6 deg and rise weight 0.3-0.5 give the same picture; fall 7 deg makes BF109_E and FW190_A8 jump inside that mass range; fall 4 deg with rise weight 0.3 changes EXTRA_300_EP at fleet mass. Regime (ADR 0028): the fleet's curves are AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3e4 to 1e6 and Mach below 0.15, the RC/UAV regime; the widths are tied to stalls as that method draws them there and are not taken from transport-category literature. Limit, measured 2026-12-01: the curves the values were chosen on are clean configurations; on SPIRIT_100 with 30 deg landing flap the template alone picked a post-stall bump 0.13 below the maximum. Since 2026-12-07 (maintainer) the template is asked only at candidate maxima: higher than every local maximum before them, or climbing back at least opt_stall_candidate_recovery_fraction of the dip behind a higher one; that bump climbs back 0-19 % and is excluded (from 2026-12-02 to 2026-12-07 a strict record condition excluded it). The three values were not changed and not re-chosen for it.",
+          "unit": "deg",
+          "value": 2.0
+        },
+        "opt_stall_template_rise_weight": {
+          "basis": "decision",
+          "guards": "Stall bracket: the depth of the template's rise before the maximum relative to its fall behind it (the template is -weight at its first sample, 0 at the maximum and -1 at its last sample). Below 1 the fall decides and the rise only tells a maximum reached by a climb from a ledge inside a descent.",
+          "source": "Maintainer 2026-12-01 (#1423). Chosen on the reference fleet 2026-12-01 (36 aircraft, 61 speeds 3-40 m/s, 0.25 deg sweep, 2196 lift curves), not derived: with rise 2 deg, fall 6 deg and rise weight 0.3 every pick at fleet mass equals that of the rule it replaces (largest fall behind the maximum, 2026-11-27), and within 0.5 to 2 times the fleet mass the stall angle jumps by more than 2 deg between neighbouring speeds twice (P39 at 0.72-0.79 times its mass, SUPER_TRIDENT at the lower edge, 0.45-0.52 times) instead of three times (SNOOPY, SUPER_TRIDENT, P39). Sensitivity, measured on the same curves: rise 2-3 deg, fall 5-6 deg and rise weight 0.3-0.5 give the same picture; fall 7 deg makes BF109_E and FW190_A8 jump inside that mass range; fall 4 deg with rise weight 0.3 changes EXTRA_300_EP at fleet mass. Regime (ADR 0028): the fleet's curves are AeroBuildup/NeuralFoil sweeps at chord Reynolds numbers of about 3e4 to 1e6 and Mach below 0.15, the RC/UAV regime; the widths are tied to stalls as that method draws them there and are not taken from transport-category literature. Limit, measured 2026-12-01: the curves the values were chosen on are clean configurations; on SPIRIT_100 with 30 deg landing flap the template alone picked a post-stall bump 0.13 below the maximum. Since 2026-12-07 (maintainer) the template is asked only at candidate maxima: higher than every local maximum before them, or climbing back at least opt_stall_candidate_recovery_fraction of the dip behind a higher one; that bump climbs back 0-19 % and is excluded (from 2026-12-02 to 2026-12-07 a strict record condition excluded it). The three values were not changed and not re-chosen for it. A ratio of two template depths: dimensionless.",
+          "unit": "1",
+          "value": 0.3
         },
         "opt_zero_span": {
           "basis": "numerical",
@@ -1036,7 +1064,7 @@
           "postconditions": [
             {
               "applications": null,
-              "id": "optimum_at_first_cl_peak",
+              "id": "optimum_at_main_cl_peak",
               "on_violation": "error",
               "parameter": "v_s0_curve"
             }
@@ -3657,7 +3685,7 @@
                 "takeoff",
                 "landing"
               ],
-              "id": "optimum_at_first_cl_peak",
+              "id": "optimum_at_main_cl_peak",
               "on_violation": "error",
               "parameter": "cl_max"
             },
@@ -3665,7 +3693,7 @@
               "applications": [
                 "inverted"
               ],
-              "id": "optimum_at_first_cl_trough",
+              "id": "optimum_at_main_cl_trough",
               "on_violation": "error",
               "parameter": "cl_max"
             }

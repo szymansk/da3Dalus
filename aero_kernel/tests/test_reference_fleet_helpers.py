@@ -25,9 +25,6 @@ ROOT_ERROR_ISSUES: dict[tuple[FleetMember, str], str] = {
     # the neutral point of a tailless aircraft (ARCHITECTURE: "open: #1206 tailless")
     (FleetMember.VOODOO, "unsupported_layout"): "#1206",
     (FleetMember.WINDFREAK, "unsupported_layout"): "#1206",
-    # the stall optimum on the alpha bound for a band of masses (AERONCA_CHAMP 0.332-0.39 kg);
-    # the maintainer confirmed on 2026-12-07 that #1423 owns it (filed for AVISTAR_ELITE)
-    (FleetMember.AERONCA_CHAMP, "not_converged"): "#1423",
 }
 # Not a defect: the fleet gives these flapped aircraft no flap deflection (FLAP_DEFLECTIONS_DEG),
 # so the landing configuration lacks its input.
