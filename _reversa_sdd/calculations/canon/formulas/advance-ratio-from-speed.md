@@ -39,13 +39,13 @@ J = V / (n_prop * D_prop)
 
 **Validity in the RC/UAV regime (ADR 0028).** Exact.
 
-*Remark (gh-1411, undated):* the implementation guards the division: `n_prop * D_prop <= 0` (a propeller that does not turn) ends as `invalid_input` / `non_positive_value`. Through the engine the guard cannot trigger (`propeller-speed` comes from the torque balance and is positive; `propeller-diameter` is checked positive at the input); it only protects a direct call of the relation.
+*Remark (gh-1411, undated):* the implementation guards the division: `n_prop <= 0` or `D_prop <= 0` (each checked on its own, NaN fails; a propeller that does not turn) ends as `invalid_input` / `non_positive_value`, and a non-finite flight speed `V` as `invalid_input` / `non_finite_number` (gh-1533; V = 0 and a negative finite V stay allowed). Through the engine the guard cannot trigger (`propeller-speed` comes from the torque balance and is positive; `propeller-diameter` is checked positive at the input); it only protects a direct call of the relation.
 
 ## Implementations (1)
 
 | node | claimed | verified | deviation |
 |---|---|---|---|
-| `aero_kernel/formulas/advance_ratio_from_speed.py` | AGREES | 🟢 | `J = V / (n_prop D_prop)` as one module-level relation `advance_ratio`, called by the formula and by the embedders (one implementation, ADR 0022). Agrees with the canonical form. A propeller that does not turn (`n_prop D_prop <= 0`) ends as `invalid_input`, since the advance ratio of a stopped propeller is undefined |
+| `aero_kernel/formulas/advance_ratio_from_speed.py` | AGREES | 🟢 | `J = V / (n_prop D_prop)` as one module-level relation `advance_ratio`, called by the formula and by the embedders (one implementation, ADR 0022). Agrees with the canonical form. A propeller that does not turn (`n_prop <= 0` or `D_prop <= 0`, each checked on its own) ends as `invalid_input`, since the advance ratio of a stopped propeller is undefined; a non-finite `V` ends as `invalid_input` |
 
 No register node is mapped to this entry.
 

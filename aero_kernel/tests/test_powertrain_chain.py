@@ -17,7 +17,7 @@ from aero_kernel.build import shipped_build
 from aero_kernel.components import Components
 from aero_kernel.context import Context
 from aero_kernel.engine import evaluate
-from aero_kernel.errors import FormulaError
+from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.formulas.advance_ratio_from_speed import advance_ratio, advance_ratio_from_speed
 from aero_kernel.formulas.battery_mass_from_capacity import battery_mass_from_capacity
 from aero_kernel.formulas.motor_propeller_equilibrium import (
@@ -139,6 +139,46 @@ def test_an_undefined_propeller_speed_has_no_advance_ratio() -> None:
     with pytest.raises(FormulaError) as caught:
         advance_ratio(5.0, math.nan, 0.3302)
     assert caught.value.code == "non_positive_value"
+
+
+def test_two_negative_propeller_arguments_have_no_advance_ratio() -> None:
+    # gh-1533: n_prop * D_prop > 0 holds for two negatives; each argument is checked on its own
+    with pytest.raises(FormulaError) as caught:
+        advance_ratio(10.0, -100.0, -0.25)
+    assert caught.value.code == "non_positive_value"
+    assert caught.value.category is ErrorCategory.INVALID_INPUT
+
+
+@pytest.mark.parametrize(
+    ("n_prop", "d_prop", "parameter"),
+    [
+        (-100.0, 0.25, "n_prop"),
+        (100.0, -0.25, "d_prop"),
+        (math.nan, 0.25, "n_prop"),
+        (100.0, math.nan, "d_prop"),
+    ],
+)
+def test_each_propeller_argument_must_be_positive_on_its_own(
+    n_prop: float, d_prop: float, parameter: str
+) -> None:
+    with pytest.raises(FormulaError) as caught:
+        advance_ratio(10.0, n_prop, d_prop)
+    assert caught.value.code == "non_positive_value"
+    assert caught.value.category is ErrorCategory.INVALID_INPUT
+    assert caught.value.parameter == parameter
+
+
+@pytest.mark.parametrize("v", [math.nan, math.inf, -math.inf])
+def test_a_non_finite_flight_speed_has_no_advance_ratio(v: float) -> None:
+    with pytest.raises(FormulaError) as caught:
+        advance_ratio(v, 100.0, 0.25)
+    assert caught.value.code == "non_finite_number"
+    assert caught.value.category is ErrorCategory.INVALID_INPUT
+    assert caught.value.parameter == "v"
+
+
+def test_a_negative_finite_flight_speed_keeps_its_advance_ratio() -> None:
+    assert close(advance_ratio(-10.0, 100.0, 0.25), -0.4, 1e-12)
 
 
 def test_the_advance_ratio_hand_value() -> None:
