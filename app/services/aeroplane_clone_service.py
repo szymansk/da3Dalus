@@ -244,6 +244,7 @@ def clone_aeroplane_subgraph(
                 xyz_le=copy.deepcopy(xsec.xyz_le),
                 chord=xsec.chord,
                 twist=xsec.twist,
+                dihedral=xsec.dihedral,  # gh-951 rib dihedral, gh-1549
                 airfoil=xsec.airfoil,
                 sort_index=xsec.sort_index,
             )

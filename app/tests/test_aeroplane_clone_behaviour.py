@@ -1129,3 +1129,51 @@ class TestCloneAeroplaneSubgraph:
         assert any("parent_id" in record.message for record in caplog.records), (
             "Expected a WARNING log about the dropped parent link"
         )
+
+
+# ---------------------------------------------------------------------------
+# gh-1549: the rib dihedral (gh-951) survives every copy
+# ---------------------------------------------------------------------------
+
+
+def _set_rib_dihedrals(db: Session, src: AeroplaneModel) -> list[float]:
+    """Give every rib of the source wing an explicit, distinct dihedral."""
+    xsecs = sorted(src.wings[0].x_secs, key=lambda x: x.sort_index)
+    values = [3.0 + 0.5 * i for i in range(len(xsecs))]
+    for xsec, value in zip(xsecs, values, strict=True):
+        xsec.dihedral = value
+    db.commit()
+    return values
+
+
+def _rib_dihedrals(plane: AeroplaneModel) -> list[float | None]:
+    xsecs = sorted(plane.wings[0].x_secs, key=lambda x: x.sort_index)
+    return [x.dihedral for x in xsecs]
+
+
+class TestCloneKeepsRibDihedral:
+    def test_plain_clone_keeps_dihedral_bit_equal(self, db_session):
+        src = _build_source(db_session)
+        expected = _set_rib_dihedrals(db_session, src)
+        clone = clone_aeroplane_subgraph(
+            db_session, src, immutable=False, branch_id=None, predecessor_id=None, root_id=None
+        )
+        db_session.flush()
+        assert _rib_dihedrals(clone) == expected
+
+    def test_snapshot_keeps_dihedral(self, db_session):
+        from app.services import aeroplane_version_service as versions
+
+        src = _build_source(db_session)
+        expected = _set_rib_dihedrals(db_session, src)
+        snap = versions.snapshot(db_session, src.id, "v1")
+        assert _rib_dihedrals(snap) == expected
+
+    def test_branch_keeps_dihedral(self, db_session):
+        from app.services import aeroplane_version_service as versions
+
+        src = _build_source(db_session)
+        expected = _set_rib_dihedrals(db_session, src)
+        branch = versions.create_branch(db_session, src.id, "alt")
+        head = db_session.get(AeroplaneModel, branch.head_id)
+        assert _rib_dihedrals(head) == expected
