@@ -71,6 +71,7 @@ if aerosandbox_available():
         _section_aoa_router = _section_aoa_module.router
     except ImportError as exc:
         logging.getLogger(__name__).warning("section_aoa router unavailable: %s", exc)
+from app.mcp_agent_server import create_agent_mcp_http_app
 from app.mcp_server import create_mcp_http_app
 from app.core.exceptions import (
     ServiceException,
@@ -94,6 +95,7 @@ setup_logging()
 
 def create_app() -> FastAPI:
     mcp_app = create_mcp_http_app(path="/")
+    agent_mcp_app = create_agent_mcp_http_app(path="/")
 
     # Compose the FastAPI lifespan from the MCP app's own lifespan and
     # a guaranteed teardown of the CAD ProcessPoolExecutor so that
@@ -184,7 +186,7 @@ def create_app() -> FastAPI:
 
         job_tracker.set_recompute_function(_recompute_wrapper)
 
-        async with mcp_app.lifespan(app):
+        async with mcp_app.lifespan(app), agent_mcp_app.lifespan(app):
             try:
                 yield
             finally:
@@ -250,6 +252,7 @@ def create_app() -> FastAPI:
     app.mount("/static", StaticFiles(directory="tmp"), name="static")
     app.mount("/assets", StaticFiles(directory="app/static"), name="assets")
     app.mount("/mcp", mcp_app)
+    app.mount("/mcp-agent", agent_mcp_app)
 
     @app.get("/docs", include_in_schema=False)
     async def custom_swagger_ui_html():
