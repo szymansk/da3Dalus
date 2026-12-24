@@ -12,7 +12,7 @@ from aero_kernel.solvers.avl_hinge import (
     HingeMesh,
     hinge_mesh,
 )
-from aero_kernel.solvers.avl_mesh import MeshSurface
+from aero_kernel.solvers.avl_mesh import MIN_REST_STRIPS, MeshSurface
 from aero_kernel.solvers.avl_writer import control_order
 from aero_kernel.solvers.devices import roll_deflection
 from aero_kernel.tests.formula_builders import all_near, near
@@ -396,22 +396,59 @@ def test_a_part_span_elevator_has_stations_at_its_ends_and_drops_the_slivers() -
 
 
 def test_a_part_span_rudder_has_stations_at_its_ends_and_drops_the_slivers() -> None:
-    """Fin ribs at z = 0, 0.055, 0.12; the rudder starts at the middle rib (0.055 .. 0.12).
+    """Fin ribs at z = 0, 0.056, 0.12; the rudder starts at the middle rib (0.056 .. 0.12).
 
-    The fin's strips follow the wing's width 0.4 / 12 = 0.033333 m: round(0.12 / 0.033333) =
-    round(3.6) = 4 strips (the rounding rule of the code, not stated in the architecture text),
-    stations 0, 0.03, 0.06, 0.09, 0.12. The break 0.055 is added and 0.06 dropped
-    (|0.06 - 0.055| = 0.005 < 0.01), 0.03 stays (|0.03 - 0.055| = 0.025). Expected stations:
-    0, 0.03, 0.055, 0.09, 0.12; the control on exactly 0.055, 0.09, 0.12."""
+    The fin gets max(16, round(0.12 / 0.033333)) = max(16, round(3.6) = 4) = 16 uniform strips
+    (gh-1538: MIN_REST_STRIPS; the wing's width 0.4 / 12 = 0.033333 m is only the upper bound of
+    the strip width), stations k * 0.0075 for k = 0 .. 16. The break 0.056 is added; the sliver
+    is 0.3 * 0.033333 = 0.01 (the wing's strip, unchanged). Dropped: 0.0525 (0.0035 from the
+    break) and 0.06 (0.004). Kept: 0.045 (0.011) and 0.0675 (0.0115); no station lies on the
+    sliver boundary. Expected stations: 0, 0.0075, 0.015, 0.0225, 0.03, 0.0375, 0.045, 0.056,
+    0.0675, 0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.12; the control on exactly 0.056 and
+    every station above it."""
     tail = wing_document("Tail", "horizontal_tail", [(0.6, 0.0, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)])
     fin = wing_document(
         "Fin",
         "vertical_tail",
-        [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.055, 0.11), (0.6, 0.0, 0.12, 0.1)],
+        [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.056, 0.11), (0.6, 0.0, 0.12, 0.1)],
         {1: device("rudder", "rudder", 0.6)},
         symmetric=False,
     )
     mesh = mesh_of(plane_with_tail_and_fin(tail, fin), "rudder")
     along, on = _stations_and_controlled(mesh, "Fin aft", "c01", 2)
-    assert all_near(along, [0.0, 0.03, 0.055, 0.09, 0.12], 1e-6)
-    assert all_near(on, [0.055, 0.09, 0.12], 1e-6)
+    assert all_near(
+        along,
+        [0.0, *(k * 0.0075 for k in range(1, 7)), 0.056, *(k * 0.0075 for k in range(9, 17))],
+        1e-6,
+    )
+    assert all_near(on, [0.056, 0.0675, 0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.12], 1e-6)
+
+
+def _fin_strips(height: float) -> int:
+    """Strips of the fin piece (rudder over the whole height) of a plane whose wing strip width is
+    0.4 / 12 = 0.033333 m and whose fin is ``height`` tall."""
+    tail = wing_document("Tail", "horizontal_tail", [(0.6, 0.0, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)])
+    fin = wing_document(
+        "Fin",
+        "vertical_tail",
+        [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, height, 0.1)],
+        {0: device("rudder", "rudder", 0.6)},
+        symmetric=False,
+    )
+    mesh = mesh_of(plane_with_tail_and_fin(tail, fin), "rudder")
+    along, _ = _stations_and_controlled(mesh, "Fin aft", "c01", 2)
+    return len(along) - 1
+
+
+def test_a_fin_gets_at_least_the_minimum_strips_whatever_the_wing_strip_width() -> None:
+    """gh-1538: a 0.12 m fin is round(0.12 / 0.033333) = 4 strips at the wing's width; the minimum
+    is 16 strips (MIN_REST_STRIPS), all of them kept: the rudder spans the whole fin, so there is
+    no break inside to drop a station."""
+    assert MIN_REST_STRIPS == 16
+    assert _fin_strips(0.12) == 16
+
+
+def test_a_tall_fin_keeps_the_wing_strip_width_as_the_upper_bound_of_the_width() -> None:
+    """A 0.8 m fin is round(0.8 / 0.033333) = 24 strips at the wing's width, more than the
+    minimum of 16."""
+    assert _fin_strips(0.8) == 24
