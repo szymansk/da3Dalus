@@ -11,6 +11,7 @@ from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.geometry import AirplaneGeometry, TrailingEdgeDevice, Wing, WingXSec
 from aero_kernel.graph import AILERON_ROLES
 from aero_kernel.schema import KernelWarning
+from aero_kernel.surface_chain import on_chord
 from pydantic import BaseModel, ConfigDict
 
 __all__ = [
@@ -158,8 +159,9 @@ def _checked_hinges(
             detail={"wing": key, "device": label},
             parameter="airplane",
         )
-    root = device.rel_chord_root
-    tip = root if device.rel_chord_tip is None else device.rel_chord_tip
+    # a hinge ahead of the leading edge deflects the whole chord, as 0 (format version 6, on_chord)
+    root = on_chord(device.rel_chord_root)
+    tip = root if device.rel_chord_tip is None else on_chord(device.rel_chord_tip)
     return RollSegment(
         wing=key,
         index=index,

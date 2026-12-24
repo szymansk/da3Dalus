@@ -371,7 +371,9 @@ class WingModel(Base):
         fallback_cs = cls._as_payload(fallback) or {}
         return {
             "name": ted.get("name") or fallback_cs.get("name") or "Control Surface",
-            "hinge_point": ted.get("rel_chord_root")
+            # a hinge ahead of the leading edge (format version 6, gh-1544) deflects the whole
+            # chord: the projection's hinge point is 0 there, the device keeps the axis
+            "hinge_point": max(ted.get("rel_chord_root"), 0.0)
             if ted.get("rel_chord_root") is not None
             else fallback_cs.get("hinge_point", 0.8),
             "symmetric": ted.get("symmetric")
@@ -704,6 +706,10 @@ class AeroplaneModel(Base):
     # "cg_target": {...}}`` exactly as the document gives it; NULL when not set. Not the design
     # assumptions g_limit / design speed, which are other quantities.
     design_requirements = Column(JSON, nullable=True)
+    # Airframe masses by assembly (geometry format version 7, gh-1535): the document's
+    # ``structure_mass`` list exactly as given; NULL when not set. Read by the agent tool
+    # ``balance``; not the weight items, which are a separate store.
+    structure_mass = Column(JSON, nullable=True)
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

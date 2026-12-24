@@ -32,7 +32,7 @@ from aero_kernel.solvers.devices import (
     roll_deflection,
     roll_segments,
 )
-from aero_kernel.surface_chain import ChainPoint, oriented_chain
+from aero_kernel.surface_chain import ChainPoint, on_chord, oriented_chain
 from pydantic import BaseModel, ConfigDict
 
 __all__ = [
@@ -293,8 +293,9 @@ def _driven_spans(
             _Span(
                 y_start=start.y,
                 y_end=end.y,
-                x_start=start.x + device.hinge_start * start.chord,
-                x_end=end.x + device.hinge_end * end.chord,
+                # a hinge ahead of the leading edge deflects the whole chord, as 0 (on_chord)
+                x_start=start.x + on_chord(device.hinge_start) * start.chord,
+                x_end=end.x + on_chord(device.hinge_end) * end.chord,
             )
         )
     for before, after in pairwise(spans):

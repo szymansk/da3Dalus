@@ -6,6 +6,21 @@ Konstruktion zu lesen sind.*
 Begleitdatei: [`airplane-geometry.schema.json`](./airplane-geometry.schema.json) —
 JSON Schema (Draft 2020-12), maschinell prüfbar.
 
+**Format version 7** (gh-1535, step 3): an optional top-level member `structure_mass`, the mass
+and centre of gravity of each airframe assembly (a whole wing, a fuselage body, or one control
+surface of a wing on its own), §10.7. With it the agent tool `balance` sums the placed
+installations and the airframe into a centre of gravity and compares it with
+`design_requirements.cg_target` (§10.8). Version 7 **only adds an optional member**: every version 6
+document is unchanged a valid version 7 document.
+
+**Format version 6** (gh-1544): `trailing_edge_device.rel_chord_root` / `rel_chord_tip` may be
+**negative**: the section is all control surface and turns about an axis |value| chords **ahead of
+its leading edge** (all-moving surface, pendulum rudder, stabilator), §6. The range is [-5, 1].
+Version 6 **only widens two fields**: every version 5 document is unchanged a valid version 6
+document. In an older document 0 cannot say whether the real axis lies at or ahead of the leading
+edge; the calculation core then takes the leading edge and declares the hinge moment as a possible
+underestimate (notice `hinge_axis_at_leading_edge_assumed`).
+
 **Format version 5** (gh-1535, gh-1543): three optional top-level members, `installations`
 (installed parts with selection, size, mass, data and, once placed, their pose), `materials` (the
 strength of the spar materials) and `design_requirements` (limit loads and the CG target), §10.
@@ -90,6 +105,7 @@ kommt, ist metrisch; was aus dem Bauteilkatalog kommt, ist in Millimetern.
 | `rel_chord_*`, `*_position_factor`, `position_root/tip`, `hinge_point` | — | dimensionslose Anteile |
 | `n`, `n_lower` (Superellipsenexponenten) | — | dimensionslos |
 | `installations[].position_m`, `size_m` | **m** | format version 5, §10 |
+| `structure_mass[].cg_m` | **m** | format version 7, §10.7 |
 | `installations[].rotation_deg` | **deg** | about the fixed aeroplane axes, §10.2 |
 | `installations[].mass_kg` | **kg** | mass of one part |
 | `installations[].specs` of a servo (`servo_length`, …) | **mm** | catalogue dimensions, as the wing servo |
@@ -119,6 +135,7 @@ fuselages       { "<Name>": Fuselage }   jeder Körper
 installations   [ Installation ]         installed parts (format version 5, §10)
 materials       { "<Name>": Material }   spar materials by name (format version 5, §10.4)
 design_requirements  { loads, cg_target } requirements of the designer (format version 5, §10.5)
+structure_mass  [ StructureMass ]        airframe masses by assembly (format version 7, §10.7)
 ```
 
 Flächen und Rümpfe sind **Abbildungen über den Namen**, keine Listen — der Name ist der
@@ -395,6 +412,17 @@ Zwei Darstellungen desselben Gegenstands, und sie haben verschiedene Aufgaben:
 Die Scharnierlinie darf wandern: `rel_chord_root` und `rel_chord_tip` dürfen sich
 unterscheiden, dann ist sie gegenüber der Sehnenlinie gepfeilt. Fehlt der Spitzenwert, gilt
 der Wurzelwert.
+
+**Hinge ahead of the leading edge (format version 6, gh-1544).** `rel_chord_*` is
+(x_hinge − x_le) / chord at the rib and may be negative: the whole section is control surface and
+turns about an axis |value| chords ahead of its leading edge (a rudder above the fin, a
+stabilator, a pendulum rudder; real axes lie up to about 0.75 chord ahead). 0 is the axis at the
+leading edge. Values below −5 are refused (`implausible_hinge_position`): such ratios come only
+from tip sections of almost no chord, which belong outside the control surface. The values of all
+ribs of one device must describe **one straight axis** (a device with a negative value whose axis
+points do not lie on one line is refused for the hinge moment, `hinge_axis_kinked`); a device that
+is hinged inside the chord on the fin and all-moving above it is one device on one axis. Every
+other calculation (roll, flap, lateral) treats a negative value as 0: the whole section deflects.
 
 Bei den Ausschlägen zwei Sorten auseinanderhalten: `positive_deflection_deg` und
 `negative_deflection_deg` sind **Anschläge**, `deflection_deg` ist der **Zustand**, in dem
@@ -767,9 +795,9 @@ ein Modell mit Holmen und Rudern, und eines mit Rumpfquerschnitten. Alle drei va
 fehlerfrei.
 
 **Das Schema ist an drei Stellen strenger als die Laufzeit**, und zwar mit Absicht: Es
-verbietet unbekannte Felder (FastAPI überliest sie), und es begrenzt `rel_chord_*`,
-`*_position_factor` und `hinge_point` auf $[0,1]$, obwohl nur der Turbulator diese Grenze
-wirklich erzwingt. Der Zweck einer Formatbeschreibung ist, Tippfehler laut scheitern zu
+verbietet unbekannte Felder (FastAPI überliest sie), und es begrenzt `*_position_factor` und
+`hinge_point` auf $[0,1]$ und `rel_chord_*` auf $[-5,1]$ (Version 6), obwohl nur der Turbulator
+die Grenze $[0,1]$ wirklich erzwingt. Der Zweck einer Formatbeschreibung ist, Tippfehler laut scheitern zu
 lassen. Wo es dagegen **weiter** ist als eine Typannotation im Code, steht der Grund dabei.
 
 **Eine Stelle ist maschinell nicht prüfbar:** dass die letzte Rippe keine Segmentangaben
@@ -798,7 +826,7 @@ in Metern stehen, liegt um den Faktor 1000 daneben.
 
 ---
 
-## 10. Installations, materials, design requirements (format version 5, gh-1535, gh-1543)
+## 10. Installations, materials, design requirements, airframe masses (format versions 5 and 7, gh-1535, gh-1543)
 
 *(English, as all new in-tree documentation, ADR 0029.)*
 
@@ -980,6 +1008,65 @@ them), as the core's components contract (`aero_kernel/components.py`, `schema_v
   a `load-factor` or `flight-speed` other than the requirement gets one
   `notice:design_load_case_not_used` with the `values` of the design case, and its
   `missing_input` for `flight-speed` names them in the hint.
+
+### 10.7 Airframe masses (format version 7)
+
+```json
+"structure_mass": [
+  {"attached_to": "main_wing", "mass_kg": 0.312, "cg_m": [0.402, 0.0, 0.031],
+   "status": "proposed", "source": "balsa-konstruktion"},
+  {"attached_to": "horizontal_tail", "device": "elevator", "mass_kg": 0.018,
+   "cg_m": [1.012, 0.0, 0.010], "status": "proposed", "source": "balsa-konstruktion"},
+  {"attached_to": "fuselage", "mass_kg": 0.240, "cg_m": [0.455, 0.0, 0.005],
+   "status": "measured", "source": "user"}
+]
+```
+
+The airframe (ribs, spars, skin, covering, glue, fuselage, tail) is not an installed part: it has no
+rotation, size or specs, so it is its own list beside `installations`.
+
+| field | meaning |
+|---|---|
+| `attached_to` | required; key of a wing or fuselage of the document (`unknown_attachment`, `ambiguous_attachment`). A wing counts as a whole, both halves |
+| `device` | optional; role of a trailing-edge device of that wing when the entry is that control surface alone (it moves with its deflection). The wing itself is then its own entry without the device. Only on a wing (`device_on_fuselage`), and the wing must have a device of that role (`unknown_device`) |
+| `mass_kg` | required, > 0 |
+| `cg_m` | required; centre of gravity of the assembly in the aeroplane frame, metres |
+| `status` | required: `proposed` (computed) or `measured` (weighed) |
+| `source` | required; the same list as for installations |
+
+At most one entry per (`attached_to`, `device`) (`duplicate_structure_mass`). A weighed total mass
+without a split has no entry here: it is `total_mass_kg`, and `balance` compares the sum with it,
+so each number has one place.
+
+da3Dalus stores the list per aeroplane as given (`aeroplanes.structure_mass`), as it stores
+`design_requirements`; cloning an aeroplane carries it.
+
+### 10.8 The balance query of the agent interface
+
+`balance(aircraft_id, battery_stroke_m=None, ballast_x_m=None)` reads the stored document and
+answers, in metres and kilograms:
+
+- **Sum and centre of gravity** of every installation with a position and a mass (mass ×
+  `quantity`, all of them at the one position) and every `structure_mass` entry, `[x, y, z]`.
+- **Completeness.** Installations without a position or without a mass (by name) and wings or
+  fuselage bodies without their own `structure_mass` entry (by key; an entry with a `device` is the
+  control surface only, not the wing). While anything is missing the answer says `complete: false`
+  and states that the centre of gravity is not the aircraft's.
+- **Mass comparison** of the sum with `total_mass_kg` (difference in kg and %), or that none is set.
+- **Target.** Against `design_requirements.cg_target`: inside, or the shift of the centre of
+  gravity to the nearest bound in mm and in % of the main wing's mean aerodynamic chord (the canon
+  quantity `mean-aerodynamic-chord`; when the core cannot compute it, mm only, with a notice). Only
+  x is judged; y and z are reported. Without `cg_target`, the centre of gravity only.
+- **Battery shift.** Outside the target, and only when there is exactly one battery and its
+  placement is `proposed`: the shift of the battery along x that brings the centre of gravity to
+  the nearest bound, Δx = (x_target − x_cg) · m_total / m_battery, **positive aft** (x points aft).
+  With `battery_stroke_m` = [forward, aft] (metres from the battery's present position, both ≥ 0):
+  whether the stroke suffices; if not, the centre of gravity with the battery at the stop and, with
+  `ballast_x_m`, the ballast mass at that x that brings it to the bound (or why ballast there cannot:
+  on the wrong side of the target, or at the bound itself). No battery, several, or one placed
+  `fixed` or `measured`: no shift, and the answer says why.
+
+`balance` writes nothing.
 
 ---
 

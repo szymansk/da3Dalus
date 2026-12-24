@@ -31,7 +31,13 @@ from aero_kernel.solvers.asb_airplane import (
 )
 from aero_kernel.solvers.avl_body import MeshBody, body_file_text, mesh_bodies
 from aero_kernel.solvers.avl_contour import repanel
-from aero_kernel.solvers.avl_hinge import HingeOmission, hinge_mesh
+from aero_kernel.solvers.avl_hinge import (
+    AxisAtLeadingEdge,
+    HingeMesh,
+    HingeOmission,
+    axis_transfer,
+    hinge_mesh,
+)
 from aero_kernel.solvers.avl_mesh import (
     MESH_DECIMALS,
     MIN_REST_STRIPS,
@@ -46,6 +52,7 @@ from aero_kernel.solvers.avl_writer import (
     BODY_SPACING,
     CHORD_SPACING,
     GEOMETRY_FILE,
+    HINGE_STRIPS_FILE,
     LOADS_FILES,
     AvlOutput,
     LoadsOutput,
@@ -66,6 +73,7 @@ from aero_kernel.solvers.avl_writer import (
     parse_lateral_output,
     parse_loads_output,
     parse_roll_output,
+    parse_strip_normal_forces,
 )
 from aero_kernel.solvers.base import SolverAdapter
 from aero_kernel.solvers.devices import (
@@ -350,6 +358,53 @@ def _omission_warnings(omitted: tuple[HingeOmission, ...]) -> list[KernelWarning
     ]
 
 
+def _axis_warnings(devices: tuple[AxisAtLeadingEdge, ...]) -> list[KernelWarning]:
+    """One notice per device whose axis is taken at a leading edge (hinge at exactly 0, ADR 0020)."""
+    return [
+        KernelWarning.of(
+            "hinge_axis_at_leading_edge_assumed",
+            f"the device {d.device!r} of the wing {d.wing!r} has its hinge at the leading edge of a "
+            "section: the hinge moment is taken about that leading edge, and it is an underestimate "
+            "if the real axis lies ahead of it (a document of geometry format version 6 states such "
+            "an axis by a negative rel_chord_root / rel_chord_tip; an older one cannot)",
+            detail={"wing": d.wing, "device": d.device},
+        )
+        for d in devices
+    ]
+
+
+def _transferred(
+    mesh: HingeMesh, chinge: Mapping[str, float], strips: str, reference: MainWingProperties
+) -> dict[str, float]:
+    """``Chinge`` per control, moved to the real axis where it lies ahead of a leading edge.
+
+    The transfer of :func:`aero_kernel.solvers.avl_hinge.axis_transfer` per ``q``, divided by
+    ``S_ref c_ref`` as ``Chinge`` is (``aero.f:417``).
+
+    Raises:
+        RuntimeError: If the strip-force file is missing, incomplete or does not match the mesh
+            (a defect of ours).
+    """
+    if not mesh.transfers:
+        return dict(chinge)
+    forces = parse_strip_normal_forces(strips)
+    if forces is None or len(forces) != len(mesh.surfaces):
+        msg = (
+            "the vortex lattice run did not complete (the strip-force file is missing or cut short)"
+        )
+        raise RuntimeError(msg)
+    moved = dict(chinge)
+    for transfer in mesh.transfers:
+        title, normal = forces[transfer.surface]
+        if title != mesh.surfaces[transfer.surface].name or len(normal) != len(transfer.arms_m):
+            msg = f"the strip forces of the surface {title!r} do not match the mesh"
+            raise RuntimeError(msg)
+        moved[transfer.control] += axis_transfer(transfer.arms_m, normal) / (
+            reference.s_ref * reference.c_mac
+        )
+    return moved
+
+
 def _common_flap_deflection(flaps: list[FlapSegment]) -> float:
     """The one deflection of the configuration's flaps (0 without a deflected flap).
 
@@ -432,6 +487,13 @@ class AvlAdapter(SolverAdapter):
     def join_tolerance_m(self) -> float:
         """The distance in m under which two hinge-line ends are one: the canon rule ``hinge-line-continuity``."""
         return self.rules.value("hinge-line-continuity", "join_tolerance")
+
+    def axis_tolerance(self) -> float:
+        """How far a hinge point may lie off a straight axis ahead of a leading edge, in chords.
+
+        The canon rule ``hinge-moment-axis-straight``; read by the hinge-moment run only.
+        """
+        return self.rules.value("hinge-moment-axis-straight", "axis_tolerance")
 
     def settings(self) -> dict[str, JsonValue]:
         """Every constant that shapes an AVL result or decides value versus error: mesh, core, checks.
@@ -1061,7 +1123,9 @@ class AvlAdapter(SolverAdapter):
         One run on the mesh of :func:`aero_kernel.solvers.avl_hinge.hinge_mesh`: every surface acting
         in the role is its own control at gain 1, driven to ``delta_deg`` in the sign of its side, the
         angle of attack from ``C_L`` alone (the pitching moment is not trimmed). AVL's ``Chinge`` is
-        referred to ``S_ref * c_ref``, so the moment is ``q S_ref c_ref Chinge``. The regime of the
+        referred to ``S_ref * c_ref``, so the moment is ``q S_ref c_ref Chinge``. Where a section
+        turns about an axis ahead of its leading edge (a negative hinge, gh-1544) the moment is
+        moved to that axis with the strip forces (:func:`_transferred`). The regime of the
         flow (Reynolds and Mach, ADR 0028) is checked per surface and device.
 
         Args:
@@ -1079,7 +1143,7 @@ class AvlAdapter(SolverAdapter):
             FormulaError: ``tool_unavailable``; ``invalid_input`` for a non-finite deflection, a
                 device without a hinge or two surfaces with one key; ``unsupported_configuration``
                 for a deflected geometry state, a device on an unmirrored surface, a discontinuous
-                hinge line, no control surface acting in the role (``no_control_in_role``: the
+                hinge line, a kinked axis ahead of a leading edge (``hinge_axis_kinked``), no control surface acting in the role (``no_control_in_role``: the
                 canon's ``when`` condition looks at every rib, a surface needs a segment) or a
                 mesh that overflows AVL's array.
             RuntimeError: If AVL fails or breaks its own checks (a defect, reported as ``internal``).
@@ -1106,6 +1170,7 @@ class AvlAdapter(SolverAdapter):
             N_SPAN,
             number,
             join_tolerance_m=self.join_tolerance_m(),
+            axis_tolerance=self.axis_tolerance(),
             split_n_chord=SPLIT_N_CHORD,
         )
         if not mesh.controls:
@@ -1121,12 +1186,13 @@ class AvlAdapter(SolverAdapter):
         contours = await self._contours(tuple(numbers))
         order = control_order(mesh.surfaces)
         values = {c.name: c.sign * delta_deg for c in mesh.controls}
-        stdout = await self._execute(
+        stdout, files = await self._execute_collecting(
             mesh.surfaces,
             contours,
             (N_CHORD, N_SPAN),
             avl_hinge_commands(cl, CORE_RATIO, values, order=order),
             reference,
+            (HINGE_STRIPS_FILE,),
             airplane.xyz_ref,
             bodies,
         )
@@ -1143,6 +1209,7 @@ class AvlAdapter(SolverAdapter):
             if abs(output.controls[name] - value) > echo_tolerance:
                 msg = f"the vortex lattice echoed a control at {output.controls[name]}, not the commanded {value}"
                 raise RuntimeError(msg)
+        chinge = _transferred(mesh, output.moments, files.get(HINGE_STRIPS_FILE, ""), reference)
         scale = 0.5 * air.density * speed_ms**2 * reference.s_ref * reference.c_mac
         sections = await asyncio.to_thread(surface_sections, airplane)
         warnings = regime_by_surface(
@@ -1153,6 +1220,11 @@ class AvlAdapter(SolverAdapter):
             RegimeBands.of(self.rules),
         )
         return AvlHinge(
-            moments={c.key: scale * output.moments[c.name] for c in mesh.controls},
-            warnings=(*_body_warnings(bodies), *_omission_warnings(mesh.omitted), *warnings),
+            moments={c.key: scale * chinge[c.name] for c in mesh.controls},
+            warnings=(
+                *_body_warnings(bodies),
+                *_omission_warnings(mesh.omitted),
+                *_axis_warnings(mesh.axis_at_leading_edge),
+                *warnings,
+            ),
         )

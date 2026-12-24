@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://da3dalus.dev/schemas/airplane-geometry.schema.json",
   "title": "Airplane geometry document",
-  "x-format-version": 5,
+  "x-format-version": 7,
   "description": "Complete geometric description of an aeroplane — every wing surface and every fuselage — as returned by the v2 REST API and accepted on write. Mirrors app/schemas/aeroplaneschema.py. Lengths are metres and angles are degrees UNLESS a field name or description says otherwise; see AIRPLANE-GEOMETRY.md §2 for the unit table, which has genuine exceptions. This schema is deliberately STRICTER than the runtime: it forbids unknown properties so that typos in hand-written or agent-written documents fail loudly, while the FastAPI layer silently ignores them.",
   "type": "object",
   "required": ["name"],
@@ -51,6 +51,11 @@
     "design_requirements": {
       "$ref": "#/$defs/DesignRequirements",
       "description": "What the designer requires of the aircraft (format version 5, gh-1543): limit loads and the centre-of-gravity target. Requirements, not results. See AIRPLANE-GEOMETRY.md section 10.5."
+    },
+    "structure_mass": {
+      "type": "array",
+      "description": "Mass and centre of gravity of each assembly of the airframe (format version 7, gh-1535): a whole wing (both halves), a fuselage body, or one control surface of a wing on its own, as the construction tool computes them or the user weighs them. Optional; a document without it is a valid version 6 document. At most one entry per (attached_to, device) (checked by put_geometry, code duplicate_structure_mass). See AIRPLANE-GEOMETRY.md section 10.7.",
+      "items": { "$ref": "#/$defs/StructureMass" }
     }
   },
 
@@ -68,6 +73,12 @@
       "type": "number",
       "description": "Dimensionless ratio in [0, 1].",
       "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "HingeFraction": {
+      "type": "number",
+      "description": "Hinge position of a trailing-edge device as a fraction of the local chord from the leading edge, in [-5, 1] (format version 6, gh-1544). A negative value is an axis ahead of the leading edge: (x_hinge - x_le) / chord of a section that is all control surface. Values below -5 are refused as implausible (code implausible_hinge_position).",
+      "minimum": -5.0,
       "maximum": 1.0
     },
 
@@ -355,12 +366,12 @@
         },
         "label": { "type": ["string", "null"], "description": "User-facing display name, free text." },
         "rel_chord_root": {
-          "anyOf": [{ "$ref": "#/$defs/Factor" }, { "type": "null" }],
-          "description": "Hinge position at the segment root as a fraction of chord."
+          "anyOf": [{ "$ref": "#/$defs/HingeFraction" }, { "type": "null" }],
+          "description": "Hinge position at the segment root as a fraction of chord, measured from the leading edge. 0 to below 1: the part behind the hinge deflects; 0: the whole section turns about its leading edge. Negative (format version 6, gh-1544): the whole section is control surface and turns about an axis |value| chords AHEAD of its leading edge (all-moving surface, pendulum rudder). Not below -5. See AIRPLANE-GEOMETRY.md section 6."
         },
         "rel_chord_tip": {
-          "anyOf": [{ "$ref": "#/$defs/Factor" }, { "type": "null" }],
-          "description": "Hinge position at the segment tip. Falls back to rel_chord_root; a different value makes the hinge line sweep relative to the chord line."
+          "anyOf": [{ "$ref": "#/$defs/HingeFraction" }, { "type": "null" }],
+          "description": "Hinge position at the segment tip, as rel_chord_root (negative: axis ahead of the leading edge, format version 6). Falls back to rel_chord_root; a different value makes the hinge line sweep relative to the chord line."
         },
         "hinge_spacing": { "type": ["number", "null"], "description": "Gap at the hinge line in MILLIMETRES.", "minimum": 0.0 },
         "side_spacing_root": { "type": ["number", "null"], "description": "Side gap at the root end in MILLIMETRES.", "minimum": 0.0 },
@@ -1304,6 +1315,42 @@
         },
         "source": {
           "$ref": "#/$defs/Source"
+        }
+      }
+    },
+
+    "StructureMass": {
+      "type": "object",
+      "description": "The mass of one airframe assembly and where it acts (format version 7). Not an installed part: it has no rotation, size or specs.",
+      "required": ["attached_to", "mass_kg", "cg_m", "status", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "attached_to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Key of a wing or fuselage of this document (put_geometry, code unknown_attachment). A wing counts as a whole, both halves.",
+          "examples": ["main_wing", "fuselage"]
+        },
+        "device": {
+          "enum": ["elevator", "aileron", "rudder", "elevon", "flaperon", "ruddervator", "stabilator", "flap", "other"],
+          "description": "Role of a trailing-edge device of that wing, when the entry is that control surface alone; the wing itself is then its own entry without the device. Only on a wing (device_on_fuselage), and the wing must have a device of that role (unknown_device)."
+        },
+        "mass_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "description": "Mass of the assembly in kilograms."
+        },
+        "cg_m": {
+          "$ref": "#/$defs/Point3",
+          "description": "Centre of gravity of the assembly in the aeroplane frame (x aft, y right, z up), metres."
+        },
+        "status": {
+          "enum": ["proposed", "measured"],
+          "description": "proposed: computed (e.g. from the construction); measured: weighed."
+        },
+        "source": {
+          "$ref": "#/$defs/Source",
+          "description": "Who computed or weighed it."
         }
       }
     }

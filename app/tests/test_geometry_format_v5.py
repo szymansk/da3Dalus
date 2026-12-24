@@ -240,10 +240,11 @@ def test_a_decimal_shift_is_the_decimal_value():
 # --- the schema ----------------------------------------------------------------------------------
 
 
-def test_format_version_is_5_and_a_version_4_document_stays_valid(airfoils_dir, factory, session):
-    assert SCHEMA["x-format-version"] == 5
+def test_format_version_is_7_and_a_version_4_document_stays_valid(airfoils_dir, factory, session):
+    # gh-1544 widened the hinge positions (6), gh-1535 step 3 added structure_mass (7)
+    assert SCHEMA["x-format-version"] == 7
     svc.format_version.cache_clear()
-    assert svc.format_version() == 5
+    assert svc.format_version() == 7
     plane = rich_plane(session)
     reference = call("get_geometry", {"aircraft_id": str(plane.uuid), "airfoils": "reference"})
     assert not {"installations", "materials", "design_requirements"} & set(reference["geometry"])
@@ -477,7 +478,7 @@ def test_get_geometry_gives_back_what_was_put(airfoils_dir, factory, session):
     document = v5_document(session)
     created = call("put_geometry", {"document": document})
     out = call("get_geometry", {"aircraft_id": created["aircraft_id"]})
-    assert out["format_version"] == 5 and out["state"]["format_version"] == 5
+    assert out["format_version"] == 7 and out["state"]["format_version"] == 7
     geometry = out["geometry"]
     jsonschema.validate(geometry, SCHEMA)
     expected = v5_parts()
@@ -615,10 +616,8 @@ def test_cloning_carries_installations_and_design_requirements(airfoils_dir, fac
     )
     original = call("get_geometry", {"aircraft_id": created["aircraft_id"]})["geometry"]
     cloned = call("get_geometry", {"aircraft_id": str(clone.uuid)})["geometry"]
-    # the version 5 members; the rest of the document is the clone's own matter (the rib
-    # dihedral is not cloned today: bug #1549)
-    for key in ("installations", "materials", "design_requirements"):
-        assert cloned[key] == original[key], key
+    # the whole document: a clone is a complete copy (the rib dihedral used to be lost, #1549)
+    assert cloned == original
 
 
 # --- the guide -----------------------------------------------------------------------------------

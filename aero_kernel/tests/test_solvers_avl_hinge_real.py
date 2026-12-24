@@ -141,6 +141,7 @@ async def side_force(plane: AirplaneGeometry, role: str, delta: float) -> float:
             N_SPAN,
             number,
             join_tolerance_m=adapter.join_tolerance_m(),
+            axis_tolerance=adapter.axis_tolerance(),
             split_n_chord=SPLIT_N_CHORD,
         )
         values = {c.name: c.sign * delta for c in mesh.controls}
@@ -435,6 +436,7 @@ async def test_the_hinge_moment_of_a_section_that_turns_as_a_whole_is_the_pitchi
             N_SPAN,
             number,
             join_tolerance_m=adapter.join_tolerance_m(),
+            axis_tolerance=adapter.axis_tolerance(),
             split_n_chord=SPLIT_N_CHORD,
         )
         assert not any("front" in s.name for s in mesh.surfaces)
@@ -454,3 +456,183 @@ async def test_the_hinge_moment_of_a_section_that_turns_as_a_whole_is_the_pitchi
     assert output is not None
     assert cm is not None
     assert math.isclose(sum(output.moments.values()), float(cm.group(1)), rel_tol=2e-3)
+
+
+# gh-1544: an all-moving section whose axis lies ahead of its leading edge (a negative hinge,
+# format version 6). AVL is run with Xhinge = 0 and the hinge vector of the real axis; the adapter
+# moves the moment to the axis with the strip forces. The independent truth is AVL's own total
+# moment about a reference point on the axis: on a surface that is all control surface, the
+# moment of the whole surface about the axis is the hinge moment.
+
+
+async def avl_totals(
+    plane: AirplaneGeometry, role: str, delta: float, cl: float
+) -> dict[str, float]:
+    """``Cmtot`` and ``Cntot`` of AVL's own output on the hinge-moment mesh and dialogue."""
+    numbers: dict[Airfoil, int] = {}
+
+    def number(airfoil: Airfoil) -> int:
+        return numbers.setdefault(airfoil, len(numbers))
+
+    async with SolverRuntime(max_workers=1) as runtime:
+        adapter = AvlAdapter(runtime)
+        mesh = hinge_mesh(
+            plane,
+            role,
+            N_SPAN,
+            number,
+            join_tolerance_m=adapter.join_tolerance_m(),
+            axis_tolerance=adapter.axis_tolerance(),
+            split_n_chord=SPLIT_N_CHORD,
+        )
+        values = {c.name: c.sign * delta for c in mesh.controls}
+        contours = await adapter._contours(tuple(numbers))  # pyright: ignore[reportPrivateUsage]
+        stdout = await adapter._execute(  # pyright: ignore[reportPrivateUsage]
+            mesh.surfaces,
+            contours,
+            (N_CHORD, N_SPAN),
+            avl_hinge_commands(cl, CORE_RATIO, values, order=control_order(mesh.surfaces)),
+            main_wing_properties(plane),
+            plane.xyz_ref,
+        )
+    totals: dict[str, float] = {}
+    for key in ("Cmtot", "Cntot"):
+        found = re.search(rf"{key}\s*=\s*(-?\d+\.\d+)", stdout)
+        assert found is not None
+        totals[key] = float(found.group(1))
+    return totals
+
+
+def all_moving_wing(
+    ribs: list[tuple[float, float, float, float]], hinge_fraction: float, axis_x: float
+) -> AirplaneGeometry:
+    """A main wing that is all elevator, hinge ``hinge_fraction``, the moment reference at x = axis_x."""
+    wing = wing_document(
+        "Main wing",
+        "main_wing",
+        ribs,
+        {
+            k: device("elev", "elevator", hinge_fraction, hinge_fraction)
+            for k in range(len(ribs) - 1)
+        },
+    )
+    return AirplaneGeometry.model_validate(
+        {"name": "plate", "wings": {"Main": wing}, "xyz_ref": [axis_x, 0.0, 0.0]}
+    )
+
+
+RECTANGLE = [(0.0, y, 0.0, 0.2) for y in (0.0, 0.5, 1.0)]
+
+
+@pytest.mark.parametrize("hinge_fraction", [-0.5, -1.0])
+@pytest.mark.parametrize("delta", [5.0, 10.0])
+async def test_the_moment_about_an_axis_ahead_is_avls_own_total_moment_about_it(
+    hinge_fraction: float, delta: float
+) -> None:
+    """The method check of gh-1544 as a permanent test: a rectangular wing of chord 0.2 m that is all
+    elevator turns about the y axis through x = hinge * 0.2 (0.1 and 0.2 m ahead); the two halves'
+    moments about that axis add up to AVL's ``Cmtot`` about the same point (``Cmtot`` has five
+    decimals; measured agreement 1e-5 relative). Rectangular, so the axis is parallel to the
+    leading edge."""
+    plane = all_moving_wing(RECTANGLE, hinge_fraction, hinge_fraction * 0.2)
+    found = await hinge(plane, "elevator", delta, cl=0.3)
+    reference = main_wing_properties(plane)
+    q = 0.5 * AIR.density * 20.0**2
+    coefficient = sum(found.moments.values()) / (q * reference.s_ref * reference.c_mac)
+    totals = await avl_totals(plane, "elevator", delta, 0.3)
+    assert math.isclose(coefficient, totals["Cmtot"], rel_tol=1e-3)
+    # the axis ahead adds a large share: the moment about the leading edge alone is far smaller
+    at_edge = await hinge(all_moving_wing(RECTANGLE, 0.0, 0.0), "elevator", delta, cl=0.3)
+    assert abs(sum(found.moments.values())) > 2.0 * abs(sum(at_edge.moments.values()))
+
+
+async def test_the_axis_of_a_swept_tapered_all_moving_wing_need_not_be_parallel_to_its_edge() -> (
+    None
+):
+    """A swept tapered wing whose axis is the y axis through x = -0.05 (hinge -0.2 at the root,
+    -(0.16 + 0.05) / 0.1 at the tip): the axis is not parallel to the leading edge, the moment is
+    still AVL's ``Cmtot`` about the axis (measured 1e-5 relative)."""
+    ribs = [(0.0, 0.0, 0.0, 0.25), (0.08, 0.5, 0.0, 0.18), (0.16, 1.0, 0.0, 0.1)]
+    hinges = [-0.05 / 0.25, -0.13 / 0.18, -0.21 / 0.1]
+    wing = wing_document(
+        "Main wing",
+        "main_wing",
+        ribs,
+        {k: device("elev", "elevator", hinges[k], hinges[k + 1]) for k in (0, 1)},
+    )
+    plane = AirplaneGeometry.model_validate(
+        {"name": "swept", "wings": {"Main": wing}, "xyz_ref": [-0.05, 0.0, 0.0]}
+    )
+    found = await hinge(plane, "elevator", 5.0, cl=0.3)
+    reference = main_wing_properties(plane)
+    q = 0.5 * AIR.density * 20.0**2
+    coefficient = sum(found.moments.values()) / (q * reference.s_ref * reference.c_mac)
+    totals = await avl_totals(plane, "elevator", 5.0, 0.3)
+    assert math.isclose(coefficient, totals["Cmtot"], rel_tol=1e-3)
+
+
+async def test_the_axis_of_an_all_moving_fin_is_checked_against_the_yawing_moment() -> None:
+    """A swept tapered fin, all rudder, its axis the z axis through x = 0.5 (hinge -(0.6 - 0.5) /
+    0.15 at the root, -(0.72 - 0.5) / 0.08 at the tip). The main wing is symmetric and undeflected,
+    so the yawing moment about the axis is the rudder's: M_z = -Cntot q S_ref b_ref (AVL prints Cn
+    in its standard axes, z down). Measured 1e-3 relative (Cntot has five decimals); with the
+    trailing-leg forces left on it was 2.5 % off, which is why the run switches them off."""
+    fin = wing_document(
+        "Fin",
+        "vertical_tail",
+        [(0.6, 0.0, 0.0, 0.15), (0.66, 0.0, 0.08, 0.12), (0.72, 0.0, 0.16, 0.08)],
+        {
+            0: device("rudder", "rudder", -0.1 / 0.15, -0.16 / 0.12),
+            1: device("rudder", "rudder", -0.16 / 0.12, -0.22 / 0.08),
+        },
+        symmetric=False,
+    )
+    main = wing_document("Main wing", "main_wing", [(0.0, y, 0.0, 0.2) for y in (0.0, 0.4)])
+    plane = AirplaneGeometry.model_validate(
+        {"name": "fin", "wings": {"Main": main, "Fin": fin}, "xyz_ref": [0.5, 0.0, 0.0]}
+    )
+    reference = main_wing_properties(plane)
+    q = 0.5 * AIR.density * 20.0**2
+    for delta in (5.0, 10.0):
+        found = await hinge(plane, "rudder", delta, cl=0.5)
+        totals = await avl_totals(plane, "rudder", delta, 0.5)
+        truth = -totals["Cntot"] * q * reference.s_ref * reference.b_ref
+        assert math.isclose(found.moments["Fin.rudder"], truth, rel_tol=5e-3), delta
+
+
+def pendulum_rudder(hinge_fraction: float) -> AirplaneGeometry:
+    """A fixed fin up to z = 0.08 and above it a rudder that is all control surface, hinge
+    ``hinge_fraction`` on both of its ribs (a pendulum rudder above the fin)."""
+    tail = wing_document("Tail", "horizontal_tail", [(0.6, 0.0, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)])
+    fin = wing_document(
+        "Fin",
+        "vertical_tail",
+        [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.08, 0.12), (0.63, 0.0, 0.16, 0.09)],
+        {1: device("rudder", "rudder", hinge_fraction, hinge_fraction)},
+        symmetric=False,
+    )
+    main = wing_document("Main wing", "main_wing", [(0.0, y, 0.0, 0.2) for y in (0.0, 0.2, 0.4)])
+    return AirplaneGeometry.model_validate(
+        {"name": "pendulum", "wings": {"Main": main, "Tail": tail, "Fin": fin}}
+    )
+
+
+async def test_a_pendulum_rudder_turning_ahead_of_its_edge_carries_more_moment_and_stays_linear() -> (
+    None
+):
+    """The axis 0.5 chord ahead adds the moment of the rudder's side force about the shifted axis:
+    larger in magnitude than about the leading edge, restoring in both, and affine in the deflection
+    (at a fixed lift the three values lie on a line)."""
+    moments: dict[float, list[float]] = {}
+    for hinge_fraction in (-0.5, 0.0):
+        plane = pendulum_rudder(hinge_fraction)
+        moments[hinge_fraction] = [
+            (await hinge(plane, "rudder", delta, cl=0.3)).moments["Fin.rudder"]
+            for delta in (0.0, 5.0, 10.0)
+        ]
+    for values in moments.values():
+        rest, half, full = values
+        assert half < 0.0
+        assert full < 0.0
+        assert math.isclose(full - rest, 2.0 * (half - rest), rel_tol=2e-2)
+    assert abs(moments[-0.5][2]) > abs(moments[0.0][2])

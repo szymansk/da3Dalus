@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:28655538a10feae465eb27d6877ee99f02b47b981efddf97bd6dbdf9e4859ba9",
+  "content_hash": "sha256:d6640fd8ce4aaed69f33951ea33764929775ea2ba37a40db917f4c48362381ae",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -7711,6 +7711,30 @@
             }
           }
         },
+        "hinge-moment-axis-straight": {
+          "applies_to": {
+            "formula": "control-surface-hinge-moments",
+            "quantity": null
+          },
+          "codes": [
+            "hinge_axis_kinked"
+          ],
+          "criterion": "A control surface with a hinge ahead of the leading edge on some rib (a negative hinge position, gh-1544) turns about one straight axis: the axis points x_le + hinge * chord of all its ribs lie on the straight line through the first and the last one, none farther from it than axis_tolerance times the largest chord of the surface (hinge_axis_kinked). Its hinge moment is the moment about that one line; moments about the pieces of a kinked line are not added.",
+          "kind": "input",
+          "on_violation": "error",
+          "parameters": {
+            "axis_tolerance": {
+              "at_most": null,
+              "basis": "convention",
+              "positive": null,
+              "regime": "regime-independent: a statement about the geometry document, not about the flow",
+              "source": "decision: da3Dalus agent 2026-12-24, gh-1544. Reason: the hinge positions of the geometry documents (plan batch) are written with four decimals, a rounding of at most 5e-5 chord per rib; twenty times that, 0.1 % of the largest chord, separates rounding from a kink the document means",
+              "status": "adopted",
+              "unit": "1",
+              "value": 0.001
+            }
+          }
+        },
         "hinge-moment-device-layout": {
           "applies_to": {
             "formula": "control-surface-hinge-moments",
@@ -7723,7 +7747,7 @@
             "duplicate_surface_key",
             "no_control_in_role"
           ],
-          "criterion": "A control surface whose hinge moment is read has a hinge position (missing_hinge: the tool's default hinge is never used) from the leading edge up to but not at the trailing edge, 0 <= hinge < 1 (hinge_outside_chord: at 0 the section turns as a whole and its hinge moment is the moment about its leading edge, gh-1541; at 1 nothing turns, a zero-chord control has no hinge moment; below 0 or above 1 is no chord position); sits on a mirrored surface if the surface spreads sideways (hinge_device_on_unmirrored_surface); has a key <wing>.<device>[_left|_right] that no other surface has (duplicate_surface_key); and a role that the conditions allow is carried by at least one segment (no_control_in_role).",
+          "criterion": "A control surface whose hinge moment is read has a hinge position (missing_hinge: the tool's default hinge is never used) below the trailing edge, hinge < 1 (hinge_outside_chord: at 1 nothing turns, a zero-chord control has no hinge moment; above 1 is no chord position). At 0 the section turns as a whole about its leading edge (gh-1541); below 0 it turns as a whole about an axis |hinge| chords ahead of its leading edge (geometry format version 6, gh-1544; the lower bound is the rule hinge-position-plausible); sits on a mirrored surface if the surface spreads sideways (hinge_device_on_unmirrored_surface); has a key <wing>.<device>[_left|_right] that no other surface has (duplicate_surface_key); and a role that the conditions allow is carried by at least one segment (no_control_in_role).",
           "kind": "input",
           "on_violation": "error",
           "parameters": {}
@@ -7740,6 +7764,30 @@
           "kind": "input",
           "on_violation": "error",
           "parameters": {}
+        },
+        "hinge-position-plausible": {
+          "applies_to": {
+            "formula": null,
+            "quantity": "airplane"
+          },
+          "codes": [
+            "implausible_hinge_position"
+          ],
+          "criterion": "The hinge position of a trailing-edge device (rel_chord_root, rel_chord_tip) is not below min_hinge_fraction. A negative value is admissible since geometry format version 6 (gh-1544): the section is all control surface and its axis lies |value| chords ahead of its leading edge; a value further ahead is no axis of a control surface but a degenerate section (a tip of almost no chord with a large ratio).",
+          "kind": "input",
+          "on_violation": "error",
+          "parameters": {
+            "min_hinge_fraction": {
+              "at_most": null,
+              "basis": "convention",
+              "positive": null,
+              "regime": "regime-independent: a statement about the geometry document, not about the flow",
+              "source": "maintainer, gh-1544 (2026-12-24), announced to the plugin team in da3Dalus-plugins#25: real all-moving surfaces have the axis up to about 0.75 chord ahead of the section's leading edge; ratios beyond -5 occur only on degenerate tip sections of almost no chord (down to -500 in the plan batch, P39, WRISTOCRAT)",
+              "status": "adopted",
+              "unit": "1",
+              "value": -5.0
+            }
+          }
         },
         "isa-altitude-range": {
           "applies_to": {

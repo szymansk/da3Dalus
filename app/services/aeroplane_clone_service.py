@@ -190,6 +190,7 @@ def clone_aeroplane_subgraph(
         xyz_ref=copy.deepcopy(source.xyz_ref),
         assumption_computation_context=copy.deepcopy(source.assumption_computation_context),
         design_requirements=copy.deepcopy(source.design_requirements),  # gh-1543
+        structure_mass=copy.deepcopy(source.structure_mass),  # gh-1535, format version 7
         # Versioning metadata supplied by caller
         is_immutable=immutable,
         branch_id=branch_id,
@@ -243,6 +244,7 @@ def clone_aeroplane_subgraph(
                 xyz_le=copy.deepcopy(xsec.xyz_le),
                 chord=xsec.chord,
                 twist=xsec.twist,
+                dihedral=xsec.dihedral,  # gh-951 rib dihedral, gh-1549
                 airfoil=xsec.airfoil,
                 sort_index=xsec.sort_index,
             )

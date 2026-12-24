@@ -141,9 +141,15 @@ class StubAvl(AvlAdapter):
         )
         if self.hinge_failure is not None:
             raise self.hinge_failure
-        join = Rules(shipped_build().model).value("hinge-line-continuity", "join_tolerance")
+        rules = Rules(shipped_build().model)
         mesh = hinge_mesh(
-            airplane, role, 4, lambda _airfoil: 0, join_tolerance_m=join, split_n_chord=(2, 2)
+            airplane,
+            role,
+            4,
+            lambda _airfoil: 0,
+            join_tolerance_m=rules.value("hinge-line-continuity", "join_tolerance"),
+            axis_tolerance=rules.value("hinge-moment-axis-straight", "axis_tolerance"),
+            split_n_chord=(2, 2),
         )
         if not mesh.controls and self.hinge_answer is None:
             raise FormulaError(

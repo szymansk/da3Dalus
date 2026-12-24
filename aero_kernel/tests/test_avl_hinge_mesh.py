@@ -28,13 +28,23 @@ SPLIT = (12, 8)
 
 def mesh_of(airplane: AirplaneGeometry, role: str, n_wing: int = 12) -> HingeMesh:
     """The hinge mesh with the canon's join tolerance."""
-    join = Rules(shipped_build().model).value("hinge-line-continuity", "join_tolerance")
+    rules = Rules(shipped_build().model)
+    join = rules.value("hinge-line-continuity", "join_tolerance")
+    axis = rules.value("hinge-moment-axis-straight", "axis_tolerance")
     numbers: dict[Airfoil, int] = {}
 
     def number(airfoil: Airfoil) -> int:
         return numbers.setdefault(airfoil, len(numbers))
 
-    return hinge_mesh(airplane, role, n_wing, number, join_tolerance_m=join, split_n_chord=SPLIT)
+    return hinge_mesh(
+        airplane,
+        role,
+        n_wing,
+        number,
+        join_tolerance_m=join,
+        axis_tolerance=axis,
+        split_n_chord=SPLIT,
+    )
 
 
 def controls_by_key(mesh: HingeMesh) -> dict[str, tuple[str, int]]:
@@ -235,12 +245,19 @@ def test_a_device_without_a_hinge_is_refused() -> None:
     assert raised.value.code == "missing_hinge"
 
 
-@pytest.mark.parametrize("root", [1.0, -0.1, 1.2])
-def test_a_hinge_at_the_trailing_edge_or_outside_the_chord_is_refused(root: float) -> None:
+@pytest.mark.parametrize("root", [1.0, 1.2])
+def test_a_hinge_at_the_trailing_edge_or_beyond_it_is_refused(root: float) -> None:
     plane = conventional(main={1: device("aileron", "aileron", root)})
     with pytest.raises(FormulaError) as raised:
         mesh_of(plane, "aileron")
     assert raised.value.code == "hinge_outside_chord"
+
+
+def test_a_hinge_ahead_of_the_leading_edge_is_allowed() -> None:
+    """gh-1544: a negative hinge is an axis ahead of the leading edge (format version 6); -0.1
+    was refused as outside the chord before."""
+    mesh = mesh_of(conventional(main={1: device("aileron", "aileron", -0.1)}), "aileron")
+    assert [c.key for c in mesh.controls] == ["Main wing.aileron_right", "Main wing.aileron_left"]
 
 
 def test_a_hinge_at_the_leading_edge_is_allowed() -> None:
