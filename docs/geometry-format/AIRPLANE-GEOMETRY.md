@@ -878,7 +878,9 @@ placement is `proposed`.
 | `servo` | the fields of the servo component type: `torque_kg_cm`, `speed_s_per_60deg`, `voltage_v`, `connector`, and the catalogue dimensions `servo_length`, `servo_width`, `servo_height`, `leading_length`, `latch_*`, `cable_z`, `screw_hole_lx`, `screw_hole_d` in **millimetres** |
 | `receiver`, `flight_controller`, `landing_gear`, `ballast`, `other` | no `specs` |
 
-Every spec field is optional.
+Every spec field is optional. Today the calculation core's powertrain quantities need all five
+motor fields and the battery's `cell_voltage_v` (with `capacity_mah`, `cells`, `c_rate`,
+`chemistry`); without one it answers `missing_input` naming the first absent field (§10.6).
 
 ### 10.2 Frame and rotation
 
@@ -962,6 +964,41 @@ knows with a published strength; when the source states a basis (mean, minimum),
 
 da3Dalus stores the object per aeroplane as given (`aeroplanes.design_requirements`). It is not the
 design assumption `g_limit` or a design speed assumption, which are other quantities.
+
+### 10.6 What the calculation core reads (step 2)
+
+`compute` gives the calculation core the aeroplane's fitted **motor**, **battery** and **propeller**
+from its installations, and the spar **materials** from the instance's library (where §10.4 put
+them), as the core's components contract (`aero_kernel/components.py`, `schema_version` 3).
+
+- **Field for field, by name.** `motor`: `kv_rpm_per_volt`, `max_power_w`, `io_no_load_a`,
+  `rm_ohm`, `efficiency_pct`. `battery`: `capacity_mah`, `cells`, `c_rate`, `cell_voltage_v`,
+  `chemistry`, and `mass_g` from the installation's `mass_kg`. `propeller`: `diameter_in` and
+  `table`. `pitch_in`, `blades`, `lead_exit` and the ESC data are not read. Nothing absent is
+  filled in: the core's powertrain chain needs every motor and battery field above
+  (`cell_voltage_v` included) and answers `missing_input` naming the absent one.
+- **One of each.** The core holds one motor, one battery and one propeller. Two installations of
+  one of these kinds, or one with `quantity` > 1, are not given to it; the `compute` answer carries
+  the warning `warning:powertrain_part_not_expressible` naming them, and the quantities that need
+  the part answer `missing_input`. A part the contract refuses (e.g. a motor without
+  `kv_rpm_per_volt`) is left out the same way (`warning:powertrain_part_incomplete`).
+- **Propeller table.** `specs.table` when given. Otherwise the instance's measured polars are
+  searched by an exact key: the library component's link to its polar (`model_ref`), or a `part`
+  name **equal** to the name of exactly one polar of the library (e.g. `APC 10x5`). A polar whose
+  diameter differs from `diameter_in` is not used. A table taken from the library is declared
+  (`notice:propeller_table_from_library`); with none, the propeller goes without a table
+  (`warning:propeller_table_not_found`) and the quantities that read it answer `missing_input`
+  naming `components.propeller.table`.
+- **Materials.** A spar material the instance does not know is not substituted; the spar capacity
+  answers `spar_material_unknown` naming the material and the spar.
+- **Design requirements are not inputs yet.** `loads` is not given to the core as a default: the
+  canon inputs it would feed (`load-factor`, `flight-speed`) are also read by level-flight and
+  cruise quantities, where the design value would be wrong. Pass `load-factor` / `flight-speed` in
+  `values`. `load_factor_negative` and `cg_target` have no reader yet. A load quantity (the
+  outputs of the canon formulas `spanwise-loads` and `control-surface-hinge-moments`) computed at
+  a `load-factor` or `flight-speed` other than the requirement gets one
+  `notice:design_load_case_not_used` with the `values` of the design case, and its
+  `missing_input` for `flight-speed` names them in the hint.
 
 ---
 
