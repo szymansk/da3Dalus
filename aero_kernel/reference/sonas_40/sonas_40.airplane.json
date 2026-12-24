@@ -1,11 +1,16 @@
 {
  "name": "SONAS_40",
+ "total_mass_kg": 2.1,
+ "xyz_ref": [
+  0.344741,
+  0.0,
+  0.01813
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -36,26 +41,21 @@
      "chord": 0.293558,
      "twist": 0.6,
      "airfoil": "./components/airfoils/sonas_40_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8931,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8931,
       "rel_chord_tip": 0.856,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.8,
-      "negative_deflection_deg": 15.8,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.8,
+      "negative_deflection_deg": 15.8
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8931,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -98,18 +98,12 @@
      "twist": 0.6,
      "airfoil": "./components/airfoils/sonas_40_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -140,26 +134,21 @@
      "chord": 0.098781,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 1.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 1.0,
       "rel_chord_tip": 0.6692,
-      "servo_placement": "top",
-      "positive_deflection_deg": 17.1,
-      "negative_deflection_deg": 17.1,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 17.1,
+      "negative_deflection_deg": 17.1
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 1.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -171,26 +160,21 @@
      "chord": 0.147476,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6692,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6692,
       "rel_chord_tip": 0.7598,
-      "servo_placement": "top",
-      "positive_deflection_deg": 17.1,
-      "negative_deflection_deg": 17.1,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 17.1,
+      "negative_deflection_deg": 17.1
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6692,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -223,18 +207,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -265,26 +243,21 @@
      "chord": 0.067451,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 1.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 1.0,
       "rel_chord_tip": 0.7357,
-      "servo_placement": "top",
-      "positive_deflection_deg": 24.3,
-      "negative_deflection_deg": 24.3,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 24.3,
+      "negative_deflection_deg": 24.3
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 1.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -296,26 +269,21 @@
      "chord": 0.29637,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.7357,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.7357,
       "rel_chord_tip": 0.7077,
-      "servo_placement": "top",
-      "positive_deflection_deg": 24.3,
-      "negative_deflection_deg": 24.3,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 24.3,
+      "negative_deflection_deg": 24.3
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.7357,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -327,26 +295,21 @@
      "chord": 0.303077,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.7077,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.7077,
       "rel_chord_tip": 0.6622,
-      "servo_placement": "top",
-      "positive_deflection_deg": 24.3,
-      "negative_deflection_deg": 24.3,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 24.3,
+      "negative_deflection_deg": 24.3
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.7077,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -358,26 +321,21 @@
      "chord": 0.245486,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6622,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6622,
       "rel_chord_tip": 0.6215,
-      "servo_placement": "top",
-      "positive_deflection_deg": 24.3,
-      "negative_deflection_deg": 24.3,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 24.3,
+      "negative_deflection_deg": 24.3
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6622,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -389,26 +347,21 @@
      "chord": 0.205994,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6215,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6215,
       "rel_chord_tip": 0.6408,
-      "servo_placement": "top",
-      "positive_deflection_deg": 24.3,
-      "negative_deflection_deg": 24.3,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 24.3,
+      "negative_deflection_deg": 24.3
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6215,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -420,26 +373,21 @@
      "chord": 0.199069,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6408,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6408,
       "rel_chord_tip": 0.5265,
-      "servo_placement": "top",
-      "positive_deflection_deg": 24.3,
-      "negative_deflection_deg": 24.3,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 24.3,
+      "negative_deflection_deg": 24.3
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6408,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -451,26 +399,21 @@
      "chord": 0.10219,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5265,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5265,
       "rel_chord_tip": 0.5118,
-      "servo_placement": "top",
-      "positive_deflection_deg": 24.3,
-      "negative_deflection_deg": 24.3,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 24.3,
+      "negative_deflection_deg": 24.3
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5265,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -503,17 +446,14 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/sonas_40_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
-  "fuselage": {
-   "name": "fuselage",
+  "spinner": {
+   "name": "spinner",
+   "role": "spinner",
+   "attached_to": "fuselage",
    "x_secs": [
     {
      "xyz": [
@@ -1854,6 +1794,550 @@
        -0.0279062
       ]
      ]
+    },
+    {
+     "xyz": [
+      0.045,
+      0.0,
+      -0.0001995688073394495
+     ],
+     "a": 0.029215036697247707,
+     "b": 0.029159614678899083,
+     "n": 1.9894,
+     "contour": [
+      [
+       0.0,
+       -0.02916001
+      ],
+      [
+       0.00285996,
+       -0.02897298
+      ],
+      [
+       0.00568733,
+       -0.02853853
+      ],
+      [
+       0.00846605,
+       -0.02786011
+      ],
+      [
+       0.01118013,
+       -0.02694077
+      ],
+      [
+       0.01375055,
+       -0.02567532
+      ],
+      [
+       0.01619604,
+       -0.02419381
+      ],
+      [
+       0.01850292,
+       -0.02250532
+      ],
+      [
+       0.02065787,
+       -0.02061916
+      ],
+      [
+       0.02254749,
+       -0.01846829
+      ],
+      [
+       0.02423909,
+       -0.01616573
+      ],
+      [
+       0.02572347,
+       -0.01372484
+      ],
+      [
+       0.02699125,
+       -0.01115918
+      ],
+      [
+       0.02791233,
+       -0.00845021
+      ],
+      [
+       0.02859203,
+       -0.00567668
+      ],
+      [
+       0.02902726,
+       -0.00285458
+      ],
+      [
+       0.02921465,
+       0.0
+      ],
+      [
+       0.02902726,
+       0.00285467
+      ],
+      [
+       0.02859203,
+       0.00567677
+      ],
+      [
+       0.02791233,
+       0.0084503
+      ],
+      [
+       0.02699125,
+       0.01115926
+      ],
+      [
+       0.02572347,
+       0.01372492
+      ],
+      [
+       0.02423909,
+       0.01616581
+      ],
+      [
+       0.02254749,
+       0.01846837
+      ],
+      [
+       0.02065787,
+       0.02061924
+      ],
+      [
+       0.01850292,
+       0.02250541
+      ],
+      [
+       0.01619604,
+       0.0241939
+      ],
+      [
+       0.01375055,
+       0.02567541
+      ],
+      [
+       0.01118013,
+       0.02694087
+      ],
+      [
+       0.00846605,
+       0.02786021
+      ],
+      [
+       0.00568733,
+       0.02853861
+      ],
+      [
+       0.00285996,
+       0.02897306
+      ],
+      [
+       0.0,
+       0.0291601
+      ],
+      [
+       -0.00285996,
+       0.02897306
+      ],
+      [
+       -0.00568733,
+       0.02853861
+      ],
+      [
+       -0.00846605,
+       0.02786021
+      ],
+      [
+       -0.01118013,
+       0.02694087
+      ],
+      [
+       -0.01375055,
+       0.02567541
+      ],
+      [
+       -0.01619604,
+       0.0241939
+      ],
+      [
+       -0.01850292,
+       0.02250541
+      ],
+      [
+       -0.02065787,
+       0.02061924
+      ],
+      [
+       -0.02254749,
+       0.01846837
+      ],
+      [
+       -0.02423909,
+       0.01616581
+      ],
+      [
+       -0.02572347,
+       0.01372492
+      ],
+      [
+       -0.02699125,
+       0.01115926
+      ],
+      [
+       -0.02791233,
+       0.0084503
+      ],
+      [
+       -0.02859203,
+       0.00567677
+      ],
+      [
+       -0.02902726,
+       0.00285467
+      ],
+      [
+       -0.02921465,
+       0.0
+      ],
+      [
+       -0.02902726,
+       -0.00285458
+      ],
+      [
+       -0.02859203,
+       -0.00567668
+      ],
+      [
+       -0.02791233,
+       -0.00845021
+      ],
+      [
+       -0.02699125,
+       -0.01115918
+      ],
+      [
+       -0.02572347,
+       -0.01372484
+      ],
+      [
+       -0.02423909,
+       -0.01616573
+      ],
+      [
+       -0.02254749,
+       -0.01846829
+      ],
+      [
+       -0.02065787,
+       -0.02061916
+      ],
+      [
+       -0.01850292,
+       -0.02250532
+      ],
+      [
+       -0.01619604,
+       -0.02419381
+      ],
+      [
+       -0.01375055,
+       -0.02567532
+      ],
+      [
+       -0.01118013,
+       -0.02694077
+      ],
+      [
+       -0.00846605,
+       -0.02786011
+      ],
+      [
+       -0.00568733,
+       -0.02853853
+      ],
+      [
+       -0.00285996,
+       -0.02897298
+      ]
+     ],
+     "n_lower": 1.9894
+    }
+   ]
+  },
+  "fuselage": {
+   "name": "fuselage",
+   "symmetric": false,
+   "x_secs": [
+    {
+     "xyz": [
+      0.045,
+      0.0,
+      -0.0001995688073394495
+     ],
+     "a": 0.029215036697247707,
+     "b": 0.029159614678899083,
+     "n": 1.9894,
+     "contour": [
+      [
+       0.0,
+       -0.02916001
+      ],
+      [
+       0.00285996,
+       -0.02897298
+      ],
+      [
+       0.00568733,
+       -0.02853853
+      ],
+      [
+       0.00846605,
+       -0.02786011
+      ],
+      [
+       0.01118013,
+       -0.02694077
+      ],
+      [
+       0.01375055,
+       -0.02567532
+      ],
+      [
+       0.01619604,
+       -0.02419381
+      ],
+      [
+       0.01850292,
+       -0.02250532
+      ],
+      [
+       0.02065787,
+       -0.02061916
+      ],
+      [
+       0.02254749,
+       -0.01846829
+      ],
+      [
+       0.02423909,
+       -0.01616573
+      ],
+      [
+       0.02572347,
+       -0.01372484
+      ],
+      [
+       0.02699125,
+       -0.01115918
+      ],
+      [
+       0.02791233,
+       -0.00845021
+      ],
+      [
+       0.02859203,
+       -0.00567668
+      ],
+      [
+       0.02902726,
+       -0.00285458
+      ],
+      [
+       0.02921465,
+       0.0
+      ],
+      [
+       0.02902726,
+       0.00285467
+      ],
+      [
+       0.02859203,
+       0.00567677
+      ],
+      [
+       0.02791233,
+       0.0084503
+      ],
+      [
+       0.02699125,
+       0.01115926
+      ],
+      [
+       0.02572347,
+       0.01372492
+      ],
+      [
+       0.02423909,
+       0.01616581
+      ],
+      [
+       0.02254749,
+       0.01846837
+      ],
+      [
+       0.02065787,
+       0.02061924
+      ],
+      [
+       0.01850292,
+       0.02250541
+      ],
+      [
+       0.01619604,
+       0.0241939
+      ],
+      [
+       0.01375055,
+       0.02567541
+      ],
+      [
+       0.01118013,
+       0.02694087
+      ],
+      [
+       0.00846605,
+       0.02786021
+      ],
+      [
+       0.00568733,
+       0.02853861
+      ],
+      [
+       0.00285996,
+       0.02897306
+      ],
+      [
+       0.0,
+       0.0291601
+      ],
+      [
+       -0.00285996,
+       0.02897306
+      ],
+      [
+       -0.00568733,
+       0.02853861
+      ],
+      [
+       -0.00846605,
+       0.02786021
+      ],
+      [
+       -0.01118013,
+       0.02694087
+      ],
+      [
+       -0.01375055,
+       0.02567541
+      ],
+      [
+       -0.01619604,
+       0.0241939
+      ],
+      [
+       -0.01850292,
+       0.02250541
+      ],
+      [
+       -0.02065787,
+       0.02061924
+      ],
+      [
+       -0.02254749,
+       0.01846837
+      ],
+      [
+       -0.02423909,
+       0.01616581
+      ],
+      [
+       -0.02572347,
+       0.01372492
+      ],
+      [
+       -0.02699125,
+       0.01115926
+      ],
+      [
+       -0.02791233,
+       0.0084503
+      ],
+      [
+       -0.02859203,
+       0.00567677
+      ],
+      [
+       -0.02902726,
+       0.00285467
+      ],
+      [
+       -0.02921465,
+       0.0
+      ],
+      [
+       -0.02902726,
+       -0.00285458
+      ],
+      [
+       -0.02859203,
+       -0.00567668
+      ],
+      [
+       -0.02791233,
+       -0.00845021
+      ],
+      [
+       -0.02699125,
+       -0.01115918
+      ],
+      [
+       -0.02572347,
+       -0.01372484
+      ],
+      [
+       -0.02423909,
+       -0.01616573
+      ],
+      [
+       -0.02254749,
+       -0.01846829
+      ],
+      [
+       -0.02065787,
+       -0.02061916
+      ],
+      [
+       -0.01850292,
+       -0.02250532
+      ],
+      [
+       -0.01619604,
+       -0.02419381
+      ],
+      [
+       -0.01375055,
+       -0.02567532
+      ],
+      [
+       -0.01118013,
+       -0.02694077
+      ],
+      [
+       -0.00846605,
+       -0.02786011
+      ],
+      [
+       -0.00568733,
+       -0.02853853
+      ],
+      [
+       -0.00285996,
+       -0.02897298
+      ]
+     ],
+     "n_lower": 1.9894
     },
     {
      "xyz": [
@@ -6965,13 +7449,7 @@
      ]
     }
    ],
-   "symmetric": false,
    "role": "fuselage"
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

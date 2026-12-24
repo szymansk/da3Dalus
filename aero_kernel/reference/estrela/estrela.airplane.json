@@ -1,11 +1,16 @@
 {
  "name": "ESTRELA",
+ "total_mass_kg": 1.7,
+ "xyz_ref": [
+  0.36284,
+  0.0,
+  -0.01855
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -26,26 +31,21 @@
      "chord": 0.22733,
      "twist": 1.5,
      "airfoil": "./components/airfoils/estrela_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8455,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8455,
       "rel_chord_tip": 0.8455,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8455,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -68,18 +68,12 @@
      "twist": 1.5,
      "airfoil": "./components/airfoils/estrela_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -110,26 +104,21 @@
      "chord": 0.085844,
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.9928,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.9928,
       "rel_chord_tip": 0.6443,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.9928,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -141,26 +130,21 @@
      "chord": 0.125522,
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6443,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6443,
       "rel_chord_tip": 0.6265,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6443,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -172,26 +156,21 @@
      "chord": 0.083219,
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6265,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6265,
       "rel_chord_tip": 0.6257,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6265,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -204,18 +183,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -226,26 +199,21 @@
      "chord": 0.098425,
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -257,26 +225,21 @@
      "chord": 0.066868,
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.6616,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -288,26 +251,21 @@
      "chord": 0.188578,
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6616,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6616,
       "rel_chord_tip": 0.3029,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6616,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -320,17 +278,14 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/estrela_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
-  "fuselage": {
-   "name": "fuselage",
+  "spinner": {
+   "name": "spinner",
+   "role": "spinner",
+   "attached_to": "fuselage",
    "x_secs": [
     {
      "xyz": [
@@ -1671,6 +1626,550 @@
        -0.0257937
       ]
      ]
+    },
+    {
+     "xyz": [
+      0.0533,
+      0.0,
+      -2.4450000000000262e-05
+     ],
+     "a": 0.025410400000000003,
+     "b": 0.026038300000000004,
+     "n": 4.17855,
+     "contour": [
+      [
+       0.0,
+       -0.0260381
+      ],
+      [
+       0.00269062,
+       -0.02587778
+      ],
+      [
+       0.00536158,
+       -0.02559089
+      ],
+      [
+       0.00800327,
+       -0.02511385
+      ],
+      [
+       0.01056735,
+       -0.02439238
+      ],
+      [
+       0.01308369,
+       -0.02355275
+      ],
+      [
+       0.01548646,
+       -0.02248461
+      ],
+      [
+       0.01750602,
+       -0.02100793
+      ],
+      [
+       0.01945207,
+       -0.01942761
+      ],
+      [
+       0.02074762,
+       -0.01732144
+      ],
+      [
+       0.02194188,
+       -0.01513978
+      ],
+      [
+       0.02298433,
+       -0.01284526
+      ],
+      [
+       0.02380384,
+       -0.01043428
+      ],
+      [
+       0.0245079,
+       -0.00797424
+      ],
+      [
+       0.02497344,
+       -0.0054348
+      ],
+      [
+       0.02525351,
+       -0.0028653
+      ],
+      [
+       0.02541002,
+       -0.00027579
+      ],
+      [
+       0.02525351,
+       0.00231373
+      ],
+      [
+       0.02497344,
+       0.00488332
+      ],
+      [
+       0.0245079,
+       0.00742267
+      ],
+      [
+       0.02380384,
+       0.0098827
+      ],
+      [
+       0.02298433,
+       0.01229368
+      ],
+      [
+       0.02194188,
+       0.0145883
+      ],
+      [
+       0.02074762,
+       0.01676986
+      ],
+      [
+       0.01945207,
+       0.01887602
+      ],
+      [
+       0.0179349,
+       0.02075509
+      ],
+      [
+       0.01591533,
+       0.02223177
+      ],
+      [
+       0.0137854,
+       0.02355285
+      ],
+      [
+       0.01112876,
+       0.02439248
+      ],
+      [
+       0.00842428,
+       0.02511394
+      ],
+      [
+       0.00564228,
+       0.02559099
+      ],
+      [
+       0.00283093,
+       0.02587788
+      ],
+      [
+       0.0,
+       0.02603819
+      ],
+      [
+       -0.00269062,
+       0.02587788
+      ],
+      [
+       -0.00536158,
+       0.02559099
+      ],
+      [
+       -0.00800327,
+       0.02511394
+      ],
+      [
+       -0.01056735,
+       0.02439248
+      ],
+      [
+       -0.01308369,
+       0.02355285
+      ],
+      [
+       -0.01548646,
+       0.02248471
+      ],
+      [
+       -0.01750602,
+       0.02100803
+      ],
+      [
+       -0.01945207,
+       0.0194277
+      ],
+      [
+       -0.02074762,
+       0.01732144
+      ],
+      [
+       -0.02194188,
+       0.01513988
+      ],
+      [
+       -0.02298433,
+       0.01284536
+      ],
+      [
+       -0.02380384,
+       0.01043438
+      ],
+      [
+       -0.0245079,
+       0.00797434
+      ],
+      [
+       -0.02497344,
+       0.00543489
+      ],
+      [
+       -0.02525351,
+       0.0028654
+      ],
+      [
+       -0.02541002,
+       0.00027589
+      ],
+      [
+       -0.02525351,
+       -0.00231363
+      ],
+      [
+       -0.02497344,
+       -0.00488322
+      ],
+      [
+       -0.0245079,
+       -0.00742257
+      ],
+      [
+       -0.02380384,
+       -0.0098826
+      ],
+      [
+       -0.02298433,
+       -0.01229358
+      ],
+      [
+       -0.02194188,
+       -0.0145882
+      ],
+      [
+       -0.02074762,
+       -0.01676977
+      ],
+      [
+       -0.01945207,
+       -0.01887593
+      ],
+      [
+       -0.0179349,
+       -0.02075499
+      ],
+      [
+       -0.01591533,
+       -0.02223168
+      ],
+      [
+       -0.0137854,
+       -0.02355275
+      ],
+      [
+       -0.01112876,
+       -0.02439238
+      ],
+      [
+       -0.00842428,
+       -0.02511385
+      ],
+      [
+       -0.00564228,
+       -0.02559089
+      ],
+      [
+       -0.00283093,
+       -0.02587778
+      ]
+     ],
+     "n_lower": 4.17855
+    }
+   ]
+  },
+  "fuselage": {
+   "name": "fuselage",
+   "symmetric": false,
+   "x_secs": [
+    {
+     "xyz": [
+      0.0533,
+      0.0,
+      -2.4450000000000262e-05
+     ],
+     "a": 0.025410400000000003,
+     "b": 0.026038300000000004,
+     "n": 4.17855,
+     "contour": [
+      [
+       0.0,
+       -0.0260381
+      ],
+      [
+       0.00269062,
+       -0.02587778
+      ],
+      [
+       0.00536158,
+       -0.02559089
+      ],
+      [
+       0.00800327,
+       -0.02511385
+      ],
+      [
+       0.01056735,
+       -0.02439238
+      ],
+      [
+       0.01308369,
+       -0.02355275
+      ],
+      [
+       0.01548646,
+       -0.02248461
+      ],
+      [
+       0.01750602,
+       -0.02100793
+      ],
+      [
+       0.01945207,
+       -0.01942761
+      ],
+      [
+       0.02074762,
+       -0.01732144
+      ],
+      [
+       0.02194188,
+       -0.01513978
+      ],
+      [
+       0.02298433,
+       -0.01284526
+      ],
+      [
+       0.02380384,
+       -0.01043428
+      ],
+      [
+       0.0245079,
+       -0.00797424
+      ],
+      [
+       0.02497344,
+       -0.0054348
+      ],
+      [
+       0.02525351,
+       -0.0028653
+      ],
+      [
+       0.02541002,
+       -0.00027579
+      ],
+      [
+       0.02525351,
+       0.00231373
+      ],
+      [
+       0.02497344,
+       0.00488332
+      ],
+      [
+       0.0245079,
+       0.00742267
+      ],
+      [
+       0.02380384,
+       0.0098827
+      ],
+      [
+       0.02298433,
+       0.01229368
+      ],
+      [
+       0.02194188,
+       0.0145883
+      ],
+      [
+       0.02074762,
+       0.01676986
+      ],
+      [
+       0.01945207,
+       0.01887602
+      ],
+      [
+       0.0179349,
+       0.02075509
+      ],
+      [
+       0.01591533,
+       0.02223177
+      ],
+      [
+       0.0137854,
+       0.02355285
+      ],
+      [
+       0.01112876,
+       0.02439248
+      ],
+      [
+       0.00842428,
+       0.02511394
+      ],
+      [
+       0.00564228,
+       0.02559099
+      ],
+      [
+       0.00283093,
+       0.02587788
+      ],
+      [
+       0.0,
+       0.02603819
+      ],
+      [
+       -0.00269062,
+       0.02587788
+      ],
+      [
+       -0.00536158,
+       0.02559099
+      ],
+      [
+       -0.00800327,
+       0.02511394
+      ],
+      [
+       -0.01056735,
+       0.02439248
+      ],
+      [
+       -0.01308369,
+       0.02355285
+      ],
+      [
+       -0.01548646,
+       0.02248471
+      ],
+      [
+       -0.01750602,
+       0.02100803
+      ],
+      [
+       -0.01945207,
+       0.0194277
+      ],
+      [
+       -0.02074762,
+       0.01732144
+      ],
+      [
+       -0.02194188,
+       0.01513988
+      ],
+      [
+       -0.02298433,
+       0.01284536
+      ],
+      [
+       -0.02380384,
+       0.01043438
+      ],
+      [
+       -0.0245079,
+       0.00797434
+      ],
+      [
+       -0.02497344,
+       0.00543489
+      ],
+      [
+       -0.02525351,
+       0.0028654
+      ],
+      [
+       -0.02541002,
+       0.00027589
+      ],
+      [
+       -0.02525351,
+       -0.00231363
+      ],
+      [
+       -0.02497344,
+       -0.00488322
+      ],
+      [
+       -0.0245079,
+       -0.00742257
+      ],
+      [
+       -0.02380384,
+       -0.0098826
+      ],
+      [
+       -0.02298433,
+       -0.01229358
+      ],
+      [
+       -0.02194188,
+       -0.0145882
+      ],
+      [
+       -0.02074762,
+       -0.01676977
+      ],
+      [
+       -0.01945207,
+       -0.01887593
+      ],
+      [
+       -0.0179349,
+       -0.02075499
+      ],
+      [
+       -0.01591533,
+       -0.02223168
+      ],
+      [
+       -0.0137854,
+       -0.02355275
+      ],
+      [
+       -0.01112876,
+       -0.02439238
+      ],
+      [
+       -0.00842428,
+       -0.02511385
+      ],
+      [
+       -0.00564228,
+       -0.02559089
+      ],
+      [
+       -0.00283093,
+       -0.02587778
+      ]
+     ],
+     "n_lower": 4.17855
     },
     {
      "xyz": [
@@ -8120,13 +8619,7 @@
      ]
     }
    ],
-   "symmetric": false,
    "role": "fuselage"
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

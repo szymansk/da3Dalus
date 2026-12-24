@@ -60,8 +60,10 @@ class FleetMember(Enum):
         0.500,  # approx., maintainer 2026-10-25
         (0.15006000000000005, 0.8200000000000003, 0.183),
     )
-    # The 28 plan models of the plugin batch 2026-11-05 (DB ids 99-126, #1372): exported as WIESEL
-    # and RV-7 were; each mass and its source are in the README (maintainer, 2026-11-07).
+    # The 28 plan models of the plugin batch 2026-11-05 (DB ids 99-126, #1372). Since gh-1448 their
+    # documents are the digitising team's current exports (bauplan-digitalisierung 2.6.2, commit 5effb44
+    # of szymansk/da3Dalus-plugins), copied as delivered; each mass and its source are in the README
+    # (maintainer, 2026-11-07).
     A6M2_ZERO = (
         "a6m2_zero/a6m2_zero.airplane.json",
         0.36,  # DB value; the six 0.75 m warbirds share dimensions (maintainer)
@@ -214,8 +216,9 @@ class FleetMember(Enum):
     )
 
     # The three plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
-    # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered, with the designer's
-    # CG mark in ``xyz_ref`` (``PLAN_CG_MARKS``). Each mass and its source are in the README.
+    # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered (STING_RAY without the
+    # 0.06 mm stub first section of its main wing, README), with the designer's CG mark in ``xyz_ref``
+    # (``PLAN_CG_MARKS``). Each mass and its source are in the README.
     LITTLE_PLANK_III = (
         "little_plank_iii/little_plank_iii.airplane.json",
         0.92,  # plan text
@@ -229,7 +232,7 @@ class FleetMember(Enum):
     STING_RAY = (
         "sting_ray/sting_ray.airplane.json",
         2.948,  # plan, 6-1/2 lb
-        (0.49120571654420053, 1.722835144393484, 0.2942746423626299),
+        (0.4910887102509615, 1.7228315437755268, 0.29422672794769544),
     )
 
     def __init__(
@@ -361,16 +364,20 @@ class PlanCgMark(BaseModel):
 
     Attributes:
         x_m: The mark; the document's ``xyz_ref`` x of the plugin's export.
-        behind_root_nose_mm: The distance the plan states behind the main wing's root leading edge,
-            in millimetres; the tests check ``x_m`` against it.
+        behind_root_nose_mm: The distance behind the nose of the main wing's first section (its root
+            leading edge at y = 0), in millimetres; the tests check ``x_m`` against it. It is the
+            distance the plan states, except where ``stated_behind_nose_at_fuselage_side_mm`` is given.
         source: The plan text or symbol the mark was read from.
         x_forward_m: The forward limit of the range the plan states, if it states one.
         x_aft_m: The aft limit of that range.
         range_behind_root_nose_mm: The stated range (forward, aft) as the plan gives it, behind the
             root leading edge in millimetres; ``x_forward_m`` and ``x_aft_m`` follow from it.
-        root_nose_section: The index of the main wing's section that is the root nose. It is the
-            first one except for STING_RAY, whose first section is a stub of 0.06 mm span with a
-            twisted leading edge 1.4 mm behind the root rib's.
+        stated_behind_nose_at_fuselage_side_mm: Where the plan states the distance behind the nose
+            *at the fuselage side* instead of at the centre line: that distance in millimetres. The
+            wing's leading edge is swept there, so it differs from ``behind_root_nose_mm`` (which is
+            measured from the nose of the first section, at y = 0).
+        fuselage_side_y_m: The half-width of the fuselage at the wing, in metres: the y at which the
+            plan's distance is measured; given together with the field above.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -381,7 +388,17 @@ class PlanCgMark(BaseModel):
     x_forward_m: float | None = None
     x_aft_m: float | None = None
     range_behind_root_nose_mm: tuple[float, float] | None = None
-    root_nose_section: int = 0
+    stated_behind_nose_at_fuselage_side_mm: float | None = None
+    fuselage_side_y_m: float | None = None
+
+    @model_validator(mode="after")
+    def _fuselage_side_is_both_or_none(self) -> Self:
+        """The distance at the fuselage side and the y it is measured at come together."""
+        if (self.stated_behind_nose_at_fuselage_side_mm is None) != (
+            self.fuselage_side_y_m is None
+        ):
+            raise ValueError("the fuselage-side distance needs fuselage_side_y_m, and vice versa")
+        return self
 
     @model_validator(mode="after")
     def _range_is_all_or_nothing(self) -> Self:
@@ -406,11 +423,11 @@ class PlanCgMark(BaseModel):
 # - EXTRA_300_EP (28 % of the mean chord), F3A_COMPETICION (30 %), ULTRA_MINI_STICK (28 %) and P39
 #   (25 %, "will be flown out"): the plan has no mark; the plugin assumed one. An assumption is not a
 #   designer's choice and must not be compared with.
-# - MINI_FUNTANA: the plan text "Balance Point for Precision 3.12 in" (79.2 mm behind the root nose)
-#   and the document's mark (x 0.24371 m, 82.5 mm behind the root leading edge of x_secs[0]) differ
-#   by 3.3 mm, beyond the 0.2 mm the cross-check allows, so the mark is not taken over.
-# x_m is the ``xyz_ref`` x of the plugin's export (commit 5effb44 of szymansk/da3Dalus-plugins, branch
-# claude/plan-models-1798124011); the copies of the fleet carry no ``xyz_ref``.
+# MINI_FUNTANA's plan text "Balance Point for Precision 3.12 in" (79.2 mm) is measured behind the nose
+# at the fuselage side (the plugin, 2026-12-24); its mark is 82.5 mm behind the nose of the first
+# section, at the centre line, because the leading edge is swept 3.3 mm back to the fuselage side.
+# x_m is the ``xyz_ref`` x of the plugin's export (the fleet's documents carry it, bauplan-digitalisierung
+# 2.6.2, commit 5effb44 of szymansk/da3Dalus-plugins, branch claude/plan-models-1798124011).
 PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.AERONCA_CHAMP: PlanCgMark(
         x_m=0.147152,
@@ -454,6 +471,13 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
         x_m=0.257641,
         behind_root_nose_mm=62.4,
         source="symbol in the side view",
+    ),
+    FleetMember.MINI_FUNTANA: PlanCgMark(
+        x_m=0.24371,
+        behind_root_nose_mm=82.5,
+        stated_behind_nose_at_fuselage_side_mm=79.2,
+        fuselage_side_y_m=0.044147,
+        source='plan text "Balance Point for Precision 3.12 in" = 79.2 mm behind the nose at the fuselage side; 82.5 mm behind the nose of the first section at y = 0 (the leading edge is swept 3.3 mm back there)',
     ),
     FleetMember.SNOOPY: PlanCgMark(
         x_m=0.395737,
@@ -552,7 +576,6 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.STING_RAY: PlanCgMark(
         x_m=0.417204,
         behind_root_nose_mm=100.2,
-        root_nose_section=1,
         source="CG symbol (32 % of the root chord); no range in the plan",
     ),
 }

@@ -1,12 +1,15 @@
 """The designers' CG marks of the plan models (``PLAN_CG_MARKS``, gh-1448), checked without a solver.
 
 Fast tier. A mark is read off a building plan by the plugin that digitised it; this module checks
-that the table is consistent with the fleet's own documents: the mark's x, the distance "behind the
-root nose" the plan states and the root leading edge of the main wing in the fleet's document must
-agree within 0.2 mm, and the stated ranges likewise. The comparison with the kernel's neutral point
+that the table is consistent with the fleet's own documents: the mark's x is the document's ``xyz_ref``
+x, and the mark, the distance "behind the root nose" the plan states and the root leading edge of the
+main wing in the fleet's document agree within 0.2 mm, and the stated ranges likewise. The comparison with the kernel's neutral point
 is in ``test_plan_batch_golden_relations.py`` (recorded goldens) and ``test_plan_comparison_fleet.py``
 (real solvers).
 """
+
+import itertools
+from typing import Any, cast
 
 import pytest
 from aero_kernel.tests.reference_fleet import (
@@ -15,7 +18,6 @@ from aero_kernel.tests.reference_fleet import (
     PLAN_CG_MARKS,
     PLAN_COMPARISON,
     FleetMember,
-    PlanCgMark,
     reference_document,
 )
 
@@ -29,8 +31,8 @@ ASSUMED_MARKS = (
     FleetMember.ULTRA_MINI_STICK,
     FleetMember.P39,
 )
-# The plan text and the document's mark differ by 3.3 mm (README), so the mark is not taken over.
-MARK_NOT_TAKEN_OVER = (FleetMember.MINI_FUNTANA,)
+# The plan states the distance behind the nose at the fuselage side, not at the centre line (README).
+STATED_AT_FUSELAGE_SIDE = (FleetMember.MINI_FUNTANA,)
 RANGE_MEMBERS = (
     FleetMember.FORCE_5,
     FleetMember.SONAS_40,
@@ -39,25 +41,45 @@ RANGE_MEMBERS = (
 )
 
 
-def root_nose_x(member: FleetMember, mark: PlanCgMark) -> float:
-    """x of the main wing's root leading edge in the fleet's document, in metres."""
+def main_wing_sections(member: FleetMember) -> list[dict[str, Any]]:
+    """The sections of the main wing in the fleet's document."""
     wings = reference_document(member)["wings"].values()
     (main,) = [w for w in wings if w["surface_type"] == "main_wing"]
-    return float(main["x_secs"][mark.root_nose_section]["xyz_le"][0])
+    return cast("list[dict[str, Any]]", main["x_secs"])
+
+
+def root_nose_x(member: FleetMember) -> float:
+    """x of the main wing's root leading edge (first section, y = 0) in the fleet's document, in metres."""
+    return float(main_wing_sections(member)[0]["xyz_le"][0])
+
+
+def leading_edge_x_at(member: FleetMember, y_m: float) -> float:
+    """x of the main wing's leading edge at half-span ``y_m``, linear between the two sections."""
+    sections = main_wing_sections(member)
+    for inner, outer in itertools.pairwise(sections):
+        (x0, y0, _), (x1, y1, _) = inner["xyz_le"], outer["xyz_le"]
+        if y0 <= y_m <= y1:
+            return float(x0 + (x1 - x0) * (y_m - y0) / (y1 - y0))
+    raise AssertionError(f"y = {y_m} m is outside the main wing of {member.name}")
 
 
 def test_the_table_is_the_plan_batch_less_the_unmarked_plus_the_comparison_models() -> None:
-    """24 of the 28 plan models have a mark, less MINI_FUNTANA whose mark fails the cross-check, and
-    the three comparison models each have one."""
-    assert set(PLAN_CG_MARKS) == (
-        (set(PLAN_BATCH) - set(ASSUMED_MARKS) - set(MARK_NOT_TAKEN_OVER)) | set(PLAN_COMPARISON)
-    )
-    assert len(PLAN_CG_MARKS) == 26
+    """24 of the 28 plan models have a mark (all but the four whose mark the plugin assumed), and the
+    three comparison models each have one."""
+    assert set(PLAN_CG_MARKS) == ((set(PLAN_BATCH) - set(ASSUMED_MARKS)) | set(PLAN_COMPARISON))
+    assert len(PLAN_CG_MARKS) == 27
 
 
-@pytest.mark.parametrize("member", ASSUMED_MARKS + MARK_NOT_TAKEN_OVER, ids=lambda m: m.name)
-def test_an_assumed_or_unconfirmed_mark_is_not_in_the_table(member: FleetMember) -> None:
+@pytest.mark.parametrize("member", ASSUMED_MARKS, ids=lambda m: m.name)
+def test_an_assumed_mark_is_not_in_the_table(member: FleetMember) -> None:
     assert member not in PLAN_CG_MARKS
+
+
+@pytest.mark.parametrize("member", PLAN_CG_MARKS, ids=lambda m: m.name)
+def test_the_mark_is_the_x_of_the_documents_reference_point(member: FleetMember) -> None:
+    """The export carries the designer's mark as ``xyz_ref``; the table is the same number."""
+    xyz_ref = reference_document(member)["xyz_ref"]
+    assert abs(xyz_ref[0] - PLAN_CG_MARKS[member].x_m) <= 1e-9
 
 
 @pytest.mark.parametrize("member", PLAN_CG_MARKS, ids=lambda m: m.name)
@@ -67,8 +89,38 @@ def test_the_mark_is_the_stated_distance_behind_the_root_nose_of_the_document(
     """x_m = x of the main wing's root leading edge + the distance the plan states behind the root
     nose, to 0.2 mm."""
     mark = PLAN_CG_MARKS[member]
-    nose = root_nose_x(member, mark)
+    nose = root_nose_x(member)
     assert abs(mark.x_m - (nose + mark.behind_root_nose_mm / 1000.0)) <= AGREEMENT_M
+
+
+@pytest.mark.parametrize("member", STATED_AT_FUSELAGE_SIDE, ids=lambda m: m.name)
+def test_a_distance_stated_at_the_fuselage_side_is_measured_from_the_swept_leading_edge(
+    member: FleetMember,
+) -> None:
+    """MINI_FUNTANA: the plan's 79.2 mm is behind the nose at the fuselage side (y = the fuselage's
+    half-width), where the leading edge is swept back; the mark lies that far behind the leading edge
+    at that y, and the fuselage section there has that half-width. The sweep to that y is the
+    difference of the two distances (3.3 mm)."""
+    mark = PLAN_CG_MARKS[member]
+    assert mark.stated_behind_nose_at_fuselage_side_mm is not None
+    assert mark.fuselage_side_y_m is not None
+    nose_at_side = leading_edge_x_at(member, mark.fuselage_side_y_m)
+    assert (
+        abs(mark.x_m - (nose_at_side + mark.stated_behind_nose_at_fuselage_side_mm / 1000.0))
+        <= AGREEMENT_M
+    )
+    sweep_mm = (nose_at_side - root_nose_x(member)) * 1000.0
+    assert (
+        abs(sweep_mm - (mark.behind_root_nose_mm - mark.stated_behind_nose_at_fuselage_side_mm))
+        < 0.2
+    )
+    half_widths = [
+        s["a"]
+        for body in reference_document(member)["fuselages"].values()
+        for s in body["x_secs"]
+        if abs(mark.fuselage_side_y_m - s["a"]) < 1e-5
+    ]
+    assert half_widths, "no fuselage section has the stated half-width"
 
 
 @pytest.mark.parametrize("member", RANGE_MEMBERS, ids=lambda m: m.name)
@@ -78,7 +130,7 @@ def test_a_stated_range_is_the_stated_distances_behind_the_root_nose(member: Fle
     assert mark.x_forward_m is not None
     assert mark.x_aft_m is not None
     forward_mm, aft_mm = mark.range_behind_root_nose_mm
-    nose = root_nose_x(member, mark)
+    nose = root_nose_x(member)
     assert abs(mark.x_forward_m - (nose + forward_mm / 1000.0)) <= AGREEMENT_M
     assert abs(mark.x_aft_m - (nose + aft_mm / 1000.0)) <= AGREEMENT_M
     assert forward_mm < aft_mm
@@ -92,12 +144,19 @@ def test_only_the_plans_that_state_a_range_have_one() -> None:
     assert PLAN_CG_MARKS[FleetMember.DARDO].x_aft_m is None
 
 
-def test_only_sting_ray_has_a_root_nose_other_than_its_first_section() -> None:
-    """STING_RAY's first section is a 0.06 mm stub whose twisted leading edge lies 1.4 mm behind
-    the root rib's; the plan's 100.2 mm is measured from the root rib."""
-    assert {m for m, mark in PLAN_CG_MARKS.items() if mark.root_nose_section != 0} == {
-        FleetMember.STING_RAY
-    }
+def test_only_the_plan_that_states_the_distance_at_the_fuselage_side_has_that_field() -> None:
+    assert {
+        m for m, mark in PLAN_CG_MARKS.items() if mark.stated_behind_nose_at_fuselage_side_mm
+    } == set(STATED_AT_FUSELAGE_SIDE)
+
+
+def test_sting_rays_main_wing_has_no_stub_first_section() -> None:
+    """The plugin's export began the wing with a section of 0.06 mm span, 1.4 mm behind the root rib's
+    nose, an artefact of tracing at the centre line (the plugin, 2026-12-24); the fleet's copy leaves
+    it out, so the first section is the root rib the plan's 100.2 mm is measured from."""
+    sections = main_wing_sections(FleetMember.STING_RAY)
+    assert sections[0]["xyz_le"][1] > 1e-3
+    assert len(sections) == 30
 
 
 @pytest.mark.parametrize("member", PLAN_CG_MARKS, ids=lambda m: m.name)
@@ -108,7 +167,7 @@ def test_every_mark_has_its_source_and_lies_on_the_wing_chord(member: FleetMembe
     assert mark.source
     wings = reference_document(member)["wings"].values()
     (main,) = [w for w in wings if w["surface_type"] == "main_wing"]
-    root_chord = float(main["x_secs"][mark.root_nose_section]["chord"])
+    root_chord = float(main["x_secs"][0]["chord"])
     assert 0.0 < mark.behind_root_nose_mm / 1000.0 < root_chord
 
 

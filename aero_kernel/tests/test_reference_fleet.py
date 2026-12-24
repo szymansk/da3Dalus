@@ -29,36 +29,36 @@ SOURCE_CANONICAL_SHA256 = {
     # GET /aeroplanes/{id} from a copy of db/test.db (README).
     FleetMember.WIESEL: "f8528c5a688219caa834ac73eb190f1d7aa3cd04045d6abfaaed48b77f423e06",
     FleetMember.RV7: "72e8f9e0c5307a001b89b841d6f486eb23624c2ce71f54503dad56350abd06b2",
-    # The 28 plan models of #1372, exported as WIESEL and RV-7 were; the export already states
-    # every surface_type and body role, so their copies carry no addition.
-    FleetMember.A6M2_ZERO: "68bff8aa9958e8ee5c0f936cc78576ac6a4a430d3746c9cb560bc37468832123",
-    FleetMember.AERONCA_CHAMP: "fb26cd7b3b16b837bd6ad5e35c3b26cee78e3e90225e9329fa4d66f40d315fca",
-    FleetMember.ALBATROS_4: "c6e29d57f6d2c8ab1da3916323d29b0a725f2e8456811d34af6c52f338375026",
-    FleetMember.BARRACUDA: "6938594724c24320375b7bd388d99b3ae842159e5d2bc47c7a79f303bfe42d58",
-    FleetMember.BF109_E: "a285c94a9f1ad455a949f2056dad1fdcc765fad42b0afd16d4a92e78e36bb886",
-    FleetMember.D520_DEWOITINE: "6ade3b0b673d3501abf5f92d2155e1ddcfd8c94aaccec82f6a473086c9fd102f",
-    FleetMember.DARDO: "17e4f522c175448470d843aea3c0039d6e7680ed6d729d2696f882831f206431",
-    FleetMember.ESTRELA: "f82a8550724dc81c91ac7c0c845cc13f427a584010b098e54631f918d3c03477",
-    FleetMember.EXTRA_300_EP: "cda24eeb81ecc7c84ee8a5a8a8db63366fd5b9fde3ef4727ef1d5a3e55a79e85",
-    FleetMember.F3A_COMPETICION: "7c44d960180bc82cf87fc823a4950172ea23fb314e3951a9d8ec64b716a2e275",
-    FleetMember.FORCE_5: "5a4cda0c4023db7481a24381a21a8fc4e55b7416848d303018ac1f639cc6b0df",
-    FleetMember.FORCE_FOUR: "2bf10ca4b23c32b3564645415ad3d2dc9a53af3726643b8286ace55f8e052d0f",
-    FleetMember.FW190_A8: "1e14ba92cac62d4c5912d5b831e287b6e1d7b86aabf7515407a7644f8f902da9",
-    FleetMember.GEE_BEE_R3: "4d6fa0e7d4c1f1eae7d4d8a565f0c4419b9a7d08323fc602d3652c7ed396ce5f",
-    FleetMember.KASTAWAY: "44f36fc31904967273527e86ad316b5c4820533cd16d4ce4acbd5e6cf3ac17d3",
-    FleetMember.MILES_MAGISTER: "8e5c45ee9484cb18244e7bf8ad4cb20afc1650956d2a68203ace8de733cce329",
-    FleetMember.MINI_FUNTANA: "0c1f02282c382b4b4b76abea1c30a195ada281e6a4656e12e6ec6b4d91462ed5",
-    FleetMember.P36_HAWK: "45b0854f9d56d8cb11e1664b8e10518061b7a7526ef5e3be87de1069ab7464b5",
-    FleetMember.P39: "bc099584d33f10b6f3d0c939d73ddc4dbd21de3afea8bb78ac97c434a72a594e",
-    FleetMember.SNOOPY: "c02bd4b1f6b082670d8fb08f62aae1fefee6564e868691ba4e3c6de85fece627",
-    FleetMember.SONAS_40: "73a4af4ecf0ca96849a40d0d01c16459d76b9d6aca44fe03932f043c51e15842",
-    FleetMember.SPIRIT_100: "2a78862b02e9d495c4fd75c5c4207c7a7822ad096ec1041aa33adb9111731a37",
-    FleetMember.SPRITE: "93f4f22972e2379e129b88e5af90f79a6ca4d7f94a371c3eff600a21963512da",
-    FleetMember.SUPER_TRIDENT: "58687c7004680f61099811430075d27a4e5d275d2386fbb95ad137274c26b6d0",
-    FleetMember.ULTRA_MINI_STICK: "8fd656a65a27e34fbaacdea5c5bb7c29cb43749e53b523f2c362bc0670d0b057",
-    FleetMember.VOODOO: "b10bb0ef0b2b9b0290254e341f8c675062a5789f1e92c7851d31e025224c5945",
-    FleetMember.WINDFREAK: "42ffcf810fd42b1f560db9b4920945772e3ea79fb0a15f348bc850df614feb31",
-    FleetMember.WRISTOCRAT: "f51ea5f344750d13d4f216075c7abfe1b2a6656ca93326f67576c64680fa5fce",
+    # The 28 plan models of #1372: since gh-1448 the digitising team's current exports
+    # (bauplan-digitalisierung 2.6.2, commit 5effb44), each copy is its export and carries no addition.
+    FleetMember.A6M2_ZERO: "5307a2eed949bd19f801b8425b7564e95ad54454f86cd7ac1b56e7e980d0c095",
+    FleetMember.AERONCA_CHAMP: "c263938fa11478c8a3de68662bb3928cb533ed150afbbd57a939e7493186a24c",
+    FleetMember.ALBATROS_4: "961024701c0a8107bce7ccd04916807378b675143ccdf4733351f5472134dbe3",
+    FleetMember.BARRACUDA: "0bf55cb1ffcb8c561eaae929ff1b4da2c34e4150098ef149d844497342702965",
+    FleetMember.BF109_E: "37d3736e97896809b790487a58e1c90d97639ae44af9e87800a91eda2e48650d",
+    FleetMember.D520_DEWOITINE: "0906a75b32a9a01d9671e7e02eaf36d4b9277622a53dbcf81262614c3747f744",
+    FleetMember.DARDO: "01e240faf76a09dc8db76a08ee612c18fd58a2fa4e1c66373dff54d96ee464cf",
+    FleetMember.ESTRELA: "9f8c0331d4e5baa35dd949c61863e2abbfa2ef98d68af584aba542da6043bfce",
+    FleetMember.EXTRA_300_EP: "18462dc19cbdf4e1293b2d6f0058b3e97efc4c3fd6d5f593e14e733f0579707e",
+    FleetMember.F3A_COMPETICION: "2f160e3b4a4865d581e6bb372825a5121892632d0c9f68a9574b7204bad5d905",
+    FleetMember.FORCE_5: "86164ce1bb97ef6c8f7135a42b87a572b2e3fbe18c14ccabfc578bcfac802a6b",
+    FleetMember.FORCE_FOUR: "e4d7fcf3244a2b4f07dbd279f0fe81dfc35bc5867ea49d8befa7467fb8d96ac8",
+    FleetMember.FW190_A8: "454dc2cc0991a21f2d5fd607cb0c147bfc153b4bf96931b96661c750d540eaf4",
+    FleetMember.GEE_BEE_R3: "7d57fb42e58ac7aed3055cadf6ecc28a3f0b3dff49712504e47b9742b53b8cb2",
+    FleetMember.KASTAWAY: "2b5a1cb3207b727d3ce1d775f27aacd67c56ce71378c3e1d05a3e7d284b7b577",
+    FleetMember.MILES_MAGISTER: "3ed935e29b831615b19ce79bb06fa1678270a47e641b2f0db2f105f374f94611",
+    FleetMember.MINI_FUNTANA: "e4e4bd15d6411bdb8575f5190c27b57a47930d20ffcf0cf0cced4f2e9a59c606",
+    FleetMember.P36_HAWK: "bc8bac1ce1a1787cbcc1ae0aa406bcd59e69e1873cbaeddb636eb6a8e96ebf49",
+    FleetMember.P39: "603331da436742f57d2b883148c686254b1cf4e79d5c458a6299b74b6a1c6a2b",
+    FleetMember.SNOOPY: "5923124e6e924c7745fd6dcd88e1ee35a34ea627e2c797b154309946d561a3f1",
+    FleetMember.SONAS_40: "13dac07247fa02f7eb1862d17c23cb0c43f7aaf59839553398cc551fc1e06b7a",
+    FleetMember.SPIRIT_100: "8441e2b8ee5b903a3c7d3bef0a0c95e43710eb9093e6c448f671bfe03e1b2d3a",
+    FleetMember.SPRITE: "288755acc125f46b0415520d8fdcc4c75919ad4c6376751b6bee10d10fcb106e",
+    FleetMember.SUPER_TRIDENT: "1146f925d76b0dfcb6b1130b67750f5994d7e396410a6edeeeb9f0ce24b69168",
+    FleetMember.ULTRA_MINI_STICK: "3f03a6e06a9b337009b59e17a925982acb84dc2a617e59da5b0f4fc9d3e1e0cd",
+    FleetMember.VOODOO: "1ed02692e5e336390136145373a772774bb22dce4f59b012ab330a324670500a",
+    FleetMember.WINDFREAK: "2bf3126ff9ff707bf0648b2c77abc384d483aed1e55c9e719bba42a66ad6916f",
+    FleetMember.WRISTOCRAT: "9072df7006191800c48c7860c02a0b7fe230cb45ec28eb9e7c3518b211e346c0",
     # The three plan comparison models of gh-1448: the plugin's documents as delivered (commit 5effb44
     # of szymansk/da3Dalus-plugins), `xyz_ref` = the designer's CG mark.
     FleetMember.LITTLE_PLANK_III: "ba287866471988643e8f680c9145484a5f4693a745143ad64c26c553a6c71e69",
@@ -101,7 +101,7 @@ AIRFOIL_SHA256 = {
     "aeronca_champ/aeronca_champ_main_wing_kulfan.dat": "a04ad110eb8205f034f273a05e1049c552bd4a7e56d25c48cddcb14e7860697e",
     "aeronca_champ/aeronca_champ_horizontal_tail_kulfan.dat": "c5e1bd2672b27fee18476eda3dc905e0f302021e46aae18967a0dbaa48314f72",
     "aeronca_champ/aeronca_champ_vertical_tail_kulfan.dat": "ecddd48808e3027a34fd63aa5777bae6c7aa9e1806a90e55fcd6391513decbda",
-    "albatros_4/sd7037.dat": "58dc2b375e8c96c4b2ad7acd2968de9d69334ec80c656da10a022981e470784f",
+    "albatros_4/sd7037.dat": "53e771d17f09887ae3857a33a3d4103b63d8b51e3a11aa37b9b0341727e71bc7",
     "albatros_4/albatros_4_v_tail_kulfan.dat": "f2d83d6cb4907b688acafd5d1e9e7f569f49697effb18e0f64e395d6da1cad01",
     "barracuda/barracuda_main_wing_kulfan.dat": "99daaf9a65e34c4aa416de90a42cd73e00a32ad367cc661f1f4f9467f8234b25",
     "barracuda/barracuda_v_tail_kulfan.dat": "56737465686a728ac459688eaa652ee80f3d8807c516ac2ad42abb0804052aa1",
@@ -111,8 +111,8 @@ AIRFOIL_SHA256 = {
     "d520_dewoitine/d520_dewoitine_main_wing_kulfan.dat": "48645ca42c612c0fd153c2d4aa02fd9d188b3b1b886ba48fee3adf9de246b85f",
     "d520_dewoitine/d520_dewoitine_horizontal_tail_kulfan.dat": "235e3dce2f7e70458886081e3ec7f4f1a85e7360b04317149d890ace502ad08f",
     "d520_dewoitine/d520_dewoitine_vertical_tail_kulfan.dat": "0a659002364927c8b720db9bc2d5038677391bef620a6d401307b63742d65c24",
-    "dardo/naca2410.dat": "3f523e19178b501a0a19b07871299277a2fd9f39e47d8f08ce955949ec3c5c2d",
-    "dardo/naca0006.dat": "b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d",
+    "dardo/naca2410.dat": "7d9de585d4be2b3e353fc09b3390e867db38cfd14ffb473e585b2dfa391f7c42",
+    "dardo/naca0006.dat": "c514f892464c72a59eb5122fde0ab1b4f6477c36477f683abca62710b50ab915",
     "dardo/dardo_vertical_tail_kulfan.dat": "f7b5444985f1257584f3e6300b01dcbba270ef367b62229299b7183c169f6f4c",
     "estrela/estrela_main_wing_kulfan.dat": "354876e2c46083b09268fcd837a1d429dd40d91ecaec3a62515970c4fff4a125",
     "estrela/estrela_horizontal_tail_kulfan.dat": "6c2eb133fb1255cc00eff99c179888d564b8e282a469bc48e3aba541cda7a86a",
@@ -128,7 +128,7 @@ AIRFOIL_SHA256 = {
     "force_5/force_5_vertical_tail_kulfan.dat": "16f9d8279f1d519f6c604cb4182108d2ec081d274a983cc067d1dfb19ca6670c",
     "force_four/force_four_main_wing_kulfan.dat": "fea8bc0d0afd08faf247b28dcacd57f4d808b30cf3d18a1337fae44c4bfb1bbd",
     "force_four/force_four_horizontal_tail_kulfan.dat": "0cb52bf19c7e8989bd7ed7d75ee9b6028ce47bccff0830a4d702027c69373bcb",
-    "force_four/bryan_platte.dat": "d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595",
+    "force_four/bryan_platte.dat": "209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65",
     "fw190_a8/fw190_a8_main_wing_kulfan.dat": "80a570b28d44422200b18855c77033a3a0d018091f6fc217ec24dceb0a96cb18",
     "fw190_a8/fw190_a8_horizontal_tail_kulfan.dat": "1a684258caeac32caa56ef8c27fdff231349ab958f52ce8e5a9abbd8bc719476",
     "fw190_a8/fw190_a8_vertical_tail_kulfan.dat": "6dbe0ff203b1b540e4b70dadff1b95f020eba3017a3193b4ea6c59e51a81f6e6",
@@ -139,18 +139,18 @@ AIRFOIL_SHA256 = {
     "kastaway/kastaway_horizontal_tail_kulfan.dat": "3f99d4fc4b51534f008928bf7c75e5b78ecf03947f71053379251adb2f536b00",
     "kastaway/kastaway_vertical_tail_kulfan.dat": "a9acf1c0c67c6605a312eaa90313972cf45eb2a1b1089afc1c28ce65edf7063e",
     "miles_magister/miles_magister_main_wing_kulfan.dat": "bbe7f91f9e0b6929ff7d27a2cd5f24c615e9d77bfc7087a9753a3642f34f4eef",
-    "miles_magister/bryan_platte.dat": "d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595",
+    "miles_magister/bryan_platte.dat": "209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65",
     "miles_magister/miles_magister_vertical_tail_kulfan.dat": "f19a080a6a946da400db3bfc088c6f913e033d071af071fd71b15aa517788d67",
     "mini_funtana/mini_funtana_main_wing_kulfan.dat": "5bcf54cb7549ee6521ecf9121d8804fbb73508dae6e60a409a13fe8d6ce19794",
     "mini_funtana/mini_funtana_horizontal_tail_kulfan.dat": "c23a38823b551ac620ae10375974daec2f504cdf61963fe4be563c03c495f51f",
-    "mini_funtana/bryan_platte.dat": "d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595",
+    "mini_funtana/bryan_platte.dat": "209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65",
     "p36_hawk/p36_hawk_main_wing_kulfan.dat": "9dff6c273fddb0adb104ec7954c3a2a3f993549e7ca731ded8dfa48d52fce483",
     "p36_hawk/p36_hawk_horizontal_tail_kulfan.dat": "3a90eab9ecfcd36c13c6c7945c284eda9c36557480fcfa292595e7ce16765867",
-    "p36_hawk/bryan_platte.dat": "d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595",
+    "p36_hawk/bryan_platte.dat": "209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65",
     "p39/p39_main_wing_kulfan.dat": "a607da7ce2b6c2f45c2ca4a5b33e22626302a75dc2f3d1b2afb9f30bf9ec0e5a",
-    "p39/naca0210.dat": "b2d9e2c90465517cfec859a5b6aceac28ce5cb22280f15aa51725bc6f56e7695",
+    "p39/naca0210.dat": "435e48a13579417261955e312f233b25b94c0dd7a0f51bb2ecc36e294ec8c56b",
     "snoopy/snoopy_main_wing_kulfan.dat": "55d83bcc143f19334c8cd57eee403d2c818f5caf149ee0dd499ebf6d6f5e1cb9",
-    "snoopy/naca0008.dat": "e1fc6db22dd2d270076bc625274608aee674fae367f537d4f47019742c1ff276",
+    "snoopy/naca0008.dat": "25045bbf2748e89088d3dd3d4fed50821ef943122780acc0a880e6dc676cb460",
     "snoopy/snoopy_vertical_tail_kulfan.dat": "0d230f5b0e6a376b521452708398557ed700d4348266c964582e50bfc444b9f7",
     "sonas_40/sonas_40_main_wing_kulfan.dat": "9c4084c87f2b7df9a5062287701069329e6bcbe4f72f2d259ebbd547faa30a2a",
     "sonas_40/sonas_40_horizontal_tail_kulfan.dat": "1c5b71c917763b81a078746f9328cc6cbb61c79f93140e9ffbf397eb9c8b065c",
@@ -215,6 +215,14 @@ SURFACE_TYPES = {
 # BELEMNITOS' source carries a provenance note the format has no field for; the copy omits it.
 BELEMNITOS_NOTE = ("quelle", "e-Hawk_Segler.airplane.json (aiHawk), umgewandelt 2026-10-13")
 RV7_ROOT_AIRFOIL = ("naca23013.5", "./components/airfoils/naca23013.5.dat")
+# STING_RAY's export begins its main wing with a stub section of 0.06 mm span, an artefact of tracing
+# at the centre line (the plugin, 2026-12-24); the copy omits it, the test puts it back before it hashes.
+STING_RAY_STUB = {
+    "xyz_le": [0.318419, 6.3e-05, -0.079231],
+    "chord": 0.31005,
+    "twist": 0.0,
+    "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+}
 # BRYAN's `Haube` is the canopy on `Rumpf` (#1355 slice 2, README): role and attached_to are
 # additions; every other body of the fleet is a fuselage without attachment.
 BODY_ROLES = {FleetMember.BRYAN: {"Haube": ("canopy", "Rumpf")}}
@@ -245,6 +253,10 @@ def test_a_copy_without_its_additions_is_the_source(member: FleetMember) -> None
         root = document["wings"]["main_wing"]["x_secs"][0]
         assert root["airfoil"] == RV7_ROOT_AIRFOIL[1]
         root["airfoil"] = RV7_ROOT_AIRFOIL[0]
+    if member is FleetMember.STING_RAY:
+        sections = document["wings"]["main_wing"]["x_secs"]
+        assert sections[0]["xyz_le"][1] > 1e-3  # no stub left in the copy
+        sections.insert(0, STING_RAY_STUB)
     assert canonical_sha256(document) == SOURCE_CANONICAL_SHA256[member]
 
 
@@ -330,7 +342,8 @@ def test_the_masses_of_the_validation_aircraft_are_the_published_gross_weights()
 
 
 # The plan batch's masses (maintainer, 2026-11-07; each source in the README). They equal the DB's
-# total_mass_kg, which the export serves as null (#1147), so the copies carry none.
+# total_mass_kg. The current exports (gh-1448) carry the same number as ``total_mass_kg`` (checked
+# against every export: none differs), so the document and the passed mass agree (no conflicting_mass).
 PLAN_BATCH_MASS_KG = {
     FleetMember.A6M2_ZERO: 0.36,
     FleetMember.AERONCA_CHAMP: 0.39,
@@ -390,7 +403,7 @@ def test_spectres_estimated_mass_is_the_flying_wing_wing_loading_times_the_area(
 @pytest.mark.parametrize("member", PLAN_BATCH)
 def test_the_plan_batch_masses_are_the_settled_ones(member: FleetMember) -> None:
     assert member.mass_kg == PLAN_BATCH_MASS_KG[member]
-    assert "total_mass_kg" not in json.loads(member.json_path.read_text())
+    assert json.loads(member.json_path.read_text())["total_mass_kg"] == member.mass_kg
 
 
 def test_the_readme_records_every_hash_the_tests_check() -> None:

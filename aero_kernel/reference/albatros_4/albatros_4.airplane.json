@@ -1,11 +1,16 @@
 {
  "name": "ALBATROS_4",
+ "total_mass_kg": 5.0,
+ "xyz_ref": [
+  0.551862,
+  0.0,
+  -0.01882
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -26,26 +31,21 @@
      "chord": 0.358809,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7926,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7926,
       "rel_chord_tip": 0.7922,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7926,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -57,26 +57,21 @@
      "chord": 0.358798,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7922,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7922,
       "rel_chord_tip": 0.7917,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7922,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -88,26 +83,21 @@
      "chord": 0.358819,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7917,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7917,
       "rel_chord_tip": 0.7905,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7917,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -119,26 +109,21 @@
      "chord": 0.356884,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7905,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7905,
       "rel_chord_tip": 0.7907,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7905,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -150,26 +135,21 @@
      "chord": 0.357191,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7907,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7907,
       "rel_chord_tip": 0.7905,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7907,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -181,26 +161,21 @@
      "chord": 0.356771,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7905,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7905,
       "rel_chord_tip": 0.7871,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7905,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -212,26 +187,21 @@
      "chord": 0.351208,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7871,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7871,
       "rel_chord_tip": 0.7873,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7871,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -243,26 +213,21 @@
      "chord": 0.351494,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7873,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7873,
       "rel_chord_tip": 0.787,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7873,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -274,26 +239,21 @@
      "chord": 0.351015,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.787,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.787,
       "rel_chord_tip": 0.7648,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.787,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -305,26 +265,21 @@
      "chord": 0.318207,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7648,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7648,
       "rel_chord_tip": 0.7649,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7648,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -336,26 +291,21 @@
      "chord": 0.318312,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7649,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7649,
       "rel_chord_tip": 0.7653,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7649,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -367,26 +317,21 @@
      "chord": 0.318854,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7653,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7653,
       "rel_chord_tip": 0.7648,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7653,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -398,26 +343,21 @@
      "chord": 0.318205,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7648,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7648,
       "rel_chord_tip": 0.7638,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7648,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -429,26 +369,21 @@
      "chord": 0.316838,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7638,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7638,
       "rel_chord_tip": 0.7643,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7638,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -460,26 +395,21 @@
      "chord": 0.317535,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7643,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7643,
       "rel_chord_tip": 0.7637,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7643,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -491,26 +421,21 @@
      "chord": 0.316677,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7637,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7637,
       "rel_chord_tip": 0.7634,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7637,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -522,26 +447,21 @@
      "chord": 0.31639,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7634,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7634,
       "rel_chord_tip": 0.764,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7634,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -553,26 +473,21 @@
      "chord": 0.317124,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.764,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.764,
       "rel_chord_tip": 0.7634,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.764,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -584,26 +499,21 @@
      "chord": 0.31635,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7634,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7634,
       "rel_chord_tip": 0.76,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7634,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -615,26 +525,21 @@
      "chord": 0.311844,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.76,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.76,
       "rel_chord_tip": 0.7598,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.76,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -646,26 +551,21 @@
      "chord": 0.311588,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7598,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7598,
       "rel_chord_tip": 0.7604,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7598,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -677,26 +577,21 @@
      "chord": 0.312419,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7604,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7604,
       "rel_chord_tip": 0.7597,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7604,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -708,26 +603,21 @@
      "chord": 0.311517,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7597,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7597,
       "rel_chord_tip": 0.7593,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7597,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -739,26 +629,21 @@
      "chord": 0.310957,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7593,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7593,
       "rel_chord_tip": 0.7597,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7593,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -770,26 +655,21 @@
      "chord": 0.311453,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7597,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7597,
       "rel_chord_tip": 0.7592,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7597,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -801,26 +681,21 @@
      "chord": 0.310908,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7592,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7592,
       "rel_chord_tip": 0.7591,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7592,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -832,26 +707,21 @@
      "chord": 0.31075,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7591,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7591,
       "rel_chord_tip": 0.7596,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7591,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -863,26 +733,21 @@
      "chord": 0.31131,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7596,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7596,
       "rel_chord_tip": 0.7591,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7596,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -894,26 +759,21 @@
      "chord": 0.3107,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.7591,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.7591,
       "rel_chord_tip": 0.7559,
-      "servo_placement": "top",
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 10.0,
+      "negative_deflection_deg": 10.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.7591,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -965,26 +825,21 @@
      "chord": 0.285084,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7372,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7372,
       "rel_chord_tip": 0.725,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7372,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -996,26 +851,21 @@
      "chord": 0.272946,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.725,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.725,
       "rel_chord_tip": 0.7242,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.725,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1027,26 +877,21 @@
      "chord": 0.273172,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7242,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7242,
       "rel_chord_tip": 0.7252,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7242,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1058,26 +903,21 @@
      "chord": 0.272699,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7252,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7252,
       "rel_chord_tip": 0.6029,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7252,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1089,26 +929,21 @@
      "chord": 0.189145,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6029,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6029,
       "rel_chord_tip": 0.5953,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6029,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1120,26 +955,21 @@
      "chord": 0.185643,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5953,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5953,
       "rel_chord_tip": 0.584,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5953,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1151,26 +981,21 @@
      "chord": 0.18059,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.584,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.584,
       "rel_chord_tip": 0.5775,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.584,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1182,26 +1007,21 @@
      "chord": 0.178161,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5775,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5775,
       "rel_chord_tip": 0.5656,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5775,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1213,26 +1033,21 @@
      "chord": 0.173047,
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5656,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5656,
       "rel_chord_tip": 0.5586,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5656,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -1415,18 +1230,12 @@
      "twist": 3.8089,
      "airfoil": "./components/airfoils/sd7037.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "v_tail": {
    "name": "v_tail",
    "surface_type": "v_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -1437,26 +1246,21 @@
      "chord": 0.115739,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.9546,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.9546,
       "rel_chord_tip": 0.6442,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.9546,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1468,26 +1272,21 @@
      "chord": 0.169672,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6442,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6442,
       "rel_chord_tip": 0.6177,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6442,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1499,26 +1298,21 @@
      "chord": 0.157893,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6177,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6177,
       "rel_chord_tip": 0.6148,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6177,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1530,26 +1324,21 @@
      "chord": 0.156708,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6148,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6148,
       "rel_chord_tip": 0.6079,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6148,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1561,26 +1350,21 @@
      "chord": 0.153963,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6079,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6079,
       "rel_chord_tip": 0.5999,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6079,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1592,26 +1376,21 @@
      "chord": 0.150895,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5999,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5999,
       "rel_chord_tip": 0.5869,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5999,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1623,26 +1402,21 @@
      "chord": 0.146143,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5869,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5869,
       "rel_chord_tip": 0.5719,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5869,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1654,26 +1428,21 @@
      "chord": 0.141004,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5719,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5719,
       "rel_chord_tip": 0.5603,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5719,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1685,26 +1454,21 @@
      "chord": 0.137277,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5603,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5603,
       "rel_chord_tip": 0.5396,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5603,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1716,26 +1480,21 @@
      "chord": 0.131107,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5396,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5396,
       "rel_chord_tip": 0.5104,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5396,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1747,26 +1506,21 @@
      "chord": 0.123288,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5104,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5104,
       "rel_chord_tip": 0.4805,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5104,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1778,26 +1532,21 @@
      "chord": 0.116208,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4805,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4805,
       "rel_chord_tip": 0.4419,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4805,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1809,26 +1558,21 @@
      "chord": 0.108173,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4419,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4419,
       "rel_chord_tip": 0.391,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4419,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1840,26 +1584,21 @@
      "chord": 0.099123,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.391,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.391,
       "rel_chord_tip": 0.3214,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.391,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1871,26 +1610,21 @@
      "chord": 0.088953,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.3214,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.3214,
       "rel_chord_tip": 0.24,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.3214,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1902,26 +1636,21 @@
      "chord": 0.079432,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.24,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.24,
       "rel_chord_tip": 0.1477,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.24,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1933,26 +1662,21 @@
      "chord": 0.070449,
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.1477,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.1477,
       "rel_chord_tip": 0.0618,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.1477,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2035,17 +1759,13 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/albatros_4_v_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
   "fuselage": {
    "name": "fuselage",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -29754,14 +29474,7 @@
       ]
      ]
     }
-   ],
-   "symmetric": false,
-   "role": "fuselage"
+   ]
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

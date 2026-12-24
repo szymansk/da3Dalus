@@ -45,53 +45,69 @@ unset fields are `null` in the export; the source is the export with every `null
 ### The plan batch (#1372)
 
 The 28 plan models of the maintainer's plugin batch 2026-11-05 (DB ids 99 to 126, reconstructed from
-real building plans) were exported the same way, on 2026-11-08, against a copy of `db/test.db` made
-with `sqlite3 .backup` (`db/test.db` was not written). By then the app states the `surface_type` of
-every wing (#1187) and the `role` of every body (#1355) itself, so the export carries both and the
-copies carry **no** addition: each copy is its source. As for WIESEL and RV-7, the export serves the
-spar dimensions in millimetres and `total_mass_kg` as `null` (#1147); the copies keep the spar fields
-verbatim (no solver reads them) and the tests pass the mass as a value. The masses were settled with
-the maintainer on 2026-11-07 and equal the DB's `aeroplanes.total_mass_kg` since then.
+real building plans). **Source of the 28 documents (gh-1448, since 2026-12-24):** the digitising team's
+current exports, `data/plan-models/import/modelle/<model>/flugzeug.json` with `components/airfoils/*.dat`,
+of the private repository `szymansk/da3Dalus-plugins`, branch `claude/plan-models-1798124011`, commit
+`5effb44bdab38dc60fe5e1470ebb626d8ea3248b`, produced by **bauplan-digitalisierung 2.6.2** (9./10.11.2026); the
+team confirmed in szymansk/da3Dalus-plugins#15 (comment of 2026-12-24) that they are the valid state. The
+fleet recorded the app's own export of the DB (2026-11-08) until then; that is the older state, from before
+the team's decisions: the spinner a body of its own (`role: spinner`), the canopy a plastic part only,
+fairings with `role` and `attached_to`, VOODOO's wing devices `elevon`, and the fuselages cut accordingly in
+10 models (A6M2_ZERO, BF109_E, D520_DEWOITINE, ESTRELA, F3A_COMPETICION, FW190_A8, MILES_MAGISTER,
+P36_HAWK, SONAS_40, SPRITE; MILES_MAGISTER has 52 instead of 59 sections). Wing planforms and airfoil
+coordinates are identical in the old and the new documents of all 28. **Re-recorded on 2026-12-24**: every
+golden of the fleet that moved with the documents (old/new tables in the PR of gh-1448).
 
-| model | DB id | copy | SHA-256 of the raw export | SHA-256 of the source as canonical JSON | mass | source of the mass |
+Each copy **is** its export, byte for byte (`xyz_ref` is the designer's CG mark, `total_mass_kg` the mass
+below; the airfoil `.dat` files are the export's, so nine of them differ from the former copies in their name
+line and number format only, not in a coordinate). The copies carry **no** addition. The export serves the
+spar dimensions in millimetres (as WIESEL's and RV-7's did); the copies keep the spar fields verbatim (no
+solver reads them). The export's `total_mass_kg` equals the fleet's mass in all 28 (checked, none differs);
+the tests still pass the mass as a value. The masses were settled with the maintainer on 2026-11-07 and equal
+the DB's `aeroplanes.total_mass_kg`. The **raw** hash is that of the export's file, the canonical one of its
+JSON.
+
+| model | DB id | copy | SHA-256 of the export file | SHA-256 of the export as canonical JSON | mass | source of the mass |
 |---|---|---|---|---|---|---|
-| A6M2_ZERO | 99 | `a6m2_zero/a6m2_zero.airplane.json` | `5ba48fc6f5ac1869f353fb76398e9efa360d8f8c3013ab045aaa0f24ef093f7e` | `68bff8aa9958e8ee5c0f936cc78576ac6a4a430d3746c9cb560bc37468832123` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
-| AERONCA_CHAMP | 100 | `aeronca_champ/aeronca_champ.airplane.json` | `3c974aa4baff4c0308d2c3022ce092fb1b96da9b8511650193fe9998eab927e9` | `fb26cd7b3b16b837bd6ad5e35c3b26cee78e3e90225e9329fa4d66f40d315fca` | 0.39 kg | RC parkflyer: median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
-| ALBATROS_4 | 101 | `albatros_4/albatros_4.airplane.json` | `95cefc65ec642040655daf1a433ec91225ceaae0cb5fc86e47aa4c01162bd395` | `c6e29d57f6d2c8ab1da3916323d29b0a725f2e8456811d34af6c52f338375026` | 5.0 kg | DB, unverified (from the plugin, not confirmed) |
-| BARRACUDA | 102 | `barracuda/barracuda.airplane.json` | `b313f595c8506583773ace37297779e6cb4394e4b32463ab74a4ac31efea49f1` | `6938594724c24320375b7bd388d99b3ae842159e5d2bc47c7a79f303bfe42d58` | 1.54 kg | slope glider: median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
-| BF109_E | 103 | `bf109_e/bf109_e.airplane.json` | `8ddf1b5dc2cef9decce99da5ba22a0d4dcf49818a117f7145f801d093bef33ac` | `a285c94a9f1ad455a949f2056dad1fdcc765fad42b0afd16d4a92e78e36bb886` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
-| D520_DEWOITINE | 104 | `d520_dewoitine/d520_dewoitine.airplane.json` | `297c6048bda161332b780d7d2b5fef0fdc02992a86012758030530f1af299072` | `6ade3b0b673d3501abf5f92d2155e1ddcfd8c94aaccec82f6a473086c9fd102f` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
-| DARDO | 105 | `dardo/dardo.airplane.json` | `f87d948c34ee09379b688d85994e0be0983e2e60f18ad7deb31c8e213423e6e6` | `17e4f522c175448470d843aea3c0039d6e7680ed6d729d2696f882831f206431` | 1.35 kg | DB, unverified (from the plugin, not confirmed) |
-| ESTRELA | 106 | `estrela/estrela.airplane.json` | `c7991271094d3dfde5162e8a7dea8bbd2d154c2a19a35b7907293ac3636d8321` | `f82a8550724dc81c91ac7c0c845cc13f427a584010b098e54631f918d3c03477` | 1.7 kg | plan, ~74 g/dm2, confirmed by the maintainer |
-| EXTRA_300_EP | 107 | `extra_300_ep/extra_300_ep.airplane.json` | `ceb5e536dcf7da253dacee7a0bdfe961916740f8c099a98da8c013160d694cc3` | `cda24eeb81ecc7c84ee8a5a8a8db63366fd5b9fde3ef4727ef1d5a3e55a79e85` | 0.75 kg | DB, unverified (from the plugin, not confirmed) |
-| F3A_COMPETICION | 108 | `f3a_competicion/f3a_competicion.airplane.json` | `68ad557be34a1d9fcba05bf6401436797a0ab3926140441dc25ce0830f0f6534` | `7c44d960180bc82cf87fc823a4950172ea23fb314e3951a9d8ec64b716a2e275` | 4.7 kg | DB, unverified (from the plugin, not confirmed); its ~70 g/dm2 was raised as a question and is not answered |
-| FORCE_5 | 109 | `force_5/force_5.airplane.json` | `bcc34f8323499b58acc34b19356f8786a0d25c1524173ee846a72f9a2e4b8324` | `5a4cda0c4023db7481a24381a21a8fc4e55b7416848d303018ac1f639cc6b0df` | 1.22 kg | DB, unverified (from the plugin, not confirmed) |
-| FORCE_FOUR | 110 | `force_four/force_four.airplane.json` | `c5c39e26e7458ec18911bf498d5270654717ca1a751907cd0defcc14ff8059c7` | `2bf10ca4b23c32b3564645415ad3d2dc9a53af3726643b8286ace55f8e052d0f` | 0.68 kg | DB, unverified (from the plugin, not confirmed) |
-| FW190_A8 | 111 | `fw190_a8/fw190_a8.airplane.json` | `fd17ce3660f925812f10b6e050461fce417c62104c6ce06a8bbe3be58fc450b4` | `1e14ba92cac62d4c5912d5b831e287b6e1d7b86aabf7515407a7644f8f902da9` | 0.35 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
-| GEE_BEE_R3 | 112 | `gee_bee_r3/gee_bee_r3.airplane.json` | `c766e53511183824cb8f83a81481d2ea1bbdc325265e4e6e2947244b1ca0f101` | `4d6fa0e7d4c1f1eae7d4d8a565f0c4419b9a7d08323fc602d3652c7ed396ce5f` | 12.0 kg | plan: estimated dry weight 26-27 lb (maintainer); fuel not added |
-| KASTAWAY | 113 | `kastaway/kastaway.airplane.json` | `9e32c61126ab46a55953affe863154b12d96d8268edce21ebc9ec9e07ae49e47` | `44f36fc31904967273527e86ad316b5c4820533cd16d4ce4acbd5e6cf3ac17d3` | 0.65 kg | RE glider: median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
-| MILES_MAGISTER | 114 | `miles_magister/miles_magister.airplane.json` | `564001bdb08899de04827380d62964b0cfd0b675a229cea612635185bd6e6740` | `8e5c45ee9484cb18244e7bf8ad4cb20afc1650956d2a68203ace8de733cce329` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
-| MINI_FUNTANA | 115 | `mini_funtana/mini_funtana.airplane.json` | `07c04dede17c578ff77b8ea63ff74be2d3edd0e6c446fd6e49080db1000bded2` | `0c1f02282c382b4b4b76abea1c30a195ada281e6a4656e12e6ec6b4d91462ed5` | 0.539 kg | DB, unverified (from the plugin, not confirmed) |
-| P36_HAWK | 116 | `p36_hawk/p36_hawk.airplane.json` | `f3cde7e17511d40df411220684084f210b813b5fdc46c087e664841fcd448f21` | `45b0854f9d56d8cb11e1664b8e10518061b7a7526ef5e3be87de1069ab7464b5` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
-| P39 | 117 | `p39/p39.airplane.json` | `0f0f8eae1682b2feaaf3a934267f6189a011f2b5d26c1450712fd0a43f657db5` | `bc099584d33f10b6f3d0c939d73ddc4dbd21de3afea8bb78ac97c434a72a594e` | 9.5 kg | median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
-| SNOOPY | 118 | `snoopy/snoopy.airplane.json` | `17255588bf298fe7a616ce648994e198aa33386c6ffb53c1ce593e221e14a7f3` | `c02bd4b1f6b082670d8fb08f62aae1fefee6564e868691ba4e3c6de85fece627` | 1.474 kg | DB, unverified (from the plugin, not confirmed) |
-| SONAS_40 | 119 | `sonas_40/sonas_40.airplane.json` | `7ae2641c148da17720cbd6430e43e7426c07de36207f4ad952e7e671890655f4` | `73a4af4ecf0ca96849a40d0d01c16459d76b9d6aca44fe03932f043c51e15842` | 2.1 kg | median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
-| SPIRIT_100 | 120 | `spirit_100/spirit_100.airplane.json` | `0dbabc165ddbd47031d063ca1b360ffe3813cda3db7c7297f7b6fa523c11f1b2` | `2a78862b02e9d495c4fd75c5c4207c7a7822ad096ec1041aa33adb9111731a37` | 1.26 kg | median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
-| SPRITE | 121 | `sprite/sprite.airplane.json` | `aa4ed847e6cf1de0a1acdd396a619c5083dbaa4d61bcffc48cba0458bb7c6911` | `93f4f22972e2379e129b88e5af90f79a6ca4d7f94a371c3eff600a21963512da` | 1.0 kg | basic RC aerobatic, 1.5 cc diesel (maintainer); median 53 g/dm2 of the 1.5 cc models of about 1 m of the RC-Network table (Bronco, Race Rat, Amateur II, Auster Aiglet, Amateur) x 19.0 dm2 |
-| SUPER_TRIDENT | 122 | `super_trident/super_trident.airplane.json` | `67df09772adfd25b13cc20c0b84b5cd9569965775ead13c2c68ac96d4dbafa03` | `58687c7004680f61099811430075d27a4e5d275d2386fbb95ad137274c26b6d0` | 1.05 kg | DB, unverified (from the plugin, not confirmed) |
-| ULTRA_MINI_STICK | 123 | `ultra_mini_stick/ultra_mini_stick.airplane.json` | `0713d43c3ecf23e2818e31f892a5cf66bf44143a9f435b0a51143b4e0e6a0b31` | `8fd656a65a27e34fbaacdea5c5bb7c29cb43749e53b523f2c362bc0670d0b057` | 0.35 kg | DB, unverified (from the plugin, not confirmed) |
-| VOODOO | 124 | `voodoo/voodoo.airplane.json` | `2bda5ead168160ec35664489677999876c6cb3303e3706f7b92408fada2690d5` | `b10bb0ef0b2b9b0290254e341f8c675062a5789f1e92c7851d31e025224c5945` | 1.16 kg | no weight in plan or article (A. Searl, Radio Modeller 7/1971, 69.5 in tailless slope glider, no motor); median 21.5 g/dm2 of the unpowered flying wings of the RC-Network comparison table (Slowing, Little Big Wing, Hot Shot, Chinook, Geier, Solo) x 54.1 dm2 |
-| WINDFREAK | 125 | `windfreak/windfreak.airplane.json` | `fe813b25fb2171b878c626f5d8ef70af1d7bd74bb4df872de591d434c98b4145` | `42ffcf810fd42b1f560db9b4920945772e3ea79fb0a15f348bc850df614feb31` | 2.6 kg | no weight on the plan; median 28.8 g/dm2 of the plank flying wings of the RC-Network table x 90.7 dm2 |
-| WRISTOCRAT | 126 | `wristocrat/wristocrat.airplane.json` | `7ab0dcb459db3b3ca6991d1e845ed3b4b9a7986b668a9e77efae0446d059e263` | `f51ea5f344750d13d4f216075c7abfe1b2a6656ca93326f67576c64680fa5fce` | 0.34 kg | DB, unverified (from the plugin, not confirmed) |
+| A6M2_ZERO | 99 | `a6m2_zero/a6m2_zero.airplane.json` | `c6380c96857de22995d547d34bb1f1f8da0b6fa7474bc1c1b3aaf447d96a3aac` | `5307a2eed949bd19f801b8425b7564e95ad54454f86cd7ac1b56e7e980d0c095` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
+| AERONCA_CHAMP | 100 | `aeronca_champ/aeronca_champ.airplane.json` | `5d2faac2cd455f27fa93137411e3388dde632bcb8664c9c438690d57c5dd4cd9` | `c263938fa11478c8a3de68662bb3928cb533ed150afbbd57a939e7493186a24c` | 0.39 kg | RC parkflyer: median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
+| ALBATROS_4 | 101 | `albatros_4/albatros_4.airplane.json` | `4a8a96f5eda83430cca2995abbd189b28100a310a091dae69e195646fc73319a` | `961024701c0a8107bce7ccd04916807378b675143ccdf4733351f5472134dbe3` | 5.0 kg | DB, unverified (from the plugin, not confirmed) |
+| BARRACUDA | 102 | `barracuda/barracuda.airplane.json` | `814ba9753983e6f65ed67d14e71c959d200e6e66cbb94906ab16780734215cfc` | `0bf55cb1ffcb8c561eaae929ff1b4da2c34e4150098ef149d844497342702965` | 1.54 kg | slope glider: median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
+| BF109_E | 103 | `bf109_e/bf109_e.airplane.json` | `517eca20e116bcd592950d7bc581628974281b529db514ae0f7192a9b8410611` | `37d3736e97896809b790487a58e1c90d97639ae44af9e87800a91eda2e48650d` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
+| D520_DEWOITINE | 104 | `d520_dewoitine/d520_dewoitine.airplane.json` | `42d4b578b21e99f4b875f31e363a87666e7528864614e96f32fc3440f823cf0c` | `0906a75b32a9a01d9671e7e02eaf36d4b9277622a53dbcf81262614c3747f744` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
+| DARDO | 105 | `dardo/dardo.airplane.json` | `ab6e450d7685e75c5a447fa44c3bc28841e8595ca37d5eac70df92f4cf2c26f9` | `01e240faf76a09dc8db76a08ee612c18fd58a2fa4e1c66373dff54d96ee464cf` | 1.35 kg | DB, unverified (from the plugin, not confirmed) |
+| ESTRELA | 106 | `estrela/estrela.airplane.json` | `c778559534968d33b4c29318a5de258d12a4d29802ef5154f0c025c34d48e9a2` | `9f8c0331d4e5baa35dd949c61863e2abbfa2ef98d68af584aba542da6043bfce` | 1.7 kg | plan, ~74 g/dm2, confirmed by the maintainer |
+| EXTRA_300_EP | 107 | `extra_300_ep/extra_300_ep.airplane.json` | `1c6d81f42654eb7dd12babbf9a75ad05fe971240c0f79a7b40952bbdbc9e01a6` | `18462dc19cbdf4e1293b2d6f0058b3e97efc4c3fd6d5f593e14e733f0579707e` | 0.75 kg | DB, unverified (from the plugin, not confirmed) |
+| F3A_COMPETICION | 108 | `f3a_competicion/f3a_competicion.airplane.json` | `f1c4153ca9cf7574baca5dadb09f91f9abdb1b34844dc371a6771f110517939b` | `2f160e3b4a4865d581e6bb372825a5121892632d0c9f68a9574b7204bad5d905` | 4.7 kg | DB, unverified (from the plugin, not confirmed); its ~70 g/dm2 was raised as a question and is not answered |
+| FORCE_5 | 109 | `force_5/force_5.airplane.json` | `e73d21f8415d3b40925696ada68c6c0997d9ac3e6e5313e10351531c73bf2ed0` | `86164ce1bb97ef6c8f7135a42b87a572b2e3fbe18c14ccabfc578bcfac802a6b` | 1.22 kg | DB, unverified (from the plugin, not confirmed) |
+| FORCE_FOUR | 110 | `force_four/force_four.airplane.json` | `8db16bfe737ef726423d83a9b22eecce0c1be4ffb46170647371052dc8640582` | `e4d7fcf3244a2b4f07dbd279f0fe81dfc35bc5867ea49d8befa7467fb8d96ac8` | 0.68 kg | DB, unverified (from the plugin, not confirmed) |
+| FW190_A8 | 111 | `fw190_a8/fw190_a8.airplane.json` | `fd9aea8b1c70e9c7f963cd3b89a1c8ffed1c2d1c5db630e2ecbe4b3ba4e97310` | `454dc2cc0991a21f2d5fd607cb0c147bfc153b4bf96931b96661c750d540eaf4` | 0.35 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
+| GEE_BEE_R3 | 112 | `gee_bee_r3/gee_bee_r3.airplane.json` | `f349b57a5ab15f2780a0c7f27fb0a603b2f7ccce3512c3de9f6924add3c0dd52` | `7d57fb42e58ac7aed3055cadf6ecc28a3f0b3dff49712504e47b9742b53b8cb2` | 12.0 kg | plan: estimated dry weight 26-27 lb (maintainer); fuel not added |
+| KASTAWAY | 113 | `kastaway/kastaway.airplane.json` | `5e73c15b0e2112514a96a1776fdd7a2fa6315d827d5b9924e582acde16825739` | `2b5a1cb3207b727d3ce1d775f27aacd67c56ce71378c3e1d05a3e7d284b7b577` | 0.65 kg | RE glider: median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
+| MILES_MAGISTER | 114 | `miles_magister/miles_magister.airplane.json` | `c2e6ebf35b846bc0630ca119110645e8ffe15e862760060934ddb5368b68ff9b` | `3ed935e29b831615b19ce79bb06fa1678270a47e641b2f0db2f105f374f94611` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
+| MINI_FUNTANA | 115 | `mini_funtana/mini_funtana.airplane.json` | `b72eeb8a8439c28a71ed5fea084491291170e2967dae33ef0c5c1ff1e2adab83` | `e4e4bd15d6411bdb8575f5190c27b57a47930d20ffcf0cf0cced4f2e9a59c606` | 0.539 kg | DB, unverified (from the plugin, not confirmed) |
+| P36_HAWK | 116 | `p36_hawk/p36_hawk.airplane.json` | `bb3c9777abfe06af7072e130d7c43914d75c3abba62c0d3311a73d7f479bd6a7` | `bc8bac1ce1a1787cbcc1ae0aa406bcd59e69e1873cbaeddb636eb6a8e96ebf49` | 0.36 kg | DB value; the six 0.75 m warbirds share dimensions, equal mass accepted as consistent (maintainer) |
+| P39 | 117 | `p39/p39.airplane.json` | `85d0744a3d27f4d1d62e01f2e2b84fb1ee09fdf1361df961c24e4e02daf2c991` | `603331da436742f57d2b883148c686254b1cf4e79d5c458a6299b74b6a1c6a2b` | 9.5 kg | median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
+| SNOOPY | 118 | `snoopy/snoopy.airplane.json` | `ce0117cd459df1c66ce15b19c2484720111d182a42587af71ecd92c3c99f29e6` | `5923124e6e924c7745fd6dcd88e1ee35a34ea627e2c797b154309946d561a3f1` | 1.474 kg | DB, unverified (from the plugin, not confirmed) |
+| SONAS_40 | 119 | `sonas_40/sonas_40.airplane.json` | `85d688da73d37d72de584b1e3064490974ca1cba7815487841a4bd9c8e746ccf` | `13dac07247fa02f7eb1862d17c23cb0c43f7aaf59839553398cc551fc1e06b7a` | 2.1 kg | median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
+| SPIRIT_100 | 120 | `spirit_100/spirit_100.airplane.json` | `09c944b62175ccbbd527a55815248f407fdb5756547befcfbb90a530d4fc05fc` | `8441e2b8ee5b903a3c7d3bef0a0c95e43710eb9093e6c448f671bfe03e1b2d3a` | 1.26 kg | median wing loading of comparable models of the RC-Network table x S (accepted by the maintainer) |
+| SPRITE | 121 | `sprite/sprite.airplane.json` | `193cbad81f3e3350bca97006c0ac4fb43e31e5135e0633c0dba1d70584902712` | `288755acc125f46b0415520d8fdcc4c75919ad4c6376751b6bee10d10fcb106e` | 1.0 kg | basic RC aerobatic, 1.5 cc diesel (maintainer); median 53 g/dm2 of the 1.5 cc models of about 1 m of the RC-Network table (Bronco, Race Rat, Amateur II, Auster Aiglet, Amateur) x 19.0 dm2 |
+| SUPER_TRIDENT | 122 | `super_trident/super_trident.airplane.json` | `4ffa6612c01404d32ce73fc9ec9a9dc6a8d0da08f90c2416d73e0de3b877f4ff` | `1146f925d76b0dfcb6b1130b67750f5994d7e396410a6edeeeb9f0ce24b69168` | 1.05 kg | DB, unverified (from the plugin, not confirmed) |
+| ULTRA_MINI_STICK | 123 | `ultra_mini_stick/ultra_mini_stick.airplane.json` | `c29ca724d203d7983b1b968ef244a311df7cd4fac34a0d65728f3dfcdc5c8538` | `3f03a6e06a9b337009b59e17a925982acb84dc2a617e59da5b0f4fc9d3e1e0cd` | 0.35 kg | DB, unverified (from the plugin, not confirmed) |
+| VOODOO | 124 | `voodoo/voodoo.airplane.json` | `408ee1ed683e2a76acaa0da2dbf68f41c2e472805c5e776b38f203fab37bc53e` | `1ed02692e5e336390136145373a772774bb22dce4f59b012ab330a324670500a` | 1.16 kg | no weight in plan or article (A. Searl, Radio Modeller 7/1971, 69.5 in tailless slope glider, no motor); median 21.5 g/dm2 of the unpowered flying wings of the RC-Network comparison table (Slowing, Little Big Wing, Hot Shot, Chinook, Geier, Solo) x 54.1 dm2 |
+| WINDFREAK | 125 | `windfreak/windfreak.airplane.json` | `03268c8935c22afd06a43df346d0c00bcc2c3871320828c99070ba8872d55ea0` | `2bf3126ff9ff707bf0648b2c77abc384d483aed1e55c9e719bba42a66ad6916f` | 2.6 kg | no weight on the plan; median 28.8 g/dm2 of the plank flying wings of the RC-Network table x 90.7 dm2 |
+| WRISTOCRAT | 126 | `wristocrat/wristocrat.airplane.json` | `849243dfafa3396806dcb53828a5e93ad6abda4efcbd91f840d0ebcf15ba538a` | `9072df7006191800c48c7860c02a0b7fe230cb45ec28eb9e7c3518b211e346c0` | 0.34 kg | DB, unverified (from the plugin, not confirmed) |
 
 The surface types are the DB's: a horizontal and a vertical tail, except ALBATROS_4 and BARRACUDA
 (`v_tail`, 37.5 and 45 deg from the horizontal, root to tip leading edge), the flying wings VOODOO and WINDFREAK (a main
 wing and a fin, no pitch surface) and WINDFREAK's `tip_plate` (`winglet`, the canted plate at the
-tip). The bodies named `canopy` (A6M2_ZERO, BF109_E, D520_DEWOITINE, EXTRA_300_EP, F3A_COMPETICION,
-FW190_A8, P36_HAWK), AERONCA_CHAMP's `equipment_box` and D520_DEWOITINE's `radiator` carry the
-role `fuselage` without attachment in the DB, so the solvers see them as bodies of their own (no
-canopy merge). Several vertical tails start with a zero chord at the root rib; that is the DB's
-geometry too.
+tip). The export gives the bodies their roles: the bodies named `canopy` (A6M2_ZERO, BF109_E,
+D520_DEWOITINE, EXTRA_300_EP, F3A_COMPETICION, FW190_A8, P36_HAWK) are `canopy` on `fuselage`, a `spinner` is
+a body of its own on `fuselage` (A6M2_ZERO, BF109_E, D520_DEWOITINE, ESTRELA, F3A_COMPETICION, FW190_A8,
+SONAS_40, SPRITE), and AERONCA_CHAMP's `equipment_box`, D520_DEWOITINE's `radiator` and `deck_fairing` and
+P36_HAWK's `deck_fairing` are `fairing` on `fuselage`; the solvers merge each into the fuselage body
+(`canopy_merged_into_fuselage`, `spinner_merged_into_body`). Several vertical tails start with a zero
+chord at the root rib; that is the DB's geometry too.
 
 The DB's CHEKKER is not used: its fin has 48 ribs against the source's 12 and its wings and airfoil
 files carry other names; the source file is the better document.
@@ -104,25 +120,21 @@ szymansk/da3Dalus-plugins#15) delivers, per plan model, a geometry document whos
 **centre-of-gravity mark the designer drew on the plan**. `PLAN_CG_MARKS` in `aero_kernel/reference_fleet.py`
 is the table of those marks: `x_m` is that `xyz_ref` x in the frame of the document (m), the distance the
 plan states behind the main wing's root nose (`behind_root_nose_mm`), the stated range where the plan has
-one (`x_forward_m`, `x_aft_m`) and the `source` text or symbol. `test_plan_cg_marks.py` checks that `x_m`,
-the stated distance and the root leading edge of the fleet's own document agree within 0.2 mm.
+one (`x_forward_m`, `x_aft_m`) and the `source` text or symbol. The fleet's documents carry the mark as
+their own `xyz_ref`; `test_plan_cg_marks.py` checks that `x_m` is the `xyz_ref` x of the document, and that
+`x_m`, the stated distance and the root leading edge of the document (the nose of the first section of the
+main wing) agree within 0.2 mm.
 
 A mark is the designer's choice for a model that flies, **not an optimum**: the comparison with the
 kernel's neutral point asks only whether the kernel calls a flying model unstable
 (`test_plan_batch_golden_relations.py` for the recorded goldens, `test_plan_comparison_fleet.py` with the
 real solvers). A mark far ahead of the neutral point is a stable model, not a failure.
 
-The 28 documents of the plan batch above are **unchanged**; the table takes only the mark from the
-plugin's export. The plugin's export of the same 28 models differs from the fleet's copy beyond
-`xyz_ref` (also its z), `total_mass_kg` and the spelling of defaults (`design_model`, `units`, empty
-`spare_list`, servo and mix defaults of a trailing-edge device): VOODOO's wing control devices are
-`elevon` there, `elevator` in the copy; in 10 models the fuselage is cut differently (a spinner or
-deck fairing is a body of its own, the canopy and the fuselage nose are trimmed, and bodies have a
-`role` / `attached_to`): A6M2_ZERO, BF109_E, D520_DEWOITINE, ESTRELA, F3A_COMPETICION, FW190_A8,
-MILES_MAGISTER, P36_HAWK, SONAS_40, SPRITE. Wing planforms and airfoil coordinates are identical. The
-differences were **not** adopted, as they would move recorded goldens (maintainer's call).
+Since 2026-12-24 the 28 documents of the plan batch **are** the plugin's current exports, so the table and
+the documents come from one source (see the plan batch above for what the export changed against the
+fleet's former copies).
 
-Marks (`PLAN_CG_MARKS`, 26 entries: 23 of the plan batch and the three comparison models):
+Marks (`PLAN_CG_MARKS`, 27 entries: 24 of the plan batch and the three comparison models):
 
 | model | x_m (document frame) | behind root nose [mm] | range stated by the plan | source |
 |---|---|---|---|---|
@@ -134,6 +146,7 @@ Marks (`PLAN_CG_MARKS`, 26 entries: 23 of the plan batch and the three compariso
 | FORCE_FOUR | 0.227627 | 37.4 | - | plan; a second mark at 36 % chord applies with 5 deg elevator trim at 5 to 10 mph |
 | GEE_BEE_R3 | 0.820800 | 158.6 | - | CG symbol in the side view |
 | KASTAWAY | 0.257641 | 62.4 | - | symbol in the side view |
+| MINI_FUNTANA | 0.243710 | 82.5 (79.2 at the fuselage side) | - | plan text "Balance Point for Precision 3.12 in" = 79.2 mm behind the nose **at the fuselage side**; 82.5 mm behind the nose of the first section at y = 0, because the leading edge is swept 3.3 mm back to the fuselage side (half-width 44.147 mm) |
 | SNOOPY | 0.395737 | 87.5 | - | CG symbol |
 | SONAS_40 | 0.344741 | 72.4 | 68.6 to 76.2 mm | plan text "CG 2.7 in to 3 in" |
 | SPIRIT_100 | 0.452121 | 92.5 | 85 to 100.1 mm | plan, "Balance Range" |
@@ -157,19 +170,26 @@ Left out on purpose:
 
 - EXTRA_300_EP, F3A_COMPETICION, ULTRA_MINI_STICK and P39: the plan has no mark and the plugin
   *assumed* one (28 %, 30 %, 28 % and 25 % of the mean chord). An assumption is not a designer's choice.
-- MINI_FUNTANA: the plan text "Balance Point for Precision 3.12 in" is 79.2 mm behind the root nose; the
-  document's mark lies 82.5 mm behind the root leading edge of its first section, 3.3 mm further aft, beyond
-  the 0.2 mm the cross-check allows. The plugin gives 87.4 mm "measured at the fuselage side" as the 3D value.
 - DARDO's range: the plan symbols MIN. and MAX. are stated as 36.5 and 41.6 % MAC (about x 0.427 and
   0.437 m), but the document's mark is 38.5 % of the kernel's MAC, not the stated 38 %, so the percentages
   do not turn into document x within 0.2 mm with certainty; only the mark is taken.
 - ALBATROS_4 states a "Balance range" of which the plugin read one point; FORCE_FOUR and A6M2_ZERO
   have a second mark (the source column) that is not a range.
 
-STING_RAY's `root_nose_section` is 1: the first section of its main wing is a stub of 0.06 mm span whose
-twisted leading edge lies 1.4 mm behind that of the root rib, from which the plan's 100.2 mm is measured.
+MINI_FUNTANA's two numbers describe one point with two noses (the plugin, 2026-12-24): the plan's 79.2 mm
+is behind the nose at the fuselage side (the fuselage is 44.147 mm wide per side at the wing, section
+x 0.1863 m), the leading edge is swept 3.3 mm back there, so the point is 82.5 mm behind the nose of the first
+section at y = 0, `xyz_ref` x 0.24371 m. `PlanCgMark` records both (`behind_root_nose_mm` 82.5,
+`stated_behind_nose_at_fuselage_side_mm` 79.2 with `fuselage_side_y_m`), and the test checks each against the
+leading edge of the document at its own y within 0.2 mm; the check is not loosened for the others.
 
-The three comparison models are copied as delivered (the copy is the source; SHA-256 below). They have
+STING_RAY: the export's main wing begins with a stub section of 0.06 mm span (y = 0.063 mm, x 1.4 mm behind
+the root rib's nose, chord 0.31005 m, twist 0), which the plugin calls an artefact of tracing at the centre
+line (not intended; their next export drops it). The **fleet's copy leaves it out**, so the first section
+is the root rib the plan's 100.2 mm is measured from, and `PlanCgMark` needs no special root section any
+more; `test_reference_fleet.py` puts the stub back before it hashes the copy against the export.
+
+The three comparison models are copied as delivered (the copy is the source, except for STING_RAY's stub section; SHA-256 below, of the export). They have
 no golden cell and are not in `PLAN_BATCH`; `PLAN_COMPARISON` is their own group.
 
 | model | copy | SHA-256 of the source as canonical JSON | mass | source of the mass |
@@ -382,8 +402,8 @@ half-width that of the fuselage). The marking is done by hand and explicitly, fo
 canopy merge, canon rule `canopy-merge`): since then the solvers see one merged body instead of
 the fuselage and the whole canopy, and BRYAN's goldens moved (before/after in the PR of #1355
 slice 2). No other aircraft of the first six has a canopy body; every other body keeps the default
-role `fuselage` without attachment. The plan batch's canopies are bodies of role `fuselage` in the
-DB (see above); they are not marked.
+role `fuselage` without attachment. The plan batch's exports state their body roles themselves
+(see above); nothing is marked by hand there.
 
 BELEMNITOS' source carries a top-level `quelle` ("e-Hawk_Segler.airplane.json (aiHawk), umgewandelt
 2026-10-13"), a provenance note for which the format has no field (the kernel rejects unknown
@@ -428,7 +448,7 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `aeronca_champ/aeronca_champ_main_wing_kulfan.dat` | `a04ad110eb8205f034f273a05e1049c552bd4a7e56d25c48cddcb14e7860697e` |
 | `aeronca_champ/aeronca_champ_horizontal_tail_kulfan.dat` | `c5e1bd2672b27fee18476eda3dc905e0f302021e46aae18967a0dbaa48314f72` |
 | `aeronca_champ/aeronca_champ_vertical_tail_kulfan.dat` | `ecddd48808e3027a34fd63aa5777bae6c7aa9e1806a90e55fcd6391513decbda` |
-| `albatros_4/sd7037.dat` | `58dc2b375e8c96c4b2ad7acd2968de9d69334ec80c656da10a022981e470784f` |
+| `albatros_4/sd7037.dat` | `53e771d17f09887ae3857a33a3d4103b63d8b51e3a11aa37b9b0341727e71bc7` |
 | `albatros_4/albatros_4_v_tail_kulfan.dat` | `f2d83d6cb4907b688acafd5d1e9e7f569f49697effb18e0f64e395d6da1cad01` |
 | `barracuda/barracuda_main_wing_kulfan.dat` | `99daaf9a65e34c4aa416de90a42cd73e00a32ad367cc661f1f4f9467f8234b25` |
 | `barracuda/barracuda_v_tail_kulfan.dat` | `56737465686a728ac459688eaa652ee80f3d8807c516ac2ad42abb0804052aa1` |
@@ -438,8 +458,8 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `d520_dewoitine/d520_dewoitine_main_wing_kulfan.dat` | `48645ca42c612c0fd153c2d4aa02fd9d188b3b1b886ba48fee3adf9de246b85f` |
 | `d520_dewoitine/d520_dewoitine_horizontal_tail_kulfan.dat` | `235e3dce2f7e70458886081e3ec7f4f1a85e7360b04317149d890ace502ad08f` |
 | `d520_dewoitine/d520_dewoitine_vertical_tail_kulfan.dat` | `0a659002364927c8b720db9bc2d5038677391bef620a6d401307b63742d65c24` |
-| `dardo/naca2410.dat` | `3f523e19178b501a0a19b07871299277a2fd9f39e47d8f08ce955949ec3c5c2d` |
-| `dardo/naca0006.dat` | `b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d` |
+| `dardo/naca2410.dat` | `7d9de585d4be2b3e353fc09b3390e867db38cfd14ffb473e585b2dfa391f7c42` |
+| `dardo/naca0006.dat` | `c514f892464c72a59eb5122fde0ab1b4f6477c36477f683abca62710b50ab915` |
 | `dardo/dardo_vertical_tail_kulfan.dat` | `f7b5444985f1257584f3e6300b01dcbba270ef367b62229299b7183c169f6f4c` |
 | `estrela/estrela_main_wing_kulfan.dat` | `354876e2c46083b09268fcd837a1d429dd40d91ecaec3a62515970c4fff4a125` |
 | `estrela/estrela_horizontal_tail_kulfan.dat` | `6c2eb133fb1255cc00eff99c179888d564b8e282a469bc48e3aba541cda7a86a` |
@@ -455,7 +475,7 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `force_5/force_5_vertical_tail_kulfan.dat` | `16f9d8279f1d519f6c604cb4182108d2ec081d274a983cc067d1dfb19ca6670c` |
 | `force_four/force_four_main_wing_kulfan.dat` | `fea8bc0d0afd08faf247b28dcacd57f4d808b30cf3d18a1337fae44c4bfb1bbd` |
 | `force_four/force_four_horizontal_tail_kulfan.dat` | `0cb52bf19c7e8989bd7ed7d75ee9b6028ce47bccff0830a4d702027c69373bcb` |
-| `force_four/bryan_platte.dat` | `d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595` |
+| `force_four/bryan_platte.dat` | `209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65` |
 | `fw190_a8/fw190_a8_main_wing_kulfan.dat` | `80a570b28d44422200b18855c77033a3a0d018091f6fc217ec24dceb0a96cb18` |
 | `fw190_a8/fw190_a8_horizontal_tail_kulfan.dat` | `1a684258caeac32caa56ef8c27fdff231349ab958f52ce8e5a9abbd8bc719476` |
 | `fw190_a8/fw190_a8_vertical_tail_kulfan.dat` | `6dbe0ff203b1b540e4b70dadff1b95f020eba3017a3193b4ea6c59e51a81f6e6` |
@@ -466,18 +486,18 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `kastaway/kastaway_horizontal_tail_kulfan.dat` | `3f99d4fc4b51534f008928bf7c75e5b78ecf03947f71053379251adb2f536b00` |
 | `kastaway/kastaway_vertical_tail_kulfan.dat` | `a9acf1c0c67c6605a312eaa90313972cf45eb2a1b1089afc1c28ce65edf7063e` |
 | `miles_magister/miles_magister_main_wing_kulfan.dat` | `bbe7f91f9e0b6929ff7d27a2cd5f24c615e9d77bfc7087a9753a3642f34f4eef` |
-| `miles_magister/bryan_platte.dat` | `d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595` |
+| `miles_magister/bryan_platte.dat` | `209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65` |
 | `miles_magister/miles_magister_vertical_tail_kulfan.dat` | `f19a080a6a946da400db3bfc088c6f913e033d071af071fd71b15aa517788d67` |
 | `mini_funtana/mini_funtana_main_wing_kulfan.dat` | `5bcf54cb7549ee6521ecf9121d8804fbb73508dae6e60a409a13fe8d6ce19794` |
 | `mini_funtana/mini_funtana_horizontal_tail_kulfan.dat` | `c23a38823b551ac620ae10375974daec2f504cdf61963fe4be563c03c495f51f` |
-| `mini_funtana/bryan_platte.dat` | `d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595` |
+| `mini_funtana/bryan_platte.dat` | `209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65` |
 | `p36_hawk/p36_hawk_main_wing_kulfan.dat` | `9dff6c273fddb0adb104ec7954c3a2a3f993549e7ca731ded8dfa48d52fce483` |
 | `p36_hawk/p36_hawk_horizontal_tail_kulfan.dat` | `3a90eab9ecfcd36c13c6c7945c284eda9c36557480fcfa292595e7ce16765867` |
-| `p36_hawk/bryan_platte.dat` | `d221c31868aa05d295488b2286f66352406fe6b8649084bc98fb8737bd414595` |
+| `p36_hawk/bryan_platte.dat` | `209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65` |
 | `p39/p39_main_wing_kulfan.dat` | `a607da7ce2b6c2f45c2ca4a5b33e22626302a75dc2f3d1b2afb9f30bf9ec0e5a` |
-| `p39/naca0210.dat` | `b2d9e2c90465517cfec859a5b6aceac28ce5cb22280f15aa51725bc6f56e7695` |
+| `p39/naca0210.dat` | `435e48a13579417261955e312f233b25b94c0dd7a0f51bb2ecc36e294ec8c56b` |
 | `snoopy/snoopy_main_wing_kulfan.dat` | `55d83bcc143f19334c8cd57eee403d2c818f5caf149ee0dd499ebf6d6f5e1cb9` |
-| `snoopy/naca0008.dat` | `e1fc6db22dd2d270076bc625274608aee674fae367f537d4f47019742c1ff276` |
+| `snoopy/naca0008.dat` | `25045bbf2748e89088d3dd3d4fed50821ef943122780acc0a880e6dc676cb460` |
 | `snoopy/snoopy_vertical_tail_kulfan.dat` | `0d230f5b0e6a376b521452708398557ed700d4348266c964582e50bfc444b9f7` |
 | `sonas_40/sonas_40_main_wing_kulfan.dat` | `9c4084c87f2b7df9a5062287701069329e6bcbe4f72f2d259ebbd547faa30a2a` |
 | `sonas_40/sonas_40_horizontal_tail_kulfan.dat` | `1c5b71c917763b81a078746f9328cc6cbb61c79f93140e9ffbf397eb9c8b065c` |
@@ -521,9 +541,10 @@ and `~/Downloads/da3dalus-import/belemnitos/profile/` (BELEMNITOS' `mh32.dat` di
 `components/airfoils/mh32.dat` in its name line, so the source's file is the copy; the other
 `belemnitos_vlw_*.dat` and the CHEKKER files equal those in `components/airfoils/`). WIESEL's
 and RV-7's come from `components/airfoils/` of the main checkout (the `wiesel_*_kulfan.dat` files are
-untracked there), which is where the DB's airfoil paths point. The plan batch's come from the same
-place (the plugin's `*_kulfan.dat` files and `e168_15.dat` are untracked there; `bryan_platte.dat`,
-`naca0006.dat`, `naca0008.dat`, `naca0210.dat`, `naca2410.dat` and `sd7037.dat` are tracked). AVISTAR_ELITE's
+untracked there), which is where the DB's airfoil paths point. The plan batch's (and the comparison models') are the export's `components/airfoils/` of commit `5effb44` (the plugin's
+`*_kulfan.dat` files, `e168_15.dat`, `eh1590.dat`, `bryan_platte.dat`, `naca0006.dat`, `naca0008.dat`, `naca0210.dat`,
+`naca2410.dat` and `sd7037.dat`); nine of them replace the former copies of the repository's tracked files and differ
+from them only in the name line and the number format (every coordinate is equal). AVISTAR_ELITE's
 `avistar.dat` is https://m-selig.ae.illinois.edu/ads/coord/avistar.dat (UIUC Airfoil Database,
 fetched 2026-11-14) and its `naca0006.dat` is `components/airfoils/naca0006.dat`. ULTRA_STICK_120's
 `ultra_stick_120_main_wing_kulfan.dat` is written by
@@ -543,7 +564,16 @@ expected result:
 | RV-7 | clean stall, glide, sink, stall-break and the neutral point compute. The DB gives its flaps no deflection; the flap deflections are the maintainer's guess (take-off 15 deg, landing 30 deg, "guessed, maintainer 2026-10-26"), passed as caller parameters (`FLAP_DEFLECTIONS_DEG` in `reference_fleet.py`). Since #1212 the configured flaps reach AeroBuildup and AVL: `stall-speed-takeoff/-landing` (7.368 / 6.808 m/s, against 6.600 clean; AeroBuildup's flap shifts the lift curve but not C_L,max, so the flapped first peak is lower than the clean one) and the speeds from them are regression values, the roll rate on approach (landing configuration) is the AVL world's value with the AeroBuildup world declared `not_converged` (its flapped curve peaks at C_L 0.651 below the 0.681 the weight needs at V_app). Its export carries no mass, so there is no source mass to conflict with the 0.500 kg |
 | CHEKKER | 37 of the 48 fuselage sections of `Rumpf` have `n_lower != n`; the kernel takes each as the equivalent symmetric section of equal cross-section area (#1307) and declares it per section (`fuselage_section_equivalent`). Stall, glide, sink, stall-break, the neutral point and the tail arms compute (regression values in the test files). The AVL neutral-point mesh is declared not converged (`avl_mesh_not_converged`, 0.55 % MAC against the 0.5 % tolerance). The roll rate is `not_applicable` (no aileron) |
 | WIESEL | 46 of the 61 fuselage sections of `fuselage` have `n_lower != n`; as CHEKKER, with the same quantities computed and the AVL mesh converged. The inverted stall `inverted-max-lift-coefficient` is `not_converged` (the sweep has no trough, as for BRYAN). The roll rate is computed in the AeroBuildup world only (AVL's `p'b/2V` = 0.258 is beyond its range); NeuralFoil's lowest analysis confidence at the deflected strips is 0.028 (Re of the main wing from 170 to 1.1e5) |
-| plan batch (28, #1372) | one compute per aircraft in `test_plan_batch_fleet.py` (stall, glide, sink, neutral point, design CG, roll rate on approach and the lateral chain of `test_mvp_chain_fleet.py`, at SM_target 0.10 and an aileron deflection of 20 deg); the golden is the value, or `not_applicable`, or the error with its causes. Every aircraft gives V_S, V_md, (L/D)max and V_mp except AERONCA_CHAMP, whose stall is `not_converged` (the optimum lies on the alpha bound, 5 deg), so its approach quantities are `upstream_failed`. VOODOO and WINDFREAK (flying wings) have the tailless neutral point (worlds textbook, AeroBuildup and AVL, ADR 0031, #1206; until #1206 `unsupported_layout`), and the design CG and the lateral chain compute in those three worlds. ALBATROS_4, GEE_BEE_R3, P39 and SPIRIT_100 have flaps without a deflection, so the approach (landing configuration) is `upstream_failed` (`airplane-landing` `missing_input`). MINI_FUNTANA's AVL lateral runs give no derivatives and come back `internal` (bug #1373). The aircraft without an aileron have no roll rate (`not_applicable`); five declare the AVL neutral-point mesh as not converged (BARRACUDA, DARDO, FORCE_FOUR, SNOOPY, SPIRIT_100) |
+| plan batch (28, #1372) | one compute per aircraft in `test_plan_batch_fleet.py` (stall, glide, sink, neutral point, design CG, roll rate on approach and the lateral chain of `test_mvp_chain_fleet.py`, at SM_target 0.10 and an aileron deflection of 20 deg); the golden is the value, or `not_applicable`, or the error with its causes. Every aircraft gives V_S, V_md, (L/D)max and V_mp except AERONCA_CHAMP, whose stall is `not_converged` (the optimum lies on the alpha bound, 5 deg), so its approach quantities are `upstream_failed`. VOODOO and WINDFREAK (flying wings) have the tailless neutral point (worlds textbook, AeroBuildup and AVL, ADR 0031, #1206; until #1206 `unsupported_layout`), and the design CG and the lateral chain compute in those three worlds. VOODOO's wing devices are `elevon` in the current export (`elevator` until gh-1448): an elevon is a roll device, so VOODOO has a roll rate (AeroBuildup world) and its turn sideslip and rudder roll authority are `not_applicable`, as for every aircraft with a roll device. The goldens were re-recorded on 2026-12-24 for the documents of gh-1448 (a member with a moved cell whole); no other status changed. ALBATROS_4, GEE_BEE_R3, P39 and SPIRIT_100 have flaps without a deflection, so the approach (landing configuration) is `upstream_failed` (`airplane-landing` `missing_input`). MINI_FUNTANA's AVL lateral runs give no derivatives and come back `internal` (bug #1373). The aircraft without an aileron have no roll rate (`not_applicable`); five declare the AVL neutral-point mesh as not converged (BARRACUDA, DARDO, FORCE_FOUR, SNOOPY, SPIRIT_100) |
+
+**Re-recording of 2026-12-24 (gh-1448).** The 28 plan documents became the digitising team's current exports (see
+the plan batch above), and every golden that held a value of them moved with them: `GOLDEN` of
+`test_plan_batch_fleet.py` (all 28 members, each re-recorded whole), `GOLDEN_TAILLESS_NP` of
+`test_neutral_point_fleet.py` (the AeroBuildup world of VOODOO and WINDFREAK moved by 0.48 mm because the
+documents now carry `xyz_ref`, the plan's CG mark; set back to (0, 0, 0) the old value returns), and STING_RAY's
+frozen `asb_reference` (its stub section is gone). `test_spinner_merge_real.py` builds its "whole" Bf 109 from
+the fleet's own spinner now. VOODOO is the one aircraft whose statuses changed: its wing devices are `elevon`.
+The old/new tables are in the PR of gh-1448.
 
 The static-margin goldens of the aircraft that compute use the design CG of the canon
 (`cg-for-target-margin`: x_cg = x_NP - SM_target c_MAC with SM_target = 0.10, the canon's start

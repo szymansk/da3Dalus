@@ -1,11 +1,16 @@
 {
  "name": "FW190_A8",
+ "total_mass_kg": 0.35,
+ "xyz_ref": [
+  0.171321,
+  0.0,
+  -0.00307
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -46,26 +51,21 @@
      "chord": 0.155666,
      "twist": 2.33,
      "airfoil": "./components/airfoils/fw190_a8_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8713,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8713,
       "rel_chord_tip": 0.872,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8713,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -77,26 +77,21 @@
      "chord": 0.155499,
      "twist": 2.33,
      "airfoil": "./components/airfoils/fw190_a8_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.872,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.872,
       "rel_chord_tip": 0.8698,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.872,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -108,26 +103,21 @@
      "chord": 0.154899,
      "twist": 2.33,
      "airfoil": "./components/airfoils/fw190_a8_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8698,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8698,
       "rel_chord_tip": 0.8773,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8698,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -139,26 +129,21 @@
      "chord": 0.088994,
      "twist": 2.33,
      "airfoil": "./components/airfoils/fw190_a8_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8773,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8773,
       "rel_chord_tip": 0.8778,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8773,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -170,26 +155,21 @@
      "chord": 0.087931,
      "twist": 2.33,
      "airfoil": "./components/airfoils/fw190_a8_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8778,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8778,
       "rel_chord_tip": 0.8828,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8778,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -352,18 +332,12 @@
      "twist": 2.33,
      "airfoil": "./components/airfoils/fw190_a8_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -374,26 +348,21 @@
      "chord": 0.073406,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6419,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6419,
       "rel_chord_tip": 0.6418,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6419,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -405,26 +374,21 @@
      "chord": 0.073401,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6418,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6418,
       "rel_chord_tip": 0.6244,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6418,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -436,26 +400,21 @@
      "chord": 0.069986,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6244,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6244,
       "rel_chord_tip": 0.6084,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6244,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -467,26 +426,21 @@
      "chord": 0.067132,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6084,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6084,
       "rel_chord_tip": 0.5962,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6084,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -498,26 +452,21 @@
      "chord": 0.065096,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5962,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5962,
       "rel_chord_tip": 0.5895,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5962,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -529,26 +478,21 @@
      "chord": 0.064042,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5895,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5895,
       "rel_chord_tip": 0.5628,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5895,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -560,26 +504,21 @@
      "chord": 0.059798,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5628,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5628,
       "rel_chord_tip": 0.5651,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5628,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -591,26 +530,21 @@
      "chord": 0.058686,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5651,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5651,
       "rel_chord_tip": 0.5747,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5651,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -622,26 +556,21 @@
      "chord": 0.057184,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5747,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5747,
       "rel_chord_tip": 0.5815,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5747,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -653,26 +582,21 @@
      "chord": 0.055048,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5815,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5815,
       "rel_chord_tip": 0.587,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5815,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -684,26 +608,21 @@
      "chord": 0.051374,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.587,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.587,
       "rel_chord_tip": 0.5918,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.587,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -715,26 +634,21 @@
      "chord": 0.04607,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5918,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5918,
       "rel_chord_tip": 0.595,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5918,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -746,26 +660,21 @@
      "chord": 0.0383,
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.595,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.595,
       "rel_chord_tip": 0.597,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.595,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -808,18 +717,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -1111,17 +1014,14 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/fw190_a8_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
-  "fuselage": {
-   "name": "fuselage",
+  "spinner": {
+   "name": "spinner",
+   "role": "spinner",
+   "attached_to": "fuselage",
    "x_secs": [
     {
      "xyz": [
@@ -1132,7 +1032,6 @@
      "a": 0.005503,
      "b": 0.005165,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -1401,7 +1300,6 @@
      "a": 0.005508,
      "b": 0.006174,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -1670,7 +1568,6 @@
      "a": 0.008753,
      "b": 0.009306,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -1939,7 +1836,6 @@
      "a": 0.011837,
      "b": 0.012496,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -2208,7 +2104,6 @@
      "a": 0.014659,
      "b": 0.015327,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -2477,7 +2372,6 @@
      "a": 0.018161,
      "b": 0.0185,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -2746,7 +2640,6 @@
      "a": 0.018433,
      "b": 0.018642,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -3015,7 +2908,6 @@
      "a": 0.018584,
      "b": 0.018881,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -3274,6 +3166,281 @@
        -0.018776
       ]
      ]
+    }
+   ]
+  },
+  "fuselage": {
+   "name": "fuselage",
+   "symmetric": false,
+   "x_secs": [
+    {
+     "xyz": [
+      0.043773,
+      0.0,
+      0.0
+     ],
+     "a": 0.018584,
+     "b": 0.018881,
+     "n": 2.0256,
+     "contour": [
+      [
+       0.0,
+       -0.018881
+      ],
+      [
+       0.0018247,
+       -0.0187761
+      ],
+      [
+       0.0036301,
+       -0.0184931
+      ],
+      [
+       0.0054038,
+       -0.0180528
+      ],
+      [
+       0.0071269,
+       -0.0174358
+      ],
+      [
+       0.0087785,
+       -0.0166435
+      ],
+      [
+       0.0103405,
+       -0.0156806
+      ],
+      [
+       0.0117953,
+       -0.0145588
+      ],
+      [
+       0.0131413,
+       -0.0133064
+      ],
+      [
+       0.0143737,
+       -0.0119381
+      ],
+      [
+       0.0154338,
+       -0.0104271
+      ],
+      [
+       0.016356,
+       -0.0088267
+      ],
+      [
+       0.0171384,
+       -0.007152
+      ],
+      [
+       0.0177624,
+       -0.0054094
+      ],
+      [
+       0.0182088,
+       -0.0036112
+      ],
+      [
+       0.0184771,
+       -0.0017773
+      ],
+      [
+       0.018584,
+       7.32e-05
+      ],
+      [
+       0.0185222,
+       0.001927
+      ],
+      [
+       0.0182555,
+       0.0037616
+      ],
+      [
+       0.017809,
+       0.005559
+      ],
+      [
+       0.0172101,
+       0.0073105
+      ],
+      [
+       0.0164268,
+       0.0089859
+      ],
+      [
+       0.0154811,
+       0.0105722
+      ],
+      [
+       0.0143917,
+       0.0120596
+      ],
+      [
+       0.0131606,
+       0.0134272
+      ],
+      [
+       0.0118134,
+       0.0146779
+      ],
+      [
+       0.0103506,
+       0.0157884
+      ],
+      [
+       0.0087844,
+       0.0167435
+      ],
+      [
+       0.0071324,
+       0.0175363
+      ],
+      [
+       0.0054123,
+       0.018163
+      ],
+      [
+       0.0036353,
+       0.0185913
+      ],
+      [
+       0.0018272,
+       0.0188418
+      ],
+      [
+       0.0,
+       0.018881
+      ],
+      [
+       -0.0018267,
+       0.0188633
+      ],
+      [
+       -0.0036338,
+       0.0185871
+      ],
+      [
+       -0.0054114,
+       0.0181561
+      ],
+      [
+       -0.0071338,
+       0.0175356
+      ],
+      [
+       -0.0087866,
+       0.0167432
+      ],
+      [
+       -0.0103543,
+       0.0157889
+      ],
+      [
+       -0.0118216,
+       0.0146825
+      ],
+      [
+       -0.0131712,
+       0.013432
+      ],
+      [
+       -0.0144043,
+       0.0120625
+      ],
+      [
+       -0.015494,
+       0.0105723
+      ],
+      [
+       -0.0164189,
+       0.0089716
+      ],
+      [
+       -0.0172091,
+       0.0072977
+      ],
+      [
+       -0.0178164,
+       0.0055465
+      ],
+      [
+       -0.018242,
+       0.0037408
+      ],
+      [
+       -0.0184841,
+       0.0019014
+      ],
+      [
+       -0.018584,
+       4.81e-05
+      ],
+      [
+       -0.0184753,
+       -0.0018024
+      ],
+      [
+       -0.0182166,
+       -0.003642
+      ],
+      [
+       -0.0177875,
+       -0.0054445
+      ],
+      [
+       -0.017189,
+       -0.0071986
+      ],
+      [
+       -0.0164197,
+       -0.0088828
+      ],
+      [
+       -0.015481,
+       -0.0104759
+      ],
+      [
+       -0.0144165,
+       -0.0119852
+      ],
+      [
+       -0.0131949,
+       -0.0133663
+      ],
+      [
+       -0.0118343,
+       -0.0146069
+      ],
+      [
+       -0.0103679,
+       -0.0157158
+      ],
+      [
+       -0.0087992,
+       -0.0166709
+      ],
+      [
+       -0.0071375,
+       -0.0174461
+      ],
+      [
+       -0.0054091,
+       -0.0180516
+      ],
+      [
+       -0.0036368,
+       -0.0185111
+      ],
+      [
+       -0.0018266,
+       -0.018776
+      ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -3284,7 +3451,6 @@
      "a": 0.030198,
      "b": 0.018881,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -3542,7 +3708,8 @@
        -0.0029681,
        -0.018776
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -3553,7 +3720,6 @@
      "a": 0.030775,
      "b": 0.018881,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -3811,7 +3977,8 @@
        -0.0030248,
        -0.018776
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -3822,7 +3989,6 @@
      "a": 0.031192,
      "b": 0.030833,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -4080,7 +4246,8 @@
        -0.0030658,
        -0.0306616
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -4091,7 +4258,6 @@
      "a": 0.03294,
      "b": 0.032904,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -4349,7 +4515,8 @@
        -0.0032377,
        -0.0327205
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -4360,7 +4527,6 @@
      "a": 0.035278,
      "b": 0.035315,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -4618,7 +4784,8 @@
        -0.0034674,
        -0.0351181
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -4629,7 +4796,6 @@
      "a": 0.037846,
      "b": 0.037909,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -4887,7 +5053,8 @@
        -0.0037198,
        -0.0376984
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -4898,7 +5065,6 @@
      "a": 0.040242,
      "b": 0.040304,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -5156,7 +5322,8 @@
        -0.0039553,
        -0.0400794
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -5167,7 +5334,6 @@
      "a": 0.040767,
      "b": 0.040661,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -5425,7 +5591,8 @@
        -0.0040069,
        -0.0404352
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -5436,7 +5603,6 @@
      "a": 0.041448,
      "b": 0.04136,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -5694,7 +5860,8 @@
        -0.0040738,
        -0.0411294
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -5705,7 +5872,6 @@
      "a": 0.042037,
      "b": 0.042037,
      "n": 2.0256,
-     "n_lower": 2.0256,
      "contour": [
       [
        0.0,
@@ -5963,7 +6129,8 @@
        -0.0041317,
        -0.0418032
       ]
-     ]
+     ],
+     "n_lower": 2.0256
     },
     {
      "xyz": [
@@ -8659,268 +8826,268 @@
      "xyz": [
       0.157165,
       0.0,
-      -0.0028767112048192767
+      -0.002876005925925926
      ],
-     "a": 0.039943121927710844,
-     "b": 0.0316263830120482,
-     "n": 6.9674,
-     "n_lower": 10.870024289156635,
+     "a": 0.03994159407407407,
+     "b": 0.031625555925925926,
+     "n": 6.9681,
+     "n_lower": 10.870019777777786,
      "contour": [
       [
        2.94e-05,
-       -0.03162655
+       -0.03162577
       ],
       [
-       0.00436491,
-       -0.03162655
+       0.00436474,
+       -0.03162577
       ],
       [
-       0.00870049,
-       -0.03162655
+       0.00870017,
+       -0.03162577
       ],
       [
-       0.01303609,
-       -0.03162655
+       0.01303559,
+       -0.03162577
       ],
       [
-       0.01737159,
-       -0.03162655
+       0.01737092,
+       -0.03162577
       ],
       [
-       0.02170718,
-       -0.03162655
+       0.02170634,
+       -0.03162577
       ],
       [
-       0.02597853,
-       -0.03118721
+       0.02597753,
+       -0.03118643
       ],
       [
-       0.03011543,
-       -0.03029995
+       0.03011428,
+       -0.0302992
       ],
       [
-       0.03397511,
-       -0.02893892
+       0.0339738,
+       -0.0289382
       ],
       [
-       0.03661552,
-       -0.0268359
+       0.03661412,
+       -0.02683523
       ],
       [
-       0.03818518,
-       -0.02380983
+       0.03818371,
+       -0.02380924
       ],
       [
-       0.0391432,
-       -0.02066839
+       0.03914169,
+       -0.02066787
       ],
       [
-       0.03938981,
-       -0.01738324
+       0.0393883,
+       -0.01738281
       ],
       [
-       0.03963634,
-       -0.014098
+       0.03963483,
+       -0.01409764
       ],
       [
-       0.03988287,
-       -0.01081277
+       0.03988135,
+       -0.01081249
       ],
       [
-       0.03994312,
-       -0.00751747
+       0.03994159,
+       -0.00751727
       ],
       [
-       0.03987896,
-       -0.00421958
+       0.03987743,
+       -0.00421947
       ],
       [
-       0.03963406,
-       -0.00092388
+       0.03963254,
+       -0.00092385
       ],
       [
-       0.03911163,
-       0.0023579
+       0.03911013,
+       0.00235785
       ],
       [
-       0.03835004,
-       0.00561019
+       0.03834857,
+       0.00561007
       ],
       [
-       0.03725949,
-       0.00880685
+       0.03725806,
+       0.00880663
       ],
       [
-       0.03579786,
-       0.01190974
+       0.0357965,
+       0.01190945
       ],
       [
-       0.03393271,
-       0.01487089
+       0.03393142,
+       0.01487052
       ],
       [
-       0.03182209,
-       0.01772196
-      ],
-      [
-       0.03171763,
-       0.02041544
+       0.03182088,
+       0.01772152
       ],
       [
        0.03171763,
-       0.02286309
+       0.02041493
       ],
       [
        0.03171763,
-       0.02511248
+       0.02286252
       ],
       [
        0.03171763,
-       0.02715835
+       0.02511185
       ],
       [
        0.03171763,
-       0.02851173
+       0.02715766
       ],
       [
        0.03171763,
-       0.02968443
+       0.02851101
       ],
       [
        0.03171763,
-       0.03060046
+       0.02968369
       ],
       [
        0.03171763,
-       0.03062655
+       0.03059978
+      ],
+      [
+       0.03171763,
+       0.03062577
       ],
       [
        2.94e-05,
-       0.03162655
+       0.03162577
       ],
       [
        -0.03171763,
-       0.03062655
+       0.03062577
       ],
       [
        -0.03171763,
-       0.03061689
+       0.03061614
       ],
       [
        -0.03171763,
-       0.02969796
+       0.02969723
       ],
       [
        -0.03171763,
-       0.02853044
+       0.02852972
       ],
       [
        -0.03171763,
-       0.02719189
+       0.02719121
       ],
       [
        -0.03171763,
-       0.02515431
+       0.02515368
       ],
       [
        -0.03171763,
-       0.02289914
+       0.02289856
       ],
       [
        -0.03171763,
-       0.02042576
+       0.02042526
       ],
       [
-       -0.03176476,
-       0.01772923
+       -0.03176354,
+       0.0177288
       ],
       [
-       -0.03386229,
-       0.01486211
+       -0.03386099,
+       0.01486175
       ],
       [
-       -0.03574257,
-       0.0119059
+       -0.0357412,
+       0.01190561
       ],
       [
-       -0.03722595,
-       0.00880768
+       -0.03722453,
+       0.00880747
       ],
       [
-       -0.03830282,
-       0.0056061
+       -0.03830136,
+       0.00560598
       ],
       [
-       -0.03910465,
-       0.00235496
+       -0.03910316,
+       0.00235491
       ],
       [
-       -0.03958177,
-       -0.00093193
+       -0.03958026,
+       -0.00093189
       ],
       [
-       -0.03978097,
-       -0.00423254
+       -0.03977945,
+       -0.00423243
       ],
       [
-       -0.03994312,
-       -0.00753267
+       -0.03994159,
+       -0.00753247
       ],
       [
-       -0.03989554,
-       -0.0108306
+       -0.03989401,
+       -0.01083033
       ],
       [
-       -0.03962476,
-       -0.01411918
+       -0.03962324,
+       -0.01411883
       ],
       [
-       -0.03934981,
-       -0.01740748
+       -0.0393483,
+       -0.01740703
       ],
       [
-       -0.03907486,
-       -0.02069585
+       -0.03907337,
+       -0.02069534
       ],
       [
-       -0.03816463,
-       -0.0238455
+       -0.03816318,
+       -0.0238449
       ],
       [
-       -0.03659941,
-       -0.02687362
+       -0.03659801,
+       -0.02687295
       ],
       [
-       -0.03396545,
-       -0.02898411
+       -0.03396414,
+       -0.02898339
       ],
       [
-       -0.03011432,
-       -0.03037679
+       -0.03011317,
+       -0.03037605
       ],
       [
-       -0.02594653,
-       -0.0312099
+       -0.02594553,
+       -0.03120913
       ],
       [
-       -0.02166763,
-       -0.03162655
+       -0.02166679,
+       -0.03162577
       ],
       [
-       -0.01732817,
-       -0.03162655
+       -0.01732751,
+       -0.03162577
       ],
       [
-       -0.0129888,
-       -0.03162655
+       -0.0129883,
+       -0.03162577
       ],
       [
-       -0.00864943,
-       -0.03162655
+       -0.00864909,
+       -0.03162577
       ],
       [
-       -0.00430997,
-       -0.03162655
+       -0.0043098,
+       -0.03162577
       ]
      ]
     },
@@ -8928,268 +9095,268 @@
      "xyz": [
       0.158165,
       0.0,
-      -0.0028734581927710836
+      -0.0028720553086419754
      ],
-     "a": 0.03988191710843373,
-     "b": 0.03167325048192771,
-     "n": 6.9628,
-     "n_lower": 11.106843566265075,
+     "a": 0.03987887802469135,
+     "b": 0.03167160530864198,
+     "n": 6.9641,
+     "n_lower": 11.106834592592607,
      "contour": [
       [
        2.93e-05,
-       -0.03167338
+       -0.03167183
       ],
       [
-       0.00436403,
-       -0.03167338
+       0.00436369,
+       -0.03167183
       ],
       [
-       0.0086988,
-       -0.03167338
+       0.00869816,
+       -0.03167183
       ],
       [
-       0.01303361,
-       -0.03167338
+       0.01303261,
+       -0.03167183
       ],
       [
-       0.01736831,
-       -0.03167338
+       0.01736698,
+       -0.03167183
       ],
       [
-       0.02170311,
-       -0.03167338
+       0.02170144,
+       -0.03167183
       ],
       [
-       0.02597411,
-       -0.03123608
+       0.02597212,
+       -0.03123453
       ],
       [
-       0.0301116,
-       -0.03035291
+       0.03010932,
+       -0.03035142
       ],
       [
-       0.03397383,
-       -0.02899818
+       0.03397123,
+       -0.02899676
       ],
       [
-       0.03660258,
-       -0.02690178
+       0.0365998,
+       -0.02690044
       ],
       [
-       0.03816063,
-       -0.02386812
+       0.03815771,
+       -0.02386694
       ],
       [
-       0.03910828,
-       -0.02071972
+       0.03910528,
+       -0.02071869
       ],
       [
-       0.03934798,
-       -0.01742838
+       0.03934498,
+       -0.01742753
       ],
       [
-       0.03958762,
-       -0.01413698
+       0.03958461,
+       -0.01413626
       ],
       [
-       0.03982726,
-       -0.01084558
+       0.03982423,
+       -0.01084502
       ],
       [
-       0.03988192,
-       -0.00754414
+       0.03987887,
+       -0.00754375
       ],
       [
-       0.03981304,
-       -0.00424013
+       0.03981,
+       -0.00423991
       ],
       [
-       0.03956469,
-       -0.0009383
+       0.03956166,
+       -0.00093825
       ],
       [
-       0.03904015,
-       0.00234959
+       0.03903717,
+       0.00234949
       ],
       [
-       0.03827777,
-       0.00560811
+       0.03827485,
+       0.00560786
       ],
       [
-       0.03718875,
-       0.00881125
+       0.03718591,
+       0.00881082
       ],
       [
-       0.03573126,
-       0.01192105
+       0.03572855,
+       0.01192047
       ],
       [
-       0.03387307,
-       0.01488977
+       0.03387051,
+       0.01488904
       ],
       [
-       0.03177114,
-       0.01774892
-      ],
-      [
-       0.03165537,
-       0.02045119
+       0.03176873,
+       0.01774805
       ],
       [
        0.03165537,
-       0.02290868
+       0.02045018
       ],
       [
        0.03165537,
-       0.02516884
+       0.02290754
       ],
       [
        0.03165537,
-       0.02722586
+       0.02516759
       ],
       [
        0.03165537,
-       0.02857298
+       0.02722449
       ],
       [
        0.03165537,
-       0.02974025
+       0.02857155
       ],
       [
        0.03165537,
-       0.03065087
+       0.02973878
       ],
       [
        0.03165537,
-       0.03067338
+       0.03064951
+      ],
+      [
+       0.03165537,
+       0.03067183
       ],
       [
        2.93e-05,
-       0.03167338
+       0.03167183
       ],
       [
        -0.03165537,
-       0.03067338
+       0.03067183
       ],
       [
        -0.03165537,
-       0.03066505
+       0.03066356
       ],
       [
        -0.03165537,
-       0.02975371
+       0.02975225
       ],
       [
        -0.03165537,
-       0.02859161
+       0.02859018
       ],
       [
        -0.03165537,
-       0.02725924
+       0.02725789
       ],
       [
        -0.03165537,
-       0.02521041
+       0.02520915
       ],
       [
        -0.03165537,
-       0.02294448
+       0.02294333
       ],
       [
        -0.03165537,
-       0.02046133
+       0.02046033
       ],
       [
-       -0.03171339,
-       0.01775606
+       -0.03171096,
+       0.01775521
       ],
       [
-       -0.03380283,
-       0.01488101
+       -0.03380025,
+       0.01488029
       ],
       [
-       -0.03567657,
-       0.01191727
+       -0.03567384,
+       0.0119167
       ],
       [
-       -0.03715558,
-       0.00881211
+       -0.03715275,
+       0.00881169
       ],
       [
-       -0.03823053,
-       0.00560403
+       -0.03822763,
+       0.00560378
       ],
       [
-       -0.0390324,
-       0.00234661
+       -0.03902943,
+       0.00234652
       ],
       [
-       -0.03951181,
-       -0.0009464
+       -0.0395088,
+       -0.00094632
       ],
       [
-       -0.03971526,
-       -0.00425306
+       -0.03971224,
+       -0.00425284
       ],
       [
-       -0.03988192,
-       -0.00755925
+       -0.03987887,
+       -0.00755885
       ],
       [
-       -0.03984029,
-       -0.01086324
+       -0.03983724,
+       -0.0108627
       ],
       [
-       -0.03957595,
-       -0.01415804
+       -0.03957293,
+       -0.01415734
       ],
       [
-       -0.03930748,
-       -0.01745256
+       -0.03930449,
+       -0.01745167
       ],
       [
-       -0.03903902,
-       -0.02074714
+       -0.03903605,
+       -0.02074612
       ],
       [
-       -0.03813974,
-       -0.02390366
+       -0.03813685,
+       -0.02390247
       ],
       [
-       -0.03658636,
-       -0.02693932
+       -0.03658358,
+       -0.02693799
       ],
       [
-       -0.03396402,
-       -0.02904317
+       -0.03396141,
+       -0.02904174
       ],
       [
-       -0.03011028,
-       -0.0304294
+       -0.030108,
+       -0.03042793
       ],
       [
-       -0.02594211,
-       -0.03125866
+       -0.02594012,
+       -0.03125713
       ],
       [
-       -0.02166361,
-       -0.03167338
+       -0.02166194,
+       -0.03167183
       ],
       [
-       -0.01732498,
-       -0.03167338
+       -0.01732366,
+       -0.03167183
       ],
       [
-       -0.01298643,
-       -0.03167338
+       -0.01298544,
+       -0.03167183
       ],
       [
-       -0.00864788,
-       -0.03167338
+       -0.0086472,
+       -0.03167183
       ],
       [
-       -0.00430925,
-       -0.03167338
+       -0.00430891,
+       -0.03167183
       ]
      ]
     },
@@ -9197,268 +9364,268 @@
      "xyz": [
       0.159165,
       0.0,
-      -0.002870205180722891
+      -0.0028681046913580244
      ],
-     "a": 0.039820712289156616,
-     "b": 0.031720117951807236,
-     "n": 6.9581,
-     "n_lower": 11.343662843373515,
+     "a": 0.039816161975308635,
+     "b": 0.03171765469135803,
+     "n": 6.9601,
+     "n_lower": 11.343649407407426,
      "contour": [
       [
        2.92e-05,
-       -0.03172021
+       -0.03171789
       ],
       [
-       0.00436315,
-       -0.03172021
+       0.00436264,
+       -0.03171789
       ],
       [
-       0.00869711,
-       -0.03172021
+       0.00869615,
+       -0.03171789
       ],
       [
-       0.01303113,
-       -0.03172021
+       0.01302964,
+       -0.03171789
       ],
       [
-       0.01736503,
-       -0.03172021
+       0.01736304,
+       -0.03171789
       ],
       [
-       0.02169904,
-       -0.03172021
+       0.02169654,
+       -0.03171789
       ],
       [
-       0.02596969,
-       -0.03128495
+       0.02596671,
+       -0.03128263
       ],
       [
-       0.03010777,
-       -0.03040587
+       0.03010436,
+       -0.03040364
       ],
       [
-       0.03397255,
-       -0.02905745
+       0.03396866,
+       -0.02905531
       ],
       [
-       0.03658964,
-       -0.02696766
+       0.03658548,
+       -0.02696565
       ],
       [
-       0.03813607,
-       -0.02392641
+       0.03813171,
+       -0.02392464
       ],
       [
-       0.03907337,
-       -0.02077104
+       0.03906887,
+       -0.0207695
       ],
       [
-       0.03930615,
-       -0.01747353
+       0.03930166,
+       -0.01747225
       ],
       [
-       0.0395389,
-       -0.01417596
+       0.03953439,
+       -0.01417488
       ],
       [
-       0.03977165,
-       -0.01087839
+       0.03976711,
+       -0.01087755
       ],
       [
-       0.03982071,
-       -0.00757082
+       0.03981616,
+       -0.00757023
       ],
       [
-       0.03974712,
-       -0.00426068
+       0.03974257,
+       -0.00426036
       ],
       [
-       0.03949532,
-       -0.00095272
+       0.03949078,
+       -0.00095264
       ],
       [
-       0.03896867,
-       0.00234128
+       0.03896421,
+       0.00234113
       ],
       [
-       0.03820551,
-       0.00560603
+       0.03820114,
+       0.00560565
       ],
       [
-       0.03711802,
-       0.00881565
+       0.03711376,
+       0.008815
       ],
       [
-       0.03566466,
-       0.01193236
+       0.0356606,
+       0.01193149
       ],
       [
-       0.03381343,
-       0.01490865
+       0.0338096,
+       0.01490756
       ],
       [
-       0.03172019,
-       0.01777588
-      ],
-      [
-       0.03159312,
-       0.02048694
+       0.03171658,
+       0.01777458
       ],
       [
        0.03159312,
-       0.02295427
+       0.02048543
       ],
       [
        0.03159312,
-       0.0252252
+       0.02295257
       ],
       [
        0.03159312,
-       0.02729337
+       0.02522333
       ],
       [
        0.03159312,
-       0.02863423
+       0.02729132
       ],
       [
        0.03159312,
-       0.02979607
+       0.02863209
       ],
       [
        0.03159312,
-       0.03070128
+       0.02979387
       ],
       [
        0.03159312,
-       0.03072021
+       0.03069924
+      ],
+      [
+       0.03159312,
+       0.03071789
       ],
       [
        2.92e-05,
-       0.03172021
+       0.03171789
       ],
       [
        -0.03159312,
-       0.03072021
+       0.03071789
       ],
       [
        -0.03159312,
-       0.03071321
+       0.03071098
       ],
       [
        -0.03159312,
-       0.02980946
+       0.02980728
       ],
       [
        -0.03159312,
-       0.02865278
+       0.02865064
       ],
       [
        -0.03159312,
-       0.02732659
+       0.02732457
       ],
       [
        -0.03159312,
-       0.02526651
+       0.02526462
       ],
       [
        -0.03159312,
-       0.02298982
+       0.02298809
       ],
       [
        -0.03159312,
-       0.0204969
+       0.0204954
       ],
       [
-       -0.03166202,
-       0.01778289
+       -0.03165838,
+       0.01778162
       ],
       [
-       -0.03374337,
-       0.01489991
+       -0.03373951,
+       0.01489883
       ],
       [
-       -0.03561057,
-       0.01192864
+       -0.03560648,
+       0.01192779
       ],
       [
-       -0.03708521,
-       0.00881654
+       -0.03708097,
+       0.00881591
       ],
       [
-       -0.03815824,
-       0.00560196
+       -0.0381539,
+       0.00560158
       ],
       [
-       -0.03896015,
-       0.00233826
+       -0.0389557,
+       0.00233812
       ],
       [
-       -0.03944184,
-       -0.00096087
+       -0.03943734,
+       -0.00096075
       ],
       [
-       -0.03964955,
-       -0.00427358
+       -0.03964503,
+       -0.00427325
       ],
       [
-       -0.03982071,
-       -0.00758583
+       -0.03981616,
+       -0.00758523
       ],
       [
-       -0.03978504,
-       -0.01089588
+       -0.03978048,
+       -0.01089507
       ],
       [
-       -0.03952714,
-       -0.0141969
+       -0.03952262,
+       -0.01419585
       ],
       [
-       -0.03926516,
-       -0.01749765
+       -0.03926067,
+       -0.01749631
       ],
       [
-       -0.03900318,
-       -0.02079843
+       -0.03899873,
+       -0.0207969
       ],
       [
-       -0.03811485,
-       -0.02396182
+       -0.03811052,
+       -0.02396004
       ],
       [
-       -0.03657331,
-       -0.02700502
+       -0.03656915,
+       -0.02700303
       ],
       [
-       -0.03396259,
-       -0.02910223
+       -0.03395868,
+       -0.02910008
       ],
       [
-       -0.03010624,
-       -0.03048202
+       -0.03010283,
+       -0.03047981
       ],
       [
-       -0.02593769,
-       -0.03130742
+       -0.02593471,
+       -0.03130513
       ],
       [
-       -0.02165959,
-       -0.03172021
+       -0.02165709,
+       -0.03171789
       ],
       [
-       -0.01732179,
-       -0.03172021
+       -0.01731981,
+       -0.03171789
       ],
       [
-       -0.01298406,
-       -0.03172021
+       -0.01298258,
+       -0.03171789
       ],
       [
-       -0.00864632,
-       -0.03172021
+       -0.00864531,
+       -0.03171789
       ],
       [
-       -0.00430853,
-       -0.03172021
+       -0.00430802,
+       -0.03171789
       ]
      ]
     },
@@ -9466,806 +9633,806 @@
      "xyz": [
       0.160165,
       0.0,
-      -0.002866952168674698
+      -0.002864154074074074
      ],
-     "a": 0.03975950746987951,
-     "b": 0.03176698542168675,
-     "n": 6.9535,
-     "n_lower": 11.580482120481951,
+     "a": 0.03975344592592592,
+     "b": 0.031763704074074084,
+     "n": 6.9561,
+     "n_lower": 11.580464222222243,
      "contour": [
       [
-       2.911e-05,
-       -0.03176704
+       2.91e-05,
+       -0.03176395
       ],
       [
-       0.00436227,
-       -0.03176704
+       0.00436159,
+       -0.03176395
       ],
       [
-       0.00869543,
-       -0.03176704
+       0.00869414,
+       -0.03176395
       ],
       [
-       0.01302865,
-       -0.03176704
+       0.01302666,
+       -0.03176395
       ],
       [
-       0.01736175,
-       -0.03176704
+       0.0173591,
+       -0.03176395
       ],
       [
-       0.02169497,
-       -0.03176704
+       0.02169164,
+       -0.03176395
       ],
       [
-       0.02596527,
-       -0.03133382
+       0.0259613,
+       -0.03133073
       ],
       [
-       0.03010394,
-       -0.03045883
+       0.0300994,
+       -0.03045586
       ],
       [
-       0.03397127,
-       -0.02911671
+       0.03396609,
+       -0.02911387
       ],
       [
-       0.0365767,
-       -0.02703354
+       0.03657116,
+       -0.02703086
       ],
       [
-       0.03811152,
-       -0.0239847
+       0.03810571,
+       -0.02398234
       ],
       [
-       0.03903845,
-       -0.02082237
+       0.03903246,
+       -0.02082032
       ],
       [
-       0.03926432,
-       -0.01751867
+       0.03925834,
+       -0.01751696
       ],
       [
-       0.03949018,
-       -0.01421494
+       0.03948417,
+       -0.0142135
       ],
       [
-       0.03971603,
-       -0.0109112
+       0.03970998,
+       -0.01091008
       ],
       [
-       0.03975951,
-       -0.00759749
+       0.03975344,
+       -0.00759671
       ],
       [
-       0.03968121,
-       -0.00428124
+       0.03967514,
+       -0.0042808
       ],
       [
-       0.03942595,
-       -0.00096714
+       0.03941991,
+       -0.00096704
       ],
       [
-       0.03889719,
-       0.00233296
+       0.03889125,
+       0.00233277
       ],
       [
-       0.03813324,
-       0.00560394
+       0.03812742,
+       0.00560344
       ],
       [
-       0.03704728,
-       0.00882005
+       0.03704161,
+       0.00881919
       ],
       [
-       0.03559806,
-       0.01194367
+       0.03559265,
+       0.01194252
       ],
       [
-       0.03375379,
-       0.01492753
+       0.03374868,
+       0.01492608
       ],
       [
-       0.03166924,
-       0.01780285
-      ],
-      [
-       0.03153086,
-       0.02052269
+       0.03166443,
+       0.01780111
       ],
       [
        0.03153086,
-       0.02299986
+       0.02052068
       ],
       [
        0.03153086,
-       0.02528156
+       0.02299759
       ],
       [
        0.03153086,
-       0.02736087
+       0.02527907
       ],
       [
        0.03153086,
-       0.02869548
+       0.02735815
       ],
       [
        0.03153086,
-       0.02985189
+       0.02869263
       ],
       [
        0.03153086,
-       0.03075169
+       0.02984896
       ],
       [
        0.03153086,
-       0.03076704
+       0.03074897
       ],
       [
-       2.911e-05,
-       0.03176704
+       0.03153086,
+       0.03076395
       ],
       [
-       -0.03153086,
-       0.03076704
-      ],
-      [
-       -0.03153086,
-       0.03076136
+       2.91e-05,
+       0.03176395
       ],
       [
        -0.03153086,
-       0.02986521
+       0.03076395
       ],
       [
        -0.03153086,
-       0.02871395
+       0.0307584
       ],
       [
        -0.03153086,
-       0.02739394
+       0.0298623
       ],
       [
        -0.03153086,
-       0.02532261
+       0.0287111
       ],
       [
        -0.03153086,
-       0.02303516
+       0.02739125
       ],
       [
        -0.03153086,
-       0.02053246
+       0.02532009
       ],
       [
-       -0.03161065,
-       0.01780972
+       -0.03153086,
+       0.02303286
       ],
       [
-       -0.03368391,
-       0.01491882
+       -0.03153086,
+       0.02053048
       ],
       [
-       -0.03554457,
-       0.01194001
+       -0.0316058,
+       0.01780803
       ],
       [
-       -0.03701484,
-       0.00882098
+       -0.03367877,
+       0.01491737
       ],
       [
-       -0.03808595,
-       0.00559989
+       -0.03553912,
+       0.01193887
       ],
       [
-       -0.0388879,
-       0.00232991
+       -0.03700919,
+       0.00882013
       ],
       [
-       -0.03937188,
-       -0.00097534
+       -0.03808017,
+       0.00559938
       ],
       [
-       -0.03958384,
-       -0.0042941
+       -0.03888197,
+       0.00232973
       ],
       [
-       -0.03975951,
-       -0.00761241
+       -0.03936588,
+       -0.00097518
       ],
       [
-       -0.03972979,
-       -0.01092852
+       -0.03957782,
+       -0.00429366
       ],
       [
-       -0.03947833,
-       -0.01423575
+       -0.03975344,
+       -0.00761161
       ],
       [
-       -0.03922283,
-       -0.01754273
+       -0.03972371,
+       -0.01092744
       ],
       [
-       -0.03896734,
-       -0.02084972
+       -0.03947231,
+       -0.01423435
       ],
       [
-       -0.03808996,
-       -0.02401997
+       -0.03921686,
+       -0.01754095
       ],
       [
-       -0.03656026,
-       -0.02707072
+       -0.03896141,
+       -0.02084768
       ],
       [
-       -0.03396115,
-       -0.02916129
+       -0.03808418,
+       -0.02401761
       ],
       [
-       -0.03010221,
-       -0.03053463
+       -0.03655472,
+       -0.02706807
       ],
       [
-       -0.02593327,
-       -0.03135618
+       -0.03395595,
+       -0.02915843
       ],
       [
-       -0.02165556,
-       -0.03176704
+       -0.03009766,
+       -0.03053168
       ],
       [
-       -0.0173186,
-       -0.03176704
+       -0.0259293,
+       -0.03135313
       ],
       [
-       -0.01298169,
-       -0.03176704
+       -0.02165224,
+       -0.03176395
       ],
       [
-       -0.00864477,
-       -0.03176704
+       -0.01731596,
+       -0.03176395
       ],
       [
-       -0.00430781,
-       -0.03176704
+       -0.01297971,
+       -0.03176395
+      ],
+      [
+       -0.00864342,
+       -0.03176395
+      ],
+      [
+       -0.00430713,
+       -0.03176395
       ]
      ]
     },
     {
      "xyz": [
-      0.164454,
+      0.164254,
       0.0,
-      -0.002853
+      -0.002848
      ],
      "a": 0.039497,
-     "b": 0.031968,
-     "n": 6.9332,
-     "n_lower": 12.5962,
+     "b": 0.031952,
+     "n": 6.9396,
+     "n_lower": 12.5488,
      "contour": [
       [
        2.87e-05,
-       -0.0319679
+       -0.0319523
       ],
       [
-       0.0043585,
-       -0.0319679
+       0.0043573,
+       -0.0319523
       ],
       [
-       0.0086882,
-       -0.0319679
+       0.0086859,
+       -0.0319523
       ],
       [
-       0.013018,
-       -0.0319679
+       0.0130145,
+       -0.0319523
       ],
       [
-       0.0173477,
-       -0.0319679
+       0.017343,
+       -0.0319523
       ],
       [
-       0.0216775,
-       -0.0319679
+       0.0216716,
+       -0.0319523
       ],
       [
-       0.0259463,
-       -0.0315434
+       0.0259392,
+       -0.0315274
       ],
       [
-       0.0300875,
-       -0.030686
+       0.0300791,
+       -0.0306694
       ],
       [
-       0.0339658,
-       -0.0293709
+       0.0339556,
+       -0.0293533
       ],
       [
-       0.0365212,
-       -0.0273161
+       0.0365126,
+       -0.0272975
       ],
       [
-       0.0380062,
-       -0.0242347
+       0.0379994,
+       -0.0242183
       ],
       [
-       0.0388887,
-       -0.0210425
+       0.0388836,
+       -0.0210281
       ],
       [
-       0.0390849,
-       -0.0177123
+       0.0390812,
+       -0.0176998
       ],
       [
-       0.0392812,
-       -0.0143821
+       0.0392788,
+       -0.0143714
       ],
       [
-       0.0394775,
-       -0.0110519
+       0.0394764,
+       -0.0110431
       ],
       [
        0.039497,
-       -0.0077119
+       -0.007705
       ],
       [
-       0.0393985,
-       -0.0043694
+       0.0393994,
+       -0.0043644
       ],
       [
-       0.0391284,
-       -0.001029
+       0.0391301,
+       -0.0010259
       ],
       [
-       0.0385906,
-       0.0022973
+       0.0385929,
+       0.0022986
       ],
       [
-       0.0378233,
-       0.005595
+       0.037826,
+       0.0055944
       ],
       [
-       0.0367439,
-       0.0088389
+       0.0367466,
+       0.0088363
       ],
       [
-       0.0353124,
-       0.0119922
+       0.0353148,
+       0.0119876
       ],
       [
-       0.033498,
-       0.0150085
+       0.0334996,
+       0.0150018
       ],
       [
-       0.0314507,
-       0.0179185
+       0.0314512,
+       0.0179096
       ],
       [
-       0.03126385,
-       0.020676
+       0.0312763,
+       0.0206648
       ],
       [
-       0.03126385,
-       0.0231954
+       0.0312763,
+       0.0231817
       ],
       [
-       0.03126385,
-       0.0255233
+       0.0312763,
+       0.025507
       ],
       [
-       0.03126385,
-       0.0276504
+       0.0312763,
+       0.0276314
       ],
       [
-       0.03126385,
-       0.0289582
+       0.0312763,
+       0.0289402
       ],
       [
-       0.03126385,
-       0.0300913
+       0.0312763,
+       0.0300742
       ],
       [
-       0.03126385,
-       0.0309679
+       0.0312763,
+       0.0309523
       ],
       [
-       0.0042933,
-       0.0316418
+       0.0042922,
+       0.0316259
       ],
       [
        2.87e-05,
-       0.0319679
+       0.0319523
       ],
       [
-       -0.0042397,
-       0.031652
+       -0.0042386,
+       0.0316362
       ],
       [
-       -0.03126385,
-       0.0309679
+       -0.0312763,
+       0.0309523
       ],
       [
-       -0.03126385,
-       0.0301043
+       -0.0312763,
+       0.0300873
       ],
       [
-       -0.03126385,
-       0.0289763
+       -0.0312763,
+       0.0289583
       ],
       [
-       -0.03126385,
-       0.0276828
+       -0.0312763,
+       0.0276639
       ],
       [
-       -0.03126385,
-       0.0255632
+       -0.0312763,
+       0.0255469
       ],
       [
-       -0.03126385,
-       0.0232296
+       -0.0312763,
+       0.0232159
       ],
       [
-       -0.03126385,
-       0.020685
+       -0.0312763,
+       0.0206739
       ],
       [
-       -0.0313903,
-       0.0179248
+       -0.0313908,
+       0.017916
       ],
       [
-       -0.0334289,
-       0.0149999
+       -0.0334304,
+       0.0149932
       ],
       [
-       -0.0352615,
-       0.0119888
+       -0.0352637,
+       0.0119842
       ],
       [
-       -0.036713,
-       0.00884
+       -0.0367157,
+       0.0088374
       ],
       [
-       -0.0377759,
-       0.005591
+       -0.0377787,
+       0.0055904
       ],
       [
-       -0.038578,
-       0.0022941
+       -0.0385805,
+       0.0022954
       ],
       [
-       -0.0390718,
-       -0.0010374
+       -0.0390737,
+       -0.0010342
       ],
       [
-       -0.039302,
-       -0.0043821
+       -0.039303,
+       -0.0043771
       ],
       [
        -0.039497,
-       -0.0077264
+       -0.0077195
       ],
       [
-       -0.0394928,
-       -0.0110685
+       -0.0394916,
+       -0.0110598
       ],
       [
-       -0.039269,
-       -0.0144024
+       -0.0392666,
+       -0.0143918
       ],
       [
-       -0.0390413,
-       -0.0177361
+       -0.0390377,
+       -0.0177235
       ],
       [
-       -0.0388136,
-       -0.0210697
+       -0.0388088,
+       -0.0210553
       ],
       [
-       -0.0379832,
-       -0.0242694
+       -0.0379765,
+       -0.024253
       ],
       [
-       -0.0365043,
-       -0.0273525
+       -0.0364957,
+       -0.027334
       ],
       [
-       -0.033955,
-       -0.0294146
+       -0.0339448,
+       -0.029397
       ],
       [
-       -0.0300849,
-       -0.0307603
+       -0.0300765,
+       -0.0307438
       ],
       [
-       -0.0259143,
-       -0.0315653
+       -0.0259072,
+       -0.0315494
       ],
       [
-       -0.0216383,
-       -0.0319679
+       -0.0216324,
+       -0.0319523
       ],
       [
-       -0.0173049,
-       -0.0319679
+       -0.0173002,
+       -0.0319523
       ],
       [
-       -0.0129715,
-       -0.0319679
+       -0.012968,
+       -0.0319523
       ],
       [
-       -0.0086381,
-       -0.0319679
+       -0.0086357,
+       -0.0319523
       ],
       [
-       -0.0043047,
-       -0.0319679
+       -0.0043035,
+       -0.0319523
       ]
      ]
     },
     {
      "xyz": [
-      0.165269,
+      0.1646,
       0.0,
-      -0.003033
+      -0.00305
      ],
      "a": 0.039497,
-     "b": 0.032188,
-     "n": 6.9194,
-     "n_lower": 12.7892,
+     "b": 0.032171,
+     "n": 6.9435,
+     "n_lower": 12.6307,
      "contour": [
       [
-       2.89e-05,
-       -0.032188
+       2.87e-05,
+       -0.0321712
       ],
       [
-       0.0043634,
-       -0.032188
+       0.0043593,
+       -0.0321712
       ],
       [
-       0.008698,
-       -0.032188
+       0.0086899,
+       -0.0321712
       ],
       [
-       0.0130325,
-       -0.032188
+       0.0130205,
+       -0.0321712
       ],
       [
-       0.017367,
-       -0.032188
+       0.0173511,
+       -0.0321712
       ],
       [
-       0.0217015,
-       -0.032188
+       0.0216817,
+       -0.0321712
       ],
       [
-       0.0259753,
-       -0.0317628
+       0.0259515,
+       -0.0317444
       ],
       [
-       0.0301222,
-       -0.030904
+       0.0300937,
+       -0.0308824
       ],
       [
-       0.0340073,
-       -0.0295866
+       0.0339732,
+       -0.0295601
       ],
       [
-       0.0365565,
-       -0.0275256
+       0.0365275,
+       -0.0274936
       ],
       [
-       0.038034,
-       -0.0244205
+       0.0380112,
+       -0.0243922
       ],
       [
-       0.0389091,
-       -0.0212044
+       0.0388923,
+       -0.0211794
       ],
       [
-       0.0391001,
-       -0.0178502
+       0.0390877,
+       -0.0178278
       ],
       [
-       0.0392911,
-       -0.014496
+       0.039283,
+       -0.0144762
       ],
       [
-       0.039482,
-       -0.0111417
+       0.0394783,
+       -0.0111246
       ],
       [
        0.039497,
-       -0.0077777
+       -0.0077632
       ],
       [
-       0.0393945,
-       -0.0044112
+       0.0393978,
+       -0.0043992
       ],
       [
-       0.0391213,
-       -0.0010468
+       0.0391271,
+       -0.0010375
       ],
       [
-       0.0385811,
-       0.0023035
+       0.0385889,
+       0.0023102
       ],
       [
-       0.0378123,
-       0.005625
+       0.0378213,
+       0.0056291
       ],
       [
-       0.0367327,
-       0.0088927
-      ],
-      [
-       0.0353028,
-       0.0120695
-      ],
-      [
-       0.0334918,
-       0.0151092
-      ],
-      [
-       0.031449,
-       0.0180424
-      ],
-      [
-       0.03121311,
-       0.0208229
-      ],
-      [
-       0.03121311,
-       0.0233648
-      ],
-      [
-       0.03121311,
-       0.0257149
-      ],
-      [
-       0.03121311,
-       0.0278633
-      ],
-      [
-       0.03121311,
-       0.0291732
-      ],
-      [
-       0.03121311,
-       0.0303082
-      ],
-      [
-       0.03121311,
-       0.031188
-      ],
-      [
-       0.0042978,
-       0.0318614
-      ],
-      [
-       2.89e-05,
-       0.032188
-      ],
-      [
-       -0.0042437,
-       0.0318716
-      ],
-      [
-       -0.03121311,
-       0.031188
-      ],
-      [
-       -0.03121311,
-       0.0303213
-      ],
-      [
-       -0.03121311,
-       0.0291913
-      ],
-      [
-       -0.03121311,
-       0.0278957
-      ],
-      [
-       -0.03121311,
-       0.0257547
-      ],
-      [
-       -0.03121311,
-       0.0233989
-      ],
-      [
-       -0.03121311,
-       0.0208319
-      ],
-      [
-       -0.0313876,
-       0.0180488
-      ],
-      [
-       -0.0334222,
-       0.0151006
-      ],
-      [
-       -0.0352518,
-       0.0120662
-      ],
-      [
-       -0.0367016,
+       0.0367419,
        0.0088939
       ],
       [
-       -0.0377643,
-       0.005621
+       0.0353107,
+       0.0120675
       ],
       [
-       -0.0385673,
-       0.0023002
+       0.0334969,
+       0.0151035
       ],
       [
-       -0.0390636,
-       -0.0010553
+       0.0314504,
+       0.0180326
       ],
       [
-       -0.0392976,
-       -0.0044239
+       0.03125476,
+       0.0208083
       ],
       [
-       -0.0394964,
-       -0.0077922
+       0.03125476,
+       0.0233447
+      ],
+      [
+       0.03125476,
+       0.0256885
+      ],
+      [
+       0.03125476,
+       0.0278303
+      ],
+      [
+       0.03125476,
+       0.0291452
+      ],
+      [
+       0.03125476,
+       0.0302845
+      ],
+      [
+       0.03125476,
+       0.0311712
+      ],
+      [
+       0.0042941,
+       0.0318434
+      ],
+      [
+       2.87e-05,
+       0.0321712
+      ],
+      [
+       -0.0042405,
+       0.0318537
+      ],
+      [
+       -0.03125476,
+       0.0311712
+      ],
+      [
+       -0.03125476,
+       0.0302976
+      ],
+      [
+       -0.03125476,
+       0.0291634
+      ],
+      [
+       -0.03125476,
+       0.0278629
+      ],
+      [
+       -0.03125476,
+       0.0257285
+      ],
+      [
+       -0.03125476,
+       0.023379
+      ],
+      [
+       -0.03125476,
+       0.0208174
+      ],
+      [
+       -0.0313899,
+       0.018039
+      ],
+      [
+       -0.0334278,
+       0.0150949
+      ],
+      [
+       -0.0352598,
+       0.0120642
+      ],
+      [
+       -0.0367111,
+       0.008895
+      ],
+      [
+       -0.037774,
+       0.0056251
+      ],
+      [
+       -0.0385762,
+       0.002307
+      ],
+      [
+       -0.0390704,
+       -0.0010459
+      ],
+      [
+       -0.0393013,
+       -0.004412
       ],
       [
        -0.039497,
-       -0.0111583
+       -0.0077778
       ],
       [
-       -0.0392782,
-       -0.0145163
+       -0.0394936,
+       -0.0111413
       ],
       [
-       -0.0390555,
-       -0.017874
+       -0.0392707,
+       -0.0144966
       ],
       [
-       -0.0388327,
-       -0.0212318
+       -0.0390439,
+       -0.0178517
       ],
       [
-       -0.0380101,
-       -0.0244553
+       -0.0388172,
+       -0.0212068
       ],
       [
-       -0.036539,
-       -0.0275622
+       -0.0379881,
+       -0.0244271
       ],
       [
-       -0.0339958,
-       -0.0296304
+       -0.0365106,
+       -0.0275303
       ],
       [
-       -0.0301188,
-       -0.0309784
+       -0.0339624,
+       -0.0296041
       ],
       [
-       -0.0259427,
-       -0.0317848
+       -0.0300911,
+       -0.030957
       ],
       [
-       -0.0216617,
-       -0.032188
+       -0.0259195,
+       -0.0317665
       ],
       [
-       -0.0173236,
-       -0.032188
+       -0.0216425,
+       -0.0321712
       ],
       [
-       -0.0129854,
-       -0.032188
+       -0.0173083,
+       -0.0321712
       ],
       [
-       -0.0086473,
-       -0.032188
+       -0.012974,
+       -0.0321712
       ],
       [
-       -0.0043092,
-       -0.032188
+       -0.0086398,
+       -0.0321712
+      ],
+      [
+       -0.0043056,
+       -0.0321712
       ]
      ]
     },
@@ -10273,268 +10440,268 @@
      "xyz": [
       0.172965,
       0.0,
-      -0.002844086682746697
+      -0.0028446305305347835
      ],
-     "a": 0.039033368389222105,
-     "b": 0.032383867517627556,
-     "n": 6.8657,
-     "n_lower": 14.611715218396695,
+     "a": 0.038995453043564464,
+     "b": 0.03238389237763426,
+     "n": 6.8838,
+     "n_lower": 14.611647580302517,
      "contour": [
       [
-       2.656e-05,
-       -0.03238387
+       2.618e-05,
+       -0.03238408
       ],
       [
-       0.00432941,
-       -0.03238387
+       0.00432277,
+       -0.03238408
       ],
       [
-       0.00863235,
-       -0.03238387
+       0.00861936,
+       -0.03238408
       ],
       [
-       0.01293519,
-       -0.03238387
+       0.01291594,
+       -0.03238408
       ],
       [
-       0.01723803,
-       -0.03238387
+       0.01721252,
+       -0.03238408
       ],
       [
-       0.02154087,
-       -0.03238387
+       0.02150911,
+       -0.03238408
       ],
       [
-       0.02578607,
-       -0.03197922
+       0.0257482,
+       -0.03197961
       ],
       [
-       0.02991074,
-       -0.03116193
+       0.02986664,
+       -0.0311627
       ],
       [
-       0.03378678,
-       -0.02990821
+       0.03373666,
+       -0.02990958
       ],
       [
-       0.03625104,
-       -0.0279185
+       0.03619877,
+       -0.02792052
       ],
       [
-       0.03765048,
-       -0.02476772
+       0.03759767,
+       -0.02476949
       ],
       [
-       0.03845861,
-       -0.02151208
+       0.03840596,
+       -0.02151372
       ],
       [
-       0.03860752,
-       -0.01812617
+       0.03855557,
+       -0.01812766
       ],
       [
-       0.03875643,
-       -0.01474026
+       0.03870509,
+       -0.0147416
       ],
       [
-       0.03890524,
-       -0.01135425
+       0.0388546,
+       -0.01135554
       ],
       [
-       0.038887,
-       -0.00795901
+       0.03883712,
+       -0.0079602
       ],
       [
-       0.03875717,
-       -0.00456139
+       0.03870815,
+       -0.00456239
       ],
       [
-       0.03846521,
-       -0.00116578
+       0.03841701,
+       -0.00116676
       ],
       [
-       0.0379158,
-       0.0022158
+       0.03786873,
+       0.00221493
       ],
       [
-       0.03714717,
-       0.00556963
+       0.03710125,
+       0.00556896
       ],
       [
-       0.03608336,
-       0.00887226
+       0.03603892,
+       0.00887172
       ],
       [
-       0.03468687,
-       0.01208838
+       0.03464393,
+       0.01208804
       ],
       [
-       0.03292842,
-       0.01517403
+       0.03288715,
+       0.01517397
       ],
       [
-       0.03094983,
-       0.01815833
-      ],
-      [
-       0.030734,
-       0.0209971
+       0.03091032,
+       0.01815859
       ],
       [
        0.030734,
-       0.02360818
+       0.02099761
       ],
       [
        0.030734,
-       0.02603673
+       0.02360917
       ],
       [
        0.030734,
-       0.0282682
+       0.02603821
       ],
       [
        0.030734,
-       0.02951479
+       0.02827027
       ],
       [
        0.030734,
-       0.03059493
+       0.02951639
       ],
       [
        0.030734,
-       0.03138387
+       0.03059608
       ],
       [
-       0.00426138,
-       0.03207305
+       0.030734,
+       0.03138408
       ],
       [
-       2.656e-05,
-       0.03238387
+       0.00425492,
+       0.03207343
       ],
       [
-       -0.00421177,
-       0.03208276
+       2.618e-05,
+       0.03238408
       ],
       [
-       -0.030734,
-       0.03138387
-      ],
-      [
-       -0.030734,
-       0.0306074
+       -0.00420614,
+       0.03208319
       ],
       [
        -0.030734,
-       0.02953202
+       0.03138408
       ],
       [
        -0.030734,
-       0.02829904
+       0.0306085
       ],
       [
        -0.030734,
-       0.02607394
+       0.02953363
       ],
       [
        -0.030734,
-       0.02363974
+       0.02830117
       ],
       [
        -0.030734,
-       0.02100454
+       0.02607539
       ],
       [
-       -0.03088948,
-       0.0181637
+       -0.030734,
+       0.02364071
       ],
       [
-       -0.03286354,
-       0.01516573
+       -0.030734,
+       0.02100502
       ],
       [
-       -0.03464291,
-       0.01208573
+       -0.03085091,
+       0.01816387
       ],
       [
-       -0.03605782,
-       0.00887384
+       -0.03282312,
+       0.01516569
       ],
       [
-       -0.0371026,
-       0.00556577
+       -0.03460065,
+       0.01208545
       ],
       [
-       -0.03790073,
-       0.00221211
+       -0.03601411,
+       0.00887323
       ],
       [
-       -0.03840758,
-       -0.00117456
+       -0.03705761,
+       0.00556511
       ],
       [
-       -0.03866532,
-       -0.00457371
+       -0.03785459,
+       0.00221131
       ],
       [
-       -0.03888962,
-       -0.00797257
+       -0.03836033,
+       -0.00117547
       ],
       [
-       -0.03892547,
-       -0.01136936
+       -0.03861709,
+       -0.00457476
       ],
       [
-       -0.03874631,
-       -0.01475941
+       -0.03884056,
+       -0.00797377
       ],
       [
-       -0.03856345,
-       -0.01814917
+       -0.03887553,
+       -0.01137062
       ],
       [
-       -0.0383805,
-       -0.02153903
+       -0.03869575,
+       -0.01476075
       ],
       [
-       -0.03762789,
-       -0.02480108
+       -0.0385123,
+       -0.0181507
       ],
       [
-       -0.03623619,
-       -0.02795333
+       -0.03832893,
+       -0.02154064
       ],
       [
-       -0.03377762,
-       -0.02994989
+       -0.03757593,
+       -0.02480283
       ],
       [
-       -0.02990928,
-       -0.03123273
+       -0.0361847,
+       -0.0279553
       ],
       [
-       -0.02575688,
-       -0.03200016
+       -0.03372836,
+       -0.02995128
       ],
       [
-       -0.02150485,
-       -0.03238387
+       -0.02986609,
+       -0.0312334
       ],
       [
-       -0.01719858,
-       -0.03238387
+       -0.02571986,
+       -0.03200055
       ],
       [
-       -0.01289222,
-       -0.03238387
+       -0.02147396,
+       -0.03238408
       ],
       [
-       -0.00858596,
-       -0.03238387
+       -0.01717397,
+       -0.03238408
       ],
       [
-       -0.0042797,
-       -0.03238387
+       -0.01287388,
+       -0.03238408
+      ],
+      [
+       -0.00857389,
+       -0.03238408
+      ],
+      [
+       -0.0042739,
+       -0.03238408
       ]
      ]
     },
@@ -10542,268 +10709,268 @@
      "xyz": [
       0.212865,
       0.0,
-      -0.0018646634293154603
+      -0.001865043939780195
      ],
-     "a": 0.03662966500174318,
-     "b": 0.033399344902416986,
-     "n": 6.4327,
-     "n_lower": 24.060566207745453,
+     "a": 0.03660313701705189,
+     "b": 0.033399362296057104,
+     "n": 6.4441,
+     "n_lower": 24.060518883837524,
      "contour": [
       [
-       1.444e-05,
-       -0.03339935
+       1.417e-05,
+       -0.03339949
       ],
       [
-       0.00415317,
-       -0.03339935
+       0.00414852,
+       -0.03339949
       ],
       [
-       0.00829196,
-       -0.03339935
+       0.00828288,
+       -0.03339949
       ],
       [
-       0.01243069,
-       -0.03339935
+       0.01241722,
+       -0.03339949
       ],
       [
-       0.01656938,
-       -0.03339935
+       0.01655153,
+       -0.03339949
       ],
       [
-       0.02070811,
-       -0.03339935
+       0.02068588,
+       -0.03339949
       ],
       [
-       0.024805,
-       -0.03310124
+       0.0247785,
+       -0.03310151
       ],
       [
-       0.02881444,
-       -0.03249917
+       0.02878358,
+       -0.03249971
       ],
       [
-       0.03264347,
-       -0.03157558
+       0.0326084,
+       -0.03157654
       ],
       [
-       0.03466735,
-       -0.02995547
+       0.03463078,
+       -0.02995689
       ],
       [
-       0.03566211,
-       -0.02656787
+       0.03562516,
+       -0.02656911
       ],
       [
-       0.03612304,
-       -0.02310723
+       0.0360862,
+       -0.02310838
       ],
       [
-       0.03605372,
-       -0.01955692
+       0.03601738,
+       -0.01955796
       ],
       [
-       0.03598444,
-       -0.01600661
+       0.03594851,
+       -0.01600755
       ],
       [
-       0.03591505,
-       -0.0124562
+       0.03587962,
+       -0.0124571
       ],
       [
-       0.03572446,
-       -0.00889903
+       0.03568956,
+       -0.00889986
       ],
       [
-       0.03545291,
-       -0.00534008
+       0.03541861,
+       -0.00534078
       ],
       [
-       0.03506369,
-       -0.00178262
+       0.03502996,
+       -0.0017833
       ],
       [
-       0.03446656,
-       0.00176112
+       0.03443362,
+       0.00176051
       ],
       [
-       0.03369881,
-       0.00528256
+       0.03366668,
+       0.00528209
       ],
       [
-       0.03271687,
-       0.00876628
+       0.03268578,
+       0.00876591
       ],
       [
-       0.03149355,
-       0.01218627
+       0.03146351,
+       0.01218603
       ],
       [
-       0.03000758,
-       0.01551016
+       0.02997871,
+       0.01551012
       ],
       [
-       0.02836185,
-       0.01875935
-      ],
-      [
-       0.028,
-       0.02190024
+       0.02833421,
+       0.01875954
       ],
       [
        0.028,
-       0.02486999
+       0.0219006
       ],
       [
        0.028,
-       0.02770527
+       0.02487068
       ],
       [
        0.028,
-       0.03036743
+       0.02770631
       ],
       [
        0.028,
-       0.03128579
+       0.03036888
       ],
       [
        0.028,
-       0.0320815
+       0.03128691
       ],
       [
        0.028,
-       0.03239935
+       0.0320823
       ],
       [
-       0.00407256,
-       0.03317037
+       0.028,
+       0.03239949
       ],
       [
-       1.444e-05,
-       0.03339935
+       0.00406804,
+       0.03317064
       ],
       [
-       -0.0040462,
-       0.03317753
+       1.417e-05,
+       0.03339949
       ],
       [
-       -0.028,
-       0.03239935
-      ],
-      [
-       -0.028,
-       0.03209067
+       -0.00404226,
+       0.03317783
       ],
       [
        -0.028,
-       0.03129847
+       0.03239949
       ],
       [
        -0.028,
-       0.03039015
+       0.03209144
       ],
       [
        -0.028,
-       0.02772902
+       0.0312996
       ],
       [
        -0.028,
-       0.02488838
+       0.03039164
       ],
       [
        -0.028,
-       0.02189962
+       0.02773004
       ],
       [
-       -0.02830698,
-       0.01875939
+       -0.028,
+       0.02488906
       ],
       [
-       -0.02996717,
-       0.01550339
+       -0.028,
+       0.02189996
       ],
       [
-       -0.03148613,
-       0.01218699
+       -0.02828,
+       0.01875951
       ],
       [
-       -0.03272014,
-       0.00876982
+       -0.02993889,
+       0.01550336
       ],
       [
-       -0.03367201,
-       0.00527941
+       -0.03145656,
+       0.0121868
       ],
       [
-       -0.0344449,
-       0.00175542
+       -0.03268956,
+       0.00876939
       ],
       [
-       -0.03500646,
-       -0.00179287
+       -0.03364053,
+       0.00527895
       ],
       [
-       -0.03538723,
-       -0.00535038
+       -0.03441262,
+       0.00175486
       ],
       [
-       -0.03574374,
-       -0.00890768
+       -0.0349734,
+       -0.00179351
       ],
       [
-       -0.03596236,
-       -0.01246359
+       -0.03535349,
+       -0.00535111
       ],
       [
-       -0.03598871,
-       -0.0160198
+       -0.03570941,
+       -0.00890852
       ],
       [
-       -0.03601241,
-       -0.01957581
+       -0.03592742,
+       -0.01246447
       ],
       [
-       -0.03603604,
-       -0.02313189
+       -0.03595333,
+       -0.01602074
       ],
       [
-       -0.0356463,
-       -0.02659379
+       -0.03597662,
+       -0.01957688
       ],
       [
-       -0.03466624,
-       -0.02998113
+       -0.03599996,
+       -0.02313301
       ],
       [
-       -0.03264649,
-       -0.03160631
+       -0.03560995,
+       -0.02659502
       ],
       [
-       -0.02882303,
-       -0.03255132
+       -0.03463022,
+       -0.02998251
       ],
       [
-       -0.0247935,
-       -0.03311667
+       -0.03261202,
+       -0.03160728
       ],
       [
-       -0.02069164,
-       -0.03339935
+       -0.02879281,
+       -0.03255179
       ],
       [
-       -0.01655043,
-       -0.03339935
+       -0.0247676,
+       -0.03311695
       ],
       [
-       -0.01240915,
-       -0.03339935
+       -0.02067003,
+       -0.03339949
       ],
       [
-       -0.00826795,
-       -0.03339935
+       -0.01653321,
+       -0.03339949
       ],
       [
-       -0.00412677,
-       -0.03339935
+       -0.01239632,
+       -0.03339949
+      ],
+      [
+       -0.0082595,
+       -0.03339949
+      ],
+      [
+       -0.00412271,
+       -0.03339949
       ]
      ]
     },
@@ -10811,268 +10978,268 @@
      "xyz": [
       0.218525,
       0.0,
-      -0.0017257276996307284
+      -0.0017260850399388173
      ],
-     "a": 0.03628868853123865,
-     "b": 0.033543395077803156,
-     "n": 6.3648,
-     "n_lower": 25.400929531046554,
+     "a": 0.03626377589649898,
+     "b": 0.033543411412304554,
+     "n": 6.3753,
+     "n_lower": 25.400885088800134,
      "contour": [
       [
-       1.272e-05,
-       -0.0335434
+       1.247e-05,
+       -0.03354353
       ],
       [
-       0.00412817,
-       -0.0335434
+       0.0041238,
+       -0.03354353
       ],
       [
-       0.00824367,
-       -0.0335434
+       0.00823515,
+       -0.03354353
       ],
       [
-       0.01235912,
-       -0.0335434
+       0.01234647,
+       -0.03354353
       ],
       [
-       0.01647453,
-       -0.0335434
+       0.01645777,
+       -0.03354353
       ],
       [
-       0.02058998,
-       -0.0335434
+       0.0205691,
+       -0.03354353
       ],
       [
-       0.02466583,
-       -0.0332604
+       0.02464094,
+       -0.03326066
       ],
       [
-       0.02865892,
-       -0.03268886
+       0.02862994,
+       -0.03268937
       ],
       [
-       0.03248129,
-       -0.03181211
+       0.03244835,
+       -0.03181301
       ],
       [
-       0.0344427,
-       -0.03024442
+       0.03440835,
+       -0.03024576
       ],
       [
-       0.03538005,
-       -0.02682323
+       0.03534535,
+       -0.02682439
       ],
       [
-       0.03579173,
-       -0.02333351
+       0.03575713,
+       -0.02333459
       ],
       [
-       0.03569145,
-       -0.01975988
+       0.03565733,
+       -0.01976086
       ],
       [
-       0.03559122,
-       -0.01618625
+       0.03555748,
+       -0.01618713
       ],
       [
-       0.03549088,
-       -0.01261252
+       0.0354576,
+       -0.01261336
       ],
       [
-       0.03527584,
-       -0.00903238
+       0.03524306,
+       -0.00903316
       ],
       [
-       0.03498418,
-       -0.00545054
+       0.03495197,
+       -0.0054512
       ],
       [
-       0.03458117,
-       -0.00187012
+       0.03454949,
+       -0.00187076
       ],
       [
-       0.03397727,
-       0.00169662
+       0.03394633,
+       0.00169605
       ],
       [
-       0.03320964,
-       0.00524184
+       0.03317947,
+       0.0052414
       ],
       [
-       0.03223932,
-       0.00875125
+       0.03221012,
+       0.0087509
       ],
       [
-       0.03104056,
-       0.01220016
+       0.03101235,
+       0.01219993
       ],
       [
-       0.02959325,
-       0.01555784
+       0.02956613,
+       0.0155578
       ],
       [
-       0.02799473,
-       0.01884461
-      ],
-      [
-       0.027601,
-       0.02202835
+       0.02796878,
+       0.01884479
       ],
       [
        0.027601,
-       0.02504898
+       0.02202869
       ],
       [
        0.027601,
-       0.02794196
+       0.02504963
       ],
       [
        0.027601,
-       0.03066522
+       0.02794294
       ],
       [
        0.027601,
-       0.03153701
+       0.03066658
       ],
       [
        0.027601,
-       0.03229238
+       0.03153807
       ],
       [
        0.027601,
-       0.0325434
+       0.03229313
       ],
       [
-       0.00404578,
-       0.03332603
+       0.027601,
+       0.03254353
       ],
       [
-       1.272e-05,
-       0.0335434
+       0.00404153,
+       0.03332628
       ],
       [
-       -0.00402271,
-       0.03333283
+       1.247e-05,
+       0.03354353
       ],
       [
-       -0.027601,
-       0.0325434
-      ],
-      [
-       -0.027601,
-       0.03230108
+       -0.00401901,
+       0.03333311
       ],
       [
        -0.027601,
-       0.03154905
+       0.03254353
       ],
       [
        -0.027601,
-       0.03068678
+       0.0323018
       ],
       [
        -0.027601,
-       0.0279638
+       0.03155011
       ],
       [
        -0.027601,
-       0.0250655
+       0.03068818
       ],
       [
        -0.027601,
-       0.02202659
+       0.02796476
       ],
       [
-       -0.02794064,
-       0.01884389
+       -0.027601,
+       0.02506614
       ],
       [
-       -0.02955631,
-       0.01555129
+       -0.027601,
+       0.02202691
       ],
       [
-       -0.03103833,
-       0.01220136
+       -0.0279153,
+       0.018844
       ],
       [
-       -0.03224668,
-       0.00875506
+       -0.02952975,
+       0.01555126
       ],
       [
-       -0.03318536,
-       0.00523879
+       -0.03101056,
+       0.01220118
       ],
       [
-       -0.03395467,
-       0.00169064
+       -0.03221796,
+       0.00875466
       ],
       [
-       -0.03452399,
-       -0.00188058
+       -0.0331558,
+       0.00523836
       ],
       [
-       -0.03492222,
-       -0.00546055
+       -0.03392436,
+       0.00169011
       ],
       [
-       -0.03529748,
-       -0.00904033
+       -0.03449295,
+       -0.00188118
       ],
       [
-       -0.03554203,
-       -0.01261881
+       -0.03489053,
+       -0.00546124
       ],
       [
-       -0.03559753,
-       -0.01619859
+       -0.03526524,
+       -0.00904112
       ],
       [
-       -0.03565053,
-       -0.01977818
+       -0.03550922,
+       -0.01261964
       ],
       [
-       -0.03570347,
-       -0.02335784
+       -0.03556431,
+       -0.01619947
       ],
       [
-       -0.0353652,
-       -0.0268481
+       -0.03561692,
+       -0.01977919
       ],
       [
-       -0.03444354,
-       -0.03026878
+       -0.03566959,
+       -0.0233589
       ],
       [
-       -0.03248603,
-       -0.03184128
+       -0.03533107,
+       -0.02684925
       ],
       [
-       -0.02866894,
-       -0.03273837
+       -0.03440971,
+       -0.03027008
       ],
       [
-       -0.02465684,
-       -0.03327505
+       -0.03245366,
+       -0.03184219
       ],
       [
-       -0.02057628,
-       -0.0335434
+       -0.02864056,
+       -0.03273881
       ],
       [
-       -0.01645849,
-       -0.0335434
+       -0.02463252,
+       -0.03327532
       ],
       [
-       -0.01234062,
-       -0.0335434
+       -0.02055599,
+       -0.03354353
       ],
       [
-       -0.00822284,
-       -0.0335434
+       -0.01644232,
+       -0.03354353
       ],
       [
-       -0.00410508,
-       -0.0335434
+       -0.01232858,
+       -0.03354353
+      ],
+      [
+       -0.0082149,
+       -0.03354353
+      ],
+      [
+       -0.00410126,
+       -0.03354353
       ]
      ]
     },
@@ -11080,268 +11247,268 @@
      "xyz": [
       0.230165,
       0.0,
-      -0.0014400012166748465
+      -0.0014403109066961227
      ],
-     "a": 0.035587457768575616,
-     "b": 0.03383963960810263,
-     "n": 6.2016,
-     "n_lower": 28.157436436209974,
+     "a": 0.035565867160944925,
+     "b": 0.03383965376444595,
+     "n": 6.2104,
+     "n_lower": 28.15739792020736,
      "contour": [
       [
-       9.18e-06,
-       -0.03383964
+       8.97e-06,
+       -0.03383976
       ],
       [
-       0.00407675,
-       -0.03383964
+       0.00407297,
+       -0.03383976
       ],
       [
-       0.00814437,
-       -0.03383964
+       0.00813699,
+       -0.03383976
       ],
       [
-       0.01221194,
-       -0.03383964
+       0.01220098,
+       -0.03383976
       ],
       [
-       0.01627947,
-       -0.03383964
+       0.01626494,
+       -0.03383976
       ],
       [
-       0.02034704,
-       -0.03383964
+       0.02032894,
+       -0.03383976
       ],
       [
-       0.02437962,
-       -0.03358773
+       0.02435805,
+       -0.03358795
       ],
       [
-       0.0283391,
-       -0.03307897
+       0.02831398,
+       -0.03307941
       ],
       [
-       0.03214775,
-       -0.03229853
+       0.0321192,
+       -0.03229931
       ],
       [
-       0.03398069,
-       -0.03083866
+       0.03395092,
+       -0.03083983
       ],
       [
-       0.03479998,
-       -0.02734839
+       0.03476991,
+       -0.02734939
       ],
       [
-       0.03511038,
-       -0.02379886
+       0.03508039,
+       -0.0237998
       ],
       [
-       0.03494643,
-       -0.02017727
+       0.03491686,
+       -0.02017812
       ],
       [
-       0.03478255,
-       -0.01655568
+       0.03475331,
+       -0.01655644
       ],
       [
-       0.03461855,
-       -0.01293399
+       0.03458971,
+       -0.01293472
       ],
       [
-       0.03435323,
-       -0.00930661
+       0.03432482,
+       -0.00930729
       ],
       [
-       0.03402023,
-       -0.0056777
+       0.03399232,
+       -0.00567828
       ],
       [
-       0.03358885,
-       -0.00205007
+       0.03356139,
+       -0.00205062
       ],
       [
-       0.03297103,
-       0.00156398
+       0.03294421,
+       0.00156348
       ],
       [
-       0.03220365,
-       0.00515809
+       0.0321775,
+       0.00515771
       ],
       [
-       0.03125722,
-       0.00872033
+       0.03123191,
+       0.00872003
       ],
       [
-       0.03010898,
-       0.01222872
+       0.03008453,
+       0.01222851
       ],
       [
-       0.02874116,
-       0.0156559
+       0.02871765,
+       0.01565586
       ],
       [
-       0.02723974,
-       0.01901995
-      ],
-      [
-       0.02673395,
-       0.02229183
+       0.02721725,
+       0.0190201
       ],
       [
        0.02673395,
-       0.02541709
+       0.02229212
       ],
       [
        0.02673395,
-       0.02842872
+       0.02541765
       ],
       [
        0.02673395,
-       0.03127763
+       0.02842957
       ],
       [
        0.02673395,
-       0.03205366
+       0.03127881
       ],
       [
        0.02673395,
-       0.03268751
+       0.03205458
       ],
       [
        0.02673395,
-       0.03283964
+       0.032688
       ],
       [
-       0.0039907,
-       0.03364615
+       0.02673395,
+       0.03283976
       ],
       [
-       9.18e-06,
-       0.03383964
+       0.00398701,
+       0.03364637
       ],
       [
-       -0.00397441,
-       0.03365221
+       8.97e-06,
+       0.03383976
       ],
       [
-       -0.02673395,
-       0.03283964
-      ],
-      [
-       -0.02673395,
-       0.03269278
+       -0.0039712,
+       0.03365245
       ],
       [
        -0.02673395,
-       0.03206438
+       0.03283976
       ],
       [
        -0.02673395,
-       0.03129682
+       0.03269325
       ],
       [
        -0.02673395,
-       0.02844663
+       0.03206529
       ],
       [
        -0.02673395,
-       0.02542976
+       0.03129803
       ],
       [
        -0.02673395,
-       0.02228771
+       0.02844747
       ],
       [
-       -0.02718725,
-       0.01901767
+       -0.02673395,
+       0.02543032
       ],
       [
-       -0.02871135,
-       0.01564979
+       -0.02673395,
+       0.02228799
       ],
       [
-       -0.0301174,
-       0.0122309
+       -0.02716529,
+       0.01901776
       ],
       [
-       -0.03127298,
-       0.00872472
+       -0.02868834,
+       0.01564977
       ],
       [
-       -0.03218456,
-       0.00515525
+       -0.03009334,
+       0.01223074
       ],
       [
-       -0.0329465,
-       0.00155741
+       -0.03124809,
+       0.00872437
       ],
       [
-       -0.03353178,
-       -0.00206096
+       -0.03215894,
+       0.00515488
       ],
       [
-       -0.03396591,
-       -0.00568713
+       -0.03292023,
+       0.00155695
       ],
       [
-       -0.03437973,
-       -0.00931313
+       -0.03350488,
+       -0.00206148
       ],
       [
-       -0.0346776,
-       -0.01293803
+       -0.03393844,
+       -0.00568773
       ],
       [
-       -0.03479306,
-       -0.01656628
+       -0.03435179,
+       -0.00931381
       ],
       [
-       -0.03490632,
-       -0.02019437
+       -0.03464917,
+       -0.01293875
       ],
       [
-       -0.03501952,
-       -0.02382252
+       -0.03476427,
+       -0.01656705
       ],
       [
-       -0.03478711,
-       -0.02737109
+       -0.03487719,
+       -0.02019525
       ],
       [
-       -0.03398554,
-       -0.03086035
+       -0.03499016,
+       -0.02382344
       ],
       [
-       -0.03215605,
-       -0.0323245
+       -0.03475754,
+       -0.02737208
       ],
       [
-       -0.02835205,
-       -0.03312304
+       -0.03395622,
+       -0.03086148
       ],
       [
-       -0.02437579,
-       -0.03360077
+       -0.03212799,
+       -0.03232529
       ],
       [
-       -0.02033904,
-       -0.03383964
+       -0.02832745,
+       -0.03312342
       ],
       [
-       -0.0162694,
-       -0.03383964
+       -0.02435472,
+       -0.03360101
       ],
       [
-       -0.0121997,
-       -0.03383964
+       -0.02032146,
+       -0.03383976
       ],
       [
-       -0.00813006,
-       -0.03383964
+       -0.01625539,
+       -0.03383976
       ],
       [
-       -0.00406046,
-       -0.03383964
+       -0.01218926,
+       -0.03383976
+      ],
+      [
+       -0.00812318,
+       -0.03383976
+      ],
+      [
+       -0.00405716,
+       -0.03383976
       ]
      ]
     },
@@ -11349,268 +11516,268 @@
      "xyz": [
       0.236165,
       0.0,
-      -0.0012927195244295461
+      -0.0012930046524473107
      ],
-     "a": 0.035225998612563744,
-     "b": 0.033992342974236374,
-     "n": 6.1174,
-     "n_lower": 29.578316284232358,
+     "a": 0.03520612039004077,
+     "b": 0.0339923560078178,
+     "n": 6.1254,
+     "n_lower": 29.578280822994593,
      "contour": [
       [
-       7.36e-06,
-       -0.03399234
+       7.16e-06,
+       -0.03399245
       ],
       [
-       0.00405025,
-       -0.03399234
+       0.00404677,
+       -0.03399245
       ],
       [
-       0.00809319,
-       -0.03399234
+       0.00808639,
+       -0.03399245
       ],
       [
-       0.01213608,
-       -0.03399234
+       0.01212598,
+       -0.03399245
       ],
       [
-       0.01617892,
-       -0.03399234
+       0.01616555,
+       -0.03399245
       ],
       [
-       0.02022181,
-       -0.03399234
+       0.02020515,
+       -0.03399245
       ],
       [
-       0.02423209,
-       -0.03375646
+       0.02421223,
+       -0.03375666
       ],
       [
-       0.02817424,
-       -0.03328006
+       0.02815111,
+       -0.03328046
       ],
       [
-       0.03197582,
-       -0.03254926
+       0.03194954,
+       -0.03254998
       ],
       [
-       0.03374254,
-       -0.03114497
+       0.03371513,
+       -0.03114605
       ],
       [
-       0.03450098,
-       -0.02761909
+       0.03447329,
+       -0.02762001
       ],
       [
-       0.03475916,
-       -0.02403873
+       0.03473155,
+       -0.0240396
       ],
       [
-       0.0345624,
-       -0.02039242
+       0.03453518,
+       -0.0203932
       ],
       [
-       0.03436571,
-       -0.01674611
+       0.03433879,
+       -0.01674681
       ],
       [
-       0.0341689,
-       -0.0130997
+       0.03414234,
+       -0.01310037
       ],
       [
-       0.03387766,
-       -0.00944797
+       0.0338515,
+       -0.00944859
       ],
       [
-       0.03352335,
-       -0.0057948
+       0.03349765,
+       -0.00579533
       ],
       [
-       0.03307734,
-       -0.00214283
+       0.03305206,
+       -0.00214333
       ],
       [
-       0.03245235,
-       0.00149561
+       0.03242765,
+       0.00149515
       ],
       [
-       0.0316851,
-       0.00511492
+       0.03166102,
+       0.00511457
       ],
       [
-       0.03075098,
-       0.0087044
+       0.03072768,
+       0.00870412
       ],
       [
-       0.02962878,
-       0.01224344
+       0.02960627,
+       0.01224325
       ],
       [
-       0.02830194,
-       0.01570645
+       0.02828029,
+       0.01570641
       ],
       [
-       0.02685057,
-       0.01911033
-      ],
-      [
-       0.02628702,
-       0.02242764
+       0.02682986,
+       0.01911047
       ],
       [
        0.02628702,
-       0.02560684
+       0.02242791
       ],
       [
        0.02628702,
-       0.02867963
+       0.02560735
       ],
       [
        0.02628702,
-       0.0315933
+       0.02868041
       ],
       [
        0.02628702,
-       0.03231997
+       0.03159439
       ],
       [
        0.02628702,
-       0.03289118
+       0.03232082
+      ],
+      [
+       0.02628702,
+       0.03289154
       ],
       [
        0.02628701,
-       0.03299234
+       0.03299245
       ],
       [
-       0.0039623,
-       0.03381116
+       0.00395891,
+       0.03381136
       ],
       [
-       7.36e-06,
-       0.03399234
+       7.16e-06,
+       0.03399245
       ],
       [
-       -0.00394951,
-       0.03381683
+       -0.00394656,
+       0.03381706
       ],
       [
        -0.02628701,
-       0.03299234
+       0.03299245
       ],
       [
        -0.02628702,
-       0.03289469
+       0.03289503
       ],
       [
        -0.02628702,
-       0.03233001
+       0.03233085
       ],
       [
        -0.02628702,
-       0.03161127
+       0.03161239
       ],
       [
        -0.02628702,
-       0.02869552
+       0.02869629
       ],
       [
        -0.02628702,
-       0.02561753
+       0.02561804
       ],
       [
        -0.02628702,
-       0.02242231
+       0.02242257
       ],
       [
-       -0.02679891,
-       0.01910725
+       -0.02677869,
+       0.01910733
       ],
       [
-       -0.02827581,
-       0.01570057
+       -0.02825462,
+       0.01570055
       ],
       [
-       -0.0296427,
-       0.01224613
+       -0.02962054,
+       0.01224598
       ],
       [
-       -0.03077107,
-       0.00870908
+       -0.03074816,
+       0.00870876
       ],
       [
-       -0.03166868,
-       0.00511219
+       -0.03164509,
+       0.00511185
       ],
       [
-       -0.03242683,
-       0.00148873
+       -0.03240264,
+       0.00148831
       ],
       [
-       -0.03302033,
-       -0.00215394
+       -0.03299557,
+       -0.00215442
       ],
       [
-       -0.03347296,
-       -0.00580392
+       -0.03344767,
+       -0.00580447
       ],
       [
-       -0.03390667,
-       -0.00945375
+       -0.03388094,
+       -0.00945438
       ],
       [
-       -0.03423202,
-       -0.01310257
+       -0.03420584,
+       -0.01310324
       ],
       [
-       -0.03437838,
-       -0.01675581
+       -0.03435188,
+       -0.01675652
       ],
       [
-       -0.0345227,
-       -0.0204089
+       -0.03449588,
+       -0.02040971
       ],
       [
-       -0.03466697,
-       -0.02406205
+       -0.03463994,
+       -0.02406289
       ],
       [
-       -0.03448913,
-       -0.02764067
+       -0.0344619,
+       -0.02764158
       ],
       [
-       -0.03374946,
-       -0.03116528
+       -0.03372247,
+       -0.03116632
       ],
       [
-       -0.03198595,
-       -0.03257359
+       -0.03196012,
+       -0.03257431
       ],
       [
-       -0.02818871,
-       -0.03332132
+       -0.02816606,
+       -0.03332167
       ],
       [
-       -0.02423092,
-       -0.03376867
+       -0.02421152,
+       -0.03376889
       ],
       [
-       -0.02021675,
-       -0.03399234
+       -0.02020057,
+       -0.03399245
       ],
       [
-       -0.01617194,
-       -0.03399234
+       -0.01615903,
+       -0.03399245
       ],
       [
-       -0.01212706,
-       -0.03399234
+       -0.01211745,
+       -0.03399245
       ],
       [
-       -0.00808224,
-       -0.03399234
+       -0.00807591,
+       -0.03399245
       ],
       [
-       -0.00403746,
-       -0.03399234
+       -0.00403442,
+       -0.03399245
       ]
      ]
     },
@@ -11618,268 +11785,268 @@
      "xyz": [
       0.240165,
       0.0,
-      -0.001194531729599346
+      -0.0011948004829481027
      ],
-     "a": 0.034985025841889165,
-     "b": 0.034094145218325544,
-     "n": 6.0613,
-     "n_lower": 30.52556951624728,
+     "a": 0.034966289209438006,
+     "b": 0.034094157503399045,
+     "n": 6.0687,
+     "n_lower": 30.525536091519417,
      "contour": [
       [
-       6.14e-06,
-       -0.03409414
+       5.96e-06,
+       -0.03409425
       ],
       [
-       0.00403258,
-       -0.03409414
+       0.0040293,
+       -0.03409425
       ],
       [
-       0.00805907,
-       -0.03409414
+       0.00805265,
+       -0.03409425
       ],
       [
-       0.0120855,
-       -0.03409414
+       0.01207598,
+       -0.03409425
       ],
       [
-       0.01611189,
-       -0.03409414
+       0.01609929,
+       -0.03409425
       ],
       [
-       0.02013832,
-       -0.03409414
+       0.02012262,
+       -0.03409425
       ],
       [
-       0.02413374,
-       -0.03386894
+       0.02411502,
+       -0.03386913
       ],
       [
-       0.02806433,
-       -0.03341412
+       0.02804253,
+       -0.0334145
       ],
       [
-       0.0318612,
-       -0.03271642
+       0.03183643,
+       -0.03271709
       ],
       [
-       0.03358378,
-       -0.03134918
+       0.03355794,
+       -0.0313502
       ],
       [
-       0.03430165,
-       -0.02779955
+       0.03427554,
+       -0.02780042
       ],
       [
-       0.03452502,
-       -0.02419865
+       0.03449899,
+       -0.02419947
       ],
       [
-       0.03430638,
-       -0.02053586
+       0.03428072,
+       -0.02053659
       ],
       [
-       0.03408781,
-       -0.01687306
+       0.03406244,
+       -0.01687372
       ],
       [
-       0.03386913,
-       -0.01321017
+       0.0338441,
+       -0.0132108
       ],
       [
-       0.03356061,
-       -0.00954221
+       0.03353596,
+       -0.00954279
       ],
       [
-       0.03319209,
-       -0.00587286
+       0.03316787,
+       -0.00587336
       ],
       [
-       0.03273634,
-       -0.00220467
+       0.03271251,
+       -0.00220514
       ],
       [
-       0.03210656,
-       0.00145003
+       0.03208328,
+       0.00144959
       ],
       [
-       0.0313394,
-       0.00508614
+       0.0313167,
+       0.00508581
       ],
       [
-       0.03041349,
-       0.00869378
+       0.03039153,
+       0.00869351
       ],
       [
-       0.02930865,
-       0.01225325
+       0.02928743,
+       0.01225307
       ],
       [
-       0.02800912,
-       0.01574014
+       0.02798872,
+       0.01574011
       ],
       [
-       0.02659112,
-       0.01917058
-      ],
-      [
-       0.02598906,
-       0.02251818
+       0.0265716,
+       0.01917072
       ],
       [
        0.02598906,
-       0.02573334
+       0.02251843
       ],
       [
        0.02598906,
-       0.0288469
+       0.02573382
       ],
       [
        0.02598906,
-       0.03180375
+       0.02884764
       ],
       [
        0.02598906,
-       0.03249751
+       0.03180478
       ],
       [
        0.02598906,
-       0.03302696
+       0.03249832
       ],
       [
        0.02598906,
-       0.03309414
+       0.03302723
       ],
       [
-       0.00394337,
-       0.03392117
+       0.02598906,
+       0.03309425
       ],
       [
-       6.14e-06,
-       0.03409414
+       0.00394018,
+       0.03392136
       ],
       [
-       -0.00393291,
-       0.03392658
+       5.96e-06,
+       0.03409425
       ],
       [
-       -0.02598906,
-       0.03309414
-      ],
-      [
-       -0.02598906,
-       0.0330293
+       -0.00393013,
+       0.0339268
       ],
       [
        -0.02598906,
-       0.0325071
+       0.03309425
       ],
       [
        -0.02598906,
-       0.03182091
+       0.03302955
       ],
       [
        -0.02598906,
-       0.02886144
+       0.03250789
       ],
       [
        -0.02598906,
-       0.02574271
+       0.03182196
       ],
       [
        -0.02598906,
-       0.02251204
+       0.02886217
       ],
       [
-       -0.02654001,
-       0.01916697
+       -0.02598906,
+       0.02574319
       ],
       [
-       -0.02798545,
-       0.01573442
+       -0.02598906,
+       0.02251229
       ],
       [
-       -0.02932623,
-       0.01225628
+       -0.02652095,
+       0.01916704
       ],
       [
-       -0.03043647,
-       0.00869865
+       -0.02796547,
+       0.0157344
       ],
       [
-       -0.03132476,
-       0.00508348
+       -0.02930534,
+       0.01225614
       ],
       [
-       -0.03208038,
-       0.00144295
+       -0.03041487,
+       0.00869835
       ],
       [
-       -0.03267937,
-       -0.00221593
+       -0.03130253,
+       0.00508316
       ],
       [
-       -0.03314433,
-       -0.00588178
+       -0.03205758,
+       0.00144255
       ],
       [
-       -0.03359129,
-       -0.00954749
+       -0.03265603,
+       -0.00221638
       ],
       [
-       -0.03393497,
-       -0.01321227
+       -0.03312049,
+       -0.0058823
       ],
       [
-       -0.03410193,
-       -0.01688217
+       -0.03356704,
+       -0.00954809
       ],
       [
-       -0.03426696,
-       -0.02055192
+       -0.03391029,
+       -0.0132129
       ],
       [
-       -0.03443194,
-       -0.02422173
+       -0.03407695,
+       -0.01688284
       ],
       [
-       -0.03429047,
-       -0.02782039
+       -0.03424168,
+       -0.02055269
       ],
       [
-       -0.03359207,
-       -0.03136857
+       -0.03440646,
+       -0.02422253
       ],
       [
-       -0.03187255,
-       -0.03273965
+       -0.03426481,
+       -0.02782125
       ],
       [
-       -0.02807981,
-       -0.03345351
+       -0.03356663,
+       -0.03136955
       ],
       [
-       -0.02413434,
-       -0.0338806
+       -0.03184821,
+       -0.03274033
       ],
       [
-       -0.02013523,
-       -0.03409414
+       -0.02805846,
+       -0.03345384
       ],
       [
-       -0.01610696,
-       -0.03409414
+       -0.02411605,
+       -0.03388081
       ],
       [
-       -0.01207863,
-       -0.03409414
+       -0.02011998,
+       -0.03409425
       ],
       [
-       -0.00805036,
-       -0.03409414
+       -0.01609479,
+       -0.03409425
       ],
       [
-       -0.00402213,
-       -0.03409414
+       -0.01206957,
+       -0.03409425
+      ],
+      [
+       -0.00804439,
+       -0.03409425
+      ],
+      [
+       -0.00401926,
+       -0.03409425
       ]
      ]
     },
@@ -11887,268 +12054,268 @@
      "xyz": [
       0.242165,
       0.0,
-      -0.0011454378321842447
+      -0.0011456983981984977
      ],
-     "a": 0.03486453945655187,
-     "b": 0.034145046340370126,
-     "n": 6.0333,
-     "n_lower": 30.999196132254752,
+     "a": 0.03484637361913662,
+     "b": 0.034145058251189665,
+     "n": 6.0403,
+     "n_lower": 30.99916372578184,
      "contour": [
       [
-       5.53e-06,
-       -0.03414504
+       5.36e-06,
+       -0.03414515
       ],
       [
-       0.00402375,
-       -0.03414504
+       0.00402056,
+       -0.03414515
       ],
       [
-       0.00804201,
-       -0.03414504
+       0.00803578,
+       -0.03414515
       ],
       [
-       0.01206021,
-       -0.03414504
+       0.01205098,
+       -0.03414515
       ],
       [
-       0.01607837,
-       -0.03414504
+       0.01606616,
+       -0.03414515
       ],
       [
-       0.02009658,
-       -0.03414504
+       0.02008136,
+       -0.03414515
       ],
       [
-       0.02408456,
-       -0.03392518
+       0.02406641,
+       -0.03392537
       ],
       [
-       0.02800938,
-       -0.03348115
+       0.02798824,
+       -0.03348152
       ],
       [
-       0.03180389,
-       -0.0328
+       0.03177987,
+       -0.03280065
       ],
       [
-       0.0335044,
-       -0.03145128
+       0.03347935,
+       -0.03145227
       ],
       [
-       0.03420198,
-       -0.02788978
+       0.03417667,
+       -0.02789063
       ],
       [
-       0.03440795,
-       -0.02427861
+       0.03438271,
+       -0.0242794
       ],
       [
-       0.03417837,
-       -0.02060758
+       0.03415349,
+       -0.02060828
       ],
       [
-       0.03394886,
-       -0.01693654
+       0.03392427,
+       -0.01693718
       ],
       [
-       0.03371925,
-       -0.01326541
+       0.03369498,
+       -0.01326601
       ],
       [
-       0.03340209,
-       -0.00958933
+       0.03337819,
+       -0.00958989
       ],
       [
-       0.03302646,
-       -0.00591189
+       0.03300298,
+       -0.00591238
       ],
       [
-       0.03256584,
-       -0.00223559
+       0.03254273,
+       -0.00223605
       ],
       [
-       0.03193366,
-       0.00142724
+       0.03191109,
+       0.00142681
       ],
       [
-       0.03116655,
-       0.00507175
+       0.03114454,
+       0.00507143
       ],
       [
-       0.03024474,
-       0.00868847
+       0.03022345,
+       0.00868821
       ],
       [
-       0.02914858,
-       0.01225816
+       0.02912801,
+       0.01225798
       ],
       [
-       0.02786271,
-       0.01575699
+       0.02784293,
+       0.01575696
       ],
       [
-       0.0264614,
-       0.01920071
-      ],
-      [
-       0.02584008,
-       0.02256345
+       0.02644247,
+       0.01920084
       ],
       [
        0.02584008,
-       0.02579659
+       0.02256369
       ],
       [
        0.02584008,
-       0.02893054
+       0.02579705
       ],
       [
        0.02584008,
-       0.03190898
+       0.02893125
       ],
       [
        0.02584008,
-       0.03258628
+       0.03190997
       ],
       [
        0.02584008,
-       0.03309485
+       0.03258707
       ],
       [
        0.02584008,
-       0.03314504
+       0.03309508
       ],
       [
-       0.00393391,
-       0.03397618
+       0.02584008,
+       0.03314515
       ],
       [
-       5.53e-06,
-       0.03414504
+       0.00393081,
+       0.03397636
       ],
       [
-       -0.00392461,
-       0.03398146
+       5.36e-06,
+       0.03414515
       ],
       [
-       -0.02584008,
-       0.03314504
-      ],
-      [
-       -0.02584008,
-       0.0330966
+       -0.00392192,
+       0.03398167
       ],
       [
        -0.02584008,
-       0.03259564
+       0.03314515
       ],
       [
        -0.02584008,
-       0.03192573
+       0.03309681
       ],
       [
        -0.02584008,
-       0.0289444
+       0.03259641
       ],
       [
        -0.02584008,
-       0.0258053
+       0.03192675
       ],
       [
        -0.02584008,
-       0.02255691
+       0.02894511
       ],
       [
-       -0.02641056,
-       0.01919683
+       -0.02584008,
+       0.02580576
       ],
       [
-       -0.02784027,
-       0.01575134
+       -0.02584008,
+       0.02255715
       ],
       [
-       -0.029168,
-       0.01226136
+       -0.02639208,
+       0.0191969
       ],
       [
-       -0.03026917,
-       0.00869344
+       -0.0278209,
+       0.01575132
       ],
       [
-       -0.0311528,
-       0.00506912
+       -0.02914774,
+       0.01226122
       ],
       [
-       -0.03190716,
-       0.00142006
+       -0.03024823,
+       0.00869315
       ],
       [
-       -0.03250889,
-       -0.00224692
+       -0.03113125,
+       0.00506882
       ],
       [
-       -0.03298002,
-       -0.00592071
+       -0.03188505,
+       0.00141967
       ],
       [
-       -0.0334336,
-       -0.00959436
+       -0.03248626,
+       -0.00224736
       ],
       [
-       -0.03378644,
-       -0.01326712
+       -0.0329569,
+       -0.00592122
       ],
       [
-       -0.0339637,
-       -0.01694535
+       -0.03341009,
+       -0.00959494
       ],
       [
-       -0.03413909,
-       -0.02062343
+       -0.03376252,
+       -0.01326773
       ],
       [
-       -0.03431442,
-       -0.02430157
+       -0.03393948,
+       -0.016946
       ],
       [
-       -0.03419114,
-       -0.02791025
+       -0.03411458,
+       -0.02062418
       ],
       [
-       -0.03351338,
-       -0.03147021
+       -0.03428972,
+       -0.02430235
       ],
       [
-       -0.03181585,
-       -0.03282268
+       -0.03416626,
+       -0.02791109
       ],
       [
-       -0.02802536,
-       -0.03351961
+       -0.03348871,
+       -0.03147116
       ],
       [
-       -0.02408605,
-       -0.03393657
+       -0.03179225,
+       -0.03282334
       ],
       [
-       -0.02009447,
-       -0.03414504
+       -0.02800466,
+       -0.03351992
       ],
       [
-       -0.01607447,
-       -0.03414504
+       -0.02406832,
+       -0.03393677
       ],
       [
-       -0.01205442,
-       -0.03414504
+       -0.02007968,
+       -0.03414515
       ],
       [
-       -0.00803442,
-       -0.03414504
+       -0.01606267,
+       -0.03414515
       ],
       [
-       -0.00401446,
-       -0.03414504
+       -0.01204563,
+       -0.03414515
+      ],
+      [
+       -0.00802863,
+       -0.03414515
+      ],
+      [
+       -0.00401168,
+       -0.03414515
       ]
      ]
     },
@@ -12156,268 +12323,268 @@
      "xyz": [
       0.243165,
       0.0,
-      -0.0011208908834766933
+      -0.0011211473558236944
      ],
-     "a": 0.03480429626388322,
-     "b": 0.03417049690139242,
-     "n": 6.0193,
-     "n_lower": 31.2360094402585,
+     "a": 0.03478641582398592,
+     "b": 0.03417050862508498,
+     "n": 6.0261,
+     "n_lower": 31.235977542913062,
      "contour": [
       [
-       5.23e-06,
-       -0.03417049
+       5.06e-06,
+       -0.0341706
       ],
       [
-       0.00401933,
-       -0.03417049
+       0.00401619,
+       -0.0341706
       ],
       [
-       0.00803348,
-       -0.03417049
+       0.00802735,
+       -0.0341706
       ],
       [
-       0.01204757,
-       -0.03417049
+       0.01203848,
+       -0.0341706
       ],
       [
-       0.01606161,
-       -0.03417049
+       0.01604959,
+       -0.0341706
       ],
       [
-       0.02007571,
-       -0.03417049
+       0.02006073,
+       -0.0341706
       ],
       [
-       0.02405997,
-       -0.0339533
+       0.02404211,
+       -0.03395349
       ],
       [
-       0.0279819,
-       -0.03351467
+       0.0279611,
+       -0.03351503
       ],
       [
-       0.03177524,
-       -0.03284179
+       0.03175159,
+       -0.03284243
       ],
       [
-       0.03346471,
-       -0.03150233
+       0.03344005,
+       -0.03150331
       ],
       [
-       0.03415215,
-       -0.0279349
+       0.03412723,
+       -0.02793573
       ],
       [
-       0.03434941,
-       -0.02431859
+       0.03432457,
+       -0.02431937
       ],
       [
-       0.03411437,
-       -0.02064344
+       0.03408988,
+       -0.02064413
       ],
       [
-       0.03387939,
-       -0.01696828
+       0.03385518,
+       -0.01696891
       ],
       [
-       0.03364431,
-       -0.01329303
+       0.03362042,
+       -0.01329362
       ],
       [
-       0.03332283,
-       -0.00961289
+       0.0332993,
+       -0.00961344
       ],
       [
-       0.03294365,
-       -0.00593141
+       0.03292054,
+       -0.00593189
       ],
       [
-       0.03248059,
-       -0.00225105
+       0.03245784,
+       -0.0022515
       ],
       [
-       0.03184721,
-       0.00141584
+       0.031825,
+       0.00141542
       ],
       [
-       0.03108012,
-       0.00506456
+       0.03105846,
+       0.00506424
       ],
       [
-       0.03016037,
-       0.00868581
+       0.03013941,
+       0.00868556
       ],
       [
-       0.02906855,
-       0.01226061
+       0.0290483,
+       0.01226044
       ],
       [
-       0.02778951,
-       0.01576541
+       0.02777004,
+       0.01576538
       ],
       [
-       0.02639654,
-       0.01921577
-      ],
-      [
-       0.02576559,
-       0.02258609
+       0.02637791,
+       0.0192159
       ],
       [
        0.02576559,
-       0.02582821
+       0.02258632
       ],
       [
        0.02576559,
-       0.02897236
+       0.02582867
       ],
       [
        0.02576559,
-       0.03196159
+       0.02897306
       ],
       [
        0.02576559,
-       0.03263067
+       0.03196257
       ],
       [
        0.02576559,
-       0.0331288
+       0.03263144
       ],
       [
        0.02576559,
-       0.03317049
+       0.033129
       ],
       [
-       0.00392918,
-       0.03400368
+       0.02576559,
+       0.0331706
       ],
       [
-       5.23e-06,
-       0.03417049
+       0.00392613,
+       0.03400386
       ],
       [
-       -0.00392046,
-       0.0340089
+       5.06e-06,
+       0.0341706
       ],
       [
-       -0.02576559,
-       0.03317049
-      ],
-      [
-       -0.02576559,
-       0.03313025
+       -0.00391781,
+       0.0340091
       ],
       [
        -0.02576559,
-       0.03263991
+       0.0331706
       ],
       [
        -0.02576559,
-       0.03197814
+       0.03313044
       ],
       [
        -0.02576559,
-       0.02898588
+       0.03264067
       ],
       [
        -0.02576559,
-       0.02583659
+       0.03197914
       ],
       [
        -0.02576559,
-       0.02257934
+       0.02898658
       ],
       [
-       -0.02634584,
-       0.01921176
+       -0.02576559,
+       0.02583705
       ],
       [
-       -0.02776768,
-       0.0157598
+       -0.02576559,
+       0.02257958
       ],
       [
-       -0.02908888,
-       0.0122639
+       -0.02632765,
+       0.01921183
       ],
       [
-       -0.03018552,
-       0.00869083
+       -0.02774861,
+       0.01575978
       ],
       [
-       -0.03106682,
-       0.00506194
+       -0.02906894,
+       0.01226376
       ],
       [
-       -0.03182055,
-       0.00140861
+       -0.03016491,
+       0.00869055
       ],
       [
-       -0.03242365,
-       -0.00226242
+       -0.03104561,
+       0.00506165
       ],
       [
-       -0.03289786,
-       -0.00594018
+       -0.03179879,
+       0.00140823
       ],
       [
-       -0.03335476,
-       -0.0096178
+       -0.03240137,
+       -0.00226285
       ],
       [
-       -0.03371218,
-       -0.01329454
+       -0.03287511,
+       -0.00594068
       ],
       [
-       -0.03389459,
-       -0.01697694
+       -0.03333162,
+       -0.00961837
       ],
       [
-       -0.03407515,
-       -0.02065919
+       -0.03368863,
+       -0.01329514
       ],
       [
-       -0.03425566,
-       -0.02434149
+       -0.03387075,
+       -0.01697758
       ],
       [
-       -0.03414148,
-       -0.02795518
+       -0.03405103,
+       -0.02065992
       ],
       [
-       -0.03347403,
-       -0.03152103
+       -0.03423135,
+       -0.02434226
       ],
       [
-       -0.0317875,
-       -0.03286419
+       -0.03411699,
+       -0.02795601
       ],
       [
-       -0.02799814,
-       -0.03355266
+       -0.03344975,
+       -0.03152197
       ],
       [
-       -0.0240619,
-       -0.03396455
+       -0.03176427,
+       -0.03286484
       ],
       [
-       -0.02007409,
-       -0.03417049
+       -0.02797776,
+       -0.03355296
       ],
       [
-       -0.01605823,
-       -0.03417049
+       -0.02404445,
+       -0.03396475
       ],
       [
-       -0.01204231,
-       -0.03417049
+       -0.02005953,
+       -0.0341706
       ],
       [
-       -0.00802645,
-       -0.03417049
+       -0.01604661,
+       -0.0341706
       ],
       [
-       -0.00401063,
-       -0.03417049
+       -0.01203366,
+       -0.0341706
+      ],
+      [
+       -0.00802075,
+       -0.0341706
+      ],
+      [
+       -0.00400789,
+       -0.0341706
       ]
      ]
     },
@@ -12425,268 +12592,268 @@
      "xyz": [
       0.244165,
       0.0,
-      -0.0010963439347691424
+      -0.0010965963134488914
      ],
-     "a": 0.03474405307121457,
-     "b": 0.03419594746241471,
-     "n": 6.0053,
-     "n_lower": 31.472822748262235,
+     "a": 0.03472645802883523,
+     "b": 0.034195958998980286,
+     "n": 6.0119,
+     "n_lower": 31.472791360044273,
      "contour": [
       [
-       4.93e-06,
-       -0.03419594
+       4.76e-06,
+       -0.03419605
       ],
       [
-       0.00401491,
-       -0.03419594
+       0.00401182,
+       -0.03419605
       ],
       [
-       0.00802495,
-       -0.03419594
+       0.00801892,
+       -0.03419605
       ],
       [
-       0.01203493,
-       -0.03419594
+       0.01202598,
+       -0.03419605
       ],
       [
-       0.01604485,
-       -0.03419594
+       0.01603302,
+       -0.03419605
       ],
       [
-       0.02005484,
-       -0.03419594
+       0.0200401,
+       -0.03419605
       ],
       [
-       0.02403538,
-       -0.03398142
+       0.02401781,
+       -0.03398161
       ],
       [
-       0.02795442,
-       -0.03354818
+       0.02793396,
+       -0.03354854
       ],
       [
-       0.03174658,
-       -0.03288358
+       0.03172331,
+       -0.03288421
       ],
       [
-       0.03342502,
-       -0.03155338
+       0.03340075,
+       -0.03155435
       ],
       [
-       0.03410232,
-       -0.02798002
+       0.03407779,
+       -0.02798083
       ],
       [
-       0.03429087,
-       -0.02435857
+       0.03426643,
+       -0.02435934
       ],
       [
-       0.03405036,
-       -0.0206793
+       0.03402627,
+       -0.02067998
       ],
       [
-       0.03380992,
-       -0.01700002
+       0.03378609,
+       -0.01700064
       ],
       [
-       0.03356937,
-       -0.01332065
+       0.03354586,
+       -0.01332123
       ],
       [
-       0.03324357,
-       -0.00963645
+       0.03322041,
+       -0.00963699
       ],
       [
-       0.03286084,
-       -0.00595093
+       0.0328381,
+       -0.0059514
       ],
       [
-       0.03239534,
-       -0.00226651
+       0.03237295,
+       -0.00226695
       ],
       [
-       0.03176076,
-       0.00140444
+       0.03173891,
+       0.00140403
       ],
       [
-       0.0309937,
-       0.00505737
+       0.03097238,
+       0.00505705
       ],
       [
-       0.030076,
-       0.00868315
+       0.03005537,
+       0.00868291
       ],
       [
-       0.02898852,
-       0.01226306
+       0.02896859,
+       0.0122629
       ],
       [
-       0.02771631,
-       0.01577384
+       0.02769715,
+       0.01577381
       ],
       [
-       0.02633168,
-       0.01923083
-      ],
-      [
-       0.0256911,
-       0.02260872
+       0.02631335,
+       0.01923096
       ],
       [
        0.0256911,
-       0.02585983
+       0.02260895
       ],
       [
        0.0256911,
-       0.02901418
+       0.02586029
       ],
       [
        0.0256911,
-       0.0320142
+       0.02901487
       ],
       [
        0.0256911,
-       0.03267506
+       0.03201517
       ],
       [
        0.0256911,
-       0.03316275
+       0.03267581
       ],
       [
        0.0256911,
-       0.03319594
+       0.03316292
       ],
       [
-       0.00392445,
-       0.03403118
+       0.0256911,
+       0.03319605
       ],
       [
-       4.93e-06,
-       0.03419594
+       0.00392145,
+       0.03403136
       ],
       [
-       -0.00391631,
-       0.03403634
+       4.76e-06,
+       0.03419605
       ],
       [
-       -0.0256911,
-       0.03319594
-      ],
-      [
-       -0.0256911,
-       0.0331639
+       -0.0039137,
+       0.03403653
       ],
       [
        -0.0256911,
-       0.03268418
+       0.03319605
       ],
       [
        -0.0256911,
-       0.03203055
+       0.03316407
       ],
       [
        -0.0256911,
-       0.02902736
+       0.03268493
       ],
       [
        -0.0256911,
-       0.02586788
+       0.03203153
       ],
       [
        -0.0256911,
-       0.02260177
+       0.02902805
       ],
       [
-       -0.02628112,
-       0.01922669
+       -0.0256911,
+       0.02586834
       ],
       [
-       -0.02769509,
-       0.01576826
+       -0.0256911,
+       0.02260201
       ],
       [
-       -0.02900976,
-       0.01226644
+       -0.02626322,
+       0.01922676
       ],
       [
-       -0.03010187,
-       0.00868822
+       -0.02767632,
+       0.01576824
       ],
       [
-       -0.03098084,
-       0.00505476
+       -0.02899014,
+       0.0122663
       ],
       [
-       -0.03173394,
-       0.00139716
+       -0.03008159,
+       0.00868795
       ],
       [
-       -0.03233841,
-       -0.00227792
+       -0.03095997,
+       0.00505448
       ],
       [
-       -0.0328157,
-       -0.00595964
+       -0.03171252,
+       0.00139679
       ],
       [
-       -0.03327592,
-       -0.00964124
+       -0.03231648,
+       -0.00227834
       ],
       [
-       -0.03363792,
-       -0.01332196
+       -0.03279331,
+       -0.00596014
       ],
       [
-       -0.03382548,
-       -0.01700853
+       -0.03325315,
+       -0.0096418
       ],
       [
-       -0.03401121,
-       -0.02069495
+       -0.03361474,
+       -0.01332255
       ],
       [
-       -0.0341969,
-       -0.02438141
+       -0.03380202,
+       -0.01700916
       ],
       [
-       -0.03409182,
-       -0.02800011
+       -0.03398748,
+       -0.02069566
       ],
       [
-       -0.03343468,
-       -0.03157185
+       -0.03417298,
+       -0.02438217
       ],
       [
-       -0.03175915,
-       -0.0329057
+       -0.03406772,
+       -0.02800093
       ],
       [
-       -0.02797092,
-       -0.03358571
+       -0.03341079,
+       -0.03157278
       ],
       [
-       -0.02403776,
-       -0.03399253
+       -0.03173629,
+       -0.03290634
       ],
       [
-       -0.02005371,
-       -0.03419594
+       -0.02795086,
+       -0.033586
       ],
       [
-       -0.01604199,
-       -0.03419594
+       -0.02402058,
+       -0.03399273
       ],
       [
-       -0.0120302,
-       -0.03419594
+       -0.02003938,
+       -0.03419605
       ],
       [
-       -0.00801848,
-       -0.03419594
+       -0.01603055,
+       -0.03419605
       ],
       [
-       -0.0040068,
-       -0.03419594
+       -0.01202169,
+       -0.03419605
+      ],
+      [
+       -0.00801287,
+       -0.03419605
+      ],
+      [
+       -0.0040041,
+       -0.03419605
       ]
      ]
     },
@@ -12694,537 +12861,268 @@
      "xyz": [
       0.245165,
       0.0,
-      -0.0010717969860615923
+      -0.0010720452710740896
      ],
-     "a": 0.034683809878545926,
-     "b": 0.034221398023437,
-     "n": 5.9913,
-     "n_lower": 31.70963605626597,
+     "a": 0.03466650023368454,
+     "b": 0.0342214093728756,
+     "n": 5.9977,
+     "n_lower": 31.709605177175483,
      "contour": [
       [
-       4.63e-06,
-       -0.03422139
+       4.46e-06,
+       -0.0342215
       ],
       [
-       0.00401049,
-       -0.03422139
+       0.00400745,
+       -0.0342215
       ],
       [
-       0.00801642,
-       -0.03422139
+       0.00801049,
+       -0.0342215
       ],
       [
-       0.01202228,
-       -0.03422139
+       0.01201348,
+       -0.0342215
       ],
       [
-       0.01602809,
-       -0.03422139
+       0.01601645,
+       -0.0342215
       ],
       [
-       0.02003397,
-       -0.03422139
+       0.02001947,
+       -0.0342215
       ],
       [
-       0.02401079,
-       -0.03400954
+       0.02399351,
+       -0.03400973
       ],
       [
-       0.02792695,
-       -0.0335817
+       0.02790682,
+       -0.03358205
       ],
       [
-       0.03171793,
-       -0.03292537
+       0.03169503,
+       -0.03292599
       ],
       [
-       0.03338533,
-       -0.03160443
+       0.03336145,
+       -0.03160538
       ],
       [
-       0.03405248,
-       -0.02802514
+       0.03402836,
+       -0.02802593
       ],
       [
-       0.03423234,
-       -0.02439855
+       0.03420829,
+       -0.0243993
       ],
       [
-       0.03398636,
-       -0.02071516
+       0.03396265,
+       -0.02071583
       ],
       [
-       0.03374044,
-       -0.01703176
+       0.033717,
+       -0.01703237
       ],
       [
-       0.03349443,
-       -0.01334827
+       0.0334713,
+       -0.01334884
       ],
       [
-       0.03316431,
-       -0.00966001
+       0.03314153,
+       -0.00966054
       ],
       [
-       0.03277803,
-       -0.00597044
+       0.03275565,
+       -0.00597091
       ],
       [
-       0.03231009,
-       -0.00228197
+       0.03228806,
+       -0.0022824
       ],
       [
-       0.03167431,
-       0.00139305
+       0.03165282,
+       0.00139264
       ],
       [
-       0.03090727,
-       0.00505017
+       0.0308863,
+       0.00504986
       ],
       [
-       0.02999162,
-       0.00868049
+       0.02997133,
+       0.00868026
       ],
       [
-       0.02890849,
-       0.01226551
+       0.02888888,
+       0.01226535
       ],
       [
-       0.0276431,
-       0.01578226
+       0.02762426,
+       0.01578223
       ],
       [
-       0.02626682,
-       0.01924589
-      ],
-      [
-       0.02561661,
-       0.02263136
+       0.02624879,
+       0.01924602
       ],
       [
        0.02561661,
-       0.02589145
+       0.02263158
       ],
       [
        0.02561661,
-       0.029056
+       0.02589191
       ],
       [
        0.02561661,
-       0.03206681
+       0.02905668
       ],
       [
        0.02561661,
-       0.03271945
+       0.03206776
       ],
       [
        0.02561661,
-       0.0331967
+       0.03272019
       ],
       [
        0.02561661,
-       0.03322139
+       0.03319685
       ],
       [
-       0.00391972,
-       0.03405868
+       0.02561661,
+       0.0332215
       ],
       [
-       4.63e-06,
-       0.03422139
+       0.00391676,
+       0.03405886
       ],
       [
-       -0.00391216,
-       0.03406378
+       4.46e-06,
+       0.0342215
       ],
       [
-       -0.02561661,
-       0.03322139
-      ],
-      [
-       -0.02561661,
-       0.03319755
+       -0.00390959,
+       0.03406397
       ],
       [
        -0.02561661,
-       0.03272845
+       0.0332215
       ],
       [
        -0.02561661,
-       0.03208296
+       0.0331977
       ],
       [
        -0.02561661,
-       0.02906884
+       0.03272919
       ],
       [
        -0.02561661,
-       0.02589917
+       0.03208392
       ],
       [
        -0.02561661,
-       0.0226242
+       0.02906952
       ],
       [
-       -0.02621639,
-       0.01924162
+       -0.02561661,
+       0.02589962
       ],
       [
-       -0.0276225,
-       0.01577672
+       -0.02561661,
+       0.02262444
       ],
       [
-       -0.02893064,
-       0.01226898
+       -0.02619879,
+       0.01924169
       ],
       [
-       -0.03001822,
-       0.00868561
+       -0.02760403,
+       0.0157767
       ],
       [
-       -0.03089486,
-       0.00504758
+       -0.02891134,
+       0.01226884
       ],
       [
-       -0.03164733,
-       0.00138571
+       -0.02999827,
+       0.00868535
       ],
       [
-       -0.03225317,
-       -0.00229342
+       -0.03087433,
+       0.0050473
       ],
       [
-       -0.03273354,
-       -0.00597911
+       -0.03162626,
+       0.00138535
       ],
       [
-       -0.03319707,
-       -0.00966467
+       -0.0322316,
+       -0.00229383
       ],
       [
-       -0.03356365,
-       -0.01334939
+       -0.03271152,
+       -0.00597959
       ],
       [
-       -0.03375637,
-       -0.01704012
+       -0.03317468,
+       -0.00966523
       ],
       [
-       -0.03394727,
-       -0.0207307
+       -0.03354085,
+       -0.01334997
       ],
       [
-       -0.03413814,
-       -0.02442133
+       -0.03373329,
+       -0.01704074
       ],
       [
-       -0.03404216,
-       -0.02804504
+       -0.03392393,
+       -0.0207314
       ],
       [
-       -0.03339533,
-       -0.03162267
+       -0.03411461,
+       -0.02442208
       ],
       [
-       -0.0317308,
-       -0.03294721
+       -0.03401845,
+       -0.02804585
       ],
       [
-       -0.02794369,
-       -0.03361876
+       -0.03337183,
+       -0.03162359
       ],
       [
-       -0.02401361,
-       -0.03402051
+       -0.03170831,
+       -0.03294784
       ],
       [
-       -0.02003333,
-       -0.03422139
+       -0.02792396,
+       -0.03361905
       ],
       [
-       -0.01602574,
-       -0.03422139
+       -0.02399672,
+       -0.03402071
       ],
       [
-       -0.01201809,
-       -0.03422139
+       -0.02001923,
+       -0.0342215
       ],
       [
-       -0.00801051,
-       -0.03422139
+       -0.01601449,
+       -0.0342215
       ],
       [
-       -0.00400297,
-       -0.03422139
-      ]
-     ]
-    },
-    {
-     "xyz": [
-      0.246165,
-      0.0,
-      -0.001047250037354043
-     ],
-     "a": 0.03462356668587729,
-     "b": 0.03424684858445929,
-     "n": 5.9772,
-     "n_lower": 31.946449364269693,
-     "contour": [
-      [
-       4.32e-06,
-       -0.03424684
-      ],
-      [
-       0.00400607,
-       -0.03424684
-      ],
-      [
-       0.00800788,
-       -0.03424684
-      ],
-      [
-       0.01200964,
-       -0.03424684
-      ],
-      [
-       0.01601133,
-       -0.03424684
-      ],
-      [
-       0.0200131,
-       -0.03424684
-      ],
-      [
-       0.02398621,
-       -0.03403766
-      ],
-      [
-       0.02789947,
-       -0.03361521
-      ],
-      [
-       0.03168927,
-       -0.03296716
-      ],
-      [
-       0.03334564,
-       -0.03165549
-      ],
-      [
-       0.03400265,
-       -0.02807025
-      ],
-      [
-       0.0341738,
-       -0.02443853
-      ],
-      [
-       0.03392235,
-       -0.02075102
-      ],
-      [
-       0.03367097,
-       -0.0170635
-      ],
-      [
-       0.03341949,
-       -0.01337588
-      ],
-      [
-       0.03308505,
-       -0.00968357
-      ],
-      [
-       0.03269521,
-       -0.00598996
-      ],
-      [
-       0.03222484,
-       -0.00229743
-      ],
-      [
-       0.03158787,
-       0.00138165
-      ],
-      [
-       0.03082085,
-       0.00504298
-      ],
-      [
-       0.02990725,
-       0.00867784
-      ],
-      [
-       0.02882846,
-       0.01226797
-      ],
-      [
-       0.0275699,
-       0.01579069
-      ],
-      [
-       0.02620196,
-       0.01926096
-      ],
-      [
-       0.02554212,
-       0.02265399
-      ],
-      [
-       0.02554212,
-       0.02592308
-      ],
-      [
-       0.02554212,
-       0.02909782
-      ],
-      [
-       0.02554212,
-       0.03211942
-      ],
-      [
-       0.02554212,
-       0.03276383
-      ],
-      [
-       0.02554212,
-       0.03323064
-      ],
-      [
-       0.02554212,
-       0.03324684
-      ],
-      [
-       0.00391498,
-       0.03408618
-      ],
-      [
-       4.32e-06,
-       0.03424684
-      ],
-      [
-       -0.00390801,
-       0.03409121
-      ],
-      [
-       -0.02554212,
-       0.03324684
-      ],
-      [
-       -0.02554212,
-       0.0332312
-      ],
-      [
-       -0.02554212,
-       0.03277272
-      ],
-      [
-       -0.02554212,
-       0.03213537
-      ],
-      [
-       -0.02554212,
-       0.02911032
-      ],
-      [
-       -0.02554212,
-       0.02593047
-      ],
-      [
-       -0.02554212,
-       0.02264663
-      ],
-      [
-       -0.02615167,
-       0.01925655
-      ],
-      [
-       -0.02754991,
-       0.01578519
-      ],
-      [
-       -0.02885152,
-       0.01227151
-      ],
-      [
-       -0.02993457,
-       0.008683
-      ],
-      [
-       -0.03080888,
-       0.00504041
-      ],
-      [
-       -0.03156071,
-       0.00137427
-      ],
-      [
-       -0.03216793,
-       -0.00230892
-      ],
-      [
-       -0.03265138,
-       -0.00599857
-      ],
-      [
-       -0.03311823,
-       -0.00968811
-      ],
-      [
-       -0.03348939,
-       -0.01337681
-      ],
-      [
-       -0.03368725,
-       -0.01707171
-      ],
-      [
-       -0.03388334,
-       -0.02076646
-      ],
-      [
-       -0.03407938,
-       -0.02446125
-      ],
-      [
-       -0.03399249,
-       -0.02808997
-      ],
-      [
-       -0.03335598,
-       -0.0316735
-      ],
-      [
-       -0.03170245,
-       -0.03298873
-      ],
-      [
-       -0.02791647,
-       -0.0336518
-      ],
-      [
-       -0.02398947,
-       -0.03404849
-      ],
-      [
-       -0.02001295,
-       -0.03424684
-      ],
-      [
-       -0.0160095,
-       -0.03424684
-      ],
-      [
-       -0.01200599,
-       -0.03424684
+       -0.01200972,
+       -0.0342215
       ],
       [
-       -0.00800254,
-       -0.03424684
+       -0.00800499,
+       -0.0342215
       ],
       [
-       -0.00399914,
-       -0.03424684
+       -0.00400031,
+       -0.0342215
       ]
      ]
     },
@@ -13232,268 +13130,268 @@
      "xyz": [
       0.248073,
       0.0,
-      -0.0010004144592200472
+      -0.0010006508398481759
      ],
-     "a": 0.034508622674265535,
-     "b": 0.03429540825488982,
-     "n": 5.9504,
-     "n_lower": 32.39828915594072,
+     "a": 0.03449214296538635,
+     "b": 0.034295419060163146,
+     "n": 5.9566,
+     "n_lower": 32.39825975739293,
      "contour": [
       [
-       3.74e-06,
-       -0.03429541
+       3.58e-06,
+       -0.0342955
       ],
       [
-       0.00399765,
-       -0.03429541
+       0.00399476,
+       -0.0342955
       ],
       [
-       0.0079916,
-       -0.03429541
+       0.00798596,
+       -0.0342955
       ],
       [
-       0.01198551,
-       -0.03429541
+       0.01197714,
+       -0.0342955
       ],
       [
-       0.01597936,
-       -0.03429541
+       0.01596828,
+       -0.0342955
       ],
       [
-       0.01997327,
-       -0.03429541
+       0.01995946,
+       -0.0342955
       ],
       [
-       0.0239393,
-       -0.03409132
+       0.02392283,
+       -0.03409149
       ],
       [
-       0.02784705,
-       -0.03367916
+       0.02782788,
+       -0.03367949
       ],
       [
-       0.0316346,
-       -0.03304689
+       0.03161281,
+       -0.03304748
       ],
       [
-       0.0332699,
-       -0.0317529
+       0.03324718,
+       -0.03175379
       ],
       [
-       0.03390756,
-       -0.02815633
+       0.0338846,
+       -0.0281571
       ],
       [
-       0.03406212,
-       -0.0245148
+       0.03403923,
+       -0.02451552
       ],
       [
-       0.03380023,
-       -0.02081943
+       0.03377766,
+       -0.02082007
       ],
       [
-       0.03353841,
-       -0.01712405
+       0.0335161,
+       -0.01712463
       ],
       [
-       0.03327649,
-       -0.01342857
+       0.03325447,
+       -0.01342912
       ],
       [
-       0.03293381,
-       -0.00972851
+       0.03291213,
+       -0.00972903
       ],
       [
-       0.0325372,
-       -0.00602719
+       0.0325159,
+       -0.00602763
       ],
       [
-       0.03206217,
-       -0.00232692
+       0.03204121,
+       -0.00232734
       ],
       [
-       0.03142293,
-       0.00135991
+       0.03140246,
+       0.00135953
       ],
       [
-       0.03065595,
-       0.00502925
+       0.03063599,
+       0.00502896
       ],
       [
-       0.02974626,
-       0.00867277
+       0.02972695,
+       0.00867254
       ],
       [
-       0.02867575,
-       0.01227265
+       0.02865708,
+       0.01227249
       ],
       [
-       0.02743022,
-       0.01580676
+       0.02741228,
+       0.01580673
       ],
       [
-       0.0260782,
-       0.0192897
-      ],
-      [
-       0.0254,
-       0.02269718
+       0.02606103,
+       0.01928982
       ],
       [
        0.0254,
-       0.02598342
+       0.0226974
       ],
       [
        0.0254,
-       0.0291776
+       0.02598385
       ],
       [
        0.0254,
-       0.03221981
+       0.02917825
       ],
       [
        0.0254,
-       0.03284852
+       0.03222071
       ],
       [
        0.0254,
-       0.03329541
+       0.03284923
       ],
       [
-       0.00777662,
-       0.03381933
+       0.0254,
+       0.0332955
       ],
       [
-       0.00390595,
-       0.03413866
+       0.00777117,
+       0.03381965
       ],
       [
-       3.74e-06,
-       0.03429541
+       0.00390314,
+       0.03413882
       ],
       [
-       -0.0039001,
-       0.03414356
+       3.58e-06,
+       0.0342955
       ],
       [
-       -0.00777371,
-       0.033828
+       -0.00389765,
+       0.03414375
       ],
       [
-       -0.0254,
-       0.03329541
-      ],
-      [
-       -0.0254,
-       0.0328572
+       -0.00776861,
+       0.03382829
       ],
       [
        -0.0254,
-       0.03223536
+       0.0332955
       ],
       [
        -0.0254,
-       0.02918947
+       0.0328579
       ],
       [
        -0.0254,
-       0.02599018
+       0.03223628
       ],
       [
        -0.0254,
-       0.02268944
+       0.02919011
       ],
       [
-       -0.02602817,
-       0.01928503
+       -0.0254,
+       0.0259906
       ],
       [
-       -0.0274114,
-       0.01580134
+       -0.0254,
+       0.02268966
       ],
       [
-       -0.02870057,
-       0.01227635
+       -0.02601141,
+       0.0192851
       ],
       [
-       -0.02977496,
-       0.00867803
+       -0.02739383,
+       0.01580132
       ],
       [
-       -0.03064483,
-       0.00502672
+       -0.0286822,
+       0.01227623
       ],
       [
-       -0.03139545,
-       0.00135243
+       -0.02975596,
+       0.00867777
       ],
       [
-       -0.03200528,
-       -0.00233848
+       -0.03062528,
+       0.00502644
       ],
       [
-       -0.03249463,
-       -0.00603571
+       -0.0313754,
+       0.00135208
       ],
       [
-       -0.03296779,
-       -0.00973282
+       -0.03198475,
+       -0.00233887
       ],
       [
-       -0.03334769,
-       -0.01342914
+       -0.03247366,
+       -0.00603617
       ],
       [
-       -0.03355538,
-       -0.01713197
+       -0.03294647,
+       -0.00973335
       ],
       [
-       -0.03376135,
-       -0.02083468
+       -0.03332599,
+       -0.01342969
       ],
       [
-       -0.03396728,
-       -0.02453743
+       -0.03353341,
+       -0.01713256
       ],
       [
-       -0.03389773,
-       -0.0281757
+       -0.03373912,
+       -0.02083535
       ],
       [
-       -0.03328091,
-       -0.03177047
+       -0.03394487,
+       -0.02453813
       ],
       [
-       -0.03164837,
-       -0.03306794
+       -0.03387516,
+       -0.02817646
       ],
       [
-       -0.02786452,
-       -0.03371485
+       -0.03325854,
+       -0.03177133
       ],
       [
-       -0.0239434,
-       -0.03410189
+       -0.03162696,
+       -0.03306854
       ],
       [
-       -0.01997406,
-       -0.03429541
+       -0.02784574,
+       -0.03371514
       ],
       [
-       -0.0159785,
-       -0.03429541
+       -0.02392732,
+       -0.03410207
       ],
       [
-       -0.01198289,
-       -0.03429541
+       -0.01996064,
+       -0.0342955
       ],
       [
-       -0.00798733,
-       -0.03429541
+       -0.0159678,
+       -0.0342955
       ],
       [
-       -0.00399182,
-       -0.03429541
+       -0.01197492,
+       -0.0342955
+      ],
+      [
+       -0.00798208,
+       -0.0342955
+      ],
+      [
+       -0.0039893,
+       -0.0342955
       ]
      ]
     },
@@ -13501,268 +13399,268 @@
      "xyz": [
       0.256041,
       0.0,
-      -0.0008048243719182897
+      -0.000805028134205755
      ],
-     "a": 0.03402860491508178,
-     "b": 0.034498198325115435,
-     "n": 5.8406,
-     "n_lower": 34.28521759411443,
+     "a": 0.03401439925362564,
+     "b": 0.03449820763936097,
+     "n": 5.8458,
+     "n_lower": 34.285192252294365,
      "contour": [
       [
-       1.32e-06,
-       -0.0344982
+       1.18e-06,
+       -0.03449828
       ],
       [
-       0.00396246,
-       -0.0344982
+       0.00395996,
+       -0.03449828
       ],
       [
-       0.00792363,
-       -0.0344982
+       0.00791876,
+       -0.03449828
       ],
       [
-       0.01188476,
-       -0.0344982
+       0.01187755,
+       -0.03449828
       ],
       [
-       0.01584583,
-       -0.0344982
+       0.01583628,
+       -0.03449828
       ],
       [
-       0.01980697,
-       -0.0344982
+       0.01979506,
+       -0.03449828
       ],
       [
-       0.02374338,
-       -0.03431539
+       0.02372918,
+       -0.03431553
       ],
       [
-       0.02762812,
-       -0.03394621
+       0.0276116,
+       -0.03394649
       ],
       [
-       0.03140628,
-       -0.03337986
+       0.0313875,
+       -0.03338037
       ],
       [
-       0.03295364,
-       -0.03215968
+       0.03293405,
+       -0.03216045
       ],
       [
-       0.03351048,
-       -0.02851582
+       0.03349069,
+       -0.02851648
       ],
       [
-       0.03359571,
-       -0.02483335
+       0.03357598,
+       -0.02483397
       ],
       [
-       0.03329024,
-       -0.02110515
+       0.03327078,
+       -0.0211057
       ],
       [
-       0.03298484,
-       -0.01737694
+       0.03296561,
+       -0.01737744
       ],
       [
-       0.03267935,
-       -0.01364863
+       0.03266037,
+       -0.0136491
       ],
       [
-       0.03230225,
-       -0.00991623
+       0.03228356,
+       -0.00991668
       ],
       [
-       0.03187734,
-       -0.00618269
+       0.03185898,
+       -0.00618307
       ],
       [
-       0.03138289,
-       -0.0024501
+       0.03136482,
+       -0.00245046
       ],
       [
-       0.03073412,
-       0.00126911
+       0.03071647,
+       0.00126878
       ],
       [
-       0.02996731,
-       0.00497192
+       0.02995011,
+       0.00497167
       ],
       [
-       0.02907397,
-       0.00865161
+       0.02905733,
+       0.00865141
       ],
       [
-       0.02803805,
-       0.0122922
+       0.02802195,
+       0.01229206
       ],
       [
-       0.02684693,
-       0.01587388
+       0.02683147,
+       0.01587386
       ],
       [
-       0.02556138,
-       0.01940972
-      ],
-      [
-       0.024807,
-       0.02287754
+       0.02554658,
+       0.01940983
       ],
       [
        0.024807,
-       0.0262354
+       0.02287773
       ],
       [
        0.024807,
-       0.02951081
+       0.02623577
       ],
       [
        0.024807,
-       0.03263902
+       0.02951137
       ],
       [
        0.024807,
-       0.03320219
+       0.0326398
       ],
       [
        0.024807,
-       0.0334982
+       0.0332028
       ],
       [
-       0.00770719,
-       0.03407177
+       0.024807,
+       0.03349828
       ],
       [
-       0.00386824,
-       0.03435779
+       0.0077025,
+       0.03407204
       ],
       [
-       1.32e-06,
-       0.0344982
+       0.00386582,
+       0.03435793
       ],
       [
-       -0.00386704,
-       0.03436218
+       1.18e-06,
+       0.03449828
       ],
       [
-       -0.0077086,
-       0.03407953
+       -0.00386493,
+       0.03436235
       ],
       [
-       -0.024807,
-       0.0334982
-      ],
-      [
-       -0.024807,
-       0.03320996
+       -0.00770421,
+       0.03407978
       ],
       [
        -0.024807,
-       0.03265295
+       0.03349828
       ],
       [
        -0.024807,
-       0.02951999
+       0.03321056
       ],
       [
        -0.024807,
-       0.02623953
+       0.03265375
       ],
       [
        -0.024807,
-       0.02286819
+       0.02952054
       ],
       [
-       -0.02551245,
-       0.01940399
+       -0.024807,
+       0.02623989
       ],
       [
-       -0.026833,
-       0.01586877
+       -0.024807,
+       0.02286838
       ],
       [
-       -0.02807016,
-       0.01229657
+       -0.025498,
+       0.01940405
       ],
       [
-       -0.02910843,
-       0.00865726
+       -0.02681785,
+       0.01586875
       ],
       [
-       -0.02995974,
-       0.00496953
+       -0.02805433,
+       0.01229647
       ],
       [
-       -0.03070532,
-       0.00126123
+       -0.02909205,
+       0.00865703
       ],
       [
-       -0.03132608,
-       -0.00246196
+       -0.02994289,
+       0.00496929
       ],
       [
-       -0.03184,
-       -0.00619081
+       -0.03068804,
+       0.00126093
       ],
       [
-       -0.03233956,
-       -0.00991956
+       -0.03130838,
+       -0.00246229
       ],
       [
-       -0.03275596,
-       -0.01364766
+       -0.03182192,
+       -0.00619121
       ],
       [
-       -0.03300469,
-       -0.01738367
+       -0.03232118,
+       -0.00992002
       ],
       [
-       -0.03325191,
-       -0.02111958
+       -0.03273725,
+       -0.01364813
       ],
       [
-       -0.03349909,
-       -0.02485552
+       -0.03298575,
+       -0.01738418
       ],
       [
-       -0.03350201,
-       -0.0285337
+       -0.03323275,
+       -0.02112016
       ],
       [
-       -0.03296739,
-       -0.03217542
+       -0.03347978,
+       -0.02485613
       ],
       [
-       -0.03142248,
-       -0.03339873
+       -0.03348255,
+       -0.02853436
       ],
       [
-       -0.0276476,
-       -0.03397817
+       -0.03294811,
+       -0.03217616
       ],
       [
-       -0.02375101,
-       -0.03432486
+       -0.03140403,
+       -0.03339924
       ],
       [
-       -0.01981166,
-       -0.0344982
+       -0.02763141,
+       -0.03397842
       ],
       [
-       -0.01584906,
-       -0.0344982
+       -0.02373715,
+       -0.03432501
       ],
       [
-       -0.01188642,
-       -0.0344982
+       -0.0198001,
+       -0.03449828
       ],
       [
-       -0.00792382,
-       -0.0344982
+       -0.01583984,
+       -0.03449828
       ],
       [
-       -0.00396128,
-       -0.0344982
+       -0.01187955,
+       -0.03449828
+      ],
+      [
+       -0.0079193,
+       -0.03449828
+      ],
+      [
+       -0.00395911,
+       -0.03449828
       ]
      ]
     },
@@ -13770,268 +13668,268 @@
      "xyz": [
       0.265465,
       0.0,
-      -0.0005734939272983408
+      -0.0005736591108656238
      ],
-     "a": 0.03346087306737247,
-     "b": 0.03473804441218951,
-     "n": 5.658,
-     "n_lower": 36.51694620874156,
+     "a": 0.03344935699212553,
+     "b": 0.034738051962950364,
+     "n": 5.6619,
+     "n_lower": 36.516925664938825,
      "contour": [
       [
-       -1.54e-06,
-       -0.03473805
+       -1.66e-06,
+       -0.03473811
       ],
       [
-       0.00392083,
-       -0.03473805
+       0.00391881,
+       -0.03473811
       ],
       [
-       0.00784323,
-       -0.03473805
+       0.00783929,
+       -0.03473811
       ],
       [
-       0.0117656,
-       -0.03473805
+       0.01175976,
+       -0.03473811
       ],
       [
-       0.0156879,
-       -0.03473805
+       0.01568016,
+       -0.03473811
       ],
       [
-       0.01961028,
-       -0.03473805
+       0.01960062,
+       -0.03473811
       ],
       [
-       0.02351166,
-       -0.0345804
+       0.02350015,
+       -0.03458051
       ],
       [
-       0.02736919,
-       -0.03426205
+       0.02735579,
+       -0.03426228
       ],
       [
-       0.03113624,
-       -0.03377368
+       0.03112102,
+       -0.03377409
       ],
       [
-       0.03257959,
-       -0.0326408
+       0.03256371,
+       -0.03264142
       ],
       [
-       0.03304085,
-       -0.028941
+       0.0330248,
+       -0.02894153
       ],
       [
-       0.03304407,
-       -0.02521011
+       0.03302808,
+       -0.02521061
       ],
       [
-       0.03268706,
-       -0.02144308
+       0.03267128,
+       -0.02144353
       ],
       [
-       0.03233012,
-       -0.01767604
+       0.03231453,
+       -0.01767644
       ],
       [
-       0.03197309,
-       -0.0139089
+       0.03195771,
+       -0.01390928
       ],
       [
-       0.03155529,
-       -0.01013825
+       0.03154014,
+       -0.01013862
       ],
       [
-       0.03109691,
-       -0.00636661
+       0.03108202,
+       -0.00636692
       ],
       [
-       0.03057948,
-       -0.00259579
+       0.03056483,
+       -0.00259608
       ],
       [
-       0.02991944,
-       0.00116172
+       0.02990513,
+       0.00116145
       ],
       [
-       0.02915284,
-       0.00490412
+       0.0291389,
+       0.00490391
       ],
       [
-       0.02827884,
-       0.00862658
+       0.02826535,
+       0.00862642
       ],
       [
-       0.02728382,
-       0.01231532
+       0.02727077,
+       0.0123152
       ],
       [
-       0.02615706,
-       0.01595327
+       0.02614452,
+       0.01595325
       ],
       [
-       0.02495013,
-       0.01955168
-      ],
-      [
-       0.023994,
-       0.02309085
+       0.02493813,
+       0.01955177
       ],
       [
        0.023994,
-       0.02653343
+       0.02309101
       ],
       [
        0.023994,
-       0.0299049
+       0.02653373
       ],
       [
        0.023994,
-       0.03313484
+       0.02990536
       ],
       [
        0.023994,
-       0.03362048
+       0.03313547
       ],
       [
        0.023994,
-       0.03373805
+       0.03362098
       ],
       [
-       0.00762508,
-       0.03437033
+       0.023994,
+       0.03373811
       ],
       [
-       0.00382364,
-       0.03461697
+       0.00762128,
+       0.03437055
       ],
       [
-       -1.54e-06,
-       0.03473805
+       0.00382168,
+       0.03461708
       ],
       [
-       -0.00382794,
-       0.03462075
+       -1.66e-06,
+       0.03473811
       ],
       [
-       -0.0076316,
-       0.03437702
+       -0.00382622,
+       0.03462089
       ],
       [
-       -0.023994,
-       0.03373805
-      ],
-      [
-       -0.023994,
-       0.03362718
+       -0.00762804,
+       0.03437722
       ],
       [
        -0.023994,
-       0.03314685
+       0.03373811
       ],
       [
        -0.023994,
-       0.02991091
+       0.03362767
       ],
       [
        -0.023994,
-       0.02653445
+       0.0331475
       ],
       [
        -0.023994,
-       0.0230796
+       0.02991135
       ],
       [
-       -0.02490249,
-       0.01954468
+       -0.023994,
+       0.02653474
       ],
       [
-       -0.02614891,
-       0.01594852
+       -0.023994,
+       0.02307975
       ],
       [
-       -0.02732456,
-       0.01232049
+       -0.02489077,
+       0.01954473
       ],
       [
-       -0.0283201,
-       0.00863269
+       -0.02613662,
+       0.01594851
       ],
       [
-       -0.02914947,
-       0.00490189
+       -0.02731173,
+       0.01232041
       ],
       [
-       -0.02988909,
-       0.00115336
+       -0.02830682,
+       0.00863251
       ],
       [
-       -0.03052277,
-       -0.002608
+       -0.02913581,
+       0.0049017
       ],
       [
-       -0.03106575,
-       -0.00637425
+       -0.02987508,
+       0.00115312
       ],
       [
-       -0.03159653,
-       -0.01014042
+       -0.03050842,
+       -0.00260827
       ],
       [
-       -0.0320561,
-       -0.01390611
+       -0.03105109,
+       -0.00637458
       ],
       [
-       -0.03235337,
-       -0.01768136
+       -0.03158163,
+       -0.0101408
       ],
       [
-       -0.03264938,
-       -0.02145654
+       -0.03204093,
+       -0.01390649
       ],
       [
-       -0.03294535,
-       -0.02523174
+       -0.03233802,
+       -0.01768178
       ],
       [
-       -0.03303398,
-       -0.02895712
+       -0.03263385,
+       -0.02145701
       ],
       [
-       -0.03259659,
-       -0.03265437
+       -0.0329297,
+       -0.02523223
       ],
       [
-       -0.03115532,
-       -0.03378996
+       -0.0330182,
+       -0.02895766
       ],
       [
-       -0.02739104,
-       -0.03428961
+       -0.03258096,
+       -0.03265497
       ],
       [
-       -0.02352347,
-       -0.03458857
+       -0.03114036,
+       -0.03379037
       ],
       [
-       -0.01961959,
-       -0.03473805
+       -0.02737791,
+       -0.03428981
       ],
       [
-       -0.01569597,
-       -0.03473805
+       -0.02351223,
+       -0.03458869
       ],
       [
-       -0.01177232,
-       -0.03473805
+       -0.01961022,
+       -0.03473811
       ],
       [
-       -0.00784871,
-       -0.03473805
+       -0.0156885,
+       -0.03473811
       ],
       [
-       -0.00392516,
-       -0.03473805
+       -0.01176676,
+       -0.03473811
+      ],
+      [
+       -0.00784504,
+       -0.03473811
+      ],
+      [
+       -0.0039234,
+       -0.03473811
       ]
      ]
     },
@@ -14039,268 +13937,268 @@
      "xyz": [
       0.272165,
       0.0,
-      -0.00040902937095775485
+      -0.0004091671269544498
      ],
-     "a": 0.03305724367649254,
-     "b": 0.03490856317103886,
-     "n": 5.538,
-     "n_lower": 38.103595372366556,
+     "a": 0.03304763976461589,
+     "b": 0.03490856946804894,
+     "n": 5.5412,
+     "n_lower": 38.103578239717905,
      "contour": [
       [
-       -3.58e-06,
-       -0.03490857
+       -3.68e-06,
+       -0.03490862
       ],
       [
-       0.00389124,
-       -0.03490857
+       0.00388955,
+       -0.03490862
       ],
       [
-       0.00778607,
-       -0.03490857
+       0.00778279,
+       -0.03490862
       ],
       [
-       0.01168089,
-       -0.03490857
+       0.01167601,
+       -0.03490862
       ],
       [
-       0.01557562,
-       -0.03490857
+       0.01556917,
+       -0.03490862
       ],
       [
-       0.01947044,
-       -0.03490857
+       0.01946239,
+       -0.03490862
       ],
       [
-       0.02334692,
-       -0.03476881
+       0.02333732,
+       -0.0347689
       ],
       [
-       0.0271851,
-       -0.0344866
+       0.02717393,
+       -0.03448679
       ],
       [
-       0.03094425,
-       -0.03405366
+       0.03093156,
+       -0.03405401
       ],
       [
-       0.03231366,
-       -0.03298285
+       0.03230041,
+       -0.03298336
       ],
       [
-       0.03270696,
-       -0.02924328
+       0.03269358,
+       -0.02924372
       ],
       [
-       0.03265188,
-       -0.02547797
+       0.03263855,
+       -0.02547838
       ],
       [
-       0.03225823,
-       -0.02168333
+       0.03224507,
+       -0.02168371
       ],
       [
-       0.03186465,
-       -0.01788868
+       0.03185165,
+       -0.01788902
       ],
       [
-       0.03147098,
-       -0.01409394
+       0.03145815,
+       -0.01409426
       ],
       [
-       0.03102424,
-       -0.0102961
+       0.0310116,
+       -0.01029641
       ],
       [
-       0.03054206,
-       -0.00649737
+       0.03052964,
+       -0.00649763
       ],
       [
-       0.0300083,
-       -0.00269937
+       0.02999608,
+       -0.00269961
       ],
       [
-       0.02934024,
-       0.00108537
+       0.02932831,
+       0.00108515
       ],
       [
-       0.02857379,
-       0.00485591
+       0.02856217,
+       0.00485574
       ],
       [
-       0.02771354,
-       0.00860878
+       0.02770229,
+       0.00860865
       ],
       [
-       0.0267476,
-       0.01233175
+       0.02673671,
+       0.01233166
       ],
       [
-       0.02566659,
-       0.01600971
+       0.02565613,
+       0.0160097
       ],
       [
-       0.02451556,
-       0.01965261
+       0.02450555,
+       0.01965268
       ],
       [
-       0.0235148,
-       0.0232425
-      ],
-      [
-       0.023427,
-       0.02674531
+       0.02351312,
+       0.02324264
       ],
       [
        0.023427,
-       0.03018508
+       0.02674556
       ],
       [
        0.023427,
-       0.03348734
+       0.03018546
       ],
       [
        0.023427,
-       0.03382781
+       0.03348787
       ],
       [
        0.023427,
-       0.03390857
+       0.03382816
       ],
       [
-       0.0075667,
-       0.03458259
+       0.023427,
+       0.03390862
       ],
       [
-       0.00379194,
-       0.03480123
+       0.00756353,
+       0.03458278
       ],
       [
-       -3.58e-06,
-       0.03490857
+       0.0037903,
+       0.03480132
       ],
       [
-       -0.00380014,
-       0.03480458
+       -3.68e-06,
+       0.03490862
       ],
       [
-       -0.00757685,
-       0.03458852
+       -0.0037987,
+       0.0348047
       ],
       [
-       -0.023427,
-       0.03390857
-      ],
-      [
-       -0.023427,
-       0.03383241
+       -0.00757389,
+       0.03458869
       ],
       [
        -0.023427,
-       0.03349799
+       0.03390862
       ],
       [
        -0.023427,
-       0.03018883
+       0.03383276
       ],
       [
        -0.023427,
-       0.02674412
+       0.03349853
       ],
       [
-       -0.02349033,
-       0.0232299
+       -0.023427,
+       0.0301892
       ],
       [
-       -0.02446884,
-       0.01964471
+       -0.023427,
+       0.02674436
       ],
       [
-       -0.02566255,
-       0.01600522
+       -0.02348869,
+       0.02323003
       ],
       [
-       -0.02679447,
-       0.01233749
+       -0.02445906,
+       0.01964475
       ],
       [
-       -0.02775964,
-       0.00861522
+       -0.0256523,
+       0.01600521
       ],
       [
-       -0.0285734,
-       0.00485381
+       -0.02678378,
+       0.01233743
       ],
       [
-       -0.02930879,
-       0.00107667
+       -0.02774856,
+       0.00861507
       ],
       [
-       -0.02995165,
-       -0.00271183
+       -0.02856201,
+       0.00485365
       ],
       [
-       -0.03051529,
-       -0.00650467
+       -0.0292971,
+       0.00107647
       ],
       [
-       -0.03106828,
-       -0.01029744
+       -0.02993969,
+       -0.00271205
       ],
       [
-       -0.03155853,
-       -0.01408985
+       -0.03050307,
+       -0.00650495
       ],
       [
-       -0.03189032,
-       -0.017893
+       -0.03105585,
+       -0.01029776
       ],
       [
-       -0.03222101,
-       -0.0216961
+       -0.03154588,
+       -0.01409017
       ],
       [
-       -0.03255167,
-       -0.02549921
+       -0.03187751,
+       -0.01789336
       ],
       [
-       -0.03270123,
-       -0.02925815
+       -0.03220806,
+       -0.02169649
       ],
       [
-       -0.03233296,
-       -0.03299488
+       -0.03253862,
+       -0.02549962
       ],
       [
-       -0.03096538,
-       -0.0340681
+       -0.03268807,
+       -0.0292586
       ],
       [
-       -0.02720863,
-       -0.03451103
+       -0.03231993,
+       -0.03299538
       ],
       [
-       -0.0233617,
-       -0.03477605
+       -0.0309529,
+       -0.03406845
       ],
       [
-       -0.01948304,
-       -0.03490857
+       -0.02719769,
+       -0.03451119
       ],
       [
-       -0.01558713,
-       -0.03490857
+       -0.02335233,
+       -0.03477616
       ],
       [
-       -0.01169121,
-       -0.03490857
+       -0.01947522,
+       -0.03490862
       ],
       [
-       -0.00779531,
-       -0.03490857
+       -0.01558091,
+       -0.03490862
       ],
       [
-       -0.00389948,
-       -0.03490857
+       -0.01168657,
+       -0.03490862
+      ],
+      [
+       -0.00779225,
+       -0.03490862
+      ],
+      [
+       -0.00389801,
+       -0.03490862
       ]
      ]
     },
@@ -14308,268 +14206,268 @@
      "xyz": [
       0.276165,
       0.0,
-      -0.0003108415761275536
+      -0.0003109629574552408
      ],
-     "a": 0.032816270905817964,
-     "b": 0.03501036541512803,
-     "n": 5.4664,
-     "n_lower": 39.05084860438149,
+     "a": 0.03280780858401312,
+     "b": 0.035010370963630175,
+     "n": 5.4692,
+     "n_lower": 39.05083350824274,
      "contour": [
       [
-       -4.79e-06,
-       -0.03501037
+       -4.88e-06,
+       -0.03501042
       ],
       [
-       0.00387357,
-       -0.03501037
+       0.00387208,
+       -0.03501042
       ],
       [
-       0.00775195,
-       -0.03501037
+       0.00774906,
+       -0.03501042
       ],
       [
-       0.01163031,
-       -0.03501037
+       0.01162601,
+       -0.03501042
       ],
       [
-       0.01550859,
-       -0.03501037
+       0.0155029,
+       -0.03501042
       ],
       [
-       0.01938695,
-       -0.03501037
+       0.01937986,
+       -0.03501042
       ],
       [
-       0.02324857,
-       -0.03488129
+       0.02324011,
+       -0.03488137
       ],
       [
-       0.0270752,
-       -0.03462066
+       0.02706535,
+       -0.03462083
       ],
       [
-       0.03082963,
-       -0.03422082
+       0.03081845,
+       -0.03422112
       ],
       [
-       0.03215489,
-       -0.03318706
+       0.03214322,
+       -0.03318751
       ],
       [
-       0.03250762,
-       -0.02942375
+       0.03249584,
+       -0.02942413
       ],
       [
-       0.03241774,
-       -0.02563789
+       0.03240599,
+       -0.02563825
       ],
       [
-       0.03200221,
-       -0.02182676
+       0.03199061,
+       -0.0218271
       ],
       [
-       0.03158676,
-       -0.01801563
+       0.0315753,
+       -0.01801593
       ],
       [
-       0.03117121,
-       -0.01420441
+       0.03115991,
+       -0.01420469
       ],
       [
-       0.03070719,
-       -0.01039034
+       0.03069605,
+       -0.01039061
       ],
       [
-       0.03021081,
-       -0.00657543
+       0.03019986,
+       -0.00657566
       ],
       [
-       0.02966729,
-       -0.00276121
+       0.02965653,
+       -0.00276142
       ],
       [
-       0.02899445,
-       0.00103979
+       0.02898394,
+       0.00103959
       ],
       [
-       0.02822809,
-       0.00482713
+       0.02821785,
+       0.00482698
       ],
       [
-       0.02737605,
-       0.00859816
+       0.02736613,
+       0.00859804
       ],
       [
-       0.02642747,
-       0.01234156
+       0.02641787,
+       0.01234148
       ],
       [
-       0.02537377,
-       0.01604341
+       0.02536456,
+       0.0160434
       ],
       [
-       0.02425611,
-       0.01971286
+       0.02424729,
+       0.01971292
       ],
       [
-       0.02322871,
-       0.02333304
-      ],
-      [
-       0.0230885,
-       0.02687181
+       0.02322603,
+       0.02333317
       ],
       [
        0.0230885,
-       0.03035235
+       0.02687203
       ],
       [
        0.0230885,
-       0.03369779
+       0.03035269
       ],
       [
        0.0230885,
-       0.03395159
+       0.03369826
       ],
       [
        0.0230885,
-       0.03401037
+       0.03395185
       ],
       [
-       0.00753185,
-       0.03470932
+       0.0230885,
+       0.03401042
       ],
       [
-       0.00377301,
-       0.03491124
+       0.00752906,
+       0.03470948
       ],
       [
-       -4.79e-06,
-       0.03501037
+       0.00377157,
+       0.03491132
       ],
       [
-       -0.00378354,
-       0.03491433
+       -4.88e-06,
+       0.03501042
       ],
       [
-       -0.00754417,
-       0.03471479
+       -0.00378227,
+       0.03491444
       ],
       [
-       -0.0230885,
-       0.03401037
-      ],
-      [
-       -0.0230885,
-       0.03395494
+       -0.00754156,
+       0.03471494
       ],
       [
        -0.0230885,
-       0.03370763
+       0.03401042
       ],
       [
        -0.0230885,
-       0.03035475
+       0.0339552
       ],
       [
        -0.0230885,
-       0.0268693
+       0.0337081
       ],
       [
-       -0.02318963,
-       0.02331963
+       -0.0230885,
+       0.03035508
       ],
       [
-       -0.02420994,
-       0.01970443
+       -0.0230885,
+       0.02686951
       ],
       [
-       -0.02537219,
-       0.01603907
+       -0.02318702,
+       0.02331975
       ],
       [
-       -0.026478,
-       0.01234764
+       -0.02420133,
+       0.01970446
       ],
       [
-       -0.02742504,
-       0.00860479
+       -0.02536316,
+       0.01603906
       ],
       [
-       -0.02822948,
-       0.0048251
+       -0.02646858,
+       0.01234759
       ],
       [
-       -0.02896234,
-       0.00103088
+       -0.02741527,
+       0.00860466
       ],
       [
-       -0.02961069,
-       -0.00277382
+       -0.02821945,
+       0.00482496
       ],
       [
-       -0.03018666,
-       -0.00658253
+       -0.02895204,
+       0.00103071
       ],
       [
-       -0.0307529,
-       -0.01039119
+       -0.02960015,
+       -0.00277401
       ],
       [
-       -0.03126148,
-       -0.01419955
+       -0.03017589,
+       -0.00658278
       ],
       [
-       -0.03161387,
-       -0.01801936
+       -0.03074195,
+       -0.01039147
       ],
       [
-       -0.03196527,
-       -0.02183912
+       -0.03125033,
+       -0.01419983
       ],
       [
-       -0.03231664,
-       -0.02565889
+       -0.03160258,
+       -0.01801967
       ],
       [
-       -0.03250258,
-       -0.02943787
+       -0.03195386,
+       -0.02183946
       ],
       [
-       -0.03217557,
-       -0.03319817
+       -0.03230514,
+       -0.02565926
       ],
       [
-       -0.03085198,
-       -0.03423416
+       -0.03249098,
+       -0.02943827
       ],
       [
-       -0.02709973,
-       -0.03464322
+       -0.03216409,
+       -0.03319861
       ],
       [
-       -0.02326512,
-       -0.03488798
+       -0.03084099,
+       -0.03423447
       ],
       [
-       -0.01940152,
-       -0.03501037
+       -0.02709009,
+       -0.03464336
       ],
       [
-       -0.01552215,
-       -0.03501037
+       -0.02325686,
+       -0.03488808
       ],
       [
-       -0.01164278,
-       -0.03501037
+       -0.01939463,
+       -0.03501042
       ],
       [
-       -0.00776343,
-       -0.03501037
+       -0.01551667,
+       -0.03501042
       ],
       [
-       -0.00388415,
-       -0.03501037
+       -0.01163869,
+       -0.03501042
+      ],
+      [
+       -0.00776073,
+       -0.03501042
+      ],
+      [
+       -0.00388285,
+       -0.03501042
       ]
      ]
     },
@@ -14577,268 +14475,268 @@
      "xyz": [
       0.279165,
       0.0,
-      -0.00023720073000490276
+      -0.00023730983033083417
      ],
-     "a": 0.03263554132781203,
-     "b": 0.03508671709819491,
-     "n": 5.4127,
-     "n_lower": 39.7612885283927,
+     "a": 0.032627935198561046,
+     "b": 0.03508672208531611,
+     "n": 5.4152,
+     "n_lower": 39.76127495963637,
      "contour": [
       [
-       -5.7e-06,
-       -0.03508672
+       -5.78e-06,
+       -0.03508677
       ],
       [
-       0.00386032,
-       -0.03508672
+       0.00385898,
+       -0.03508677
       ],
       [
-       0.00772636,
-       -0.03508672
+       0.00772376,
+       -0.03508677
       ],
       [
-       0.01159238,
-       -0.03508672
+       0.01158851,
+       -0.03508677
       ],
       [
-       0.01545832,
-       -0.03508672
+       0.0154532,
+       -0.03508677
       ],
       [
-       0.01932434,
-       -0.03508672
+       0.01931796,
+       -0.03508677
       ],
       [
-       0.0231748,
-       -0.03496565
+       0.0231672,
+       -0.03496573
       ],
       [
-       0.02699277,
-       -0.0347212
+       0.02698392,
+       -0.03472136
       ],
       [
-       0.03074367,
-       -0.03434619
+       0.03073362,
+       -0.03434646
       ],
       [
-       0.03203582,
-       -0.03334021
+       0.03202533,
+       -0.03334062
       ],
       [
-       0.03235812,
-       -0.0295591
+       0.03234753,
+       -0.02955944
       ],
       [
-       0.03224213,
-       -0.02575783
+       0.03223157,
+       -0.02575815
       ],
       [
-       0.0318102,
-       -0.02193434
+       0.03179977,
+       -0.02193464
       ],
       [
-       0.03137834,
-       -0.01811084
+       0.03136804,
+       -0.01811111
       ],
       [
-       0.03094638,
-       -0.01428726
+       0.03093623,
+       -0.01428752
       ],
       [
-       0.0304694,
-       -0.01046102
+       0.03045939,
+       -0.01046126
       ],
       [
-       0.02996237,
-       -0.00663398
+       0.02995253,
+       -0.00663419
       ],
       [
-       0.02941154,
-       -0.00280759
+       0.02940186,
+       -0.00280778
       ],
       [
-       0.02873511,
-       0.0010056
+       0.02872566,
+       0.00100542
       ],
       [
-       0.02796881,
-       0.00480555
+       0.02795961,
+       0.00480541
       ],
       [
-       0.02712293,
-       0.00859019
+       0.02711402,
+       0.00859008
       ],
       [
-       0.02618737,
-       0.01234892
+       0.02617874,
+       0.01234885
       ],
       [
-       0.02515416,
-       0.01606868
+       0.02514588,
+       0.01606867
       ],
       [
-       0.02406152,
-       0.01975805
+       0.0240536,
+       0.01975811
       ],
       [
-       0.02301414,
-       0.02340095
-      ],
-      [
-       0.02283462,
-       0.02696668
+       0.02301071,
+       0.02340106
       ],
       [
        0.02283462,
-       0.03047781
+       0.02696688
       ],
       [
        0.02283462,
-       0.03385563
+       0.03047811
       ],
       [
        0.02283462,
-       0.03404442
+       0.03385605
       ],
       [
        0.02283462,
-       0.03408672
+       0.03404462
       ],
       [
-       0.00750571,
-       0.03480436
+       0.02283462,
+       0.03408677
       ],
       [
-       0.00375881,
-       0.03499375
+       0.0075032,
+       0.03480451
       ],
       [
-       -5.7e-06,
-       0.03508672
+       0.00375752,
+       0.03499382
       ],
       [
-       -0.00377109,
-       0.03499664
+       -5.78e-06,
+       0.03508677
       ],
       [
-       -0.00751966,
-       0.03480949
+       -0.00376995,
+       0.03499674
       ],
       [
-       -0.02283462,
-       0.03408672
-      ],
-      [
-       -0.02283462,
-       0.03404683
+       -0.00751731,
+       0.03480963
       ],
       [
        -0.02283462,
-       0.03386486
+       0.03408677
       ],
       [
        -0.02283462,
-       0.03047919
+       0.03404703
       ],
       [
        -0.02283462,
-       0.02696318
+       0.03386528
       ],
       [
-       -0.02296411,
-       0.02338693
+       -0.02283462,
+       0.03047949
       ],
       [
-       -0.02401577,
-       0.01974922
+       -0.02283462,
+       0.02696337
       ],
       [
-       -0.02515442,
-       0.01606446
+       -0.02296076,
+       0.02338704
       ],
       [
-       -0.02624065,
-       0.01235525
+       -0.02400803,
+       0.01974924
       ],
       [
-       -0.02717409,
-       0.00859697
+       -0.0251463,
+       0.01606445
       ],
       [
-       -0.02797154,
-       0.00480357
+       -0.02623218,
+       0.01235521
       ],
       [
-       -0.0287025,
-       0.00099654
+       -0.02716531,
+       0.00859685
       ],
       [
-       -0.02935497,
-       -0.00282031
+       -0.02796253,
+       0.00480344
       ],
       [
-       -0.02994019,
-       -0.00664093
+       -0.02869325,
+       0.00099639
       ],
       [
-       -0.03051637,
-       -0.0104615
+       -0.02934549,
+       -0.00282048
       ],
       [
-       -0.03103869,
-       -0.01428182
+       -0.02993051,
+       -0.00664115
       ],
       [
-       -0.03140653,
-       -0.01811413
+       -0.03050653,
+       -0.01046175
       ],
       [
-       -0.03177346,
-       -0.02194639
+       -0.03102867,
+       -0.01428207
       ],
       [
-       -0.03214037,
-       -0.02577865
+       -0.03139638,
+       -0.01811441
       ],
       [
-       -0.03235359,
-       -0.02957266
+       -0.03176321,
+       -0.02194669
       ],
       [
-       -0.03205753,
-       -0.03335064
+       -0.03213003,
+       -0.02577899
       ],
       [
-       -0.03076693,
-       -0.0343587
+       -0.03234316,
+       -0.02957302
       ],
       [
-       -0.02701806,
-       -0.03474236
+       -0.03204721,
+       -0.03335103
       ],
       [
-       -0.02319269,
-       -0.03497193
+       -0.03075705,
+       -0.03435898
       ],
       [
-       -0.01934038,
-       -0.03508672
+       -0.02700939,
+       -0.03474249
       ],
       [
-       -0.01547342,
-       -0.03508672
+       -0.02318526,
+       -0.03497202
       ],
       [
-       -0.01160646,
-       -0.03508672
+       -0.01933418,
+       -0.03508677
       ],
       [
-       -0.00773952,
-       -0.03508672
+       -0.01546849,
+       -0.03508677
       ],
       [
-       -0.00387265,
-       -0.03508672
+       -0.01160278,
+       -0.03508677
+      ],
+      [
+       -0.00773709,
+       -0.03508677
+      ],
+      [
+       -0.00387148,
+       -0.03508677
       ]
      ]
     },
@@ -14846,268 +14744,268 @@
      "xyz": [
       0.281165,
       0.0,
-      -0.00018810683258980198
+      -0.00018820774558122954
      ],
-     "a": 0.03251505494247474,
-     "b": 0.03513761822023949,
-     "n": 5.3769,
-     "n_lower": 40.23491514440016,
+     "a": 0.032508019608259664,
+     "b": 0.03513762283310673,
+     "n": 5.3792,
+     "n_lower": 40.23490259389878,
      "contour": [
       [
-       -6.31e-06,
-       -0.03513762
+       -6.38e-06,
+       -0.03513767
       ],
       [
-       0.00385149,
-       -0.03513762
+       0.00385025,
+       -0.03513767
       ],
       [
-       0.0077093,
-       -0.03513762
+       0.00770689,
+       -0.03513767
       ],
       [
-       0.01156709,
-       -0.03513762
+       0.01156351,
+       -0.03513767
       ],
       [
-       0.0154248,
-       -0.03513762
+       0.01542007,
+       -0.03513767
       ],
       [
-       0.0192826,
-       -0.03513762
+       0.0192767,
+       -0.03513767
       ],
       [
-       0.02312562,
-       -0.03502189
+       0.02311859,
+       -0.03502197
       ],
       [
-       0.02693782,
-       -0.03478823
+       0.02692963,
+       -0.03478838
       ],
       [
-       0.03068636,
-       -0.03442977
+       0.03067706,
+       -0.03443002
       ],
       [
-       0.03195644,
-       -0.03344231
+       0.03194673,
+       -0.03344269
       ],
       [
-       0.03225845,
-       -0.02964933
+       0.03224866,
+       -0.02964965
       ],
       [
-       0.03212506,
-       -0.02583779
+       0.03211529,
+       -0.02583808
       ],
       [
-       0.03168219,
-       -0.02200606
+       0.03167254,
+       -0.02200633
       ],
       [
-       0.03123939,
-       -0.01817432
+       0.03122987,
+       -0.01817457
       ],
       [
-       0.0307965,
-       -0.0143425
+       0.03078711,
+       -0.01434274
       ],
       [
-       0.03031088,
-       -0.01050814
+       0.03030162,
+       -0.01050836
       ],
       [
-       0.02979674,
-       -0.00667301
+       0.02978764,
+       -0.00667321
       ],
       [
-       0.02924104,
-       -0.00283851
+       0.02923208,
+       -0.00283868
       ],
       [
-       0.02856222,
-       0.00098281
+       0.02855347,
+       0.00098264
       ],
       [
-       0.02779596,
-       0.00479116
+       0.02778745,
+       0.00479103
       ],
       [
-       0.02695418,
-       0.00858488
+       0.02694594,
+       0.00858478
       ],
       [
-       0.0260273,
-       0.01235383
+       0.02601932,
+       0.01235376
       ],
       [
-       0.02500775,
-       0.01608553
+       0.02500009,
+       0.01608552
       ],
       [
-       0.0239318,
-       0.01978818
+       0.02392447,
+       0.01978823
       ],
       [
-       0.0228711,
-       0.02344622
-      ],
-      [
-       0.02266537,
-       0.02702993
+       0.02286717,
+       0.02344632
       ],
       [
        0.02266537,
-       0.03056145
+       0.02703011
       ],
       [
        0.02266537,
-       0.03396085
+       0.03056172
       ],
       [
        0.02266537,
-       0.03410631
+       0.03396124
       ],
       [
        0.02266537,
-       0.03413762
+       0.03410646
       ],
       [
-       0.00748828,
-       0.03486772
+       0.02266537,
+       0.03413767
       ],
       [
-       0.00374935,
-       0.03504875
+       0.00748596,
+       0.03486786
       ],
       [
-       -6.31e-06,
-       0.03513762
+       0.00374815,
+       0.03504882
       ],
       [
-       -0.00376279,
-       0.03505152
+       -6.38e-06,
+       0.03513767
       ],
       [
-       -0.00750332,
-       0.03487263
+       -0.00376174,
+       0.03505161
       ],
       [
-       -0.02266537,
-       0.03413762
-      ],
-      [
-       -0.02266537,
-       0.03410809
+       -0.00750114,
+       0.03487275
       ],
       [
        -0.02266537,
-       0.03396968
+       0.03413767
       ],
       [
        -0.02266537,
-       0.03056215
+       0.03410825
       ],
       [
        -0.02266537,
-       0.02702577
+       0.03397006
       ],
       [
-       -0.02281376,
-       0.0234318
+       -0.02266537,
+       0.03056243
       ],
       [
-       -0.02388632,
-       0.01977908
+       -0.02266537,
+       0.02702594
       ],
       [
-       -0.02500924,
+       -0.02280992,
+       0.0234319
+      ],
+      [
+       -0.02387916,
+       0.0197791
+      ],
+      [
+       -0.02500173,
        0.01608138
       ],
       [
-       -0.02608242,
-       0.01236033
+       -0.02607458,
+       0.01236029
       ],
       [
-       -0.02700679,
-       0.00859176
+       -0.02699867,
+       0.00859165
       ],
       [
-       -0.02779958,
-       0.00478922
+       -0.02779125,
+       0.0047891
       ],
       [
-       -0.02852928,
-       0.00097365
+       -0.02852072,
+       0.00097351
       ],
       [
-       -0.02918449,
-       -0.0028513
+       -0.02917572,
+       -0.00285146
       ],
       [
-       -0.02977587,
-       -0.00667986
+       -0.02976692,
+       -0.00668006
       ],
       [
-       -0.03035868,
-       -0.01050837
+       -0.03034958,
+       -0.0105086
       ],
       [
-       -0.03089016,
-       -0.01433667
+       -0.0308809,
+       -0.0143369
       ],
       [
-       -0.0312683,
-       -0.01817731
+       -0.03125892,
+       -0.01817757
       ],
       [
-       -0.03164559,
-       -0.0220179
+       -0.03163611,
+       -0.02201818
       ],
       [
-       -0.03202285,
-       -0.02585849
+       -0.03201329,
+       -0.02585881
       ],
       [
-       -0.03225426,
-       -0.02966252
+       -0.03224462,
+       -0.02966285
       ],
       [
-       -0.03197884,
-       -0.03345228
+       -0.03196929,
+       -0.03345265
       ],
       [
-       -0.03071023,
-       -0.03444173
+       -0.03070109,
+       -0.03444199
       ],
       [
-       -0.02696361,
-       -0.03480845
+       -0.02695559,
+       -0.03480858
       ],
       [
-       -0.0231444,
-       -0.0350279
+       -0.02313753,
+       -0.03502798
       ],
       [
-       -0.01929962,
-       -0.03513762
+       -0.01929388,
+       -0.03513767
       ],
       [
-       -0.01544093,
-       -0.03513762
+       -0.01543637,
+       -0.03513767
       ],
       [
-       -0.01158225,
-       -0.03513762
+       -0.01157884,
+       -0.03513767
       ],
       [
-       -0.00772358,
-       -0.03513762
+       -0.00772133,
+       -0.03513767
       ],
       [
-       -0.00386499,
-       -0.03513762
+       -0.0038639,
+       -0.03513767
       ]
      ]
     },
@@ -15115,268 +15013,268 @@
      "xyz": [
       0.286865,
       0.0,
-      -4.8189224956775886e-05
+      -4.8266804044867404e-05
      ],
-     "a": 0.03217166874426348,
-     "b": 0.03528268641806655,
-     "n": 5.2748,
-     "n_lower": 41.58475100002134,
+     "a": 0.03216626017590074,
+     "b": 0.035282689964309985,
+     "n": 5.2765,
+     "n_lower": 41.58474135154657,
      "contour": [
       [
-       -8.04e-06,
-       -0.03528269
+       -8.1e-06,
+       -0.03528272
       ],
       [
-       0.00382631,
-       -0.03528269
+       0.00382536,
+       -0.03528272
       ],
       [
-       0.00766067,
-       -0.03528269
+       0.00765882,
+       -0.03528272
       ],
       [
-       0.01149502,
-       -0.03528269
+       0.01149227,
+       -0.03528272
       ],
       [
-       0.01532928,
-       -0.03528269
+       0.01532564,
+       -0.03528272
       ],
       [
-       0.01916363,
-       -0.03528269
+       0.0191591,
+       -0.03528272
       ],
       [
-       0.02298547,
-       -0.03518218
+       0.02298007,
+       -0.03518224
       ],
       [
-       0.0267812,
-       -0.03497926
+       0.02677491,
+       -0.03497937
       ],
       [
-       0.03052303,
-       -0.03466796
+       0.03051588,
+       -0.03466815
       ],
       [
-       0.03173019,
-       -0.03373331
+       0.03172273,
+       -0.0337336
       ],
       [
-       0.0319744,
-       -0.0299065
+       0.03196687,
+       -0.02990674
       ],
       [
-       0.03179141,
-       -0.02606566
+       0.0317839,
+       -0.02606589
       ],
       [
-       0.03131736,
-       -0.02221045
+       0.03130994,
+       -0.02221066
       ],
       [
-       0.03084339,
-       -0.01835523
+       0.03083607,
+       -0.01835542
       ],
       [
-       0.03036933,
-       -0.01449992
+       0.03036211,
+       -0.0145001
       ],
       [
-       0.02985909,
-       -0.01064242
+       0.02985197,
+       -0.0106426
       ],
       [
-       0.0293247,
-       -0.00678425
+       0.02931771,
+       -0.0067844
       ],
       [
-       0.0287551,
-       -0.00292663
+       0.02874822,
+       -0.00292676
       ],
       [
-       0.02806947,
-       0.00091786
+       0.02806274,
+       0.00091773
       ],
       [
-       0.02730334,
-       0.00475015
+       0.0272968,
+       0.00475005
       ],
       [
-       0.02647326,
-       0.00856974
+       0.02646692,
+       0.00856966
       ],
       [
-       0.02557111,
-       0.01236781
+       0.02556498,
+       0.01236776
       ],
       [
-       0.02459049,
-       0.01613355
+       0.0245846,
+       0.01613354
       ],
       [
-       0.02356209,
-       0.01987404
+       0.02355646,
+       0.01987408
       ],
       [
-       0.02246342,
-       0.02357524
-      ],
-      [
-       0.022183,
-       0.02721019
+       0.02245807,
+       0.02357532
       ],
       [
        0.022183,
-       0.03079981
+       0.02721033
       ],
       [
        0.022183,
-       0.03426074
+       0.03080002
       ],
       [
        0.022183,
-       0.03428269
+       0.03426104
       ],
       [
-       0.01113779,
-       0.03483854
+       0.022183,
+       0.03428272
       ],
       [
-       0.00743862,
-       0.03504831
+       0.01113513,
+       0.0348387
       ],
       [
-       0.00372238,
-       0.03520551
+       0.00743684,
+       0.03504841
       ],
       [
-       -8.04e-06,
-       0.03528269
+       0.00372146,
+       0.03520556
       ],
       [
-       -0.00373914,
-       0.03520792
+       -8.1e-06,
+       0.03528272
       ],
       [
-       -0.00745674,
-       0.03505256
+       -0.00373833,
+       0.03520799
       ],
       [
-       -0.01115603,
-       0.0348416
+       -0.00745507,
+       0.03505266
       ],
       [
-       -0.022183,
-       0.03428269
-      ],
-      [
-       -0.022183,
-       0.0342684
+       -0.01115349,
+       0.03484176
       ],
       [
        -0.022183,
-       0.0307986
+       0.03428272
       ],
       [
        -0.022183,
-       0.02720414
+       0.0342687
       ],
       [
-       -0.02238526,
-       0.02355967
+       -0.022183,
+       0.0307988
       ],
       [
-       -0.02351739,
-       0.01986417
+       -0.022183,
+       0.02720428
       ],
       [
-       -0.02459547,
+       -0.02238004,
+       0.02355974
+      ],
+      [
+       -0.02351189,
+       0.01986419
+      ],
+      [
+       -0.0245897,
        0.01612962
       ],
       [
-       -0.02563145,
-       0.0123748
+       -0.02562543,
+       0.01237477
       ],
       [
-       -0.02652997,
-       0.0085769
+       -0.02652373,
+       0.00857682
       ],
       [
-       -0.0273095,
-       0.00474831
+       -0.02730309,
+       0.00474822
       ],
       [
-       -0.02803559,
-       0.00090841
+       -0.02802901,
+       0.0009083
       ],
       [
-       -0.02869861,
-       -0.00293963
+       -0.02869187,
+       -0.00293975
       ],
       [
-       -0.02930757,
-       -0.00679081
+       -0.02930069,
+       -0.00679097
       ],
       [
-       -0.02990927,
-       -0.01064196
+       -0.02990227,
+       -0.01064214
       ],
       [
-       -0.03046686,
-       -0.01449299
+       -0.03045974,
+       -0.01449316
       ],
       [
-       -0.03087436,
-       -0.01835736
+       -0.03086715,
+       -0.01835756
       ],
       [
-       -0.03128115,
-       -0.0222217
+       -0.03127386,
+       -0.02222192
       ],
       [
-       -0.03168793,
-       -0.02608605
+       -0.03168058,
+       -0.02608628
       ],
       [
-       -0.03197118,
-       -0.02991863
+       -0.03196377,
+       -0.02991888
       ],
       [
-       -0.03175456,
-       -0.03374197
+       -0.03174722,
+       -0.03374225
       ],
       [
-       -0.03054865,
-       -0.03467836
+       -0.03054162,
+       -0.03467856
       ],
       [
-       -0.02680843,
-       -0.03499682
+       -0.02680227,
+       -0.03499692
       ],
       [
-       -0.02300677,
-       -0.0351874
+       -0.02300149,
+       -0.03518746
       ],
       [
-       -0.01918344,
-       -0.03528269
+       -0.01917904,
+       -0.03528272
       ],
       [
-       -0.01534834,
-       -0.03528269
+       -0.01534484,
+       -0.03528272
       ],
       [
-       -0.01151324,
-       -0.03528269
+       -0.01151062,
+       -0.03528272
       ],
       [
-       -0.00767815,
-       -0.03528269
+       -0.00767642,
+       -0.03528272
       ],
       [
-       -0.00384314,
-       -0.03528269
+       -0.00384231,
+       -0.03528272
       ]
      ]
     },
@@ -22375,11 +22273,11 @@
      ]
     }
    ],
-   "symmetric": false,
    "role": "fuselage"
   },
   "canopy": {
    "name": "canopy",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -22451,10 +22349,10 @@
      "xyz": [
       0.172965,
       0.0,
-      0.02854
+      0.028539
      ],
      "a": 0.030734,
-     "b": 0.020567,
+     "b": 0.020568,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22462,10 +22360,10 @@
      "xyz": [
       0.212865,
       0.0,
-      0.030535
+      0.030534
      ],
      "a": 0.028,
-     "b": 0.020773,
+     "b": 0.020774,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22473,10 +22371,10 @@
      "xyz": [
       0.218525,
       0.0,
-      0.030818
+      0.030817
      ],
      "a": 0.027601,
-     "b": 0.020829,
+     "b": 0.02083,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22484,10 +22382,10 @@
      "xyz": [
       0.230165,
       0.0,
-      0.0314
+      0.031399
      ],
      "a": 0.026733948422905093,
-     "b": 0.026017,
+     "b": 0.026018,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22495,7 +22393,7 @@
      "xyz": [
       0.236165,
       0.0,
-      0.0317
+      0.031699
      ],
      "a": 0.026287014620278853,
      "b": 0.028692,
@@ -22506,10 +22404,10 @@
      "xyz": [
       0.240165,
       0.0,
-      0.0319
+      0.031899
      ],
      "a": 0.02598905875186136,
-     "b": 0.030475,
+     "b": 0.030474,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22517,10 +22415,10 @@
      "xyz": [
       0.242165,
       0.0,
-      0.032
+      0.031999
      ],
      "a": 0.025840080817652614,
-     "b": 0.031367,
+     "b": 0.031365,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22528,10 +22426,10 @@
      "xyz": [
       0.243165,
       0.0,
-      0.03205
+      0.032049
      ],
      "a": 0.025765591850548237,
-     "b": 0.031813,
+     "b": 0.03181,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22539,10 +22437,10 @@
      "xyz": [
       0.244165,
       0.0,
-      0.0321
+      0.032099
      ],
      "a": 0.02569110288344386,
-     "b": 0.032259,
+     "b": 0.032256,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22550,21 +22448,10 @@
      "xyz": [
       0.245165,
       0.0,
-      0.03215
+      0.032149
      ],
      "a": 0.025616613916339487,
-     "b": 0.032705,
-     "n": 1.15,
-     "n_lower": 1.0
-    },
-    {
-     "xyz": [
-      0.246165,
-      0.0,
-      0.0322
-     ],
-     "a": 0.025542124949235114,
-     "b": 0.03315,
+     "b": 0.032702,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22594,10 +22481,10 @@
      "xyz": [
       0.265465,
       0.0,
-      0.033165
+      0.033164
      ],
      "a": 0.023994,
-     "b": 0.033692,
+     "b": 0.033693,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22605,10 +22492,10 @@
      "xyz": [
       0.272165,
       0.0,
-      0.0335
+      0.033499
      ],
      "a": 0.02342700467289719,
-     "b": 0.032728,
+     "b": 0.032729,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22616,7 +22503,7 @@
      "xyz": [
       0.276165,
       0.0,
-      0.0337
+      0.033699
      ],
      "a": 0.023088499999999988,
      "b": 0.032153,
@@ -22627,10 +22514,10 @@
      "xyz": [
       0.279165,
       0.0,
-      0.03385
+      0.033849
      ],
      "a": 0.022834621495327084,
-     "b": 0.031722,
+     "b": 0.031721,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22638,10 +22525,10 @@
      "xyz": [
       0.281165,
       0.0,
-      0.03395
+      0.033949
      ],
      "a": 0.022665369158878484,
-     "b": 0.031434,
+     "b": 0.031433,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22649,10 +22536,10 @@
      "xyz": [
       0.286865,
       0.0,
-      0.034235
+      0.034234
      ],
      "a": 0.022183,
-     "b": 0.030613,
+     "b": 0.030614,
      "n": 1.15,
      "n_lower": 1.0
     },
@@ -22778,13 +22665,8 @@
      "n_lower": 1.0
     }
    ],
-   "symmetric": false,
-   "role": "fuselage"
+   "role": "canopy",
+   "attached_to": "fuselage"
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

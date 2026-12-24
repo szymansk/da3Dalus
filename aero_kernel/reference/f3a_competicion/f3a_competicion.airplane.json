@@ -1,11 +1,16 @@
 {
  "name": "F3A_COMPETICION",
+ "total_mass_kg": 4.7,
+ "xyz_ref": [
+  0.667791,
+  0.0,
+  -0.00191
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -26,26 +31,21 @@
      "chord": 0.368642,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.754,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.754,
       "rel_chord_tip": 0.7415,
-      "servo_placement": "top",
-      "positive_deflection_deg": 25.0,
-      "negative_deflection_deg": 25.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 25.0,
+      "negative_deflection_deg": 25.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.754,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -57,26 +57,21 @@
      "chord": 0.222431,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7415,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7415,
       "rel_chord_tip": 0.737,
-      "servo_placement": "top",
-      "positive_deflection_deg": 25.0,
-      "negative_deflection_deg": 25.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 25.0,
+      "negative_deflection_deg": 25.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7415,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -129,18 +124,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -171,26 +160,21 @@
      "chord": 0.190743,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.926,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.926,
       "rel_chord_tip": 0.6801,
-      "servo_placement": "top",
-      "positive_deflection_deg": 25.0,
-      "negative_deflection_deg": 25.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 25.0,
+      "negative_deflection_deg": 25.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.926,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -202,26 +186,21 @@
      "chord": 0.239489,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6801,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6801,
       "rel_chord_tip": 0.6265,
-      "servo_placement": "top",
-      "positive_deflection_deg": 25.0,
-      "negative_deflection_deg": 25.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 25.0,
+      "negative_deflection_deg": 25.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6801,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -233,26 +212,21 @@
      "chord": 0.139871,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.6265,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6265,
       "rel_chord_tip": 0.6089,
-      "servo_placement": "top",
-      "positive_deflection_deg": 25.0,
-      "negative_deflection_deg": 25.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 25.0,
+      "negative_deflection_deg": 25.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.6265,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -295,18 +269,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -317,26 +285,21 @@
      "chord": 0.0001,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -348,26 +311,21 @@
      "chord": 0.167954,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -379,26 +337,21 @@
      "chord": 0.176045,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -410,26 +363,21 @@
      "chord": 0.148331,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.3618,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -441,26 +389,21 @@
      "chord": 0.229699,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.3618,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.3618,
       "rel_chord_tip": 0.7331,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.3618,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -472,26 +415,21 @@
      "chord": 0.521354,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.7331,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.7331,
       "rel_chord_tip": 0.7047,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.7331,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -503,26 +441,21 @@
      "chord": 0.471055,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.7047,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.7047,
       "rel_chord_tip": 0.6809,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.7047,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -534,26 +467,21 @@
      "chord": 0.430561,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6809,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6809,
       "rel_chord_tip": 0.6523,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6809,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -565,26 +493,21 @@
      "chord": 0.382906,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6523,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6523,
       "rel_chord_tip": 0.4946,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6523,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -596,26 +519,21 @@
      "chord": 0.225348,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.4946,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.4946,
       "rel_chord_tip": 0.4775,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.4946,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -627,26 +545,21 @@
      "chord": 0.216105,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.4775,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.4775,
       "rel_chord_tip": 0.3919,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.4775,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -658,26 +571,21 @@
      "chord": 0.181497,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.3919,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.3919,
       "rel_chord_tip": 0.3574,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.3919,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -689,26 +597,21 @@
      "chord": 0.167095,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.3574,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.3574,
       "rel_chord_tip": 0.2631,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.3574,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -720,26 +623,21 @@
      "chord": 0.14326,
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.2631,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.2631,
       "rel_chord_tip": 0.1006,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.2631,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -752,17 +650,14 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/f3a_competicion_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
-  "fuselage": {
-   "name": "fuselage",
+  "spinner": {
+   "name": "spinner",
+   "role": "spinner",
+   "attached_to": "fuselage",
    "x_secs": [
     {
      "xyz": [
@@ -772,8 +667,7 @@
      ],
      "a": 0.0,
      "b": 0.0,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -783,8 +677,7 @@
      ],
      "a": 0.002397,
      "b": 0.002363,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -794,8 +687,7 @@
      ],
      "a": 0.004171,
      "b": 0.004154,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -805,8 +697,7 @@
      ],
      "a": 0.010821,
      "b": 0.010762,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -816,8 +707,7 @@
      ],
      "a": 0.017907,
      "b": 0.017848,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -827,8 +717,7 @@
      ],
      "a": 0.023474,
      "b": 0.023441,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -838,8 +727,7 @@
      ],
      "a": 0.0305,
      "b": 0.030468,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -849,8 +737,7 @@
      ],
      "a": 0.038483,
      "b": 0.038391,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
     },
     {
      "xyz": [
@@ -860,8 +747,35 @@
      ],
      "a": 0.040924,
      "b": 0.040953,
-     "n": 2.0,
-     "n_lower": 2.0
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0828,
+      0.0,
+      0.0012130666666666679
+     ],
+     "a": 0.041281933333333326,
+     "b": 0.0417512,
+     "n": 2.4333333333333313,
+     "n_lower": 2.173333333333333
+    }
+   ]
+  },
+  "fuselage": {
+   "name": "fuselage",
+   "symmetric": false,
+   "x_secs": [
+    {
+     "xyz": [
+      0.0828,
+      0.0,
+      0.0012130666666666679
+     ],
+     "a": 0.041281933333333326,
+     "b": 0.0417512,
+     "n": 2.4333333333333313,
+     "n_lower": 2.173333333333333
     },
     {
      "xyz": [
@@ -1183,11 +1097,11 @@
      "n_lower": 2.2
     }
    ],
-   "symmetric": false,
    "role": "fuselage"
   },
   "canopy": {
    "name": "canopy",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -1520,13 +1434,8 @@
      "n_lower": 1.0
     }
    ],
-   "symmetric": false,
-   "role": "fuselage"
+   "role": "canopy",
+   "attached_to": "fuselage"
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

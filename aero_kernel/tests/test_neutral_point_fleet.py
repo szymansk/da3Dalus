@@ -339,9 +339,13 @@ TAILLESS_WORLDS = ("textbook", "aerobuildup", "avl")
 # the kernel: VOODOO quarter point 0.4149, AeroBuildup 0.429-0.431 (15 m/s, alpha 3 deg), AVL 0.4074 at
 # C_L 0.3; WINDFREAK quarter point 0.3414, AeroBuildup about 0.334, AVL 0.3357.
 GOLDEN_TAILLESS_NP = {
-    FleetMember.VOODOO: (0.4149605701717664, 0.42819484584747597, 0.407149),
-    FleetMember.WINDFREAK: (0.34137803486126683, 0.3346744933447393, 0.336052),
+    FleetMember.VOODOO: (0.4149605701717664, 0.42867436820735777, 0.407149),
+    FleetMember.WINDFREAK: (0.34137803486126683, 0.3341935684505339, 0.336052),
 }
+# Re-recorded on 2026-12-24 (gh-1448) for the current plan exports, which carry the plan's CG mark as
+# `xyz_ref`: only the AeroBuildup world moved (VOODOO 0.42819484584747597 -> 0.42867436820735777 m,
+# +0.48 mm; WINDFREAK 0.3346744933447393 -> 0.3341935684505339 m, -0.48 mm); textbook and AVL are equal.
+# Cause (checked): with `xyz_ref` set back to (0, 0, 0) the AeroBuildup world returns the old value.
 # The CG marks of the plans (#1206, gh-1448): the designers' marks of PLAN_CG_MARKS. VOODOO has the plan's
 # range "Dead safe" to "Max aft", of which the aft limit is the extreme case; WINDFREAK has one mark.
 # Every world puts the neutral point behind them, so no mark falsifies a world.

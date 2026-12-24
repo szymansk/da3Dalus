@@ -1,11 +1,16 @@
 {
  "name": "VOODOO",
+ "total_mass_kg": 1.16,
+ "xyz_ref": [
+  0.31928100000000004,
+  0.0,
+  -0.0008
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -66,26 +71,21 @@
      "chord": 0.290974,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.8705,
+      "rel_chord_tip": 0.86,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.8705,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.8705,
-      "rel_chord_tip": 0.86,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -97,26 +97,21 @@
      "chord": 0.283586,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.86,
+      "rel_chord_tip": 0.8364,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.86,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.86,
-      "rel_chord_tip": 0.8364,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -128,26 +123,21 @@
      "chord": 0.278338,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.8364,
+      "rel_chord_tip": 0.7923,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.8364,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.8364,
-      "rel_chord_tip": 0.7923,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -159,26 +149,21 @@
      "chord": 0.273155,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.7923,
+      "rel_chord_tip": 0.7432,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.7923,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.7923,
-      "rel_chord_tip": 0.7432,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -190,26 +175,21 @@
      "chord": 0.262747,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.7432,
+      "rel_chord_tip": 0.7287,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.7432,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.7432,
-      "rel_chord_tip": 0.7287,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -221,26 +201,21 @@
      "chord": 0.255072,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.7287,
+      "rel_chord_tip": 0.7264,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.7287,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.7287,
-      "rel_chord_tip": 0.7264,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -252,26 +227,21 @@
      "chord": 0.248156,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.7264,
+      "rel_chord_tip": 0.7365,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.7264,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.7264,
-      "rel_chord_tip": 0.7365,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -283,26 +253,21 @@
      "chord": 0.231741,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.7365,
+      "rel_chord_tip": 0.748,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.7365,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.7365,
-      "rel_chord_tip": 0.748,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -314,26 +279,21 @@
      "chord": 0.211228,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.748,
+      "rel_chord_tip": 0.7643,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.748,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.748,
-      "rel_chord_tip": 0.7643,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -345,26 +305,21 @@
      "chord": 0.19097,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.7643,
+      "rel_chord_tip": 0.7824,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.7643,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.7643,
-      "rel_chord_tip": 0.7824,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -376,26 +331,21 @@
      "chord": 0.170232,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.7824,
+      "rel_chord_tip": 0.8162,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.7824,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.7824,
-      "rel_chord_tip": 0.8162,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -407,26 +357,21 @@
      "chord": 0.145233,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.8162,
+      "rel_chord_tip": 0.8799,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.8162,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.8162,
-      "rel_chord_tip": 0.8799,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -438,26 +383,21 @@
      "chord": 0.113603,
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elvn",
+      "role": "elevon",
+      "rel_chord_root": 0.8799,
+      "rel_chord_tip": 0.9091,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0,
+      "negative_deflection_deg": 53.0
+     },
      "control_surface": {
       "name": "elvn",
       "hinge_point": 0.8799,
       "symmetric": true,
       "deflection": 0.0
-     },
-     "spare_list": [],
-     "trailing_edge_device": {
-      "name": "elvn",
-      "role": "elevator",
-      "rel_chord_root": 0.8799,
-      "rel_chord_tip": 0.9091,
-      "servo_placement": "top",
-      "positive_deflection_deg": 0.0,
-      "negative_deflection_deg": 53.0,
-      "deflection_deg": 0.0,
-      "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
      }
     },
     {
@@ -520,18 +460,12 @@
      "twist": -0.54,
      "airfoil": "./components/airfoils/voodoo_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -763,17 +697,13 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/voodoo_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
   "fuselage": {
    "name": "fuselage",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -1055,14 +985,7 @@
      "b": 0.0,
      "n": 2.0
     }
-   ],
-   "symmetric": false,
-   "role": "fuselage"
+   ]
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

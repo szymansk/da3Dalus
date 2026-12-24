@@ -1,11 +1,16 @@
 {
  "name": "AERONCA_CHAMP",
+ "total_mass_kg": 0.39,
+ "xyz_ref": [
+  0.14715199999999998,
+  0.0,
+  0.00575
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -97,18 +102,12 @@
      "twist": 2.2,
      "airfoil": "./components/airfoils/aeronca_champ_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -220,18 +219,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -242,26 +235,21 @@
      "chord": 0.122526,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6603,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6603,
       "rel_chord_tip": 0.6522,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6603,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -273,26 +261,21 @@
      "chord": 0.119503,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6522,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6522,
       "rel_chord_tip": 0.621,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6522,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -304,26 +287,21 @@
      "chord": 0.109339,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.621,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.621,
       "rel_chord_tip": 0.5974,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.621,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -335,26 +313,21 @@
      "chord": 0.101715,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5974,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5974,
       "rel_chord_tip": 0.5708,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5974,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -366,26 +339,21 @@
      "chord": 0.0885,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5708,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5708,
       "rel_chord_tip": 0.5159,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5708,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -397,26 +365,21 @@
      "chord": 0.070238,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5159,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5159,
       "rel_chord_tip": 0.5015,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5159,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -428,26 +391,21 @@
      "chord": 0.063156,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5015,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5015,
       "rel_chord_tip": 0.5024,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5015,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -459,26 +417,21 @@
      "chord": 0.054797,
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5024,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5024,
       "rel_chord_tip": 0.5005,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5024,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -531,17 +484,13 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/aeronca_champ_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
   "fuselage": {
    "name": "fuselage",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -6171,12 +6120,11 @@
       ]
      ]
     }
-   ],
-   "symmetric": false,
-   "role": "fuselage"
+   ]
   },
   "equipment_box": {
    "name": "equipment_box",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -7251,13 +7199,8 @@
      ]
     }
    ],
-   "symmetric": false,
-   "role": "fuselage"
+   "role": "fairing",
+   "attached_to": "fuselage"
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }
