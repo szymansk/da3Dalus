@@ -79,7 +79,7 @@ factor and no safety factor is applied here.
 **Roles by function.** A surface counts in the role it acts in: aileron — `aileron`, `flaperon`,
 `elevon`; elevator — `elevator`, `elevon`, `ruddervator`; rudder — `rudder`, `ruddervator`; flap —
 `flap`, `flaperon`. A dual-role surface is evaluated once per role, with only that role's deflection
-applied. A stabilator (all-moving) has no hinge in AVL's sense and is not covered.
+applied. A stabilator (all-moving, role `stabilator`) is not a role of the canon and is not covered. A device whose hinge is at 0 of the chord on some or every rib (a rudder over the whole chord above the fin, a horn-balanced elevator) is covered: the section turns as a whole and `H` is the moment about its leading edge (gh-1541); a hinge at the trailing edge (1) or outside the chord is refused (`hinge_outside_chord`).
 
 **Deflection sign per role.** The axes follow the geometry: a dual-role surface combines a symmetric
 and an antisymmetric axis on one surface (`app/schemas/aeroplaneschema.py:42-48`). Positive is the

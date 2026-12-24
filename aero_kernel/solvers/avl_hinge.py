@@ -34,7 +34,7 @@ from aero_kernel.solvers.avl_mesh import (
     root_station,
     section_at,
     sine_to_tip,
-    split_at_hinge,
+    split_at_hinge_runs,
     uniform_stations,
     wing_axis,
 )
@@ -48,6 +48,7 @@ __all__ = [
     "ROLE_DEVICE_ROLES",
     "HingeControl",
     "HingeMesh",
+    "HingeOmission",
     "hinge_mesh",
     "surface_key",
 ]
@@ -97,6 +98,28 @@ class HingeControl(BaseModel):
     sign: int
 
 
+class HingeOmission(BaseModel):
+    """A strip of the fixed surface ahead of the hinge that the mesh leaves out (ADR 0020).
+
+    Attributes:
+        wing: The wing name.
+        side: ``right`` or ``left`` for a mirrored wing, else ``None``.
+        axis: ``y`` or ``z``: the coordinate the surface spreads in.
+        start: The coordinate of the first station of the strip in m.
+        end: The coordinate of the second station in m.
+        area_m2: The planform area left out.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    wing: str
+    side: str | None
+    axis: str
+    start: float
+    end: float
+    area_m2: float
+
+
 class HingeMesh(BaseModel):
     """The AVL surfaces of a hinge-moment run and the controls they declare.
 
@@ -104,12 +127,14 @@ class HingeMesh(BaseModel):
         surfaces: The surfaces in file order.
         controls: The controls in the order they are created (not AVL's numbering: use
             :func:`aero_kernel.solvers.avl_writer.control_order`).
+        omitted: The strips of the fixed surface ahead of a hinge at 0 that are not meshed.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     surfaces: tuple[MeshSurface, ...]
     controls: tuple[HingeControl, ...]
+    omitted: tuple[HingeOmission, ...] = ()
 
 
 class _Span(BaseModel):
@@ -188,13 +213,13 @@ def _check_device(wing: Wing, point: ChainPoint, axis: int) -> tuple[float, floa
             point,
         )
     hinges = (device.hinge_start, device.hinge_end)
-    if not all(0.0 < h < 1.0 for h in hinges):
+    if not all(0.0 <= h < 1.0 for h in hinges):
         raise _refusal(
             ErrorCategory.UNSUPPORTED_CONFIGURATION,
             "hinge_outside_chord",
             f"the hinge of {label} is at {hinges[0]:g} / {hinges[1]:g} of the chord",
-            "a hinge moment needs a hinge strictly inside the chord: at the leading edge the "
-            "whole section turns, at the trailing edge nothing does",
+            "a hinge moment needs a hinge from the leading edge (0: the whole section turns) up to "
+            "but not at the trailing edge (1: nothing turns, a zero-chord control has no hinge moment)",
             wing,
             point,
         )
@@ -462,6 +487,7 @@ def hinge_mesh(
     step = (main_chain[-1].y - root_station(main, main_chain)) / n_wing
     surfaces: list[MeshSurface] = []
     controls: list[HingeControl] = []
+    omissions: list[HingeOmission] = []
     keys: set[str] = set()
     main_stations: list[float] = []
     for component, wing in enumerate([main, *tails, *others], start=_FIRST_COMPONENT):
@@ -479,6 +505,18 @@ def hinge_mesh(
         sections = [section_at(chain, axis, at, airfoil_index) for at in stations]
         for half in _halves(wing, role, runs, axis, controls, keys):
             piece = _half_surface(wing, half, sections, runs, axis, join_tolerance_m)
-            pieces = split_at_hinge(piece, split_n_chord) if runs else (piece,)
+            pieces, lost = split_at_hinge_runs(piece, split_n_chord) if runs else ((piece,), ())
             surfaces += [p.model_copy(update={"component": component}) for p in pieces]
-    return HingeMesh(surfaces=tuple(surfaces), controls=tuple(controls))
+            index = 0 if axis == 1 else 1  # y or z of a station
+            omissions += [
+                HingeOmission(
+                    wing=wing.name,
+                    side=half.suffix,
+                    axis="y" if axis == 1 else "z",
+                    start=strip.start[index],
+                    end=strip.end[index],
+                    area_m2=strip.area_m2,
+                )
+                for strip in lost
+            ]
+    return HingeMesh(surfaces=tuple(surfaces), controls=tuple(controls), omitted=tuple(omissions))

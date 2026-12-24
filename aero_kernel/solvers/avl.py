@@ -31,7 +31,7 @@ from aero_kernel.solvers.asb_airplane import (
 )
 from aero_kernel.solvers.avl_body import MeshBody, body_file_text, mesh_bodies
 from aero_kernel.solvers.avl_contour import repanel
-from aero_kernel.solvers.avl_hinge import hinge_mesh
+from aero_kernel.solvers.avl_hinge import HingeOmission, hinge_mesh
 from aero_kernel.solvers.avl_mesh import (
     MESH_DECIMALS,
     MIN_REST_STRIPS,
@@ -324,6 +324,29 @@ def _body_warnings(bodies: tuple[MeshBody, ...]) -> list[KernelWarning]:
                 ]
             },
         )
+    ]
+
+
+def _omission_warnings(omitted: tuple[HingeOmission, ...]) -> list[KernelWarning]:
+    """One notice per strip of the fixed surface ahead of a hinge at 0 that is left out (ADR 0020)."""
+    return [
+        KernelWarning.of(
+            "hinge_front_strip_omitted",
+            f"on the wing {o.wing!r}"
+            + ("" if o.side is None else f" ({o.side} half)")
+            + f" the fixed surface ahead of the hinge between {o.axis} = {o.start:.4g} m and "
+            f"{o.axis} = {o.end:.4g} m is left out of the lattice: the hinge line reaches the "
+            f"leading edge there and a front strip with no chord at one end is not meshed",
+            detail={
+                "wing": o.wing,
+                "side": o.side,
+                "axis": o.axis,
+                "start_m": o.start,
+                "end_m": o.end,
+                "omitted_area_m2": o.area_m2,
+            },
+        )
+        for o in omitted
     ]
 
 
@@ -1131,5 +1154,5 @@ class AvlAdapter(SolverAdapter):
         )
         return AvlHinge(
             moments={c.key: scale * output.moments[c.name] for c in mesh.controls},
-            warnings=(*_body_warnings(bodies), *warnings),
+            warnings=(*_body_warnings(bodies), *_omission_warnings(mesh.omitted), *warnings),
         )
