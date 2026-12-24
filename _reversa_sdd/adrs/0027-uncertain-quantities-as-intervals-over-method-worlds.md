@@ -3,7 +3,8 @@
 - **Status:** Accepted. **Amends [ADR 0026](0026-aero-truth-from-the-solver-not-the-parabola.md)** for
   the neutral point; **clarifies [ADR 0022](0022-one-authority-per-user-facing-quantity.md)** for
   interval-valued quantities. **Amended 2026-10-25** (point 8, #1243): a world can declare itself outside
-  its validity.
+  its validity. **Point 7 amended by [ADR 0031](0031-world-set-per-geometry-fact.md)** (2026-12-24, #1206):
+  AeroBuildup is a neutral-point world for aircraft without a horizontal tail.
 - **Decided:** 2026-10-03, by the maintainer: "Wir nehmen Unschärfe mit in den Kanon auf". Recorded
   "as practicable as possible to implement in the canon".
 - **Basis:**
@@ -45,7 +46,8 @@ A single number would present knowledge that does not exist.
 6. Which edge of an interval a design uses (for example the first-flight CG from the forward edge of the
    neutral point) is a target of the design or the evaluation, not a canon value (A10).
 7. **Neutral point**: worlds textbook (eta 0.9), Pappas, AVL. AeroBuildup is not a world for the
-   neutral point. This amends ADR 0026 point "x_np from the solver" for this quantity.
+   neutral point. This amends ADR 0026 point "x_np from the solver" for this quantity. *(Amended by ADR 0031:
+   for an aircraft without a horizontal tail the worlds are textbook, AeroBuildup and AVL.)*
 8. **A world can declare itself outside its validity** (amendment, maintainer 2026-10-25, #1243; first
    user: the AVL world of the roll entries). Where a world's method states a range and the world's result
    lies outside it, the world is **not used**: the interval is formed by the remaining worlds, and the

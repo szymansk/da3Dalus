@@ -268,7 +268,14 @@ def _formula(
         doc["cost"] = front["cost"]
     elif isinstance(tool, str) and tool in DERIVED_COST:
         doc["cost"] = DERIVED_COST[tool]
-    for name in ("preconditions", "postconditions", "optional", "uncertainty", "worlds"):
+    for name in (
+        "preconditions",
+        "postconditions",
+        "optional",
+        "uncertainty",
+        "worlds",
+        "worlds_by_fact",
+    ):
         if name in front:
             doc[name] = front[name]
     if "variables" in front:

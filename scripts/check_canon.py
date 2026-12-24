@@ -288,6 +288,7 @@ EXAMPLE_KEYS_FORMULA = (
     "optional",
     "uncertainty",
     "worlds",
+    "worlds_by_fact",
     "cost",
 )
 EXAMPLE_KEYS_QUANTITY = ("type", "uncertainty", "positive")
