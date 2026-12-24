@@ -396,21 +396,21 @@ def test_a_part_span_elevator_has_stations_at_its_ends_and_drops_the_slivers() -
 
 
 def test_a_part_span_rudder_has_stations_at_its_ends_and_drops_the_slivers() -> None:
-    """Fin ribs at z = 0, 0.055, 0.12; the rudder starts at the middle rib (0.055 .. 0.12).
+    """Fin ribs at z = 0, 0.056, 0.12; the rudder starts at the middle rib (0.056 .. 0.12).
 
     The fin gets max(16, round(0.12 / 0.033333)) = max(16, round(3.6) = 4) = 16 uniform strips
     (gh-1538: MIN_REST_STRIPS; the wing's width 0.4 / 12 = 0.033333 m is only the upper bound of
-    the strip width), stations k * 0.0075 for k = 0 .. 16. The break 0.055 is added; the sliver
-    is 0.3 * 0.033333 = 0.01 (the wing's strip, unchanged). Dropped: 0.0525 (0.0025 from the break)
-    and 0.06 (0.005). Kept: 0.045, exactly 0.01 away from the break (the rule drops only a station
-    closer than the sliver), and 0.0675 (0.0125). Expected stations: 0, 0.0075, 0.015, 0.0225,
-    0.03, 0.0375, 0.045, 0.055, 0.0675, 0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.12; the
-    control on exactly 0.055 and every station above it."""
+    the strip width), stations k * 0.0075 for k = 0 .. 16. The break 0.056 is added; the sliver
+    is 0.3 * 0.033333 = 0.01 (the wing's strip, unchanged). Dropped: 0.0525 (0.0035 from the
+    break) and 0.06 (0.004). Kept: 0.045 (0.011) and 0.0675 (0.0115); no station lies on the
+    sliver boundary. Expected stations: 0, 0.0075, 0.015, 0.0225, 0.03, 0.0375, 0.045, 0.056,
+    0.0675, 0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.12; the control on exactly 0.056 and
+    every station above it."""
     tail = wing_document("Tail", "horizontal_tail", [(0.6, 0.0, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)])
     fin = wing_document(
         "Fin",
         "vertical_tail",
-        [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.055, 0.11), (0.6, 0.0, 0.12, 0.1)],
+        [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.056, 0.11), (0.6, 0.0, 0.12, 0.1)],
         {1: device("rudder", "rudder", 0.6)},
         symmetric=False,
     )
@@ -418,10 +418,10 @@ def test_a_part_span_rudder_has_stations_at_its_ends_and_drops_the_slivers() -> 
     along, on = _stations_and_controlled(mesh, "Fin aft", "c01", 2)
     assert all_near(
         along,
-        [0.0, *(k * 0.0075 for k in range(1, 7)), 0.055, *(k * 0.0075 for k in range(9, 17))],
+        [0.0, *(k * 0.0075 for k in range(1, 7)), 0.056, *(k * 0.0075 for k in range(9, 17))],
         1e-6,
     )
-    assert all_near(on, [0.055, 0.0675, 0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.12], 1e-6)
+    assert all_near(on, [0.056, 0.0675, 0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.12], 1e-6)
 
 
 def _fin_strips(height: float) -> int:
