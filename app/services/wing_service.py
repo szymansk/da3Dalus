@@ -8,6 +8,7 @@ separated from HTTP concerns for better testability and reusability.
 import copy
 import logging
 from datetime import datetime
+from collections.abc import Callable
 from typing import List
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -80,18 +81,22 @@ def _convert_spare_to_mm(spare: schemas.SpareDetailSchema) -> schemas.SpareDetai
     fails silently (ImportError on linux/aarch64, FileNotFoundError for missing airfoils).
     spare_vector is dimensionless (unit direction vector) and is NOT scaled.
     """
+    # Divided by _MM_TO_M rather than multiplied by _M_TO_MM: the read side multiplies by
+    # _MM_TO_M, and v / 0.001 * 0.001 gives back v where v * 1000 * 0.001 misses it by one ulp
+    # for about one value in eight, so a document read and written back would not be the same
+    # document (gh-1540).
     return spare.model_copy(
         update={
-            "spare_support_dimension_width": spare.spare_support_dimension_width * _M_TO_MM,
-            "spare_support_dimension_height": spare.spare_support_dimension_height * _M_TO_MM,
-            "spare_length": spare.spare_length * _M_TO_MM
+            "spare_support_dimension_width": spare.spare_support_dimension_width / _MM_TO_M,
+            "spare_support_dimension_height": spare.spare_support_dimension_height / _MM_TO_M,
+            "spare_length": spare.spare_length / _MM_TO_M
             if spare.spare_length is not None
             else None,
-            "spare_start": spare.spare_start * _M_TO_MM,
-            "spare_origin": [v * _M_TO_MM for v in spare.spare_origin]
+            "spare_start": spare.spare_start / _MM_TO_M,
+            "spare_origin": [v / _MM_TO_M for v in spare.spare_origin]
             if spare.spare_origin is not None
             else None,
-            "section": spare.section.scaled(_M_TO_MM) if spare.section is not None else None,
+            "section": spare.section.unscaled(_MM_TO_M) if spare.section is not None else None,
         }
     )
 
@@ -294,6 +299,97 @@ def create_wing(
         ValidationError: If the wing name already exists.
         InternalError: If a database error occurs.
     """
+    _add_wing(
+        db,
+        aeroplane_uuid,
+        wing_name,
+        wing_data,
+        lambda: wing_data.model_dump(),
+        design_model="asb",
+        surface_type_inferred=surface_type_inferred,
+    )
+
+
+def create_wing_from_document(
+    db: Session, aeroplane_uuid, wing_name: str, wing_data: schemas.AsbWingSchema
+) -> None:
+    """Create a wing with all its detail, as a geometry document describes it (gh-1540).
+
+    Unlike ``create_wing`` it keeps spars, trailing-edge devices, turbulators, dihedral and the
+    document's ``design_model``. The document is the truth:
+
+    - Spars come in metres and are stored in millimetres (gh-402). ``spare_vector`` and
+      ``spare_origin`` are stored as given; only a spar that lacks one of them gets it from the
+      recompute every spar write runs, and only that field.
+    - Where a section carries a ``trailing_edge_device``, its ``control_surface`` (a projection
+      of the device, format ch. 6) is not read: it would fill device fields the document leaves
+      empty. A device without ``deflection_deg`` is stored without one (NULL), as it was read.
+
+    Raises:
+        NotFoundError: If the aeroplane does not exist.
+        ValidationError: If the wing name already exists.
+        ValidationDomainError: If the surface type would leave two main wings.
+        InternalError: If a database error occurs.
+    """
+    x_secs = [_document_x_sec(x_sec) for x_sec in wing_data.x_secs]
+    wing = _add_wing(
+        db,
+        aeroplane_uuid,
+        wing_name,
+        wing_data,
+        lambda: wing_data.model_copy(update={"x_secs": x_secs}).model_dump(),
+        design_model=wing_data.design_model,
+        surface_type_inferred=False,
+    )
+    if any(x_sec.spare_list for x_sec in x_secs):
+        try:
+            db.flush()
+        except SQLAlchemyError as e:
+            logger.error(f"Database error when creating wing: {e}")
+            raise InternalError(message=f"Database error: {e}")
+        _recompute_spare_vectors(wing)
+        _restore_given_spar_geometry(wing, x_secs)
+
+
+def _document_x_sec(x_sec: schemas.WingXSecSchema) -> schemas.WingXSecSchema:
+    """A document section as it is stored: spars in mm, no projection beside a device."""
+    update: dict = {}
+    if x_sec.spare_list:
+        update["spare_list"] = [_convert_spare_to_mm(s) for s in x_sec.spare_list]
+    device = x_sec.trailing_edge_device
+    if device is not None:
+        update["control_surface"] = None
+        if "deflection_deg" not in device.model_fields_set:
+            # Absent means not recorded, as the read side writes a NULL; the schema's default
+            # of 0.0 would record a deflection the document does not have.
+            update["trailing_edge_device"] = device.model_copy(update={"deflection_deg": None})
+    return x_sec.model_copy(update=update) if update else x_sec
+
+
+def _restore_given_spar_geometry(wing: WingModel, x_secs: list[schemas.WingXSecSchema]) -> None:
+    """Put back each spar vector and origin the document gave (in mm) over the recomputed one."""
+    for x_sec, db_xsec in zip(x_secs, wing.x_secs, strict=True):
+        for given, db_spare in zip(x_sec.spare_list or [], db_xsec.spare_list or [], strict=True):
+            if given.spare_vector is not None:
+                db_spare.spare_vector = list(given.spare_vector)
+            if given.spare_origin is not None:
+                db_spare.spare_origin = list(given.spare_origin)
+
+
+def _add_wing(
+    db: Session,
+    aeroplane_uuid,
+    wing_name: str,
+    wing_data: schemas.AsbWingSchema | schemas.AsbWingGeometryWriteSchema,
+    payload: Callable[[], dict],
+    *,
+    design_model: str | None,
+    surface_type_inferred: bool,
+) -> WingModel:
+    """Append a new wing to an aeroplane, built from ``payload()`` (a wing dump, spars in mm).
+
+    Checks the name, then the surface type, and syncs the wing's component-tree group.
+    """
     try:
         plane = get_aeroplane_or_raise(db, aeroplane_uuid)
 
@@ -304,9 +400,9 @@ def create_wing(
             )
 
         surface_type_service.check_surface_type_change(plane, wing_name, wing_data.surface_type)
-        wing = WingModel.from_dict(name=wing_name, data=wing_data.model_dump())
+        wing = WingModel.from_dict(name=wing_name, data=payload())
         wing.surface_type_inferred = surface_type_inferred
-        wing.design_model = "asb"
+        wing.design_model = design_model
         plane.wings.append(wing)
         db.add(wing)
         plane.updated_at = datetime.now()
@@ -315,7 +411,8 @@ def create_wing(
         from app.services.component_tree_service import sync_group_for_wing
 
         sync_group_for_wing(db, str(aeroplane_uuid), wing_name)
-    except (NotFoundError, ValidationError):
+        return wing
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when creating wing: {e}")
@@ -376,7 +473,7 @@ def create_wing_from_wing_configuration(
         from app.services.component_tree_service import sync_group_for_wing
 
         sync_group_for_wing(db, str(aeroplane_uuid), wing_name)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except (ValueError, TypeError) as e:
         raise ValidationError(message=f"Invalid WingConfiguration payload: {e}")
@@ -566,7 +663,7 @@ def put_wing_as_wingconfig(
         from app.services.component_tree_service import sync_group_for_wing
 
         sync_group_for_wing(db, str(aeroplane_uuid), wing_name)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except (ValueError, TypeError) as e:
         raise ValidationError(message=f"Invalid WingConfiguration payload: {e}")
@@ -597,7 +694,7 @@ def update_wing(
         plane.wings.append(new_wing)
         plane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when updating wing: {e}")
@@ -674,7 +771,7 @@ def delete_wing(db: Session, aeroplane_uuid, wing_name: str) -> None:
 
         delete_synced_nodes(db, str(aeroplane_uuid), f"wing:{wing_name}")
         delete_synced_nodes(db, str(aeroplane_uuid), f"servo:{wing_name}:")
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting wing: {e}")
@@ -912,7 +1009,7 @@ def update_cross_section(
 
         aeroplane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when updating cross-section: {e}")
@@ -1056,7 +1153,7 @@ def create_spare(
         db.flush()
         _recompute_spare_vectors(wing)
         aeroplane.updated_at = datetime.now()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when creating spar: {e}")
@@ -1097,7 +1194,7 @@ def update_spare(
         db.flush()
         _recompute_spare_vectors(wing)
         aeroplane.updated_at = datetime.now()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when updating spar: {e}")
@@ -1131,7 +1228,7 @@ def delete_spare(
         db.flush()  # ensure delete is visible before recompute
         _recompute_spare_vectors(wing)
         aeroplane.updated_at = datetime.now()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting spar: {e}")
@@ -1156,7 +1253,7 @@ def get_control_surface(
                 details={"index": xsec_index, "wing_name": wing_name},
             )
         return _serialize_control_surface_from_ted(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when getting control surface: {e}")
@@ -1191,7 +1288,7 @@ def patch_control_surface(
         db.add(ted)
         aeroplane.updated_at = datetime.now()
         return _serialize_control_surface_from_ted(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when patching control surface: {e}")
@@ -1218,7 +1315,7 @@ def delete_control_surface(
         db.delete(ted)
         aeroplane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting control surface: {e}")
@@ -1237,7 +1334,7 @@ def get_control_surface_cad_details(
         x_sec = _get_xsec_or_raise(wing, xsec_index)
         ted = _existing_ted_for_control_surface_or_raise(wing, x_sec, xsec_index, wing_name)
         return _serialize_control_surface_cad_details(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when getting control-surface CAD details: {e}")
@@ -1263,7 +1360,7 @@ def patch_control_surface_cad_details(
         db.add(ted)
         aeroplane.updated_at = datetime.now()
         return _serialize_control_surface_cad_details(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when patching control-surface CAD details: {e}")
@@ -1300,7 +1397,7 @@ def delete_control_surface_cad_details(
         db.add(ted)
         aeroplane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting control-surface CAD details: {e}")
@@ -1325,7 +1422,7 @@ def get_trailing_edge_device(
                 details={"index": xsec_index, "wing_name": wing_name},
             )
         return schemas.TrailingEdgeDeviceDetailSchema.model_validate(ted, from_attributes=True)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when getting trailing-edge device: {e}")
@@ -1366,7 +1463,7 @@ def patch_trailing_edge_device(
         db.refresh(ted)
         aeroplane.updated_at = datetime.now()
         return schemas.TrailingEdgeDeviceDetailSchema.model_validate(ted, from_attributes=True)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when patching trailing-edge device: {e}")
@@ -1393,7 +1490,7 @@ def delete_trailing_edge_device(
         db.delete(ted)
         aeroplane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting trailing-edge device: {e}")
@@ -1434,7 +1531,7 @@ def get_control_surface_cad_details_servo_details(
         x_sec = _get_xsec_or_raise(wing, xsec_index)
         ted = _existing_ted_for_control_surface_or_raise(wing, x_sec, xsec_index, wing_name)
         return _control_surface_servo_details_schema_from_ted(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when getting control-surface CAD servo details: {e}")
@@ -1486,7 +1583,7 @@ def patch_control_surface_cad_details_servo_details(
         )
 
         return _control_surface_servo_details_schema_from_ted(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when patching control-surface CAD servo details: {e}")
@@ -1513,7 +1610,7 @@ def delete_control_surface_cad_details_servo_details(
         ted.servo_index = None
         aeroplane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting control-surface CAD servo details: {e}")
@@ -1538,7 +1635,7 @@ def get_trailing_edge_servo(
                 details={"index": xsec_index, "wing_name": wing_name},
             )
         return _servo_schema_from_ted(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when getting trailing-edge servo: {e}")
@@ -1580,7 +1677,7 @@ def patch_trailing_edge_servo(
         db.add(ted)
         aeroplane.updated_at = datetime.now()
         return _servo_schema_from_ted(ted)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when patching trailing-edge servo: {e}")
@@ -1613,7 +1710,7 @@ def delete_trailing_edge_servo(
         ted.servo_index = None
         aeroplane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting trailing-edge servo: {e}")
@@ -1642,7 +1739,7 @@ def get_turbulator(
                 details={"index": xsec_index, "wing_name": wing_name},
             )
         return schemas.TurbulatorDetailSchema.model_validate(turb, from_attributes=True)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when getting turbulator: {e}")
@@ -1677,7 +1774,7 @@ def upsert_turbulator(
         db.refresh(turb)
         aeroplane.updated_at = datetime.now()
         return schemas.TurbulatorDetailSchema.model_validate(turb, from_attributes=True)
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when upserting turbulator: {e}")
@@ -1705,7 +1802,7 @@ def delete_turbulator(
         db.delete(turb)
         aeroplane.updated_at = datetime.now()
         db.flush()
-    except (NotFoundError, ValidationError):
+    except NotFoundError, ValidationError:
         raise
     except SQLAlchemyError as e:
         logger.error(f"Database error when deleting turbulator: {e}")

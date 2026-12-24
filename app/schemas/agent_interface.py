@@ -44,6 +44,30 @@ class AgentGeometry(BaseModel):
     )
 
 
+class AgentViolation(BaseModel):
+    """One rule a submitted geometry document breaks."""
+
+    code: str = Field(description="Machine-readable code, e.g. name_taken or schema:required.")
+    message: str
+    path: str = Field(
+        description='Path of the offending field in the document, e.g. wings["Main"].x_secs[0]'
+        ".chord; empty for the document itself."
+    )
+
+
+class AgentCreatedAircraft(BaseModel):
+    """The aircraft put_geometry created."""
+
+    aircraft_id: str = Field(description="Id of the new aircraft for the other tools.")
+    name: str
+    format_version: int
+    state: AgentState = Field(description="The state get_geometry reports for the new aircraft.")
+    warnings: list[AgentMessage] = Field(
+        default_factory=list,
+        description="The kernel's caveats about the geometry; code is severity:code.",
+    )
+
+
 class AgentQuantityInput(BaseModel):
     """A caller input a quantity depends on."""
 

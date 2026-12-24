@@ -6,7 +6,12 @@ Konstruktion zu lesen sind.*
 Begleitdatei: [`airplane-geometry.schema.json`](./airplane-geometry.schema.json) —
 JSON Schema (Draft 2020-12), maschinell prüfbar.
 
-**Format version 3** (`x-format-version` in the schema, gh-1427): a spar may optionally carry
+**Format version 4** (`x-format-version` in the schema, gh-1540): `airfoil` may be the contour
+itself, `{"coordinates": [[x, y], ...]}`, instead of a reference (§4.4a), so a document can be
+self-contained. Version 4 **only widens one field**: every version 3 document is unchanged a
+valid version 4 document.
+
+**Format version 3** (gh-1427): a spar may optionally carry
 its cross-section (`section`) and the key of its material (`material`), §5.1. Version 3 **only
 adds optional fields**: every version 2 document is unchanged a valid version 3 document (a spar
 without `section` is valid and has no capacity). The document itself carries no version number
@@ -220,6 +225,28 @@ normierte Kontur, die damit skaliert wird. `number_interpolation_points` steuert
 Zwischenprofile beim Loften eingesetzt werden — hochsetzen, wo ein Segment stark schränkt
 oder zuspitzt. Das kostet Rechenzeit in der CAD-Erzeugung, nicht Genauigkeit in der
 Analyse.
+
+### 4.4a Inline airfoils (format version 4, gh-1540)
+
+`airfoil` is either a reference string (a path to a Selig `.dat` file, an http(s) URL or a NACA
+designation) or the contour itself:
+
+```json
+"airfoil": {"coordinates": [[1.0, 0.0], [0.5, 0.06], [0.0, 0.0], [0.5, -0.06], [1.0, 0.0]]}
+```
+
+- Points are `[x, y]` in **Selig order**: the upper surface from the trailing edge to the
+  leading edge, then the lower surface back to the trailing edge; normalised to chord 1 (the
+  chord comes from `chord`, as with a file). At least 3 points; the object has no other key.
+- A reference names a file that exists only in the instance that has it. A document with
+  inline contours carries everything it needs, which is why the agent interface
+  (`/mcp-agent`) hands out documents with inline contours by default (`get_geometry`,
+  `airfoils: "inline"`; `"reference"` keeps the stored references). The state hash
+  (`geometry_sha256`) is always taken over the inline document, so a changed contour changes it.
+- Written with `put_geometry`, an inline contour is stored as a `.dat` file named by its
+  content: `airfoil-<first 12 hex digits of the SHA-256 of the compact JSON of the points as
+  floats>.dat`. Equal contours share one file; an existing file is never overwritten. The
+  stored aircraft refers to that file, and reads back with the same contour.
 
 ---
 

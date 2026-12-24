@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
@@ -18,12 +19,14 @@ from aero_kernel.canon.load import load_canon_model
 from aero_kernel.canon.model import CanonModel
 from aero_kernel.graph import CanonGraph
 from aero_kernel.schema import QuantityResult
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ServiceException
+from app.core.exceptions import InternalError, ServiceException
 from app.schemas.agent_interface import (
     AgentAircraft,
     AgentAircraftList,
+    AgentCreatedAircraft,
     AgentComputeResult,
     AgentGeometry,
     AgentInterval,
@@ -35,7 +38,12 @@ from app.schemas.agent_interface import (
     AgentState,
 )
 from app.schemas.canon import CanonAeroplaneRef, CanonComputeRequest
-from app.services import aeroplane_service, canon_aeroplane_input, canon_service
+from app.services import (
+    aeroplane_service,
+    canon_aeroplane_input,
+    canon_service,
+    geometry_import_service,
+)
 
 FORMAT_DIR = Path(__file__).resolve().parents[2] / "docs" / "geometry-format"
 FORMAT_GUIDE = FORMAT_DIR / "AIRPLANE-GEOMETRY.md"
@@ -43,7 +51,10 @@ FORMAT_SCHEMA = FORMAT_DIR / "airplane-geometry.schema.json"
 
 LIST_AIRCRAFT_HINT = "Call list_aircraft for the valid ids."
 LIST_QUANTITIES_HINT = "Call list_quantities for the valid slugs."
+AIRFOIL_MODES = ("inline", "reference")
 _NAMESPACE = "calc"
+
+logger = logging.getLogger(__name__)
 
 
 class AgentInterfaceError(Exception):
@@ -89,13 +100,23 @@ def _aeroplane(db: Session, aircraft_id: str):
         ) from exc
 
 
-def _document(db: Session, aeroplane) -> dict[str, Any]:
+# Storage paths of imported bodies: internal, never part of an agent-facing document (ADR 0019).
+_HIDDEN_BODY_FIELDS = ("step_path", "solid_step_path")
+
+
+def _document(db: Session, aeroplane, *, inline_airfoils: bool = True) -> dict[str, Any]:
     try:
-        return canon_aeroplane_input.geometry_document(aeroplane, db, inline_airfoils=False)
+        document = canon_aeroplane_input.geometry_document(
+            aeroplane, db, inline_airfoils=inline_airfoils
+        )
     except ServiceException as exc:
         raise AgentInterfaceError(
             f"The aircraft's geometry cannot be built: {exc.message}"
         ) from exc
+    for body in (document.get("fuselages") or {}).values():
+        for name in _HIDDEN_BODY_FIELDS:
+            body.pop(name, None)
+    return document
 
 
 def _state(document: dict[str, Any]) -> AgentState:
@@ -110,7 +131,8 @@ def _state(document: dict[str, Any]) -> AgentState:
 def geometry_state(db: Session, aircraft_id: str) -> tuple[dict[str, Any], AgentState]:
     """The geometry document of a stored aeroplane and the state it hashes to.
 
-    The one place the hash is made, so every tool reports the same one for the same state.
+    The one place the hash is made, so every tool reports the same one for the same state. It is
+    the hash of the document with inline airfoils, so a changed contour changes the state.
     """
     document = _document(db, _aeroplane(db, aircraft_id))
     return document, _state(document)
@@ -130,16 +152,70 @@ def list_stored_aircraft(db: Session) -> AgentAircraftList:
     return AgentAircraftList(aircraft=entries)
 
 
-def get_geometry(db: Session, aircraft_id: str) -> AgentGeometry:
-    """The geometry document of a stored aeroplane with its state."""
+def get_geometry(db: Session, aircraft_id: str, airfoils: str = "inline") -> AgentGeometry:
+    """The geometry document of a stored aeroplane with its state.
+
+    Args:
+        db: The session.
+        aircraft_id: The aeroplane's id.
+        airfoils: ``inline`` gives each airfoil the application resolves as its contour, so the
+            document is self-contained; ``reference`` keeps the stored references.
+    """
+    if airfoils not in AIRFOIL_MODES:
+        raise AgentInterfaceError(
+            f"`{airfoils}` is no airfoil mode; use one of {', '.join(AIRFOIL_MODES)}."
+        )
     aeroplane = _aeroplane(db, aircraft_id)
-    document = _document(db, aeroplane)
+    inline = _document(db, aeroplane)
+    document = inline if airfoils == "inline" else _document(db, aeroplane, inline_airfoils=False)
     return AgentGeometry(
         aircraft_id=str(aeroplane.uuid),
         name=aeroplane.name,
         format_version=format_version(),
-        state=_state(document),
+        state=_state(inline),
         geometry=document,
+    )
+
+
+def _refusal(violations: Iterable[Any]) -> str:
+    lines = [f"- [{v.code}] {v.path or '(document)'}: {v.message}" for v in violations]
+    return (
+        "The document was refused and nothing was written. Fix every violation below and call "
+        "put_geometry again:\n" + "\n".join(lines)
+    )
+
+
+def put_geometry(db: Session, document: dict[str, Any]) -> AgentCreatedAircraft:
+    """Create a new aircraft from a geometry document (never replaces one)."""
+    try:
+        created = geometry_import_service.create_aircraft(db, document)
+    except geometry_import_service.GeometryRefused as exc:
+        raise AgentInterfaceError(_refusal(exc.violations)) from exc
+    except (InternalError, SQLAlchemyError) as exc:
+        # The database's own text names tables and statements (ADR 0019): log it, answer short.
+        logger.exception("put_geometry: database failure")
+        raise AgentInterfaceError(
+            "The database could not store the aircraft (it may be busy with a background "
+            "computation); nothing was written. Call put_geometry again in a moment."
+        ) from exc
+    except ServiceException as exc:
+        raise AgentInterfaceError(
+            f"The aircraft could not be written and nothing was written: {exc.message}"
+        ) from exc
+    except Exception as exc:
+        logger.exception("put_geometry: unexpected failure")
+        raise AgentInterfaceError(
+            "The aircraft could not be written because of an internal error; nothing was written."
+        ) from exc
+    aeroplane = _aeroplane(db, str(created.uuid))
+    return AgentCreatedAircraft(
+        aircraft_id=str(aeroplane.uuid),
+        name=aeroplane.name,
+        format_version=format_version(),
+        state=_state(_document(db, aeroplane)),
+        warnings=[
+            AgentMessage(code=f"{w.severity}:{w.code}", message=w.message) for w in created.warnings
+        ],
     )
 
 

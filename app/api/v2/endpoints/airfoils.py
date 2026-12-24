@@ -436,20 +436,7 @@ def _plot_cd_vs_cl(results: list[dict[str, Any]]) -> plt.Figure:
 
 
 def _save_airfoil_dat(file_name: str, dat_bytes: bytes, overwrite: bool) -> AirfoilUploadResponse:
-    if not dat_bytes:
-        raise ValidationError(message="Die DAT-Datei darf nicht leer sein.")
-
-    AIRFOILS_DIR.mkdir(parents=True, exist_ok=True)
-    target = AIRFOILS_DIR / file_name
-
-    exists = target.exists()
-    if exists and not overwrite:
-        raise ConflictError(
-            message=f"Airfoil '{file_name}' existiert bereits.",
-            details={"file_name": file_name},
-        )
-
-    target.write_bytes(dat_bytes)
+    exists = airfoil_service.save_airfoil_dat(AIRFOILS_DIR, file_name, dat_bytes, overwrite)
     return AirfoilUploadResponse(
         airfoil_name=Path(file_name).stem,
         file_name=file_name,
