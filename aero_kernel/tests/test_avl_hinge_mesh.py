@@ -246,7 +246,10 @@ def test_a_device_without_a_hinge_is_refused() -> None:
 
 
 @pytest.mark.parametrize("root", [1.0, 1.2])
-def test_a_hinge_at_the_trailing_edge_or_beyond_it_is_refused(root: float) -> None:
+def test_a_hinge_at_the_trailing_edge_on_every_rib_or_beyond_it_is_refused(root: float) -> None:
+    """gh-1561: 1 on every rib of the device (zero control chord everywhere) and above 1 stay
+    refused; 1 at the first or last rib of a device only is a control tapering to a point and is
+    allowed (``test_avl_hinge_taper``)."""
     plane = conventional(main={1: device("aileron", "aileron", root)})
     with pytest.raises(FormulaError) as raised:
         mesh_of(plane, "aileron")
@@ -261,7 +264,8 @@ def test_a_hinge_ahead_of_the_leading_edge_is_allowed() -> None:
 
 
 def test_a_hinge_at_the_leading_edge_is_allowed() -> None:
-    """gh-1541: 0 is the boundary of the new rule (the section turns as a whole), 1 stays refused."""
+    """gh-1541: 0 is the boundary of the new rule (the section turns as a whole); 1 is refused on
+    every rib of a device and allowed at its first or last rib only (gh-1561)."""
     mesh = mesh_of(conventional(main={1: device("aileron", "aileron", 0.0)}), "aileron")
     assert [c.key for c in mesh.controls] == ["Main wing.aileron_right", "Main wing.aileron_left"]
 

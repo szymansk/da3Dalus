@@ -79,9 +79,22 @@ balances and so the angle of attack, which enters the hinge moment through `C_h�
 factor and no safety factor is applied here.
 
 **Roles by function.** A surface counts in the role it acts in: aileron — `aileron`, `flaperon`,
-`elevon`; elevator — `elevator`, `elevon`, `ruddervator`; rudder — `rudder`, `ruddervator`; flap —
+`elevon`; elevator — `elevator`, `elevon`, `ruddervator`, `stabilator`; rudder — `rudder`, `ruddervator`; flap —
 `flap`, `flaperon`. A dual-role surface is evaluated once per role, with only that role's deflection
-applied. A stabilator (all-moving, role `stabilator`) is not a role of the canon and is not covered. A device whose hinge is at 0 of the chord on some or every rib (a rudder over the whole chord above the fin, a horn-balanced elevator) is covered: the section turns as a whole and `H` is the moment about its leading edge (gh-1541). A negative hinge (geometry format version 6, gh-1544) is a section that turns as a whole about an axis `|hinge|` chords ahead of its leading edge (a rudder above the fin, a stabilator-like all-moving surface, a pendulum rudder): `H` is the moment about that real axis, which must be one straight line through all ribs of the device (`hinge_axis_kinked` otherwise, rule `hinge-moment-axis-straight`); a device hinged inside the chord on the fin and all-moving above it is one device on one axis. A hinge at exactly 0 on a device without a negative value is declared (`hinge_axis_at_leading_edge_assumed`, notice, one per device): a document before version 6 cannot say whether the real axis lies ahead, and then `H` is an underestimate. A hinge at the trailing edge (1) or beyond it is refused (`hinge_outside_chord`).
+applied. **A stabilator** (all-moving tail, role `stabilator`) acts as an elevator: it is driven by the
+elevator applications (`elevator_up`, `elevator_down`), with the elevator's sign convention (both halves
+`+δ_e`, trailing edge down positive), and its result is keyed like every other device. Its axis is the one
+the document gives — ahead of the leading edge for a negative hinge, at it for 0. The earlier exclusion
+("a stabilator has no hinge in AVL's sense", #1174) predates geometry format version 6, which gives an
+all-moving surface its real axis (gh-1544). Decision: da3Dalus agent 2026-12-24, gh-1561 (scope delegated
+by the maintainer). It holds for this formula only: no other canon formula reads the elevator role today
+(the `has_elevator` term is read by this entry's applications alone); a trim or CG-envelope formula that
+reads it later decides for itself. A device whose hinge is at 0 of the chord on some or every rib (a rudder over the whole chord above the fin, a horn-balanced elevator) is covered: the section turns as a whole and `H` is the moment about its leading edge (gh-1541). A negative hinge (geometry format version 6, gh-1544) is a section that turns as a whole about an axis `|hinge|` chords ahead of its leading edge (a rudder above the fin, a stabilator-like all-moving surface, a pendulum rudder): `H` is the moment about that real axis, which must be one straight line through all ribs of the device (`hinge_axis_kinked` otherwise, rule `hinge-moment-axis-straight`); a device hinged inside the chord on the fin and all-moving above it is one device on one axis. A hinge at exactly 0 on a device without a negative value is declared (`hinge_axis_at_leading_edge_assumed`, notice, one per device): a document before version 6 cannot say whether the real axis lies ahead, and then `H` is an underestimate. **A control that tapers to zero chord at a rib** (gh-1561): a hinge of exactly 1 at the first or the
+last rib of a device says that the hinge line meets the trailing edge there and the control chord is
+zero, while the wing chord is normal (a rudder or an elevator that ends in a rounded tip). It is covered:
+the tapering strip is part of the control. A hinge above 1 is no chord position, a device with the hinge at
+1 on every rib has no control chord anywhere, and a hinge at 1 on a rib inside a device makes it two
+surfaces that touch at a point: these are refused (`hinge_outside_chord`, the message says which case).
 
 **Deflection sign per role.** The axes follow the geometry: a dual-role surface combines a symmetric
 and an antisymmetric axis on one surface (`app/schemas/aeroplaneschema.py:42-48`). Positive is the
@@ -167,6 +180,24 @@ rectangular all-moving wing with the moment reference on an axis 0.5 and 1.0 cho
 10°: the transferred moment equals AVL's `Cmtot` about the axis to 1·10⁻⁵ (`Cmtot` prints five
 decimals); a swept tapered wing with the axis not parallel to its leading edge, to 1·10⁻⁵; a swept
 tapered all-moving fin against `Cntot`, to 2·10⁻³ (with the trailing-leg forces left on, 2.5 % off).
+
+**A control tapering to zero chord (gh-1561, the AVL source and a measurement).** AVL carries a strip
+whose bounding sections both declare the control, one with `Xhinge = 1`, without a special case: the
+strip's hinge is the linear interpolation of the two sections' absolute hinge positions,
+`XHD = c_L·x_h,L·(1−f) + c_R·x_h,R·f` at the strip's centre (`amake.f:418-419`), so the strip's control
+chord is the mean of the two ends — the triangle between hinge line and trailing edge, strip by strip;
+the chordwise vortices that straddle the hinge are deflected by the fraction of their element behind it
+(`amake.f:542-548`); and `HM` is the moment about `PHINGE` along `VHINGE`, normalised by
+`S_ref·c_ref`, with no division by the control chord (`aero.f:408-416`, `amake.f:450-459`). In the kernel's
+split mesh (Drela's rule 3) the aft piece then has no chord at that station: it is written without an
+`AFIL` range there, because `AFIL 1 1` would normalise a camber line of zero length (`NRMLIZ`,
+`sgutil.f:222-224`); the station's camber and `CLAF` enter its strips with the weight
+`chord / strip chord` = 0 (`amake.f:487-528`). Every rib of such a device is a station, and off the device
+the aft piece takes the cut of the nearest station that has a control chord, so no strip without chord at
+both ends is written. **Measured** (real AVL): a rectangular fin (chord 0.1 m, height 0.15 m) with a
+rudder hinged from 0.6 at the root to 1 at the tip, at 10° and `C_L` 0.3, against the same rudder cut off
+at 0.9, 0.99 and 0.999 of the height: −1.3861·10⁻³, −1.3955·10⁻³, −1.3955·10⁻³ against −1.3955·10⁻³ N·m
+(`Chinge` prints four significant digits): the value at exactly 1 is the limit, and it is linear in δ.
 
 **Convergence and fuselage (implementation remark, #1399).** The mesh is the kernel's AVL mesh
 (`N_CHORD` 10, `N_SPAN` 24, the hinge-split chordwise counts `SPLIT_N_CHORD` 12 and 8; solver settings of

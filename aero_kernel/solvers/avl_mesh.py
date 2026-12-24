@@ -354,9 +354,11 @@ def _control_at(
         if span.y_start - join_tolerance_m <= y <= span.y_end + join_tolerance_m:
             fraction = (y - span.y_start) / (span.y_end - span.y_start)
             x_line = span.x_start + min(max(fraction, 0.0), 1.0) * (span.x_end - span.x_start)
+            # a hinge line closer to the trailing edge than the join tolerance meets it (gh-1561)
+            on_edge = abs(section.x + section.chord - x_line) <= join_tolerance_m
             return MeshControl(
                 gain=roll_deflection(1, 1.0) if name == ROLL_CONTROL else FLAP_GAIN,
-                x_hinge=(x_line - section.x) / section.chord,
+                x_hinge=1.0 if on_edge else (x_line - section.x) / section.chord,
                 name=name,
                 sgn_dup=sgn_dup,
             )
@@ -396,17 +398,26 @@ def _split_sections(surface: MeshSurface) -> tuple[list[MeshSection], list[MeshS
         return min((c.x_hinge for c in section.controls()), default=None)
 
     controlled = [(s.y, cut) for s in surface.sections if (cut := cut_of(s)) is not None]
+    # off the devices the cut of a station that has a control chord: a cut at the trailing edge
+    # (a control tapering to zero chord, gh-1561) would leave the aft piece without chord there
+    open_cuts = [c for c in controlled if c[1] < 1.0] or controlled
 
     def split_of(section: MeshSection) -> float:
         own = cut_of(section)
         if own is not None:
             return own
-        return min(controlled, key=lambda c: abs(c[0] - section.y))[1]
+        return min(open_cuts, key=lambda c: abs(c[0] - section.y))[1]
 
     def moved(control: MeshControl | None, cut: float) -> MeshControl | None:
-        """The control on the aft piece: its hinge measured from the cut (0 where the cut is it)."""
+        """The control on the aft piece: its hinge measured from the cut (0 where the cut is it).
+
+        A cut at the trailing edge leaves the aft piece without chord at the station; the control
+        then spans that (empty) section from its leading edge.
+        """
         if control is None:
             return None
+        if cut >= 1.0:
+            return control.model_copy(update={"x_hinge": 0.0})
         return control.model_copy(update={"x_hinge": (control.x_hinge - cut) / (1.0 - cut)})
 
     front: list[MeshSection] = []
@@ -434,7 +445,10 @@ def _split_sections(surface: MeshSurface) -> tuple[list[MeshSection], list[MeshS
                     "others": tuple(
                         c for other in section.others if (c := moved(other, cut)) is not None
                     ),
-                    "chord_range": (cut, 1.0),
+                    # no range where the aft piece has no chord: AVL would normalise a camber
+                    # line of zero length (NRMLIZ, sgutil.f:224); the section's camber and CLAF
+                    # enter its strips with the weight chord / strip chord = 0 (amake.f:487-528)
+                    "chord_range": None if cut >= 1.0 else (cut, 1.0),
                 }
             )
         )

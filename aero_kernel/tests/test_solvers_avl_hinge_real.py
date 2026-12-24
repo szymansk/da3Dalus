@@ -680,3 +680,148 @@ async def test_a_pendulum_rudder_turning_ahead_of_its_edge_carries_more_moment_a
         assert full < 0.0
         assert math.isclose(full - rest, 2.0 * (half - rest), rel_tol=2e-2)
     assert abs(moments[-0.5][2]) > abs(moments[0.0][2])
+
+
+# gh-1561: a control surface that tapers to zero chord at its first or last rib (hinge 1 there: the
+# hinge line meets the trailing edge, the wing chord is normal). AVL interpolates the strip's hinge
+# between the two sections' absolute hinge positions (``amake.f:418-419``) and deflects the vortices
+# that straddle it by their fraction (``amake.f:542-548``); nothing in ``HM`` divides by the control
+# chord (``aero.f:408-416``).
+
+
+def tapering_fin(cut: float | None) -> AirplaneGeometry:
+    """A rectangular fin (chord 0.1 m, height 0.15 m) whose rudder hinge runs from 0.6 at the root to
+    1 at the tip; with ``cut`` the rudder ends at that fraction of the height (hinge 0.6 + 0.4 cut
+    there) and the fin above it is fixed."""
+    chord, height = 0.1, 0.15
+    if cut is None:
+        ribs = [(0.6, 0.0, 0.0, chord), (0.6, 0.0, height, chord)]
+        devices = {0: device("rudder", "rudder", 0.6, 1.0)}
+    else:
+        ribs = [(0.6, 0.0, 0.0, chord), (0.6, 0.0, cut * height, chord), (0.6, 0.0, height, chord)]
+        devices = {0: device("rudder", "rudder", 0.6, 0.6 + 0.4 * cut)}
+    fin = wing_document("Fin", "vertical_tail", ribs, devices, symmetric=False)
+    main = wing_document("Main wing", "main_wing", [(0.0, y, 0.0, 0.2) for y in (0.0, 0.4)])
+    return AirplaneGeometry.model_validate({"name": "fin", "wings": {"Main": main, "Fin": fin}})
+
+
+async def test_the_moment_of_a_rudder_tapering_to_a_point_is_the_limit_of_the_cut_off_rudder() -> (
+    None
+):
+    """The method check of gh-1561 as a permanent test: the rudder cut off at 0.9, 0.99 and 0.999 of
+    the height converges to the one that runs out to the point at the tip (measured: -1.3861e-3,
+    -1.3955e-3, -1.3955e-3 against -1.3955e-3 N m at 10 deg; AVL prints four significant digits),
+    so the value at exactly 1 is the limit and the tapering strip is a part of the control."""
+    full = (await hinge(tapering_fin(None), "rudder", 10.0, cl=0.3)).moments["Fin.rudder"]
+    cuts = {
+        cut: (await hinge(tapering_fin(cut), "rudder", 10.0, cl=0.3)).moments["Fin.rudder"]
+        for cut in (0.9, 0.99, 0.999)
+    }
+    assert full < 0.0
+    assert math.isclose(cuts[0.99], full, rel_tol=1e-3)
+    assert math.isclose(cuts[0.999], full, rel_tol=1e-3)
+    assert abs(cuts[0.999] - full) <= abs(cuts[0.9] - full)
+
+
+async def test_the_moment_of_a_rudder_tapering_to_a_point_is_linear_in_the_deflection() -> None:
+    plane = tapering_fin(None)
+    rest, half, full = [
+        (await hinge(plane, "rudder", delta, cl=0.3)).moments["Fin.rudder"]
+        for delta in (0.0, 5.0, 10.0)
+    ]
+    assert math.isfinite(full)
+    assert math.isclose(full - rest, 2.0 * (half - rest), rel_tol=2e-2)
+
+
+# The plan models with a device that runs out to a point: before gh-1561 each was refused
+# (``hinge_outside_chord``). P36_HAWK's rudder ends at 1 on its last rib, SPRITE's elevator too.
+TAPERING_PLANS = (
+    (FleetMember.P36_HAWK, "rudder"),
+    (FleetMember.SPRITE, "elevator"),
+)
+
+
+def tapers_at_an_end(plane: AirplaneGeometry, role: str) -> bool:
+    """Whether a device of the role has its hinge at the trailing edge (1) on some rib."""
+    return any(
+        x.trailing_edge_device is not None
+        and x.trailing_edge_device.role in ROLE_DEVICE_ROLES[role]
+        and any(
+            v is not None and v >= 1.0
+            for v in (x.trailing_edge_device.rel_chord_root, x.trailing_edge_device.rel_chord_tip)
+        )
+        for wing in (plane.wings or {}).values()
+        for x in wing.x_secs
+    )
+
+
+@pytest.mark.parametrize(("member", "role"), TAPERING_PLANS)
+async def test_a_plan_model_with_a_device_tapering_to_a_point_has_a_linear_restoring_moment(
+    member: FleetMember, role: str
+) -> None:
+    assert tapers_at_an_end(AirplaneGeometry.model_validate(reference_document(member)), role)
+    await assert_a_linear_restoring_hinge_moment(member, role)
+
+
+# gh-1561: a stabilator acts as an elevator for the hinge moment (decision da3Dalus agent 2026-12-24,
+# scope delegated by the maintainer). SNOOPY's all-moving tail turns about an axis ahead of the
+# leading edge on seven of its ribs (format version 6): the moment is about that axis (gh-1544).
+
+
+def snoopy_with_the_axis_at_the_leading_edge() -> AirplaneGeometry:
+    """SNOOPY with every negative hinge of its stabilator set to 0 (the axis forced to the edges)."""
+    document = reference_document(FleetMember.SNOOPY)
+    for wing in document["wings"].values():
+        for x_sec in wing["x_secs"]:
+            found = x_sec.get("trailing_edge_device")
+            if found is None or found.get("role") != "stabilator":
+                continue
+            for field in ("rel_chord_root", "rel_chord_tip"):
+                if found.get(field) is not None and found[field] < 0.0:
+                    found[field] = 0.0
+    return AirplaneGeometry.model_validate(document)
+
+
+async def snoopy_moments(plane: AirplaneGeometry) -> dict[float, dict[str, float]]:
+    """The stabilator's moments at 0, 5 and 10 deg at the lift of level flight at 15 m/s."""
+    reference = main_wing_properties(plane)
+    speed = 15.0
+    cl = FleetMember.SNOOPY.mass_kg * 9.80665 / (0.5 * AIR.density * speed**2 * reference.s_ref)
+    return {
+        delta: (await hinge(plane, "elevator", delta, cl=cl, speed=speed)).moments
+        for delta in (0.0, 5.0, 10.0)
+    }
+
+
+SNOOPY_KEYS = {"horizontal_tail.elv_right", "horizontal_tail.elv_left"}
+
+
+async def test_snoopys_stabilator_has_a_finite_restoring_linear_moment_about_its_real_axis() -> (
+    None
+):
+    """Keyed like any device; in the elevator's sense (trailing edge down positive) the moment of
+    the deflection is restoring (negative), and the three values lie on a line. The moment at rest
+    is not restoring: the untrimmed tail carries a download at the lift of level flight (measured
+    +0.121 N m at rest, +0.032 at 5 deg, -0.058 at 10 deg; the canon declares the pitch untrimmed)."""
+    found = await snoopy_moments(
+        AirplaneGeometry.model_validate(reference_document(FleetMember.SNOOPY))
+    )
+    assert set(found[5.0]) == SNOOPY_KEYS
+    for key in SNOOPY_KEYS:
+        rest, half, full = (found[delta][key] for delta in (0.0, 5.0, 10.0))
+        assert all(math.isfinite(v) for v in (rest, half, full)), key
+        assert half - rest < 0.0, key
+        assert math.isclose(full - rest, 2.0 * (half - rest), rel_tol=2e-2), key
+
+
+async def test_snoopys_stabilator_carries_more_moment_about_its_axis_than_about_its_edges() -> None:
+    """The axis ahead of the leading edge adds the moment of the tail's lift about the shifted line:
+    the moment and its part due to the deflection are larger in magnitude than with every negative
+    hinge set to 0 (measured at 10 deg: -0.058 against -0.044 N m)."""
+    real = await snoopy_moments(
+        AirplaneGeometry.model_validate(reference_document(FleetMember.SNOOPY))
+    )
+    edges = await snoopy_moments(snoopy_with_the_axis_at_the_leading_edge())
+    for key in SNOOPY_KEYS:
+        assert abs(real[10.0][key]) > abs(edges[10.0][key]), key
+        assert abs(real[10.0][key] - real[0.0][key]) > abs(edges[10.0][key] - edges[0.0][key]), key

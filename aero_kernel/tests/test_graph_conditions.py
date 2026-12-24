@@ -352,7 +352,7 @@ ROLES = (
     "other",
 )
 HINGED = {
-    "has_elevator": {"elevator", "elevon", "ruddervator"},
+    "has_elevator": {"elevator", "elevon", "ruddervator", "stabilator"},
     "has_flap": {"flap", "flaperon"},
     "has_rudder": {"rudder", "ruddervator"},
 }
@@ -361,7 +361,8 @@ HINGED = {
 @pytest.mark.parametrize("term", sorted(HINGED))
 @pytest.mark.parametrize("role", ROLES)
 def test_the_hinge_moment_terms_go_by_the_role_of_the_device(term: str, role: str) -> None:
-    """A stabilator (all-moving tail) has no hinge in this sense and counts for none of them."""
+    """A stabilator (all-moving tail) acts as an elevator and counts for has_elevator only (gh-1561;
+    before, it counted for none of them)."""
     held = facts({"w": wing(sec(0, 0, 0.2, role), sec(0, 0.5, 0.2))})
     assert getattr(held, term) is (role in HINGED[term])
 
