@@ -24,6 +24,7 @@ MODELS: dict[str, type[BaseModel]] = {
     "Wing": geometry.Wing,
     "WingUnits": geometry.WingUnits,
     "WingXSec": geometry.WingXSec,
+    "InlineAirfoil": geometry.InlineAirfoil,
     "ControlSurface": geometry.ControlSurface,
     "SpareDetail": geometry.SpareDetail,
     "RodSection": geometry.RodSection,
@@ -95,9 +96,9 @@ def test_published_json_schema_shows_the_format_default_under_the_format_key() -
     assert published["properties"]["height_mm"]["default"] == 0.3
 
 
-# Where the model deliberately accepts more than the schema: the inline airfoil (ch. 8.11).
+# Where the model deliberately accepts more than the schema. The inline airfoil is in the format
+# since format version 4 (gh-1540), so it is no longer listed here.
 EXTRA_BRANCHES: dict[tuple[str, str], frozenset[Any]] = {
-    ("WingXSec", "airfoil"): frozenset({("ref", "InlineAirfoil")}),
     # Parsable without a role so validate.py can report ``missing_surface_type``; the format requires it.
     ("Wing", "surface_type"): frozenset({"null"}),
 }
@@ -388,7 +389,10 @@ def full_document() -> dict[str, Any]:
         "spare_list": [spar, *section_spars], "trailing_edge_device": device,
         "turbulator": {"form": "thread", "height_mm": 0.3, "position_root": 0.3, "position_tip": 0.3, "enabled": True},
     }  # fmt: skip
-    tip = {"xyz_le": [0, 1, 0], "chord": 0.1, "twist": 0, "airfoil": "naca0012"}
+    inline = {
+        "coordinates": [[1, 0], [0.5, 0.06], [0, 0], [0.5, -0.06], [1, 0]]
+    }  # format version 4
+    tip = {"xyz_le": [0, 1, 0], "chord": 0.1, "twist": 0, "airfoil": inline}
     wing = {
         "name": "W", "surface_type": "main_wing", "symmetric": True, "design_model": "wc",
         "x_secs": [rib, tip],

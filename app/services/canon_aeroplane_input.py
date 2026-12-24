@@ -125,7 +125,7 @@ def _spares_in_metres(plane: schemas.AeroplaneSchema) -> None:
                 x_sec.spare_list = [_convert_spare_to_meters(s) for s in x_sec.spare_list]
 
 
-def _inline_airfoil(reference: str) -> str | dict[str, list[list[float]]]:
+def inline_airfoil(reference: str) -> str | dict[str, list[list[float]]]:
     """The contour of an airfoil reference the application resolves to a file, else the reference."""
     resolved = Path(_resolve_airfoil_reference(reference))
     if not resolved.is_file():
@@ -161,7 +161,7 @@ def geometry_document(
         document["total_mass_kg"] = aeroplane.total_mass_kg
     for wing in document.get("wings", {}).values() if inline_airfoils else ():
         for x_sec in wing["x_secs"]:
-            x_sec["airfoil"] = _inline_airfoil(x_sec["airfoil"])
+            x_sec["airfoil"] = inline_airfoil(x_sec["airfoil"])
     return document
 
 

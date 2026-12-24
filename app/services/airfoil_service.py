@@ -9,11 +9,41 @@ from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import InternalError, NotFoundError
+from app.core.exceptions import ConflictError, InternalError, NotFoundError, ValidationError
 from app.models.airfoil import AirfoilModel
 from app.schemas.airfoil import AirfoilImportResult, AirfoilRead, AirfoilSummary
 
 logger = logging.getLogger(__name__)
+
+
+def save_airfoil_dat(directory: Path, file_name: str, content: bytes, overwrite: bool) -> bool:
+    """Store a Selig ``.dat`` file in the airfoil directory.
+
+    Args:
+        directory: The airfoil directory.
+        file_name: A bare file name ending in ``.dat`` (no path segments).
+        content: The file content.
+        overwrite: Replace a file of that name; otherwise an existing file is a conflict.
+
+    Returns:
+        Whether a file of that name existed before.
+
+    Raises:
+        ValidationError: If the content is empty.
+        ConflictError: If the file exists and ``overwrite`` is false.
+    """
+    if not content:
+        raise ValidationError(message="The DAT file must not be empty.")
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / file_name
+    exists = target.exists()
+    if exists and not overwrite:
+        raise ConflictError(
+            message=f"Airfoil '{file_name}' exists already.",
+            details={"file_name": file_name},
+        )
+    target.write_bytes(content)
+    return exists
 
 
 def list_airfoils(db: Session) -> list[AirfoilSummary]:

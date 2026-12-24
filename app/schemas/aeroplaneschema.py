@@ -316,6 +316,20 @@ class _SparSectionBase(BaseModel):
             }
         )
 
+    def unscaled(self, factor: float):
+        """The same section with every dimension divided by ``factor``: the inverse of ``scaled``.
+
+        Division, not multiplication by ``1 / factor``, so that ``unscaled(f).scaled(f)`` gives
+        back the original values (gh-1540).
+        """
+        return self.model_copy(
+            update={
+                name: getattr(self, name) / factor
+                for name in type(self).model_fields
+                if name != "shape"
+            }
+        )
+
 
 class RodSparSection(_SparSectionBase):
     shape: Literal["rod"]
