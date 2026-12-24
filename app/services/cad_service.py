@@ -46,7 +46,7 @@ from app.models.aeroplanemodel import (
     WingXSecDetailModel,
     WingXSecTrailingEdgeDeviceModel,
 )
-from app.schemas import FuselageSchema
+from app.schemas import AsbWingSchema, FuselageSchema
 from app.schemas.AeroplaneRequest import CreatorUrlType, ExporterUrlType, AeroplaneSettings
 from app.services.create_wing_configuration import create_servo
 from cad_designer.airplane import ConstructionStepNode, GeneralJSONDecoder
@@ -310,7 +310,9 @@ def _run_construction_worker(
         # cannot be pickled.
         wing_schemas: Dict[str, Any] = pickle.loads(wing_schemas_pickle)
         wing_config: Dict[str, WingConfiguration] = {
-            name: asb_wing_schema_to_wing_config(schema, scale=wing_scale)
+            name: asb_wing_schema_to_wing_config(
+                hinge_ahead_as_full_chord(schema), scale=wing_scale
+            )
             for name, schema in wing_schemas.items()
         }
         fuselages: Optional[Dict[str, FuselageSchema]] = (
@@ -396,6 +398,39 @@ def _run_construction_worker(
             "error": f"{type(err).__name__}: {err}",
             "traceback": traceback.format_exc(),
         }
+
+
+def hinge_ahead_as_full_chord(schema: AsbWingSchema) -> AsbWingSchema:
+    """The wing for the CAD build, a hinge ahead of the leading edge taken as the full-chord case 0.
+
+    Geometry format version 6 (gh-1544) stores a negative ``rel_chord_root`` / ``rel_chord_tip``:
+    the section is all control surface and turns about an axis ahead of its leading edge. The CAD
+    topology (``cad_designer``, read-only) knows hinge positions on the chord only; for the CAD
+    build such a value is handed over as 0, the section that is all control surface, so a negative
+    value builds exactly as 0 builds. The stored value is not touched.
+    """
+    x_secs = []
+    for x_sec in schema.x_secs:
+        ted = x_sec.trailing_edge_device
+        if ted is not None and any(
+            v is not None and v < 0.0 for v in (ted.rel_chord_root, ted.rel_chord_tip)
+        ):
+            logger.info(
+                "CAD build of wing %s: hinge ahead of the leading edge (%s / %s) taken as 0",
+                schema.name,
+                ted.rel_chord_root,
+                ted.rel_chord_tip,
+            )
+            ted = ted.model_copy(
+                update={
+                    field: 0.0
+                    for field in ("rel_chord_root", "rel_chord_tip")
+                    if getattr(ted, field) is not None and getattr(ted, field) < 0.0
+                }
+            )
+            x_sec = x_sec.model_copy(update={"trailing_edge_device": ted})
+        x_secs.append(x_sec)
+    return schema.model_copy(update={"x_secs": x_secs})
 
 
 def _convert_wing_to_pickle(wing: WingModel, wing_name: str, aeroplane_id_str: str) -> bytes:

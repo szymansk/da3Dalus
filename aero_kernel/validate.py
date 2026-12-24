@@ -564,6 +564,7 @@ def _section_findings(
                         f"Move {field} to the section where its segment starts, or remove it.",
                     )
                 )
+    findings += _hinge_findings(x_sec.trailing_edge_device, f"{path}.trailing_edge_device", rules)
     if x_sec.control_surface is not None and x_sec.trailing_edge_device is None:
         findings.append(
             _finding(
@@ -574,6 +575,39 @@ def _section_findings(
                 "Add a trailing_edge_device to the same section.",
             )
         )
+    return findings
+
+
+def _hinge_findings(
+    device: geometry.TrailingEdgeDevice | None, path: str, rules: Rules
+) -> list[KernelError]:
+    """Report a hinge position ahead of the leading edge by more than the canon admits.
+
+    A negative ``rel_chord_root`` / ``rel_chord_tip`` is an axis ahead of the leading edge (format
+    version 6, gh-1544); below ``min_hinge_fraction`` (canon rule ``hinge-position-plausible``) it
+    is no axis of a control surface. The rule is read only for a negative value, so a document
+    without one does not record it. A non-finite number is ``finite-numbers``' finding.
+    """
+    if device is None:
+        return []
+    findings: list[KernelError] = []
+    for field in ("rel_chord_root", "rel_chord_tip"):
+        value: float | None = getattr(device, field)
+        if value is None or not math.isfinite(value) or value >= 0.0:
+            continue
+        minimum = rules.value("hinge-position-plausible", "min_hinge_fraction")
+        if value < minimum:
+            findings.append(
+                _finding(
+                    "implausible_hinge_position",
+                    f"{path}.{field}",
+                    f"The hinge position {field} is {value:g}: an axis {-value:g} chords ahead of "
+                    f"the leading edge; below {minimum:g} it is no axis of a control surface.",
+                    "A negative value is the axis of an all-moving section ahead of its leading "
+                    "edge in chords; leave a section of almost no chord out of the control surface.",
+                    value,
+                )
+            )
     return findings
 
 

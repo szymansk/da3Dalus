@@ -7,13 +7,16 @@ import sys
 from pathlib import Path
 
 import pytest
-from aero_kernel.errors import ErrorCategory, FormulaError
+from aero_kernel.build import shipped_build
+from aero_kernel.errors import ErrorCategory, FormulaError, internal_error_from_exception
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.geometry_properties import MainWingProperties
+from aero_kernel.rules import Rules
 from aero_kernel.runtime import SolverRuntime
 from aero_kernel.solvers import avl as avl_module
 from aero_kernel.solvers.air import AirState
 from aero_kernel.solvers.avl import AvlAdapter, AvlHinge, Contour
+from aero_kernel.solvers.avl_hinge import hinge_mesh
 from aero_kernel.solvers.regime import SurfaceSections
 from aero_kernel.tests.hinge_builders import conventional, device
 
@@ -44,6 +47,29 @@ print(" Control          Chinge")
 print(" ---------------- -----------")
 for index, value in driven:
     print(" %-16s%12.4E" % (names[int(index) - 1], 0.01 * float(value)))
+strips = re.search(r"^fs (\\S+)$", commands, re.MULTILINE)
+if strips and "c_cl" in config:
+    # AVL's MRF strip file: per surface its title, its counts and one row per strip, every strip
+    # of chord 0.1 m and area 0.002 m^2 (width 0.02 m) with the configured c_cl
+    blocks, title, count = [], None, 0
+    lines = geometry.splitlines()
+    for k, line in enumerate(lines):
+        if line == "SURFACE":
+            if title is not None:
+                blocks.append((title, count))
+            title, count = lines[k + 1], 0
+        elif line == "SECTION" and title is not None:
+            count += 1
+    blocks.append((title, count))
+    out = ["STRP", "VERSION 1.0", "axes", "x | Sref", "x | Xref", "Surface and Strip Forces", "%6d | surfaces" % len(blocks)]
+    first = 1
+    for number, (name, sections) in enumerate(blocks, 1):
+        out += ["SURFACE", name, "%4d %4d %4d %4d    | counts" % (number, 8, sections - 1, first), "x | area", "x | CL", "x | CL_srf", "Strip Forces referred to Strip Area, Chord", "j, ..."]
+        for j in range(sections - 1):
+            values = [0.0, 0.0, 0.0, 0.1, 0.002, config["c_cl"]] + [0.0] * 8
+            out.append("%4d" % (first + j) + "".join("%23.15E" % v for v in values))
+        first += sections - 1
+    (pathlib.Path.cwd() / strips.group(1)).write_text("\\n".join(out) + "\\n")
 """
 
 AIR = AirState(density=1.225, dynamic_viscosity=1.8e-5, speed_of_sound=340.0)
@@ -253,3 +279,101 @@ async def test_the_file_carries_the_reference_area_chord_and_span_in_that_order(
     await hinge()
     lines = seen(fake)["geometry"].splitlines()
     assert lines[lines.index("#Sref    Cref    Bref") + 1] == "0.16 0.2 0.8"
+
+
+def all_moving_fin() -> AirplaneGeometry:
+    """The conventional airplane with a rudder that turns as a whole about an axis 0.5 chord ahead."""
+    return conventional(fin={0: device("rudder", "rudder", -0.5, -0.5)})
+
+
+@pytest.mark.asyncio
+async def test_the_moment_of_an_axis_ahead_is_moved_to_it_with_the_strip_forces(fake: Path) -> None:
+    """Every strip of the fake carries N = c_cl * Area / Chord = 0.05 * 0.002 / 0.1 = 0.001 m^2 per q;
+    the moment about the axis is q S_ref c_ref (Chinge - sum(arm_j) N / (S_ref c_ref)) with the
+    mesh's arms (0.5 * chord ahead, the fin's axis parallel to its leading edge)."""
+    (fake / "fake.json").write_text(json.dumps({"c_cl": 0.05}))
+    plane = all_moving_fin()
+    found = await hinge(plane, role="rudder", delta=10.0)
+    rules = Rules(shipped_build().model)
+    mesh = hinge_mesh(
+        plane,
+        "rudder",
+        avl_module.N_SPAN,
+        lambda _airfoil: 0,
+        join_tolerance_m=rules.value("hinge-line-continuity", "join_tolerance"),
+        axis_tolerance=rules.value("hinge-moment-axis-straight", "axis_tolerance"),
+        split_n_chord=avl_module.SPLIT_N_CHORD,
+    )
+    (transfer,) = mesh.transfers
+    q = 0.5 * 1.225 * 20.0**2
+    expected = q * (0.16 * 0.2 * 0.1 - sum(transfer.arms_m) * 0.001)
+    assert sum(transfer.arms_m) > 0.0
+    assert math.isclose(found.moments["Fin.rudder"], expected, rel_tol=1e-4)
+    assert "hinge_axis_at_leading_edge_assumed" not in [w.code for w in found.warnings]
+
+
+@pytest.mark.asyncio
+async def test_the_run_switches_the_trailing_legs_off_and_writes_the_strip_forces(
+    fake: Path,
+) -> None:
+    (fake / "fake.json").write_text(json.dumps({"c_cl": 0.05}))
+    await hinge(all_moving_fin(), role="rudder")
+    commands = seen(fake)["commands"]
+    assert commands.startswith("oper\no\nc\n0.25\nt\n\n")
+    assert "mrf\nfs hingestrips.txt\n" in commands
+
+
+@pytest.mark.asyncio
+async def test_a_missing_strip_file_is_a_defect_when_a_moment_must_be_moved(fake: Path) -> None:
+    plane = all_moving_fin()
+    with pytest.raises(RuntimeError, match="strip-force file"):
+        await hinge(plane, role="rudder")
+
+
+@pytest.mark.asyncio
+async def test_a_hinge_at_the_leading_edge_is_declared_and_needs_no_strip_file(fake: Path) -> None:
+    found = await hinge(conventional(fin={0: device("rudder", "rudder", 0.0)}), role="rudder")
+    assert math.isclose(
+        found.moments["Fin.rudder"], 0.5 * 1.225 * 20.0**2 * 0.16 * 0.2 * 0.1, rel_tol=1e-4
+    )
+    assert [w.detail for w in found.warnings if w.code == "hinge_axis_at_leading_edge_assumed"] == [
+        {"wing": "Fin", "device": "rudder"}
+    ]
+
+
+@pytest.mark.asyncio
+async def test_strip_forces_that_do_not_match_the_mesh_are_a_defect(
+    fake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (fake / "fake.json").write_text(json.dumps({"c_cl": 0.05}))
+
+    def wrong_surfaces(_text: str) -> tuple[tuple[str, tuple[float, ...]], ...]:
+        return (("Main wing right", (0.1,)),) * 4
+
+    monkeypatch.setattr(avl_module, "parse_strip_normal_forces", wrong_surfaces)
+    plane = all_moving_fin()
+    with pytest.raises(RuntimeError, match=r"strip-force file|do not match"):
+        await hinge(plane, role="rudder")
+
+
+@pytest.mark.asyncio
+async def test_strip_forces_of_another_surface_are_a_defect_not_a_wrong_moment(
+    fake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A strip file with one surface per mesh surface but the wrong titles: the moment is not moved
+    with another surface's forces; the run is a defect, reported by the engine as ``internal``."""
+    (fake / "fake.json").write_text(json.dumps({"c_cl": 0.05}))
+    real = avl_module.parse_strip_normal_forces
+
+    def renamed(text: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+        found = real(text)
+        assert found is not None
+        return tuple((f"other {title}", forces) for title, forces in found)
+
+    monkeypatch.setattr(avl_module, "parse_strip_normal_forces", renamed)
+    plane = all_moving_fin()
+    with pytest.raises(RuntimeError, match="do not match the mesh") as raised:
+        await hinge(plane, role="rudder")
+    error = internal_error_from_exception(raised.value, quantity="hinge-moment")
+    assert error.code == "internal"
+    assert error.category is ErrorCategory.INTERNAL

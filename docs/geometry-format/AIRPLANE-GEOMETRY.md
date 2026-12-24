@@ -6,6 +6,14 @@ Konstruktion zu lesen sind.*
 Begleitdatei: [`airplane-geometry.schema.json`](./airplane-geometry.schema.json) —
 JSON Schema (Draft 2020-12), maschinell prüfbar.
 
+**Format version 6** (gh-1544): `trailing_edge_device.rel_chord_root` / `rel_chord_tip` may be
+**negative**: the section is all control surface and turns about an axis |value| chords **ahead of
+its leading edge** (all-moving surface, pendulum rudder, stabilator), §6. The range is [-5, 1].
+Version 6 **only widens two fields**: every version 5 document is unchanged a valid version 6
+document. In an older document 0 cannot say whether the real axis lies at or ahead of the leading
+edge; the calculation core then takes the leading edge and declares the hinge moment as a possible
+underestimate (notice `hinge_axis_at_leading_edge_assumed`).
+
 **Format version 5** (gh-1535, gh-1543): three optional top-level members, `installations`
 (installed parts with selection, size, mass, data and, once placed, their pose), `materials` (the
 strength of the spar materials) and `design_requirements` (limit loads and the CG target), §10.
@@ -396,6 +404,17 @@ Die Scharnierlinie darf wandern: `rel_chord_root` und `rel_chord_tip` dürfen si
 unterscheiden, dann ist sie gegenüber der Sehnenlinie gepfeilt. Fehlt der Spitzenwert, gilt
 der Wurzelwert.
 
+**Hinge ahead of the leading edge (format version 6, gh-1544).** `rel_chord_*` is
+(x_hinge − x_le) / chord at the rib and may be negative: the whole section is control surface and
+turns about an axis |value| chords ahead of its leading edge (a rudder above the fin, a
+stabilator, a pendulum rudder; real axes lie up to about 0.75 chord ahead). 0 is the axis at the
+leading edge. Values below −5 are refused (`implausible_hinge_position`): such ratios come only
+from tip sections of almost no chord, which belong outside the control surface. The values of all
+ribs of one device must describe **one straight axis** (a device with a negative value whose axis
+points do not lie on one line is refused for the hinge moment, `hinge_axis_kinked`); a device that
+is hinged inside the chord on the fin and all-moving above it is one device on one axis. Every
+other calculation (roll, flap, lateral) treats a negative value as 0: the whole section deflects.
+
 Bei den Ausschlägen zwei Sorten auseinanderhalten: `positive_deflection_deg` und
 `negative_deflection_deg` sind **Anschläge**, `deflection_deg` ist der **Zustand**, in dem
 gerade gerechnet wird.
@@ -767,9 +786,9 @@ ein Modell mit Holmen und Rudern, und eines mit Rumpfquerschnitten. Alle drei va
 fehlerfrei.
 
 **Das Schema ist an drei Stellen strenger als die Laufzeit**, und zwar mit Absicht: Es
-verbietet unbekannte Felder (FastAPI überliest sie), und es begrenzt `rel_chord_*`,
-`*_position_factor` und `hinge_point` auf $[0,1]$, obwohl nur der Turbulator diese Grenze
-wirklich erzwingt. Der Zweck einer Formatbeschreibung ist, Tippfehler laut scheitern zu
+verbietet unbekannte Felder (FastAPI überliest sie), und es begrenzt `*_position_factor` und
+`hinge_point` auf $[0,1]$ und `rel_chord_*` auf $[-5,1]$ (Version 6), obwohl nur der Turbulator
+die Grenze $[0,1]$ wirklich erzwingt. Der Zweck einer Formatbeschreibung ist, Tippfehler laut scheitern zu
 lassen. Wo es dagegen **weiter** ist als eine Typannotation im Code, steht der Grund dabei.
 
 **Eine Stelle ist maschinell nicht prüfbar:** dass die letzte Rippe keine Segmentangaben

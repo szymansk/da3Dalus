@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://da3dalus.dev/schemas/airplane-geometry.schema.json",
   "title": "Airplane geometry document",
-  "x-format-version": 5,
+  "x-format-version": 6,
   "description": "Complete geometric description of an aeroplane — every wing surface and every fuselage — as returned by the v2 REST API and accepted on write. Mirrors app/schemas/aeroplaneschema.py. Lengths are metres and angles are degrees UNLESS a field name or description says otherwise; see AIRPLANE-GEOMETRY.md §2 for the unit table, which has genuine exceptions. This schema is deliberately STRICTER than the runtime: it forbids unknown properties so that typos in hand-written or agent-written documents fail loudly, while the FastAPI layer silently ignores them.",
   "type": "object",
   "required": ["name"],
@@ -68,6 +68,12 @@
       "type": "number",
       "description": "Dimensionless ratio in [0, 1].",
       "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "HingeFraction": {
+      "type": "number",
+      "description": "Hinge position of a trailing-edge device as a fraction of the local chord from the leading edge, in [-5, 1] (format version 6, gh-1544). A negative value is an axis ahead of the leading edge: (x_hinge - x_le) / chord of a section that is all control surface. Values below -5 are refused as implausible (code implausible_hinge_position).",
+      "minimum": -5.0,
       "maximum": 1.0
     },
 
@@ -355,12 +361,12 @@
         },
         "label": { "type": ["string", "null"], "description": "User-facing display name, free text." },
         "rel_chord_root": {
-          "anyOf": [{ "$ref": "#/$defs/Factor" }, { "type": "null" }],
-          "description": "Hinge position at the segment root as a fraction of chord."
+          "anyOf": [{ "$ref": "#/$defs/HingeFraction" }, { "type": "null" }],
+          "description": "Hinge position at the segment root as a fraction of chord, measured from the leading edge. 0 to below 1: the part behind the hinge deflects; 0: the whole section turns about its leading edge. Negative (format version 6, gh-1544): the whole section is control surface and turns about an axis |value| chords AHEAD of its leading edge (all-moving surface, pendulum rudder). Not below -5. See AIRPLANE-GEOMETRY.md section 6."
         },
         "rel_chord_tip": {
-          "anyOf": [{ "$ref": "#/$defs/Factor" }, { "type": "null" }],
-          "description": "Hinge position at the segment tip. Falls back to rel_chord_root; a different value makes the hinge line sweep relative to the chord line."
+          "anyOf": [{ "$ref": "#/$defs/HingeFraction" }, { "type": "null" }],
+          "description": "Hinge position at the segment tip, as rel_chord_root (negative: axis ahead of the leading edge, format version 6). Falls back to rel_chord_root; a different value makes the hinge line sweep relative to the chord line."
         },
         "hinge_spacing": { "type": ["number", "null"], "description": "Gap at the hinge line in MILLIMETRES.", "minimum": 0.0 },
         "side_spacing_root": { "type": ["number", "null"], "description": "Side gap at the root end in MILLIMETRES.", "minimum": 0.0 },
