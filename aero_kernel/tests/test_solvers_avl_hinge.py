@@ -325,8 +325,9 @@ async def test_the_run_switches_the_trailing_legs_off_and_writes_the_strip_force
 
 @pytest.mark.asyncio
 async def test_a_missing_strip_file_is_a_defect_when_a_moment_must_be_moved(fake: Path) -> None:
+    plane = all_moving_fin()
     with pytest.raises(RuntimeError, match="strip-force file"):
-        await hinge(all_moving_fin(), role="rudder")
+        await hinge(plane, role="rudder")
 
 
 @pytest.mark.asyncio
@@ -350,8 +351,9 @@ async def test_strip_forces_that_do_not_match_the_mesh_are_a_defect(
         return (("Main wing right", (0.1,)),) * 4
 
     monkeypatch.setattr(avl_module, "parse_strip_normal_forces", wrong_surfaces)
+    plane = all_moving_fin()
     with pytest.raises(RuntimeError, match=r"strip-force file|do not match"):
-        await hinge(all_moving_fin(), role="rudder")
+        await hinge(plane, role="rudder")
 
 
 @pytest.mark.asyncio
@@ -369,8 +371,9 @@ async def test_strip_forces_of_another_surface_are_a_defect_not_a_wrong_moment(
         return tuple((f"other {title}", forces) for title, forces in found)
 
     monkeypatch.setattr(avl_module, "parse_strip_normal_forces", renamed)
+    plane = all_moving_fin()
     with pytest.raises(RuntimeError, match="do not match the mesh") as raised:
-        await hinge(all_moving_fin(), role="rudder")
+        await hinge(plane, role="rudder")
     error = internal_error_from_exception(raised.value, quantity="hinge-moment")
     assert error.code == "internal"
     assert error.category is ErrorCategory.INTERNAL

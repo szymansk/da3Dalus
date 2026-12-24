@@ -27,6 +27,8 @@ be one straight line (canon rule ``hinge-moment-axis-straight``).
 import math
 from collections.abc import Callable, Mapping, Sequence
 from itertools import pairwise
+from operator import itemgetter
+from typing import Literal
 
 from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.geometry import Airfoil, AirplaneGeometry, Wing
@@ -59,6 +61,7 @@ __all__ = [
     "HingeOmission",
     "HingeTransfer",
     "axis_transfer",
+    "hinge_class",
     "hinge_mesh",
     "surface_key",
 ]
@@ -220,6 +223,31 @@ def axis_transfer(arms_m: Sequence[float], normal_forces_m2: Sequence[float]) ->
     return -math.fsum(arm * force for arm, force in zip(arms_m, normal_forces_m2, strict=True))
 
 
+HingeClass = Literal["ahead", "leading_edge", "chord"]
+
+
+def hinge_class(hinge: float) -> HingeClass:
+    """Where a hinge position puts the axis of a section, by ordered comparison with 0.
+
+    ``ahead``: below 0, the axis lies ahead of the leading edge (format version 6, gh-1544);
+    ``chord``: above 0, the hinge is on the chord, however close to the leading edge (1e-12 is a
+    front piece of 1e-12 chords, as the mesh writes it); ``leading_edge``: neither, the value the
+    document wrote as 0, an axis at the leading edge, which a document before version 6 cannot
+    tell from one ahead of it.
+
+    Args:
+        hinge: The hinge position as a fraction of the chord.
+
+    Returns:
+        The class of the position.
+    """
+    if hinge < 0.0:
+        return "ahead"
+    if hinge > 0.0:
+        return "chord"
+    return "leading_edge"
+
+
 class _Span(BaseModel):
     """One segment of a run along the surface's spreading coordinate, with its hinge line.
 
@@ -247,15 +275,20 @@ class _Run(BaseModel):
     name: str
     spans: tuple[_Span, ...]
 
+    def _classes(self) -> set[HingeClass]:
+        """The classes of the hinge positions of all ribs of the run."""
+        return {hinge_class(h) for span in self.spans for h in span.hinges}
+
     @property
     def ahead(self) -> bool:
         """Whether a rib of the run turns about an axis ahead of its leading edge."""
-        return any(h < 0.0 for span in self.spans for h in span.hinges)
+        return "ahead" in self._classes()
 
     @property
     def at_leading_edge(self) -> bool:
-        """Whether a rib has the hinge at exactly 0 and none lies ahead (ADR 0020 notice)."""
-        return not self.ahead and any(h == 0.0 for span in self.spans for h in span.hinges)
+        """Whether a rib has the hinge at the leading edge and none lies ahead (ADR 0020 notice)."""
+        classes = self._classes()
+        return "leading_edge" in classes and "ahead" not in classes
 
     def axis_points(self) -> list[tuple[float, float, float]]:
         """The axis points of the ribs, in oriented order."""
@@ -432,15 +465,17 @@ def _check_axes(wing: Wing, runs: Sequence[_Run], axis_tolerance: float) -> None
             continue
         points = run.axis_points()
         limit = axis_tolerance * max(span.chord for span in run.spans)
-        deviations = [_distance_to_line(p, points[0], points[-1]) for p in points]
-        worst = max(range(len(points)), key=lambda k: deviations[k])
-        if deviations[worst] > limit:
+        worst, deviation = max(
+            enumerate(_distance_to_line(p, points[0], points[-1]) for p in points),
+            key=itemgetter(1),
+        )
+        if deviation > limit:
             raise FormulaError(
                 ErrorCategory.UNSUPPORTED_CONFIGURATION,
                 "hinge_axis_kinked",
                 f"the device {run.name!r} of the wing {wing.name!r} turns about an axis ahead of "
                 f"a leading edge, and its hinge points do not lie on one straight line: the rib "
-                f"{worst} of the device is {deviations[worst]:.3g} m off it",
+                f"{worst} of the device is {deviation:.3g} m off it",
                 "a control surface turns about one straight axis: give hinge positions that lie "
                 "on one line through all ribs of the device, or split it into devices of their "
                 "own names",
@@ -448,7 +483,7 @@ def _check_axes(wing: Wing, runs: Sequence[_Run], axis_tolerance: float) -> None
                     "wing": wing.name,
                     "device": run.name,
                     "rib": worst,
-                    "deviation_m": deviations[worst],
+                    "deviation_m": deviation,
                     "tolerance_m": limit,
                 },
                 parameter="airplane",

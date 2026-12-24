@@ -25,6 +25,7 @@ from aero_kernel.solvers.avl_hinge import (
     AxisAtLeadingEdge,
     HingeMesh,
     axis_transfer,
+    hinge_class,
     hinge_mesh,
 )
 from aero_kernel.solvers.avl_mesh import MeshSurface, mesh_surfaces
@@ -193,8 +194,9 @@ def test_a_kinked_axis_is_refused_instead_of_adding_moments_about_different_line
     first axis point (0.66, z = 0) to it passes z = 0.06 at x = 0.675, so the middle rib's point
     (0.66) is 0.015 m off it in x, 0.015 / hypot(1, 0.25) m perpendicular to it: far beyond 0.1 %
     of the largest chord (0.12 mm)."""
+    plane = fin_plane(MIXED_RIBS, [0.5, 0.3, -1.0 / 6.0])
     with pytest.raises(FormulaError) as raised:
-        mesh_of(fin_plane(MIXED_RIBS, [0.5, 0.3, -1.0 / 6.0]), "rudder")
+        mesh_of(plane, "rudder")
     error = raised.value
     assert error.code == "hinge_axis_kinked"
     assert error.category is ErrorCategory.UNSUPPORTED_CONFIGURATION
@@ -384,3 +386,78 @@ def test_a_document_without_a_negative_hinge_does_not_read_the_rule() -> None:
         validate_aircraft(aircraft(-0.7, -0.7))
     assert ("hinge-position-plausible", "min_hinge_fraction") not in plain
     assert ("hinge-position-plausible", "min_hinge_fraction") in ahead
+
+
+# --- the three classes of a hinge position (ordered comparison, no float equality) --------------
+
+
+@pytest.mark.parametrize(
+    ("hinge", "expected"),
+    [
+        (-0.75, "ahead"),
+        (-1e-12, "ahead"),
+        (0.0, "leading_edge"),
+        (-0.0, "leading_edge"),
+        (1e-12, "chord"),
+        (0.7, "chord"),
+    ],
+)
+def test_a_hinge_position_is_ahead_at_the_leading_edge_or_on_the_chord(
+    hinge: float, expected: str
+) -> None:
+    """Below 0 ahead, above 0 on the chord however close (1e-12 is a front piece of 1e-12 chords),
+    neither: the 0 the document wrote, the leading edge."""
+    assert hinge_class(hinge) == expected
+
+
+def test_a_hinge_a_trillionth_behind_the_leading_edge_is_on_the_chord_and_not_declared() -> None:
+    mesh = mesh_of(all_moving_tail(1e-12), "elevator")
+    assert mesh.axis_at_leading_edge == ()
+    assert mesh.transfers == ()
+
+
+def test_a_hinge_a_trillionth_ahead_is_an_axis_ahead_and_not_declared() -> None:
+    mesh = mesh_of(all_moving_tail(-1e-12), "elevator")
+    assert mesh.axis_at_leading_edge == ()
+    assert len(mesh.transfers) == 2  # one per half, with arms of about 1e-13 m
+    assert all(0.0 < arm < 1e-12 for t in mesh.transfers for arm in t.arms_m)
+
+
+# --- the straightness check is per device -------------------------------------------------------
+
+
+def two_devices(first: list[float], second: list[float]) -> AirplaneGeometry:
+    """A fin with ribs at z = 0 .. 0.24 and two all-moving devices of their own names: the lower over
+    ribs 0-2, the upper over ribs 2-4; hinges per rib of each device."""
+    ribs = [(0.6, 0.0, 0.06 * k, 0.12) for k in range(5)]
+    devices = {
+        0: device("lower", "rudder", first[0], first[1]),
+        1: device("lower", "rudder", first[1], first[2]),
+        2: device("upper", "rudder", second[0], second[1]),
+        3: device("upper", "rudder", second[1], second[2]),
+    }
+    wings = {
+        "Main": wing_document("Main wing", "main_wing", [(0.0, y, 0.0, 0.2) for y in (0.0, 0.4)]),
+        "Fin": wing_document("Fin", "vertical_tail", ribs, devices, symmetric=False),
+    }
+    return AirplaneGeometry.model_validate({"name": "two", "wings": wings})
+
+
+STRAIGHT = [-0.5, -0.5, -0.5]
+KINKED = [-0.5, -0.2, -0.5]  # the middle axis point 0.036 m off the line
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "kinked"), [(STRAIGHT, KINKED, "upper"), (KINKED, STRAIGHT, "lower")]
+)
+def test_each_device_is_judged_on_its_own_deviations(
+    first: list[float], second: list[float], kinked: str
+) -> None:
+    """The worst rib is found among the device's own axis points: the kinked device is named with its
+    middle rib, whichever of the two it is (a deviation list leaking from one device to the next
+    would name the wrong one or miss the kink)."""
+    plane = two_devices(first, second)
+    with pytest.raises(FormulaError) as raised:
+        mesh_of(plane, "rudder")
+    assert raised.value.detail["device"] == kinked
+    assert raised.value.detail["rib"] == 1

@@ -244,7 +244,8 @@ def test_get_geometry_inline_by_default_and_reference_on_request(airfoils_dir, f
     reference = call("get_geometry", {**args, "airfoils": "reference"})
     for out in (inline, reference):
         jsonschema.validate(out["geometry"], SCHEMA)
-        assert out["format_version"] == 6 and out["state"]["format_version"] == 6
+        assert out["format_version"] == 6
+        assert out["state"]["format_version"] == 6
     root_inline = inline["geometry"]["wings"]["main_wing"]["x_secs"][0]["airfoil"]
     root_reference = reference["geometry"]["wings"]["main_wing"]["x_secs"][0]["airfoil"]
     assert root_inline == {"coordinates": naca00xx(0.12)}

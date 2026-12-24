@@ -675,17 +675,26 @@ def parse_strip_normal_forces(text: str) -> tuple[tuple[str, tuple[float, ...]],
             blocks.append([])
         elif blocks:
             blocks[-1].append(line)
-    surfaces: list[tuple[str, tuple[float, ...]]] = []
-    for block in blocks:
-        counts = _numbers(block[1].partition("|")[0]) if len(block) > 1 else None
-        if counts is None or len(counts) < _SURFACE_COUNTS:
-            return None
-        strips = [
-            row
-            for line in block[2:]
-            if (row := _numbers(line)) is not None and len(row) == _STRIP_COLUMNS
-        ]
-        if len(strips) != round(counts[2]) or any(row[4] <= 0.0 for row in strips):
-            return None
-        surfaces.append((block[0].strip(), tuple(row[6] * row[5] / row[4] for row in strips)))
-    return tuple(surfaces)
+    surfaces = [_surface_normal_forces(block) for block in blocks]
+    if any(surface is None for surface in surfaces):
+        return None
+    return tuple(surface for surface in surfaces if surface is not None)
+
+
+def _surface_normal_forces(block: Sequence[str]) -> tuple[str, tuple[float, ...]] | None:
+    """The title and the strips' normal forces of one ``SURFACE`` block of an ``MRF`` strip file.
+
+    ``None`` if the block has no counts line or fewer strip rows than it declares, or a strip of no
+    chord.
+    """
+    counts = _numbers(block[1].partition("|")[0]) if len(block) > 1 else None
+    if counts is None or len(counts) < _SURFACE_COUNTS:
+        return None
+    strips = [
+        row
+        for line in block[2:]
+        if (row := _numbers(line)) is not None and len(row) == _STRIP_COLUMNS
+    ]
+    if len(strips) != round(counts[2]) or any(row[4] <= 0.0 for row in strips):
+        return None
+    return block[0].strip(), tuple(row[6] * row[5] / row[4] for row in strips)

@@ -84,8 +84,9 @@ def stored_document(session) -> dict:
 def test_a_negative_hinge_validates_against_the_version_6_schema(airfoils_dir, factory, session):
     document = with_rudder_ahead(stored_document(session), -0.74, -0.31)
     jsonschema.validate(document, SCHEMA)
+    too_far = with_rudder_ahead(document, -5.5, -0.31)
     with pytest.raises(jsonschema.ValidationError):
-        jsonschema.validate(with_rudder_ahead(document, -5.5, -0.31), SCHEMA)
+        jsonschema.validate(too_far, SCHEMA)
 
 
 def test_a_hinge_ahead_of_the_leading_edge_round_trips(airfoils_dir, factory, session):
@@ -142,6 +143,7 @@ def test_the_cad_build_takes_a_hinge_ahead_as_the_full_chord_case_0():
     assert device is not None
     assert (device.rel_chord_root, device.rel_chord_tip) == (0.0, 0.3)
     stored = wing.x_secs[0].trailing_edge_device
-    assert stored is not None and stored.rel_chord_root == -0.5  # the input is not changed
+    assert stored is not None
+    assert stored.rel_chord_root == -0.5  # the input is not changed
     plain = hinge_ahead_as_full_chord(AsbWingSchema.model_validate(wing.model_dump()))
     assert plain.x_secs[1] == wing.x_secs[1]
