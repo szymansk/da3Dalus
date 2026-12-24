@@ -316,9 +316,14 @@ def create_wing_from_document(
     """Create a wing with all its detail, as a geometry document describes it (gh-1540).
 
     Unlike ``create_wing`` it keeps spars, trailing-edge devices, turbulators, dihedral and the
-    document's ``design_model``. The spars come in metres, as the document has them, and are
-    stored in millimetres (gh-402); their vectors and origins are then recomputed as every spar
-    write does.
+    document's ``design_model``. The document is the truth:
+
+    - Spars come in metres and are stored in millimetres (gh-402). ``spare_vector`` and
+      ``spare_origin`` are stored as given; only a spar that lacks one of them gets it from the
+      recompute every spar write runs, and only that field.
+    - Where a section carries a ``trailing_edge_device``, its ``control_surface`` (a projection
+      of the device, format ch. 6) is not read: it would fill device fields the document leaves
+      empty. A device without ``deflection_deg`` is stored without one (NULL), as it was read.
 
     Raises:
         NotFoundError: If the aeroplane does not exist.
@@ -326,12 +331,7 @@ def create_wing_from_document(
         ValidationDomainError: If the surface type would leave two main wings.
         InternalError: If a database error occurs.
     """
-    x_secs = [
-        x_sec.model_copy(update={"spare_list": [_convert_spare_to_mm(s) for s in x_sec.spare_list]})
-        if x_sec.spare_list
-        else x_sec
-        for x_sec in wing_data.x_secs
-    ]
+    x_secs = [_document_x_sec(x_sec) for x_sec in wing_data.x_secs]
     wing = _add_wing(
         db,
         aeroplane_uuid,
@@ -348,6 +348,32 @@ def create_wing_from_document(
             logger.error(f"Database error when creating wing: {e}")
             raise InternalError(message=f"Database error: {e}")
         _recompute_spare_vectors(wing)
+        _restore_given_spar_geometry(wing, x_secs)
+
+
+def _document_x_sec(x_sec: schemas.WingXSecSchema) -> schemas.WingXSecSchema:
+    """A document section as it is stored: spars in mm, no projection beside a device."""
+    update: dict = {}
+    if x_sec.spare_list:
+        update["spare_list"] = [_convert_spare_to_mm(s) for s in x_sec.spare_list]
+    device = x_sec.trailing_edge_device
+    if device is not None:
+        update["control_surface"] = None
+        if "deflection_deg" not in device.model_fields_set:
+            # Absent means not recorded, as the read side writes a NULL; the schema's default
+            # of 0.0 would record a deflection the document does not have.
+            update["trailing_edge_device"] = device.model_copy(update={"deflection_deg": None})
+    return x_sec.model_copy(update=update) if update else x_sec
+
+
+def _restore_given_spar_geometry(wing: WingModel, x_secs: list[schemas.WingXSecSchema]) -> None:
+    """Put back each spar vector and origin the document gave (in mm) over the recomputed one."""
+    for x_sec, db_xsec in zip(x_secs, wing.x_secs, strict=True):
+        for given, db_spare in zip(x_sec.spare_list or [], db_xsec.spare_list or [], strict=True):
+            if given.spare_vector is not None:
+                db_spare.spare_vector = list(given.spare_vector)
+            if given.spare_origin is not None:
+                db_spare.spare_origin = list(given.spare_origin)
 
 
 def _add_wing(

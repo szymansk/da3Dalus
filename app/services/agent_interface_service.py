@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
@@ -18,9 +19,10 @@ from aero_kernel.canon.load import load_canon_model
 from aero_kernel.canon.model import CanonModel
 from aero_kernel.graph import CanonGraph
 from aero_kernel.schema import QuantityResult
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ServiceException
+from app.core.exceptions import InternalError, ServiceException
 from app.schemas.agent_interface import (
     AgentAircraft,
     AgentAircraftList,
@@ -51,6 +53,8 @@ LIST_AIRCRAFT_HINT = "Call list_aircraft for the valid ids."
 LIST_QUANTITIES_HINT = "Call list_quantities for the valid slugs."
 AIRFOIL_MODES = ("inline", "reference")
 _NAMESPACE = "calc"
+
+logger = logging.getLogger(__name__)
 
 
 class AgentInterfaceError(Exception):
@@ -96,15 +100,23 @@ def _aeroplane(db: Session, aircraft_id: str):
         ) from exc
 
 
+# Storage paths of imported bodies: internal, never part of an agent-facing document (ADR 0019).
+_HIDDEN_BODY_FIELDS = ("step_path", "solid_step_path")
+
+
 def _document(db: Session, aeroplane, *, inline_airfoils: bool = True) -> dict[str, Any]:
     try:
-        return canon_aeroplane_input.geometry_document(
+        document = canon_aeroplane_input.geometry_document(
             aeroplane, db, inline_airfoils=inline_airfoils
         )
     except ServiceException as exc:
         raise AgentInterfaceError(
             f"The aircraft's geometry cannot be built: {exc.message}"
         ) from exc
+    for body in (document.get("fuselages") or {}).values():
+        for name in _HIDDEN_BODY_FIELDS:
+            body.pop(name, None)
+    return document
 
 
 def _state(document: dict[str, Any]) -> AgentState:
@@ -179,13 +191,21 @@ def put_geometry(db: Session, document: dict[str, Any]) -> AgentCreatedAircraft:
         created = geometry_import_service.create_aircraft(db, document)
     except geometry_import_service.GeometryRefused as exc:
         raise AgentInterfaceError(_refusal(exc.violations)) from exc
+    except (InternalError, SQLAlchemyError) as exc:
+        # The database's own text names tables and statements (ADR 0019): log it, answer short.
+        logger.exception("put_geometry: database failure")
+        raise AgentInterfaceError(
+            "The database could not store the aircraft (it may be busy with a background "
+            "computation); nothing was written. Call put_geometry again in a moment."
+        ) from exc
     except ServiceException as exc:
         raise AgentInterfaceError(
             f"The aircraft could not be written and nothing was written: {exc.message}"
         ) from exc
     except Exception as exc:
+        logger.exception("put_geometry: unexpected failure")
         raise AgentInterfaceError(
-            f"The aircraft could not be written and nothing was written: {exc}"
+            "The aircraft could not be written because of an internal error; nothing was written."
         ) from exc
     aeroplane = _aeroplane(db, str(created.uuid))
     return AgentCreatedAircraft(

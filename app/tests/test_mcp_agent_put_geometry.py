@@ -551,3 +551,98 @@ def test_a_file_of_that_name_with_another_contour_is_never_overwritten(
         call("put_geometry", {"document": _main_wing_document({"coordinates": coordinates})})
     assert path.read_text() == before
     assert session.query(AeroplaneModel).count() == 0
+
+
+# --- defects found by the live round trip over the stored fleet (PR #1545) ----------------------
+
+
+def test_a_device_without_deflection_round_trips_without_one(airfoils_dir, factory, session):
+    """Real rows carry deflection_deg NULL; the projected control_surface (deflection 0.0) must
+    not fill it on the way back in ('Schleicher ASK-21', 'eHawk')."""
+    plane = rich_plane(session)
+    _wing(plane, "vertical_tail").x_secs[0].detail.trailing_edge_device.deflection_deg = None
+    session.commit()
+    original = call("get_geometry", {"aircraft_id": str(plane.uuid)})["geometry"]
+    root = original["wings"]["vertical_tail"]["x_secs"][0]
+    assert "deflection_deg" not in root["trailing_edge_device"]
+    assert root["control_surface"]["deflection"] == 0.0
+    created = put(original, "copy")
+    again = call("get_geometry", {"aircraft_id": created["aircraft_id"]})["geometry"]
+    assert without_name(again) == without_name(original)
+
+
+def test_given_spar_vector_and_origin_are_stored_as_given(airfoils_dir, factory, session):
+    """Stored vectors and origins that a recompute would change come back bit-exact
+    ('BRYAN', 'RV-7', 'negatiV', 'eHawk')."""
+    plane = rich_plane(session)
+    spar = _wing(plane, "main_wing").x_secs[0].detail.spares[0]
+    spar.spare_vector = [0.00856, 0.99854, 0.05333]
+    spar.spare_origin = [237.863, 1.3, 6.2]  # mm values whose m -> mm trip needs care
+    session.commit()
+    original = call("get_geometry", {"aircraft_id": str(plane.uuid)})["geometry"]
+    created = put(original, "copy")
+    again = call("get_geometry", {"aircraft_id": created["aircraft_id"]})["geometry"]
+    assert without_name(again) == without_name(original)
+    session.expire_all()
+    source, copied = sorted(session.query(WingXSecSpareModel).all(), key=lambda s: s.id)
+    assert copied.spare_vector == source.spare_vector == [0.00856, 0.99854, 0.05333]
+    assert copied.spare_origin == source.spare_origin == [237.863, 1.3, 6.2]
+
+
+def test_only_a_missing_spar_vector_and_origin_are_derived(airfoils_dir, factory, session):
+    plane = rich_plane(session)
+    document = call("get_geometry", {"aircraft_id": str(plane.uuid)})["geometry"]
+    spar = document["wings"]["main_wing"]["x_secs"][0]["spare_list"][0]
+    given_vector = [0.0, 1.0, 0.0]
+    spar["spare_vector"] = given_vector
+    del spar["spare_origin"]
+    put(document, "copy")
+    session.expire_all()
+    source, copied = sorted(session.query(WingXSecSpareModel).all(), key=lambda s: s.id)
+    assert copied.spare_vector == given_vector
+    assert copied.spare_origin is not None  # derived by the recompute
+
+
+def test_get_geometry_hides_the_storage_paths_of_imported_bodies(airfoils_dir, factory, session):
+    """VSP-imported bodies carry step paths ('bugatti', 'spitfire', ...): never in the document,
+    so the document goes back in unchanged."""
+    from app.models.aeroplanemodel import FuselageModel
+
+    plane = rich_plane(session)
+    body = session.query(FuselageModel).filter(FuselageModel.name == "Rumpf").one()
+    body.step_path = "openvsp/abc/rumpf.step"
+    body.solid_step_path = "openvsp/abc/rumpf_solid.step"
+    session.commit()
+    args = {"aircraft_id": str(plane.uuid)}
+    for mode in ("inline", "reference"):
+        out = call("get_geometry", {**args, "airfoils": mode})
+        assert not {"step_path", "solid_step_path"} & set(out["geometry"]["fuselages"]["Rumpf"])
+        assert "openvsp" not in json.dumps(out)
+    original = call("get_geometry", args)["geometry"]
+    created = put(original, "copy")
+    again = call("get_geometry", {"aircraft_id": created["aircraft_id"]})["geometry"]
+    assert without_name(again) == without_name(original)
+
+
+def test_a_database_failure_is_answered_without_sql(airfoils_dir, factory, session, monkeypatch):
+    """'MILES_MAGISTER': a locked database reached the agent as raw SQL."""
+    from sqlalchemy.exc import OperationalError
+
+    from app.core.exceptions import InternalError
+
+    before = _counts(session, airfoils_dir)
+    for error in (
+        OperationalError("INSERT INTO aeroplanes (name) VALUES (?)", {}, Exception("locked")),
+        InternalError(message="Database error: (sqlite3.OperationalError) database is locked "
+                      "[SQL: INSERT INTO aeroplanes ...]"),
+    ):  # fmt: skip
+
+        def boom(*_a, _error=error, **_k):
+            raise _error
+
+        monkeypatch.setattr(geometry_import_service.aeroplane_service, "create_aeroplane", boom)
+        message = _refusal(_main_wing_document("naca0012"))
+        assert "nothing was written" in message and "again" in message
+        for leak in ("INSERT", "SQL", "sqlite", "aeroplanes", "locked"):
+            assert leak not in message
+    assert _counts(session, airfoils_dir) == before
