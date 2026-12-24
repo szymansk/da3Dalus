@@ -190,6 +190,7 @@ def clone_aeroplane_subgraph(
         xyz_ref=copy.deepcopy(source.xyz_ref),
         assumption_computation_context=copy.deepcopy(source.assumption_computation_context),
         design_requirements=copy.deepcopy(source.design_requirements),  # gh-1543
+        structure_mass=copy.deepcopy(source.structure_mass),  # gh-1535, format version 7
         # Versioning metadata supplied by caller
         is_immutable=immutable,
         branch_id=branch_id,

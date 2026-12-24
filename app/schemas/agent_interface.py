@@ -199,3 +199,146 @@ class AgentComputeResult(BaseModel):
         description="Quantities skipped because they take minutes; repeat with "
         "include_long_runs=true to run them."
     )
+
+
+# --- balance (gh-1535, step 3) -------------------------------------------------------------------
+
+
+class AgentBalanceMass(BaseModel):
+    """One mass that went into the sum."""
+
+    name: str = Field(
+        description="Installation name, or the structure entry as <attached_to> or "
+        "<attached_to>.<device>."
+    )
+    kind: Literal["installation", "structure"]
+    mass_kg: float = Field(description="Mass in kg; an installation's mass times its quantity.")
+    position_m: list[float] = Field(description="[x, y, z] in the aeroplane frame, metres.")
+
+
+class AgentBalanceMissing(BaseModel):
+    """What the sum leaves out."""
+
+    unplaced_installations: list[str] = Field(
+        description="Installations without a position (by name); their mass is not in the sum."
+    )
+    installations_without_mass: list[str] = Field(
+        description="Installations without a mass (by name); not in the sum."
+    )
+    structures_without_mass: list[str] = Field(
+        description="Keys of wings and fuselage bodies without their own structure_mass entry "
+        "(an entry with a device is that control surface only)."
+    )
+
+
+class AgentMassComparison(BaseModel):
+    """The summed mass against the aircraft's total_mass_kg."""
+
+    summed_mass_kg: float
+    stated_total_mass_kg: float | None = Field(description="total_mass_kg; null when none is set.")
+    difference_kg: float | None = Field(description="summed - stated, kg.")
+    difference_percent: float | None = Field(description="(summed - stated) / stated * 100.")
+    message: str
+
+
+class AgentCgJudgement(BaseModel):
+    """Where the centre of gravity lies against design_requirements.cg_target; x only."""
+
+    status: Literal["inside", "forward_of_target", "aft_of_target", "no_target", "no_masses"]
+    x_forward_m: float | None = None
+    x_aft_m: float | None = None
+    source: str | None = Field(default=None, description="Who set the target.")
+    nearest_bound_m: float | None = Field(
+        default=None, description="The bound the centre of gravity is outside of, x in metres."
+    )
+    shift_to_target_mm: float | None = Field(
+        default=None,
+        description="How far the centre of gravity must move along x to reach the nearest bound, "
+        "mm; positive = aft (x points aft), negative = forward. Null when inside.",
+    )
+    shift_to_target_percent_mac: float | None = Field(
+        default=None,
+        description="The same shift in % of the main wing's mean aerodynamic chord; null when "
+        "inside or when the MAC is not available (see notices).",
+    )
+    mac_m: float | None = Field(
+        default=None,
+        description="The main wing's mean aerodynamic chord, m (canon quantity "
+        "mean-aerodynamic-chord), when it was needed and available.",
+    )
+    message: str
+
+
+class AgentBallast(BaseModel):
+    """Ballast at a given x that brings the centre of gravity, battery at its stop, to the bound."""
+
+    x_m: float = Field(description="ballast_x_m as given, metres.")
+    reachable: bool = Field(description="Whether ballast at this x can reach the bound at all.")
+    mass_kg: float | None = Field(description="The ballast mass needed, kg; null if unreachable.")
+    message: str
+
+
+class AgentBatteryShift(BaseModel):
+    """The battery shift along x that brings the centre of gravity to the nearest bound."""
+
+    proposed: bool = Field(
+        description="True when a shift is given: exactly one battery, placed with status proposed."
+    )
+    message: str
+    battery: str | None = Field(default=None, description="Name of the battery installation.")
+    battery_mass_kg: float | None = Field(default=None, description="Its mass times quantity, kg.")
+    required_shift_m: float | None = Field(
+        default=None,
+        description="Shift of the battery along x, metres: positive = aft (x points aft), "
+        "negative = forward. dx = (x_target - x_cg) * m_total / m_battery.",
+    )
+    stroke_m: list[float] | None = Field(
+        default=None, description="battery_stroke_m as given: [forward, aft], metres."
+    )
+    stroke_sufficient: bool | None = Field(
+        default=None, description="Whether the stroke allows the shift; null without a stroke."
+    )
+    shift_at_stop_m: float | None = Field(
+        default=None,
+        description="The shift the stroke allows when it is not sufficient, metres, positive aft.",
+    )
+    cg_at_stop_m: list[float] | None = Field(
+        default=None, description="[x, y, z] of the centre of gravity with the battery at the stop."
+    )
+    ballast: AgentBallast | None = Field(
+        default=None, description="Set when the stroke is not sufficient and ballast_x_m is given."
+    )
+
+
+class AgentBalanceResult(BaseModel):
+    """The balance of a geometry document: the centre of gravity of its placed masses."""
+
+    complete: bool = Field(
+        description="True only when every installation is placed and has a mass and every wing "
+        "and fuselage body has a structure_mass entry. False: cg_m is NOT the aircraft's centre "
+        "of gravity."
+    )
+    completeness: str = Field(description="What the sum contains, in one plain sentence.")
+    missing: AgentBalanceMissing
+    total_mass_kg: float = Field(description="Sum of the masses below, kg.")
+    cg_m: list[float] | None = Field(
+        description="[x, y, z] of the summed masses in the aeroplane frame, metres; null when "
+        "there is no mass. y and z are reported, not judged."
+    )
+    masses: list[AgentBalanceMass]
+    mass_comparison: AgentMassComparison
+    cg_target: AgentCgJudgement
+    battery_shift: AgentBatteryShift | None = Field(
+        description="Set when the centre of gravity is outside the target; says why when no "
+        "shift is proposed."
+    )
+    notices: list[AgentMessage] = Field(
+        default_factory=list, description="Declared limits of this answer; code is severity:code."
+    )
+
+
+class AgentBalance(AgentBalanceResult):
+    """The centre of gravity of the placed masses of a stored aircraft against its target."""
+
+    aircraft_id: str
+    state: AgentState
