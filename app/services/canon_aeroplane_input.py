@@ -15,6 +15,10 @@ application already has:
    assumption no mass is passed and the kernel reports it missing where a result needs it.
    Flap deflections are not taken from the aircraft; the kernel takes them from the canon's
    ``defaults.yaml`` unless the caller passes them, as for the reference fleet.
+   The fitted motor, battery and propeller come from the aeroplane's installations
+   (``canon_powertrain_input``, format version 5) and the spar materials from the library, both
+   as the kernel's components contract; a part the contract cannot express is left out with a
+   declared warning (ADR 0020).
 3. The kernel's input model parses the document. Whatever does not convert is a ``ValidationError``
    whose ``input_errors`` name each offending item by its input path, in the kernel's notation
    (``airplane.wings["Main Wing"].x_secs[2].chord``), never a silent default (ADR 0020).
@@ -23,6 +27,7 @@ application already has:
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +42,8 @@ from app.converters.exact_units import scale_exact
 from app.core.exceptions import ValidationError
 from app.models.aeroplanemodel import AeroplaneModel
 from app.models.component import ComponentModel
-from app.services import aeroplane_service
+from app.schemas.design_warning import DesignWarning
+from app.services import aeroplane_service, canon_powertrain_input
 from app.services.create_wing_configuration import _resolve_airfoil_reference
 from app.services.operating_point_generator_service import _load_effective_mass_kg
 from app.services.wing_service import _convert_spare_to_meters
@@ -241,19 +247,29 @@ def materials_table(db: Session, names: Sequence[str]) -> dict[str, dict[str, An
     return table
 
 
-def components_document(db: Session, document: dict[str, Any]) -> dict[str, Any] | None:
-    """The kernel's components document for the materials the spars name, or ``None`` without any.
+def components_document(
+    db: Session, document: dict[str, Any], parts: dict[str, dict[str, Any]] | None = None
+) -> dict[str, Any] | None:
+    """The kernel's components document (contract ``schema_version`` 3), or ``None`` without content.
 
-    The application pushes no motor, battery or propeller here; the document carries only the
-    ``materials`` table (components contract ``schema_version`` 3).
+    Args:
+        db: The session.
+        document: The geometry document; its spars name the materials that are pushed.
+        parts: The fitted ``motor``, ``battery`` and ``propeller`` by the contract's name
+            (``canon_powertrain_input.powertrain``), or ``None``.
+
+    Returns:
+        ``{"schema_version": 3, "materials"?, "motor"?, "battery"?, "propeller"?}``, or ``None``
+        when neither a spar names a material nor a part is given.
     """
     names = spar_material_names(document)
-    if not names:
+    if not names and not parts:
         return None
-    return {
-        "schema_version": COMPONENTS_SCHEMA_VERSION,
-        "materials": materials_table(db, names),
-    }
+    components: dict[str, Any] = {"schema_version": COMPONENTS_SCHEMA_VERSION}
+    if names:
+        components["materials"] = materials_table(db, names)
+    components.update(parts or {})
+    return components
 
 
 def kernel_input(
@@ -266,7 +282,7 @@ def kernel_input(
     Args:
         document: The geometry document as JSON data.
         values: Input values by canon slug.
-        components: The components document (materials), or ``None``.
+        components: The components document (materials and fitted parts), or ``None``.
 
     Returns:
         The kernel's input.
@@ -284,10 +300,22 @@ def kernel_input(
         raise _rejected(_errors_at((), exc)) from exc
 
 
-def stored_aircraft_input(
-    db: Session, aeroplane_uuid: Any, values: dict[str, float]
-) -> AircraftInput:
-    """The kernel input of a stored aeroplane: its document, its mass, the caller's values over it.
+@dataclass(frozen=True)
+class StoredAircraft:
+    """The kernel input of a stored aeroplane and the declared warnings about what it left out."""
+
+    aircraft: AircraftInput
+    warnings: list[DesignWarning]
+    design_loads: dict[str, Any] | None = None  # design_requirements.loads, never an input value
+
+
+def stored_aircraft(db: Session, aeroplane_uuid: Any, values: dict[str, float]) -> StoredAircraft:
+    """The kernel input of a stored aeroplane: its document, its mass, its fitted parts and
+    materials, the caller's values over its own.
+
+    The design requirements (``design_requirements.loads``) are not given as input values: the
+    canon inputs they would feed (``load-factor``, ``flight-speed``) are read by other quantities
+    with another meaning (level flight, cruise), so a global default would be wrong there.
 
     Args:
         db: The session.
@@ -295,7 +323,7 @@ def stored_aircraft_input(
         values: The caller's input values by canon slug; they replace the aircraft's own.
 
     Returns:
-        The kernel's input.
+        The kernel's input and the warnings of the parts that were not given (ADR 0020).
 
     Raises:
         NotFoundError: If no aeroplane has this id.
@@ -306,4 +334,22 @@ def stored_aircraft_input(
     document = geometry_document(aeroplane, db)
     mass = effective_mass_kg(db, aeroplane)
     own = {} if mass is None else {MASS_SLUG: mass}
-    return kernel_input(document, {**own, **values}, components_document(db, document))
+    fitted = canon_powertrain_input.powertrain(db, aeroplane.uuid)
+    components = components_document(db, document, fitted.parts)
+    return StoredAircraft(
+        aircraft=kernel_input(document, {**own, **values}, components),
+        warnings=fitted.warnings,
+        design_loads=(aeroplane.design_requirements or {}).get("loads"),
+    )
+
+
+def stored_aircraft_input(
+    db: Session, aeroplane_uuid: Any, values: dict[str, float]
+) -> AircraftInput:
+    """The kernel input of a stored aeroplane (see :func:`stored_aircraft`), without the warnings.
+
+    Raises:
+        NotFoundError: If no aeroplane has this id.
+        ValidationError: If the stored aeroplane does not convert.
+    """
+    return stored_aircraft(db, aeroplane_uuid, values).aircraft
