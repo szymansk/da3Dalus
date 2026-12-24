@@ -61,7 +61,7 @@ class FleetMember(Enum):
         (0.15006000000000005, 0.8200000000000003, 0.183),
     )
     # The 28 plan models of the plugin batch 2026-11-05 (DB ids 99-126, #1372). Since gh-1448 their
-    # documents are the digitising team's current exports (bauplan-digitalisierung 2.6.2, commit 5effb44
+    # documents are the digitising team's current exports (bauplan-digitalisierung 2.8.1, commit dc83662
     # of szymansk/da3Dalus-plugins), copied as delivered; each mass and its source are in the README
     # (maintainer, 2026-11-07).
     A6M2_ZERO = (
@@ -216,8 +216,7 @@ class FleetMember(Enum):
     )
 
     # The three plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
-    # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered (STING_RAY without the
-    # 0.06 mm stub first section of its main wing, README), with the designer's CG mark in ``xyz_ref``
+    # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered, with the designer's CG mark in ``xyz_ref``
     # (``PLAN_CG_MARKS``). Each mass and its source are in the README.
     LITTLE_PLANK_III = (
         "little_plank_iii/little_plank_iii.airplane.json",
@@ -427,7 +426,7 @@ class PlanCgMark(BaseModel):
 # at the fuselage side (the plugin, 2026-12-24); its mark is 82.5 mm behind the nose of the first
 # section, at the centre line, because the leading edge is swept 3.3 mm back to the fuselage side.
 # x_m is the ``xyz_ref`` x of the plugin's export (the fleet's documents carry it, bauplan-digitalisierung
-# 2.6.2, commit 5effb44 of szymansk/da3Dalus-plugins, branch claude/plan-models-1798124011).
+# 2.8.1, commit dc83662 of szymansk/da3Dalus-plugins, branch claude/plan-models-1798124011).
 PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.AERONCA_CHAMP: PlanCgMark(
         x_m=0.147152,

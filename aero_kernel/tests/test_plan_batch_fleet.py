@@ -61,6 +61,9 @@ Golden = float | tuple[float, float, float] | dict[str, float] | str | Failed
 # is re-recorded whole, so the relations between its cells hold (test_plan_batch_golden_relations.py,
 # 1e-5): all 28 moved, MINI_FUNTANA and WRISTOCRAT only within the compare's tolerance (the documents
 # now carry `xyz_ref`, the plan's CG mark).
+# The export of 2026-12-24 with the hinge positions unclipped (commit dc83662, bauplan-digitalisierung 2.8.1)
+# changed only rudder, elevator and stabilator devices of tails, which no mesh of this chain deflects: all
+# 812 cells came out equal to the value, so no golden was re-recorded for it.
 GOLDEN: dict[FleetMember, dict[str, Golden]] = {
     FleetMember.A6M2_ZERO: {
         "stall-speed": 6.821096461921171,
