@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from aero_kernel.build import shipped_build
-from aero_kernel.errors import ErrorCategory, FormulaError
+from aero_kernel.errors import ErrorCategory, FormulaError, internal_error_from_exception
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.geometry_properties import MainWingProperties
 from aero_kernel.rules import Rules
@@ -352,3 +352,25 @@ async def test_strip_forces_that_do_not_match_the_mesh_are_a_defect(
     monkeypatch.setattr(avl_module, "parse_strip_normal_forces", wrong_surfaces)
     with pytest.raises(RuntimeError, match=r"strip-force file|do not match"):
         await hinge(all_moving_fin(), role="rudder")
+
+
+@pytest.mark.asyncio
+async def test_strip_forces_of_another_surface_are_a_defect_not_a_wrong_moment(
+    fake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A strip file with one surface per mesh surface but the wrong titles: the moment is not moved
+    with another surface's forces; the run is a defect, reported by the engine as ``internal``."""
+    (fake / "fake.json").write_text(json.dumps({"c_cl": 0.05}))
+    real = avl_module.parse_strip_normal_forces
+
+    def renamed(text: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+        found = real(text)
+        assert found is not None
+        return tuple((f"other {title}", forces) for title, forces in found)
+
+    monkeypatch.setattr(avl_module, "parse_strip_normal_forces", renamed)
+    with pytest.raises(RuntimeError, match="do not match the mesh") as raised:
+        await hinge(all_moving_fin(), role="rudder")
+    error = internal_error_from_exception(raised.value, quantity="hinge-moment")
+    assert error.code == "internal"
+    assert error.category is ErrorCategory.INTERNAL

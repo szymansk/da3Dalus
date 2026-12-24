@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:b56f0a3f728d4176a75339d17fb79b885484a9971f438b406139e6b7d7078c52",
+  "content_hash": "sha256:d6640fd8ce4aaed69f33951ea33764929775ea2ba37a40db917f4c48362381ae",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -7728,7 +7728,7 @@
               "basis": "convention",
               "positive": null,
               "regime": "regime-independent: a statement about the geometry document, not about the flow",
-              "source": "gh-1544 (agent proposal, to be confirmed by the maintainer at merge): the hinge positions of the plan batch are written with four decimals, a rounding of at most 5e-5 chord per rib; twenty times that, 0.1 % of the largest chord, separates rounding from a kink the document means",
+              "source": "decision: da3Dalus agent 2026-12-24, gh-1544. Reason: the hinge positions of the geometry documents (plan batch) are written with four decimals, a rounding of at most 5e-5 chord per rib; twenty times that, 0.1 % of the largest chord, separates rounding from a kink the document means",
               "status": "adopted",
               "unit": "1",
               "value": 0.001

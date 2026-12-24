@@ -1064,7 +1064,11 @@ caller's responsibility.
     run's strip file in AVL's full-precision `MRF` format (`c_cl Area / Chord`). The run switches the
     trailing-leg forces off (OPER option `T`): `HM` sums bound vortices only, the strip forces would
     include the legs (2.5 % off on a tapered fin); at zero sideslip the legs carry no lift, so `CLtot`
-    and `HM` are unchanged. The axis must be one straight line (`hinge_axis_kinked`); a device hinged
+    and `HM` are unchanged. The switch holds for every hinge-moment run, so the side force and the
+    rolling and yawing moments a hinge run prints (`CYtot`, `Cltot`, `Cntot`) lack the legs' share and
+    are not to be read. No production code reads them; the only reader is the aero test of the rudder
+    sign convention (`test_solvers_avl_hinge_real.side_force`), at `C_L` 0, where the angle of attack and
+    so the legs' force are zero. The axis must be one straight line (`hinge_axis_kinked`); a device hinged
     inside the chord on the fin and all-moving above it is one device on one axis (its strips hinged
     on the chord have arm 0, their aft piece starts on the axis). Verified against AVL's own total
     moment about a reference point on the axis (rectangular and swept tapered all-moving wings to

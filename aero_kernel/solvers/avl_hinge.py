@@ -400,12 +400,14 @@ def _distance_to_line(
     start: tuple[float, float, float],
     end: tuple[float, float, float],
 ) -> float:
-    """The distance of a point from the straight line through two points, in m."""
+    """The distance of a point from the straight line through two distinct points, in m.
+
+    The two points are the first and the last axis point of a run, which lie at different
+    positions along the oriented chain, so they never coincide.
+    """
     line = [e - s for s, e in zip(start, end, strict=True)]
     rel = [p - s for s, p in zip(start, point, strict=True)]
     length = math.hypot(*line)
-    if length == 0.0:
-        return math.hypot(*rel)
     cross = (
         rel[1] * line[2] - rel[2] * line[1],
         rel[2] * line[0] - rel[0] * line[2],
