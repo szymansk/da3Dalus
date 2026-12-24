@@ -34,6 +34,7 @@ from aero_kernel.solvers.avl_contour import repanel
 from aero_kernel.solvers.avl_hinge import hinge_mesh
 from aero_kernel.solvers.avl_mesh import (
     MESH_DECIMALS,
+    MIN_REST_STRIPS,
     ROLL_CONTROL,
     SLIVER_STEPS,
     MeshSurface,
@@ -433,6 +434,7 @@ class AvlAdapter(SolverAdapter):
             "avl_body_nodes": BODY_NODES,
             "avl_body_spacing": BODY_SPACING,
             "avl_sliver_steps": SLIVER_STEPS,
+            "avl_min_rest_strips": MIN_REST_STRIPS,
             "avl_claf_per_thickness": CLAF_PER_THICKNESS,
             "avl_roll_rate_limit": self.roll_rate_limit(),
             "avl_roll_print_floor": cfg.avl_roll_print_floor.value,

@@ -38,6 +38,7 @@ from pydantic import BaseModel, ConfigDict
 __all__ = [
     "FLAP_CONTROL",
     "MESH_DECIMALS",
+    "MIN_REST_STRIPS",
     "ROLL_CONTROL",
     "SLIVER_STEPS",
     "MeshControl",
@@ -54,6 +55,13 @@ __all__ = [
 
 # A tail station closer to the tail tip than this many wing strip widths would leave a sliver strip.
 SLIVER_STEPS = 0.3
+# The least number of uniform strips over a surface of the hinge-moment mesh that is neither the main
+# wing nor a horizontal tail (a fin): its resolution follows the accuracy needed, not the wing's strip
+# width. Source: the measurement in gh-1538 (real AVL, cl 0.4, rudder 5 deg, 20 m/s, sea level, wing
+# N_SPAN 24): the rudder hinge moment at 16 strips is within 3 % of the 32-strip value on
+# SUPER_TRIDENT, RV7, AERONCA_CHAMP and DARDO (the wing-width rule gave up to 11.8 %). The 32-strip
+# value is not proven converged. The neutral-point mesh (``mesh_surfaces``) is not changed by this.
+MIN_REST_STRIPS = 16
 # A flap control is the deflection itself: the variable is the angle, the gain one.
 FLAP_GAIN = 1.0
 # Stations are merged when they agree to this many decimals (metres).

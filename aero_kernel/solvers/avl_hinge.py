@@ -26,6 +26,7 @@ from aero_kernel.geometry import Airfoil, AirplaneGeometry, Wing
 from aero_kernel.graph import AILERON_ROLES, ELEVATOR_ROLES, FLAP_ROLES, RUDDER_ROLES
 from aero_kernel.solvers.avl_mesh import (
     MESH_DECIMALS,
+    MIN_REST_STRIPS,
     SLIVER_STEPS,
     MeshControl,
     MeshSection,
@@ -364,9 +365,13 @@ def _tail_stations(
 def _rest_stations(
     chain: Sequence[ChainPoint], axis: int, step: float, breaks: Sequence[float]
 ) -> list[float]:
-    """The stations of any other surface: the main wing's strip width, and its own breaks."""
+    """The stations of any other surface (a fin).
+
+    Uniform, at least ``MIN_REST_STRIPS`` strips and never wider than the main wing's strip width,
+    and its own breaks (gh-1538).
+    """
     start, end = _along(chain[0], axis), _along(chain[-1], axis)
-    count = max(2, round(abs(end - start) / abs(step)))
+    count = max(MIN_REST_STRIPS, round(abs(end - start) / abs(step)))
     return _with_breaks(uniform_stations(start, end, count), breaks, SLIVER_STEPS * abs(step))
 
 

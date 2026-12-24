@@ -223,6 +223,7 @@ def test_the_settings_are_public_keys_with_their_values() -> None:
         "avl_body_nodes": 20,
         "avl_body_spacing": 1.0,
         "avl_sliver_steps": 0.3,
+        "avl_min_rest_strips": 16,
         "avl_claf_per_thickness": 0.77,
         "avl_roll_rate_limit": 0.10,
         "avl_roll_print_floor": 2e-4,
