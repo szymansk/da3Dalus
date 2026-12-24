@@ -10,6 +10,7 @@ from aero_kernel.reference_fleet import (
 from aero_kernel.tests.reference_fleet import (
     MVP_FLEET,
     PLAN_BATCH,
+    PLAN_COMPARISON,
     TAILLESS,
     VALIDATION,
     WITH_PITCH_TAIL,
@@ -56,12 +57,18 @@ def test_a_flying_wing_has_no_pitch_trimming_tail(member: FleetMember) -> None:
         _ = member.tail_name
 
 
-def test_the_fleet_is_the_first_six_the_plan_batch_and_the_validation_aircraft() -> None:
+def test_the_fleet_is_the_first_six_the_plan_batch_the_comparison_and_the_validation() -> None:
     assert len(MVP_FLEET) == 6
     assert len(PLAN_BATCH) == 28
+    assert PLAN_COMPARISON == (
+        FleetMember.LITTLE_PLANK_III,
+        FleetMember.SPECTRE,
+        FleetMember.STING_RAY,
+    )
     assert VALIDATION == (FleetMember.AVISTAR_ELITE, FleetMember.ULTRA_STICK_120)
-    assert set(MVP_FLEET) | set(PLAN_BATCH) | set(VALIDATION) == set(FleetMember)
-    assert len(MVP_FLEET) + len(PLAN_BATCH) + len(VALIDATION) == len(FleetMember)
+    groups = (MVP_FLEET, PLAN_BATCH, PLAN_COMPARISON, VALIDATION)
+    assert set().union(*groups) == set(FleetMember)
+    assert sum(len(group) for group in groups) == len(FleetMember)
 
 
 def test_only_rv7_takes_flap_deflections() -> None:

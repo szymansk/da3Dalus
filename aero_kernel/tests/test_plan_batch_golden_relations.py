@@ -16,6 +16,7 @@ from aero_kernel.tests import test_mvp_chain_fleet as mvp_chain
 from aero_kernel.tests.asb_fakes import stand_in_quarter_chord_x
 from aero_kernel.tests.reference_fleet import (
     PLAN_BATCH,
+    PLAN_CG_MARKS,
     TAILLESS,
     WITH_PITCH_TAIL,
     FleetMember,
@@ -140,3 +141,26 @@ def test_the_recorded_tailless_textbook_world_is_the_quarter_point_of_the_main_w
     ]
     assert math.isclose(neutral_point[0], stand_in_quarter_chord_x(wing), rel_tol=1e-4)
     assert all(x_np > wing.x_secs[0].xyz_le[0] for x_np in neutral_point)
+
+
+@pytest.mark.parametrize(
+    "member", [m for m in PLAN_BATCH if m in PLAN_CG_MARKS], ids=lambda m: m.name
+)
+def test_every_recorded_neutral_point_lies_behind_the_designers_cg_mark(
+    member: FleetMember,
+) -> None:
+    """The plan's CG mark is the designer's choice for a model that flies, so the kernel must not
+    put the neutral point of any world ahead of it: the static margin at the mark is positive
+    (and, where the plan states a range, the neutral point lies behind its aft limit). No upper
+    bound: a mark far ahead of the neutral point is a stable model, not a failure. The margin is
+    (x_NP - x_mark) / c_MAC with the frozen AeroSandbox MAC of the member
+    (``asb_reference``, itself checked against the real one by test_geometry_properties); the
+    goldens are regression, so this is a relation between recorded numbers, not a validation."""
+    mark = PLAN_CG_MARKS[member]
+    neutral_point = worlds(GOLDEN[member]["neutral-point"])
+    assert neutral_point is not None
+    c_mac = member.asb_reference[2]
+    for x_np in neutral_point:
+        assert (x_np - mark.x_m) / c_mac > 0.0
+        if mark.x_aft_m is not None:
+            assert (x_np - mark.x_aft_m) / c_mac > 0.0

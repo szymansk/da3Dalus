@@ -8,10 +8,11 @@ deflections.
 import json
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 from aero_kernel.geometry_properties import MainWingProperties
 from aero_kernel.schema import AircraftInput
+from pydantic import BaseModel, ConfigDict, model_validator
 
 REFERENCE_DIR = Path(__file__).resolve().parent / "reference"
 
@@ -212,6 +213,25 @@ class FleetMember(Enum):
         (0.7832835122050638, 1.9305440837919214, 0.4057319999999999),
     )
 
+    # The three plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
+    # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered, with the designer's
+    # CG mark in ``xyz_ref`` (``PLAN_CG_MARKS``). Each mass and its source are in the README.
+    LITTLE_PLANK_III = (
+        "little_plank_iii/little_plank_iii.airplane.json",
+        0.92,  # plan text
+        (0.5171230674974049, 1.5240011960153215, 0.33932562901208835),
+    )
+    SPECTRE = (
+        "spectre/spectre.airplane.json",
+        1.40,  # estimate, not from the plan: 21.5 g/dm2 x S; for the neutral point only (README)
+        (0.6519621003417307, 2.3334304505402708, 0.28820079946585286),
+    )
+    STING_RAY = (
+        "sting_ray/sting_ray.airplane.json",
+        2.948,  # plan, 6-1/2 lb
+        (0.49120571654420053, 1.722835144393484, 0.2942746423626299),
+    )
+
     def __init__(
         self, relative_path: str, mass_kg: float, asb_reference: tuple[float, float, float]
     ) -> None:
@@ -330,3 +350,209 @@ def aircraft_input(member: FleetMember, values: dict[str, float] | None = None) 
             "values": {**fleet_values(member), **(values or {})},
         }
     )
+
+
+class PlanCgMark(BaseModel):
+    """The centre-of-gravity mark a designer drew on a building plan (gh-1448).
+
+    A mark is the designer's choice for a flying model, not an optimum: a comparison of the
+    kernel's neutral point with it asks whether the kernel calls a flying model unstable, nothing
+    more. Every x is in the frame of the geometry document, in metres.
+
+    Attributes:
+        x_m: The mark; the document's ``xyz_ref`` x of the plugin's export.
+        behind_root_nose_mm: The distance the plan states behind the main wing's root leading edge,
+            in millimetres; the tests check ``x_m`` against it.
+        source: The plan text or symbol the mark was read from.
+        x_forward_m: The forward limit of the range the plan states, if it states one.
+        x_aft_m: The aft limit of that range.
+        range_behind_root_nose_mm: The stated range (forward, aft) as the plan gives it, behind the
+            root leading edge in millimetres; ``x_forward_m`` and ``x_aft_m`` follow from it.
+        root_nose_section: The index of the main wing's section that is the root nose. It is the
+            first one except for STING_RAY, whose first section is a stub of 0.06 mm span with a
+            twisted leading edge 1.4 mm behind the root rib's.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    x_m: float
+    behind_root_nose_mm: float
+    source: str
+    x_forward_m: float | None = None
+    x_aft_m: float | None = None
+    range_behind_root_nose_mm: tuple[float, float] | None = None
+    root_nose_section: int = 0
+
+    @model_validator(mode="after")
+    def _range_is_all_or_nothing(self) -> Self:
+        """The range is stated by all three fields or by none, and the mark lies inside it."""
+        given = (self.x_forward_m, self.x_aft_m, self.range_behind_root_nose_mm)
+        if all(value is None for value in given):
+            return self
+        if (
+            self.x_forward_m is None
+            or self.x_aft_m is None
+            or self.range_behind_root_nose_mm is None
+        ):
+            raise ValueError("a stated range needs x_forward_m, x_aft_m and its millimetres")
+        slack = 1e-4  # m; the mark and the limits are read separately off the plan, to 0.1 mm
+        if not self.x_forward_m - slack <= self.x_m <= self.x_aft_m + slack:
+            raise ValueError("the mark lies outside the stated range")
+        return self
+
+
+# The designers' marks of the plan models, 24 of the 28 plan-batch models and the three comparison
+# models (szymansk/da3Dalus-plugins#15). Left out on purpose:
+# - EXTRA_300_EP (28 % of the mean chord), F3A_COMPETICION (30 %), ULTRA_MINI_STICK (28 %) and P39
+#   (25 %, "will be flown out"): the plan has no mark; the plugin assumed one. An assumption is not a
+#   designer's choice and must not be compared with.
+# - MINI_FUNTANA: the plan text "Balance Point for Precision 3.12 in" (79.2 mm behind the root nose)
+#   and the document's mark (x 0.24371 m, 82.5 mm behind the root leading edge of x_secs[0]) differ
+#   by 3.3 mm, beyond the 0.2 mm the cross-check allows, so the mark is not taken over.
+# x_m is the ``xyz_ref`` x of the plugin's export (commit 5effb44 of szymansk/da3Dalus-plugins, branch
+# claude/plan-models-1798124011); the copies of the fleet carry no ``xyz_ref``.
+PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
+    FleetMember.AERONCA_CHAMP: PlanCgMark(
+        x_m=0.147152,
+        behind_root_nose_mm=47.6,
+        source='plan text "Balance 1-7/8 in", symbol in the side view',
+    ),
+    FleetMember.BARRACUDA: PlanCgMark(
+        x_m=0.310203,
+        behind_root_nose_mm=51.1,
+        source='symbol "C.G."',
+    ),
+    FleetMember.DARDO: PlanCgMark(
+        x_m=0.430515,
+        behind_root_nose_mm=143.2,
+        source="symbols MIN. and MAX. in the side view; the stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README)",
+    ),
+    FleetMember.ESTRELA: PlanCgMark(
+        x_m=0.36284,
+        behind_root_nose_mm=75.8,
+        source="symbol in the side view",
+    ),
+    FleetMember.FORCE_5: PlanCgMark(
+        x_m=0.374787,
+        behind_root_nose_mm=85.7,
+        x_forward_m=0.374818,
+        x_aft_m=0.387518,
+        range_behind_root_nose_mm=(85.7, 98.4),
+        source='plan, "C.G. Range"',
+    ),
+    FleetMember.FORCE_FOUR: PlanCgMark(
+        x_m=0.227627,
+        behind_root_nose_mm=37.4,
+        source="plan; a second mark at 36 % chord applies with 5 deg elevator trim at 5 to 10 mph",
+    ),
+    FleetMember.GEE_BEE_R3: PlanCgMark(
+        x_m=0.8208,
+        behind_root_nose_mm=158.6,
+        source="CG symbol in the side view",
+    ),
+    FleetMember.KASTAWAY: PlanCgMark(
+        x_m=0.257641,
+        behind_root_nose_mm=62.4,
+        source="symbol in the side view",
+    ),
+    FleetMember.SNOOPY: PlanCgMark(
+        x_m=0.395737,
+        behind_root_nose_mm=87.5,
+        source="CG symbol",
+    ),
+    FleetMember.SONAS_40: PlanCgMark(
+        x_m=0.344741,
+        behind_root_nose_mm=72.4,
+        x_forward_m=0.340951,
+        x_aft_m=0.348551,
+        range_behind_root_nose_mm=(68.6, 76.2),
+        source='plan text "CG 2.7 in to 3 in"',
+    ),
+    FleetMember.SPIRIT_100: PlanCgMark(
+        x_m=0.452121,
+        behind_root_nose_mm=92.5,
+        x_forward_m=0.444642,
+        x_aft_m=0.459742,
+        range_behind_root_nose_mm=(85.0, 100.1),
+        source='plan, "Balance Range"',
+    ),
+    FleetMember.SPRITE: PlanCgMark(
+        x_m=0.260858,
+        behind_root_nose_mm=82.5,
+        source='symbol "Balance point" in the plan view',
+    ),
+    FleetMember.SUPER_TRIDENT: PlanCgMark(
+        x_m=0.329061,
+        behind_root_nose_mm=55.5,
+        source='arrow "BALANCE POINT"',
+    ),
+    FleetMember.VOODOO: PlanCgMark(
+        x_m=0.319281,
+        behind_root_nose_mm=133.0,
+        x_forward_m=0.301717,
+        x_aft_m=0.360017,
+        range_behind_root_nose_mm=(115.4, 173.7),
+        source='filled C.G. symbol; "Dead safe" to "Max aft"',
+    ),
+    FleetMember.WINDFREAK: PlanCgMark(
+        x_m=0.331214,
+        behind_root_nose_mm=81.2,
+        source='symbol "C.G."',
+    ),
+    FleetMember.WRISTOCRAT: PlanCgMark(
+        x_m=0.228318,
+        behind_root_nose_mm=53.8,
+        source='symbol "CG" in the side view',
+    ),
+    FleetMember.ALBATROS_4: PlanCgMark(
+        x_m=0.551862,
+        behind_root_nose_mm=128.2,
+        source='sheet 2, "Balance range" symbol; only one point was read',
+    ),
+    FleetMember.MILES_MAGISTER: PlanCgMark(
+        x_m=0.156548,
+        behind_root_nose_mm=40.5,
+        source='mark "CG" on the wing plan view',
+    ),
+    FleetMember.A6M2_ZERO: PlanCgMark(
+        x_m=0.14558,
+        behind_root_nose_mm=30.0,
+        source='mark "CG" on the wing plan view (about 10.6 % MAC, far forward as on the plan); a second mark in the section view of sheet 2 lies 3.6 to 5.5 mm further aft',
+    ),
+    FleetMember.BF109_E: PlanCgMark(
+        x_m=0.173181,
+        behind_root_nose_mm=30.0,
+        source='mark "CG" on the wing plan view (about 10 % MAC)',
+    ),
+    FleetMember.D520_DEWOITINE: PlanCgMark(
+        x_m=0.207558,
+        behind_root_nose_mm=30.0,
+        source="as BF109_E (same plan series)",
+    ),
+    FleetMember.FW190_A8: PlanCgMark(
+        x_m=0.171321,
+        behind_root_nose_mm=30.0,
+        source="as BF109_E (same plan series)",
+    ),
+    FleetMember.P36_HAWK: PlanCgMark(
+        x_m=0.094103,
+        behind_root_nose_mm=30.0,
+        source="as BF109_E (same plan series)",
+    ),
+    FleetMember.LITTLE_PLANK_III: PlanCgMark(
+        x_m=0.331174,
+        behind_root_nose_mm=76.2,
+        source='plan text "start with the C.G. 3 in from the wing leading edge": a starting position, no range (the Italian leaflet says 75 mm)',
+    ),
+    FleetMember.SPECTRE: PlanCgMark(
+        x_m=0.582787,
+        behind_root_nose_mm=320.8,
+        source='symbol "C.G." on the root section; no number and no range in the plan',
+    ),
+    FleetMember.STING_RAY: PlanCgMark(
+        x_m=0.417204,
+        behind_root_nose_mm=100.2,
+        root_nose_section=1,
+        source="CG symbol (32 % of the root chord); no range in the plan",
+    ),
+}
