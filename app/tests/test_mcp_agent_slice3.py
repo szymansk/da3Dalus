@@ -243,3 +243,20 @@ def test_put_geometry_groups_identical_notices(plane, monkeypatch):
     monkeypatch.setattr(geometry_import_service, "create_aircraft", lambda db, doc: created)
     out = call("put_geometry", {"document": {}})
     assert len(out["warnings"]) == 1 and len(out["warnings"][0]["locations"]) == 26
+
+
+def test_sign_conventions_are_documented_where_the_tool_emits_them():
+    listed = {q["slug"]: q for q in call("list_quantities")["quantities"]}
+    signs = {
+        r["application"]: r["sign"] for r in listed["hinge-moment"]["surface_selection"]["roles"]
+    }
+    assert "NEGATIVE" in signs["elevator_up"] and "down" in signs["elevator_down"]
+    assert "right trailing edge up" in signs["aileron"] and "yaw to the right" in signs["rudder"]
+    assert all(signs.values())
+
+    async def description():
+        async with Client(mcp_agent_server.mcp) as client:
+            return {t.name: t.description for t in await client.list_tools()}["compute"]
+
+    text = asyncio.run(description())
+    assert "NEGATIVE" in text and '"elevator-deflection-up": -20' in text

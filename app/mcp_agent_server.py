@@ -101,11 +101,13 @@ async def compute(
     under its input slug (aileron-deflection, elevator-deflection-up, elevator-deflection-down,
     rudder-deflection, flap-deflection-takeoff, flap-deflection-landing), at `flight-speed` (m/s)
     and `load-factor` (default 1). All roles the aircraft has are computed in one call and each
-    needs its deflection: a missing one is a missing_input error naming it, while a role the
+    needs its deflection, signed as deflection_deg of the device: trailing edge DOWN is positive
+    for elevator and flap, so pass elevator-deflection-up as a NEGATIVE number; aileron positive
+    is right trailing edge up (left down); rudder positive is yaw to the right. A missing one is a missing_input error naming it, while a role the
     aircraft lacks needs none. list_quantities shows the roles under `surface_selection`.
     Example, an aircraft with elevator and rudder, rudder at its full deflection of 25 deg at
     15 m/s: quantities ["hinge-moment"], values {"rudder-deflection": 25,
-    "elevator-deflection-up": 20, "elevator-deflection-down": 20, "flight-speed": 15}; read
+    "elevator-deflection-up": -20, "elevator-deflection-down": 20, "flight-speed": 15}; read
     per_surface["vertical_tail.rudder"]["rudder"] (N*m, signed in the sense of a positive
     deflection).
 

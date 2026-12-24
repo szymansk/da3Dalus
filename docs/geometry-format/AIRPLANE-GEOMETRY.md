@@ -385,6 +385,14 @@ Bei den Ausschlägen zwei Sorten auseinanderhalten: `positive_deflection_deg` un
 `negative_deflection_deg` sind **Anschläge**, `deflection_deg` ist der **Zustand**, in dem
 gerade gerechnet wird.
 
+Vorzeichen von `deflection_deg`, wie die Berechnung es liest: bei Höhenruder und Klappe ist
+**Hinterkante nach unten positiv**, ein Höhenruder-Ausschlag nach oben ist also negativ. Beim
+Querruder ist ein positiver Befehl ein Rollen nach rechts: die rechte Hinterkante geht nach
+oben, die linke nach unten. Beim Seitenruder ist positiv ein Gieren nach rechts (Hinterkante
+zum +y-Rand am Seitenleitwerk; beim V-Leitwerk rechte Hälfte unten, linke oben). Eine
+Wölbklappe (`flaperon`) trägt beides: der Klappenausschlag ist die symmetrische Vorspannung
+(Hinterkante unten positiv), der Rollbefehl liegt darauf.
+
 `trailing_edge_offset_factor` skaliert die **Freimachung der Rippe** hinter der
 Scharnierlinie:
 

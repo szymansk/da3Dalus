@@ -246,6 +246,20 @@ _SURFACE_RESULT_KEY = (
 )
 
 
+# What a positive deflection means per role, as the kernel applies it (aero_kernel/solvers/
+# devices.py, avl_hinge.py COMMAND_SIGNS): the canon states the sign of an elevator or flap
+# deflection as that of `deflection_deg` in the geometry format.
+_ROLE_SIGNS = {
+    "aileron": "positive: right trailing edge up, left trailing edge down (roll to the right)",
+    "elevator_up": "positive: trailing edge down, so an elevator-up deflection is NEGATIVE",
+    "elevator_down": "positive: trailing edge down",
+    "rudder": "positive: yaw to the right (trailing edge towards +y on a fin; "
+    "right half down, left half up on a V-tail)",
+    "flap_takeoff": "positive: trailing edge down",
+    "flap_landing": "positive: trailing edge down",
+}
+
+
 def _surface_selection(slug: str) -> AgentSurfaceSelection | None:
     """How a per-control-surface quantity is keyed, read from the canon's formula applications."""
     namespace = _model().namespaces[_NAMESPACE]
@@ -266,6 +280,7 @@ def _surface_selection(slug: str) -> AgentSurfaceSelection | None:
                     application=application.id,
                     deflection_input=deflection,
                     requires=None if needs is None else needs.removeprefix("has_"),
+                    sign=_ROLE_SIGNS.get(application.id),
                 )
             )
     return AgentSurfaceSelection(result_key=_SURFACE_RESULT_KEY, roles=roles)

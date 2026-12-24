@@ -88,6 +88,9 @@ class AgentSurfaceRole(BaseModel):
     requires: str | None = Field(
         description="What the aircraft must have for the role to be computed, e.g. rudder."
     )
+    sign: str | None = Field(
+        default=None, description="What a positive deflection means for this role."
+    )
 
 
 class AgentSurfaceSelection(BaseModel):
