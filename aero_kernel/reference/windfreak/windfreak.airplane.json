@@ -371,23 +371,7 @@
      ],
      "chord": 0.0001,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/windfreak_vertical_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "rudder",
-      "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0
-     },
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/windfreak_vertical_tail_kulfan.dat"
     },
     {
      "xyz_le": [
@@ -401,8 +385,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0885,
+      "rel_chord_tip": -0.0444,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -427,7 +411,7 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
+      "rel_chord_root": -0.0444,
       "rel_chord_tip": 0.1688,
       "symmetric": true,
       "deflection_deg": 0.0,
@@ -740,7 +724,7 @@
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0536,
-      "rel_chord_tip": 0.0,
+      "rel_chord_tip": 0.032,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -765,8 +749,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": 0.032,
+      "rel_chord_tip": -0.0528,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -774,7 +758,7 @@
      },
      "control_surface": {
       "name": "rudder",
-      "hinge_point": 0.0,
+      "hinge_point": 0.032,
       "symmetric": true,
       "deflection": 0.0
      }
@@ -791,8 +775,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0528,
+      "rel_chord_tip": -0.0779,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -817,8 +801,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0779,
+      "rel_chord_tip": -0.0516,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -843,8 +827,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0516,
+      "rel_chord_tip": -0.0481,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -869,8 +853,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0481,
+      "rel_chord_tip": -0.0886,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -895,8 +879,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0886,
+      "rel_chord_tip": -0.1212,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -921,8 +905,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.1212,
+      "rel_chord_tip": -0.192,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -947,8 +931,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.192,
+      "rel_chord_tip": -0.335,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -973,8 +957,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.335,
+      "rel_chord_tip": -0.5959,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -999,8 +983,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.5959,
+      "rel_chord_tip": -1.4099,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -1021,23 +1005,7 @@
      ],
      "chord": 0.05025,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/windfreak_vertical_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "rudder",
-      "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0
-     },
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/windfreak_vertical_tail_kulfan.dat"
     },
     {
      "xyz_le": [
@@ -1047,23 +1015,7 @@
      ],
      "chord": 0.017349,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/windfreak_vertical_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "rudder",
-      "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0
-     },
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/windfreak_vertical_tail_kulfan.dat"
     },
     {
      "xyz_le": [

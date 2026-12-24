@@ -202,8 +202,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0026,
+      "rel_chord_tip": -0.0038,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -228,7 +228,7 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
+      "rel_chord_root": -0.0038,
       "rel_chord_tip": 0.6616,
       "symmetric": true,
       "deflection_deg": 0.0,

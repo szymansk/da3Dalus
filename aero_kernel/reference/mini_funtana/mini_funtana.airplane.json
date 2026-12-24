@@ -245,7 +245,7 @@
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 1.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_tip": 0.041,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 35.0,
@@ -270,8 +270,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": 0.041,
+      "rel_chord_tip": 0.0372,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 35.0,
@@ -279,7 +279,7 @@
      },
      "control_surface": {
       "name": "rudder",
-      "hinge_point": 0.0,
+      "hinge_point": 0.041,
       "symmetric": true,
       "deflection": 0.0
      }
@@ -296,8 +296,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": 0.0372,
+      "rel_chord_tip": 0.042,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 35.0,
@@ -305,7 +305,7 @@
      },
      "control_surface": {
       "name": "rudder",
-      "hinge_point": 0.0,
+      "hinge_point": 0.0372,
       "symmetric": true,
       "deflection": 0.0
      }
@@ -322,7 +322,7 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
+      "rel_chord_root": 0.042,
       "rel_chord_tip": 0.586,
       "symmetric": true,
       "deflection_deg": 0.0,
@@ -331,7 +331,7 @@
      },
      "control_surface": {
       "name": "rudder",
-      "hinge_point": 0.0,
+      "hinge_point": 0.042,
       "symmetric": true,
       "deflection": 0.0
      }

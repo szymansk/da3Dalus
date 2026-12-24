@@ -258,7 +258,7 @@
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.6954,
-      "rel_chord_tip": 0.0,
+      "rel_chord_tip": -0.7521,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 15.0,
@@ -310,7 +310,7 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
+      "rel_chord_root": 0.0071,
       "rel_chord_tip": 0.6666,
       "symmetric": true,
       "deflection_deg": 0.0,
@@ -319,7 +319,7 @@
      },
      "control_surface": {
       "name": "rudder",
-      "hinge_point": 0.0,
+      "hinge_point": 0.0071,
       "symmetric": true,
       "deflection": 0.0
      }

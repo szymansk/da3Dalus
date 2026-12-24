@@ -111,8 +111,8 @@
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0116,
+      "rel_chord_tip": -0.011,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -137,8 +137,8 @@
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.011,
+      "rel_chord_tip": -0.0225,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -163,8 +163,8 @@
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0225,
+      "rel_chord_tip": -0.1005,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -189,8 +189,8 @@
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.1005,
+      "rel_chord_tip": -0.2989,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -211,23 +211,7 @@
      ],
      "chord": 0.049574,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/wristocrat_horizontal_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "elev",
-      "role": "elevator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0
-     },
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/wristocrat_horizontal_tail_kulfan.dat"
     },
     {
      "xyz_le": [
@@ -254,23 +238,7 @@
      ],
      "chord": 0.0001,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/wristocrat_vertical_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "rudder",
-      "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 22.0,
-      "negative_deflection_deg": 22.0
-     },
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/wristocrat_vertical_tail_kulfan.dat"
     },
     {
      "xyz_le": [
@@ -284,8 +252,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.1482,
+      "rel_chord_tip": -0.0877,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 22.0,
@@ -310,7 +278,7 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
+      "rel_chord_root": -0.0877,
       "rel_chord_tip": 0.5947,
       "symmetric": true,
       "deflection_deg": 0.0,
@@ -410,23 +378,7 @@
      ],
      "chord": 0.042911,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/wristocrat_vertical_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "rudder",
-      "role": "rudder",
-      "rel_chord_root": 0.2517,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 22.0,
-      "negative_deflection_deg": 22.0
-     },
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.2517,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/wristocrat_vertical_tail_kulfan.dat"
     },
     {
      "xyz_le": [

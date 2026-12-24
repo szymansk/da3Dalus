@@ -314,7 +314,19 @@ async def test_the_fleet_aircraft_have_hinge_moments_with_the_sign_of_the_physic
 # gh-1541: a hinge at the leading edge of a section (the section turns as a whole) has a hinge moment.
 # The plan models below carry a rudder or an elevator with at least one full-chord section; before
 # gh-1541 every one of them was refused (``hinge_outside_chord``).
+# Since gh-1448 (commit dc83662 of the plugin) the export writes the hinge unclipped: F3A_COMPETICION,
+# BF109_E, WRISTOCRAT and ULTRA_MINI_STICK no longer carry an exact 0 (their rudder / elevator hinge is a
+# few thousandths of the chord or ahead of the leading edge, ``UNCLIPPED_PLANS`` below), so the layout
+# fact of this list moved to the plan models that still have a full-chord rib.
 FULL_CHORD_PLANS = (
+    (FleetMember.EXTRA_300_EP, "rudder"),
+    (FleetMember.FORCE_5, "rudder"),
+    (FleetMember.GEE_BEE_R3, "rudder"),
+)
+# gh-1544: the four former full-chord plans on the unclipped export: a hinge within 0.05 of the chord
+# (BF109_E rudder 0.0016) or ahead of the leading edge (F3A_COMPETICION rudder -0.0004, WRISTOCRAT
+# elevator -0.299, ULTRA_MINI_STICK elevator -0.752), the same checks.
+UNCLIPPED_PLANS = (
     (FleetMember.F3A_COMPETICION, "rudder"),
     (FleetMember.BF109_E, "rudder"),
     (FleetMember.WRISTOCRAT, "elevator"),
@@ -333,14 +345,10 @@ def has_full_chord_section(plane: AirplaneGeometry, role: str) -> bool:
     )
 
 
-@pytest.mark.parametrize(("member", "role"), FULL_CHORD_PLANS)
-async def test_a_plan_model_with_a_full_chord_section_has_a_linear_restoring_hinge_moment(
-    member: FleetMember, role: str
-) -> None:
+async def assert_a_linear_restoring_hinge_moment(member: FleetMember, role: str) -> None:
     """Finite, restoring (negative, as for every trailing-edge-down command) and linear in the
-    deflection, on the surface that has a hinge at 0 on some rib."""
+    deflection, on the real plan model."""
     plane = AirplaneGeometry.model_validate(reference_document(member))
-    assert has_full_chord_section(plane, role), (member, role)
     reference = main_wing_properties(plane)
     speed = 15.0
     cl = member.mass_kg * 9.80665 / (0.5 * AIR.density * speed**2 * reference.s_ref)
@@ -356,6 +364,42 @@ async def test_a_plan_model_with_a_full_chord_section_has_a_linear_restoring_hin
     for key, value in full.moments.items():
         slope = half.moments[key] - rest.moments[key]
         assert math.isclose(value - rest.moments[key], 2.0 * slope, rel_tol=2e-2), (member, key)
+
+
+@pytest.mark.parametrize(("member", "role"), FULL_CHORD_PLANS)
+async def test_a_plan_model_with_a_full_chord_section_has_a_linear_restoring_hinge_moment(
+    member: FleetMember, role: str
+) -> None:
+    """On the surface that has a hinge at 0 on some rib."""
+    assert has_full_chord_section(
+        AirplaneGeometry.model_validate(reference_document(member)), role
+    ), (member, role)
+    await assert_a_linear_restoring_hinge_moment(member, role)
+
+
+@pytest.mark.parametrize(("member", "role"), UNCLIPPED_PLANS)
+async def test_a_plan_model_with_an_unclipped_leading_edge_hinge_has_a_linear_restoring_moment(
+    member: FleetMember, role: str
+) -> None:
+    """On the surface whose hinge is within 0.05 of the chord or ahead of the leading edge on some rib."""
+    assert has_unclipped_leading_edge_hinge(
+        AirplaneGeometry.model_validate(reference_document(member)), role
+    ), (member, role)
+    await assert_a_linear_restoring_hinge_moment(member, role)
+
+
+def has_unclipped_leading_edge_hinge(plane: AirplaneGeometry, role: str) -> bool:
+    """Whether a device of the role has a hinge within 0.05 of the chord or ahead of the leading edge
+    (other than exactly 0) on some rib."""
+    values = [
+        v
+        for wing in (plane.wings or {}).values()
+        for x in wing.x_secs
+        if x.trailing_edge_device is not None
+        and x.trailing_edge_device.role in ROLE_DEVICE_ROLES[role]
+        for v in (x.trailing_edge_device.rel_chord_root, x.trailing_edge_device.rel_chord_tip)
+    ]
+    return any(v is not None and v <= 0.05 and v != 0.0 for v in values)
 
 
 def full_chord_panel_tail(panel: bool) -> AirplaneGeometry:

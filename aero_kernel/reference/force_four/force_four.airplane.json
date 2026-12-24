@@ -267,23 +267,7 @@
      ],
      "chord": 0.050907,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/force_four_horizontal_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "elev",
-      "role": "elevator",
-      "rel_chord_root": 0.7606,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 10.0,
-      "negative_deflection_deg": 10.0
-     },
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.7606,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/force_four_horizontal_tail_kulfan.dat"
     },
     {
      "xyz_le": [
@@ -429,7 +413,7 @@
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.2797,
-      "rel_chord_tip": 0.0,
+      "rel_chord_tip": -0.3914,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
@@ -454,8 +438,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.3914,
+      "rel_chord_tip": -0.9393,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,

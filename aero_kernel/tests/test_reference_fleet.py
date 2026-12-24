@@ -30,40 +30,41 @@ SOURCE_CANONICAL_SHA256 = {
     FleetMember.WIESEL: "f8528c5a688219caa834ac73eb190f1d7aa3cd04045d6abfaaed48b77f423e06",
     FleetMember.RV7: "72e8f9e0c5307a001b89b841d6f486eb23624c2ce71f54503dad56350abd06b2",
     # The 28 plan models of #1372: since gh-1448 the digitising team's current exports
-    # (bauplan-digitalisierung 2.6.2, commit 5effb44), each copy is its export and carries no addition.
+    # (bauplan-digitalisierung 2.8.1, commit dc83662: the hinge positions unclipped), each copy is its
+    # export and carries no addition.
     FleetMember.A6M2_ZERO: "5307a2eed949bd19f801b8425b7564e95ad54454f86cd7ac1b56e7e980d0c095",
     FleetMember.AERONCA_CHAMP: "c263938fa11478c8a3de68662bb3928cb533ed150afbbd57a939e7493186a24c",
     FleetMember.ALBATROS_4: "961024701c0a8107bce7ccd04916807378b675143ccdf4733351f5472134dbe3",
     FleetMember.BARRACUDA: "0bf55cb1ffcb8c561eaae929ff1b4da2c34e4150098ef149d844497342702965",
-    FleetMember.BF109_E: "37d3736e97896809b790487a58e1c90d97639ae44af9e87800a91eda2e48650d",
+    FleetMember.BF109_E: "b90155780dbc72d201eaf667728879459649478e50247345d0ebadc964a0fe73",
     FleetMember.D520_DEWOITINE: "0906a75b32a9a01d9671e7e02eaf36d4b9277622a53dbcf81262614c3747f744",
     FleetMember.DARDO: "01e240faf76a09dc8db76a08ee612c18fd58a2fa4e1c66373dff54d96ee464cf",
-    FleetMember.ESTRELA: "9f8c0331d4e5baa35dd949c61863e2abbfa2ef98d68af584aba542da6043bfce",
-    FleetMember.EXTRA_300_EP: "18462dc19cbdf4e1293b2d6f0058b3e97efc4c3fd6d5f593e14e733f0579707e",
-    FleetMember.F3A_COMPETICION: "2f160e3b4a4865d581e6bb372825a5121892632d0c9f68a9574b7204bad5d905",
-    FleetMember.FORCE_5: "86164ce1bb97ef6c8f7135a42b87a572b2e3fbe18c14ccabfc578bcfac802a6b",
-    FleetMember.FORCE_FOUR: "e4d7fcf3244a2b4f07dbd279f0fe81dfc35bc5867ea49d8befa7467fb8d96ac8",
+    FleetMember.ESTRELA: "81d1f720deb70b98b1bf119f3811efdfdf9cc57d7f31150bf4aa97d95f9e978d",
+    FleetMember.EXTRA_300_EP: "d24aea542dea4462eb11d7c0d9a52dcdad61560deb214388914a681019a803a4",
+    FleetMember.F3A_COMPETICION: "88680a36e8c939eb0001f60946bd251ad31b44dd321307a76734f05f73083553",
+    FleetMember.FORCE_5: "954fb0fbdd14e4e19871615130af73d350c0cf2b7754a3d16c9521b42f337a0e",
+    FleetMember.FORCE_FOUR: "e21adad63c28729b7e11ff325b1f23800a0917f49f538de96e7521063de4fa5a",
     FleetMember.FW190_A8: "454dc2cc0991a21f2d5fd607cb0c147bfc153b4bf96931b96661c750d540eaf4",
-    FleetMember.GEE_BEE_R3: "7d57fb42e58ac7aed3055cadf6ecc28a3f0b3dff49712504e47b9742b53b8cb2",
+    FleetMember.GEE_BEE_R3: "c5525a30f769ae02c9a72081c4e67af6afe89fef05ed5a57e136849209c8ae3f",
     FleetMember.KASTAWAY: "2b5a1cb3207b727d3ce1d775f27aacd67c56ce71378c3e1d05a3e7d284b7b577",
     FleetMember.MILES_MAGISTER: "3ed935e29b831615b19ce79bb06fa1678270a47e641b2f0db2f105f374f94611",
-    FleetMember.MINI_FUNTANA: "e4e4bd15d6411bdb8575f5190c27b57a47930d20ffcf0cf0cced4f2e9a59c606",
+    FleetMember.MINI_FUNTANA: "084997ef299514e88cd442399a0ac17ea120654ae16f05aa7b0a74000f348d93",
     FleetMember.P36_HAWK: "bc8bac1ce1a1787cbcc1ae0aa406bcd59e69e1873cbaeddb636eb6a8e96ebf49",
-    FleetMember.P39: "603331da436742f57d2b883148c686254b1cf4e79d5c458a6299b74b6a1c6a2b",
-    FleetMember.SNOOPY: "5923124e6e924c7745fd6dcd88e1ee35a34ea627e2c797b154309946d561a3f1",
+    FleetMember.P39: "63c37801f5324757a636418f83a4c374ef4d0520aeb23618566a166e3641f723",
+    FleetMember.SNOOPY: "b5638d300cff3c7948ea576eb22fff10f89224f2b722e2a0864460536c2409f9",
     FleetMember.SONAS_40: "13dac07247fa02f7eb1862d17c23cb0c43f7aaf59839553398cc551fc1e06b7a",
     FleetMember.SPIRIT_100: "8441e2b8ee5b903a3c7d3bef0a0c95e43710eb9093e6c448f671bfe03e1b2d3a",
     FleetMember.SPRITE: "288755acc125f46b0415520d8fdcc4c75919ad4c6376751b6bee10d10fcb106e",
     FleetMember.SUPER_TRIDENT: "1146f925d76b0dfcb6b1130b67750f5994d7e396410a6edeeeb9f0ce24b69168",
-    FleetMember.ULTRA_MINI_STICK: "3f03a6e06a9b337009b59e17a925982acb84dc2a617e59da5b0f4fc9d3e1e0cd",
+    FleetMember.ULTRA_MINI_STICK: "4fc51b234e816e79c150e9392a701511655a86d3f3abb7b719300f6379840684",
     FleetMember.VOODOO: "1ed02692e5e336390136145373a772774bb22dce4f59b012ab330a324670500a",
-    FleetMember.WINDFREAK: "2bf3126ff9ff707bf0648b2c77abc384d483aed1e55c9e719bba42a66ad6916f",
-    FleetMember.WRISTOCRAT: "9072df7006191800c48c7860c02a0b7fe230cb45ec28eb9e7c3518b211e346c0",
-    # The three plan comparison models of gh-1448: the plugin's documents as delivered (commit 5effb44
+    FleetMember.WINDFREAK: "f1ba1e1efd4908b090cc2fb7650b53147a2f3c472f38a04a6f3a4f96134dd542",
+    FleetMember.WRISTOCRAT: "6dd652dbb272ae9e79e5bbe92cab9650c5104b2be44536405e9c075e53e401cc",
+    # The three plan comparison models of gh-1448: the plugin's documents as delivered (commit dc83662
     # of szymansk/da3Dalus-plugins), `xyz_ref` = the designer's CG mark.
     FleetMember.LITTLE_PLANK_III: "ba287866471988643e8f680c9145484a5f4693a745143ad64c26c553a6c71e69",
     FleetMember.SPECTRE: "e55d5eb98905284aeb3fae498b1aff5f190b84e8f2cea5a909c0f209cf4e8713",
-    FleetMember.STING_RAY: "39b9a5e11029ad74ff00d58a89c7fa934ab9ce5b3a223db67ce3f4e4f51ae222",
+    FleetMember.STING_RAY: "4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703",
     # The validation aircraft of #1388 has no source file: its source is the generator
     # scripts/canon_checks/reference_fleet/avistar_elite/build_document.py (README).
     FleetMember.AVISTAR_ELITE: "14bbbf2fef893b850f31fc67041ea76df3b5a898c34f6acf8fc014b5ad118593",
@@ -215,14 +216,6 @@ SURFACE_TYPES = {
 # BELEMNITOS' source carries a provenance note the format has no field for; the copy omits it.
 BELEMNITOS_NOTE = ("quelle", "e-Hawk_Segler.airplane.json (aiHawk), umgewandelt 2026-10-13")
 RV7_ROOT_AIRFOIL = ("naca23013.5", "./components/airfoils/naca23013.5.dat")
-# STING_RAY's export begins its main wing with a stub section of 0.06 mm span, an artefact of tracing
-# at the centre line (the plugin, 2026-12-24); the copy omits it, the test puts it back before it hashes.
-STING_RAY_STUB = {
-    "xyz_le": [0.318419, 6.3e-05, -0.079231],
-    "chord": 0.31005,
-    "twist": 0.0,
-    "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
-}
 # BRYAN's `Haube` is the canopy on `Rumpf` (#1355 slice 2, README): role and attached_to are
 # additions; every other body of the fleet is a fuselage without attachment.
 BODY_ROLES = {FleetMember.BRYAN: {"Haube": ("canopy", "Rumpf")}}
@@ -253,10 +246,6 @@ def test_a_copy_without_its_additions_is_the_source(member: FleetMember) -> None
         root = document["wings"]["main_wing"]["x_secs"][0]
         assert root["airfoil"] == RV7_ROOT_AIRFOIL[1]
         root["airfoil"] = RV7_ROOT_AIRFOIL[0]
-    if member is FleetMember.STING_RAY:
-        sections = document["wings"]["main_wing"]["x_secs"]
-        assert sections[0]["xyz_le"][1] > 1e-3  # no stub left in the copy
-        sections.insert(0, STING_RAY_STUB)
     assert canonical_sha256(document) == SOURCE_CANONICAL_SHA256[member]
 
 

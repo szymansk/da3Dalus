@@ -161,8 +161,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": 0.0102,
+      "rel_chord_tip": 0.0089,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -170,7 +170,7 @@
      },
      "control_surface": {
       "name": "elv",
-      "hinge_point": 0.0,
+      "hinge_point": 0.0102,
       "symmetric": true,
       "deflection": 0.0
      }
@@ -187,8 +187,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": 0.0089,
+      "rel_chord_tip": 0.0064,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -196,7 +196,7 @@
      },
      "control_surface": {
       "name": "elv",
-      "hinge_point": 0.0,
+      "hinge_point": 0.0089,
       "symmetric": true,
       "deflection": 0.0
      }
@@ -213,8 +213,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": 0.0064,
+      "rel_chord_tip": -0.011,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -222,7 +222,7 @@
      },
      "control_surface": {
       "name": "elv",
-      "hinge_point": 0.0,
+      "hinge_point": 0.0064,
       "symmetric": true,
       "deflection": 0.0
      }
@@ -239,8 +239,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.011,
+      "rel_chord_tip": -0.0139,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -265,8 +265,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0139,
+      "rel_chord_tip": -0.1346,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -291,8 +291,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.1346,
+      "rel_chord_tip": -0.1572,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -317,8 +317,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.1572,
+      "rel_chord_tip": -0.2061,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -343,8 +343,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.2061,
+      "rel_chord_tip": -0.4419,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,
@@ -369,8 +369,8 @@
      "trailing_edge_device": {
       "name": "elv",
       "role": "stabilator",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.4419,
+      "rel_chord_tip": -0.5622,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 10.0,

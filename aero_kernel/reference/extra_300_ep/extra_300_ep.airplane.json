@@ -254,23 +254,7 @@
      ],
      "chord": 0.0001,
      "twist": 0.0,
-     "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "rudder",
-      "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0
-     },
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat"
     },
     {
      "xyz_le": [
@@ -284,8 +268,8 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
-      "rel_chord_tip": 0.0,
+      "rel_chord_root": -0.0,
+      "rel_chord_tip": -0.0,
       "symmetric": true,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 30.0,
@@ -293,7 +277,7 @@
      },
      "control_surface": {
       "name": "rudder",
-      "hinge_point": 0.0,
+      "hinge_point": -0.0,
       "symmetric": true,
       "deflection": 0.0
      }
@@ -310,7 +294,7 @@
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
-      "rel_chord_root": 0.0,
+      "rel_chord_root": -0.0,
       "rel_chord_tip": 0.523,
       "symmetric": true,
       "deflection_deg": 0.0,
@@ -319,7 +303,7 @@
      },
      "control_surface": {
       "name": "rudder",
-      "hinge_point": 0.0,
+      "hinge_point": -0.0,
       "symmetric": true,
       "deflection": 0.0
      }
