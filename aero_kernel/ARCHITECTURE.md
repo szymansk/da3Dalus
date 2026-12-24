@@ -1046,7 +1046,7 @@ caller's responsibility.
     surface that spreads in y, towards +y on one that stands up; the hinge vector of the image of a mirrored
     fin is −z). The moment is `q S_ref c_ref Chinge`, with the `S_ref`, `c_ref` the AVL file carries (AVL
     prints `Chinge` with four significant digits). Declared: `hinge_moment_inviscid_estimate` and
-    `hinge_moment_pitch_untrimmed` (`notice`), and the Reynolds and Mach warnings of ADR 0028 per surface and
+    `hinge_moment_pitch_untrimmed` (`notice`), `hinge_front_strip_omitted` (`notice`, one per omitted front strip of a hinge at 0, with the omitted planform area in `detail.omitted_area_m2`, gh-1541), and the Reynolds and Mach warnings of ADR 0028 per surface and
     device (`regime_by_surface`). **No refinement run**: the approved canon entry asks for none; the mesh
     sensitivity was measured once (#1399, BRYAN, JAGUAR and RV7 with a NACA 0012 stand-in contour): doubling the
     strips and chordwise vortices changes a hinge moment by 1.5-2.2 % for ailerons and elevators and by
@@ -1097,9 +1097,8 @@ caller's responsibility.
       control from 0 to the chord, `amake.f:420-423`, and `HM` is the moment of the strip forces about the
       hinge point, `aero.f:408-416`) leaves the front piece without chord at that station: the front is written as
       one surface per run of adjacent stations that have a chord (a run of one station is not written, so the
-      front strip between a station with a chord and one without is not meshed, an error of at most that
-      strip's front triangle), and not at all where the hinge is at 0 everywhere (an all-moving surface is
-      only the aft piece). The aft piece is unchanged and has the full chord at those stations. The aft leading edge is at `x_le + x_h c` with z unchanged (AVL tilts the
+      front strip between a station with a chord and one without is not meshed, declared per strip by `hinge_front_strip_omitted`), and not at all where the hinge is at 0 everywhere (an all-moving surface is
+      only the aft piece). The aft piece is unchanged and has the full chord at those stations. A section with the hinge at 0 is all control surface hinged at its own leading edge; a horn balance (area ahead of the hinge line) cannot be expressed by `rel_chord_root`/`rel_chord_tip` and is not modelled. The aft leading edge is at `x_le + x_h c` with z unchanged (AVL tilts the
       normals, it never rotates the lattice). Off the device the cut is the hinge fraction of the nearest
       controlled station. Declared chordwise counts: front 12, aft 8 (`SPLIT_N_CHORD`); the refinement check
       doubles them and the spanwise count. Reason: on one full-chord surface the control derivative at the

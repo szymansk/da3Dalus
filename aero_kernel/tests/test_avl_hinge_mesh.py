@@ -506,8 +506,10 @@ def test_a_rudder_that_is_full_chord_above_the_fin_has_its_control_on_the_full_c
         assert all(section.z < 0.08 - 1e-9 for section in front.sections)
 
 
-def test_a_horn_balanced_elevator_is_cut_where_its_hinge_leaves_the_leading_edge() -> None:
-    """Tail ribs y = 0, 0.05, 0.10, 0.15: the hinge is at 0.7 inboard and 0 on the outer panel (the horn)."""
+def test_an_elevator_with_a_full_chord_outer_panel_is_cut_where_its_hinge_leaves_the_leading_edge() -> (
+    None
+):
+    """Tail ribs y = 0, 0.05, 0.10, 0.15: the hinge is at 0.7 inboard and 0 on the outer panel (a full-chord outer panel)."""
     tail = wing_document(
         "Tail",
         "horizontal_tail",
@@ -551,3 +553,55 @@ def test_an_all_moving_surface_has_no_front_piece_at_all() -> None:
     assert "Tail left aft" in names
     assert not any(n.startswith("Tail") and "front" in n for n in names)
     _no_zero_width_surface(mesh)
+
+
+def _rudder_fin(hinges: tuple[tuple[float, float], ...]) -> AirplaneGeometry:
+    """Fin ribs z = 0, 0.04, 0.08, 0.12 with the rudder hinge (root, tip) per segment."""
+    tail = wing_document("Tail", "horizontal_tail", [(0.6, 0.0, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)])
+    fin = wing_document(
+        "Fin",
+        "vertical_tail",
+        [
+            (0.6, 0.0, 0.0, 0.12),
+            (0.6, 0.0, 0.04, 0.11),
+            (0.6, 0.0, 0.08, 0.1),
+            (0.6, 0.0, 0.12, 0.09),
+        ],
+        {k: device("rudder", "rudder", *h) for k, h in enumerate(hinges)},
+        symmetric=False,
+    )
+    return plane_with_tail_and_fin(tail, fin)
+
+
+def test_the_front_strip_next_to_a_full_chord_rib_is_reported_with_its_area() -> None:
+    """The hinge line runs from x = 0.6 + 0.6 * 0.11 = 0.666 at z = 0.04 to the leading edge x = 0.6
+    at z = 0.08 and stays there. The rudder is one run over the whole fin (z = 0 .. 0.12), so the
+    stations are the 16 uniform ones, 0.0075 m apart, with no break inside. The station z = 0.075
+    has the front chord 0.066 * (0.08 - 0.075) / 0.04 = 0.00825 m, the next one, z = 0.0825, none:
+    that strip is the one left out, of the area 0.5 * 0.00825 * 0.0075 m^2 (mean front chord times
+    the strip width)."""
+    mesh = mesh_of(_rudder_fin(((0.6, 0.6), (0.6, 0.0), (0.0, 0.0))), "rudder")
+    (omitted,) = mesh.omitted
+    assert omitted.wing == "Fin"
+    assert omitted.side is None
+    assert omitted.axis == "z"
+    assert near(omitted.start, 0.075)
+    assert near(omitted.end, 0.0825)
+    assert near(omitted.area_m2, 0.5 * 0.00825 * 0.0075, 1e-9)
+
+
+def test_a_hinge_inside_the_chord_everywhere_omits_nothing() -> None:
+    assert mesh_of(_rudder_fin(((0.6, 0.6), (0.6, 0.6), (0.6, 0.6))), "rudder").omitted == ()
+
+
+def test_the_omitted_front_strip_is_declared_as_a_notice_naming_the_wing_and_the_area() -> None:
+    from aero_kernel.schema import WarningSeverity
+    from aero_kernel.solvers.avl import _omission_warnings  # pyright: ignore[reportPrivateUsage]
+
+    mesh = mesh_of(_rudder_fin(((0.6, 0.6), (0.6, 0.0), (0.0, 0.0))), "rudder")
+    (warning,) = _omission_warnings(mesh.omitted)
+    assert warning.code == "hinge_front_strip_omitted"
+    assert warning.severity is WarningSeverity.NOTICE
+    assert "'Fin'" in warning.message
+    assert "left out of the lattice" in warning.message
+    assert near(float(warning.detail["omitted_area_m2"]), 0.5 * 0.00825 * 0.0075, 1e-9)  # pyright: ignore[reportArgumentType]

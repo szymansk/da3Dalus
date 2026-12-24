@@ -357,8 +357,8 @@ async def test_a_plan_model_with_a_full_chord_section_has_a_linear_restoring_hin
         assert math.isclose(value - rest.moments[key], 2.0 * slope, rel_tol=2e-2), (member, key)
 
 
-def horn_tail(horn: bool) -> AirplaneGeometry:
-    """A tail with an elevator over its whole half span: hinge at 0.7 of the chord, and (``horn``) a
+def full_chord_panel_tail(panel: bool) -> AirplaneGeometry:
+    """A tail with an elevator over its whole half span: hinge at 0.7 of the chord, and (``panel``) a
     full-chord outer panel (the hinge slopes to 0 over the middle panel and stays there)."""
     devices = (
         {
@@ -366,7 +366,7 @@ def horn_tail(horn: bool) -> AirplaneGeometry:
             1: device("elevator", "elevator", 0.7, 0.0),
             2: device("elevator", "elevator", 0.0, 0.0),
         }
-        if horn
+        if panel
         else {k: device("elevator", "elevator", 0.7, 0.7) for k in (0, 1, 2)}
     )
     wings = {
@@ -383,7 +383,7 @@ def horn_tail(horn: bool) -> AirplaneGeometry:
             "Fin", "vertical_tail", [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.12, 0.1)], symmetric=False
         ),
     }
-    return AirplaneGeometry.model_validate({"name": "horn", "wings": wings})
+    return AirplaneGeometry.model_validate({"name": "panel", "wings": wings})
 
 
 async def test_a_full_chord_outer_panel_turns_about_its_leading_edge_and_carries_more_moment() -> (
@@ -392,15 +392,15 @@ async def test_a_full_chord_outer_panel_turns_about_its_leading_edge_and_carries
     """The outer panel turns as a whole about its leading edge, so the lift it gains acts at about a
     quarter chord from the axis, not at a fraction of the 30 % aft of a hinge at 0.7: the moment of
     the surface with the full-chord panel is larger in magnitude than of the one without. (A horn
-    balance in the physical sense, area ahead of a hinge that stays where it is, is not a hinge at 0
+    balance, which this is not, in the physical sense, area ahead of a hinge that stays where it is, is not a hinge at 0
     and is not expressible by the hinge position of a segment; gh-1541 measured this, the issue's
     expectation of a smaller moment does not hold for this representation.)"""
-    plain = await hinge(horn_tail(False), "elevator", 5.0, cl=0.3)
-    horned = await hinge(horn_tail(True), "elevator", 5.0, cl=0.3)
+    plain = await hinge(full_chord_panel_tail(False), "elevator", 5.0, cl=0.3)
+    panelled = await hinge(full_chord_panel_tail(True), "elevator", 5.0, cl=0.3)
     for key in plain.moments:
         assert plain.moments[key] < 0.0
-        assert horned.moments[key] < 0.0
-        assert abs(horned.moments[key]) > abs(plain.moments[key])
+        assert panelled.moments[key] < 0.0
+        assert abs(panelled.moments[key]) > abs(plain.moments[key])
 
 
 def all_moving_main(hinge_fraction: float) -> AirplaneGeometry:

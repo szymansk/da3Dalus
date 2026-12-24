@@ -44,6 +44,7 @@ __all__ = [
     "MeshControl",
     "MeshSection",
     "MeshSurface",
+    "OmittedFront",
     "mesh_surfaces",
     "root_station",
     "section_at",
@@ -479,24 +480,59 @@ def split_at_hinge(
     )
 
 
-def _front_runs(front: Sequence[MeshSection]) -> list[list[MeshSection]]:
-    """The runs of adjacent stations of a front piece that have a chord (at least two stations each)."""
+class OmittedFront(BaseModel):
+    """A strip of the fixed surface ahead of the hinge that the lattice leaves out (gh-1541).
+
+    Attributes:
+        start: ``(y, z)`` of the first station of the strip in m, in the order the surface is written.
+        end: ``(y, z)`` of the second station.
+        area_m2: Planform area left out: the mean front chord times the length of the strip.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    start: tuple[float, float]
+    end: tuple[float, float]
+    area_m2: float
+
+
+def _front_runs(front: Sequence[MeshSection]) -> tuple[list[list[MeshSection]], list[OmittedFront]]:
+    """The front runs and the front strips they leave out.
+
+    The runs are those of adjacent stations that have a chord (at least two stations each); the
+    omitted strips are those with a chord at one end at least that no run contains.
+    """
     runs: list[list[MeshSection]] = [[]]
     for section in front:
         if section.chord > 0.0:
             runs[-1].append(section)
         elif runs[-1]:
             runs.append([])
-    return [run for run in runs if len(run) >= 2]
+    kept = [run for run in runs if len(run) >= 2]
+    written = {id(section) for run in kept for section in run}
+    omitted = [
+        OmittedFront(
+            start=(a.y, a.z),
+            end=(b.y, b.z),
+            area_m2=0.5 * (a.chord + b.chord) * math.hypot(b.y - a.y, b.z - a.z),
+        )
+        for a, b in pairwise(front)
+        if (a.chord > 0.0 or b.chord > 0.0) and not (id(a) in written and id(b) in written)
+    ]
+    return kept, omitted
 
 
-def split_at_hinge_runs(surface: MeshSurface, n_chord: tuple[int, int]) -> tuple[MeshSurface, ...]:
+def split_at_hinge_runs(
+    surface: MeshSurface, n_chord: tuple[int, int]
+) -> tuple[tuple[MeshSurface, ...], tuple[OmittedFront, ...]]:
     """Split a driven surface at its hinge line as :func:`split_at_hinge`, where a hinge may be at 0.
 
     Where the hinge is at the leading edge (``x_hinge`` 0: the section turns as a whole) the front
     piece has no chord. A station without a front chord ends the front piece; the front is written as
     one surface per run of adjacent stations that have one, and a run of a single station spans
-    nothing and is not written. The aft piece is one surface over every station and carries the
+    nothing and is not written. The strips of the front that this leaves out (those with a chord at
+    one end and none at the other, and those of a single-station run) are returned, so that the
+    caller declares them (ADR 0020). The aft piece is one surface over every station and carries the
     control wherever the device is, so the deflected part is unchanged. Each front surface and the
     aft one are of one component, so that the strips of the neighbouring pieces agree.
 
@@ -505,10 +541,11 @@ def split_at_hinge_runs(surface: MeshSurface, n_chord: tuple[int, int]) -> tuple
         n_chord: Chordwise vortices of the front and the aft surface.
 
     Returns:
-        The front surfaces (none if the hinge is at the leading edge everywhere), then the aft one.
+        The surfaces (the front surfaces, none if the hinge is at the leading edge everywhere, then
+        the aft one) and the omitted front strips.
     """
     front, aft = _split_sections(surface)
-    runs = _front_runs(front)
+    runs, omitted = _front_runs(front)
     fronts = tuple(
         MeshSurface(
             name=f"{surface.name} front" if len(runs) == 1 else f"{surface.name} front {number}",
@@ -526,7 +563,7 @@ def split_at_hinge_runs(surface: MeshSurface, n_chord: tuple[int, int]) -> tuple
         n_chord=n_chord[1],
         component=1,
     )
-    return (*fronts, aft_surface)
+    return (*fronts, aft_surface), tuple(omitted)
 
 
 def _refuse_undrivable(
