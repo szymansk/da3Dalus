@@ -48,6 +48,34 @@ REQUIRED_BY_FORMAT_ONLY = {("Wing", "surface_type")}
 # Millimetre fields: the model default is the schema default in metres.
 MILLIMETRE_KEYS = {"height_mm"}
 
+# Format version 5 (gh-1535, gh-1543): top-level members the application stores and the kernel's
+# geometry model does not take (yet); the application takes them off before the kernel parses a
+# document. Step 2 of gh-1535 lets the kernel read them; until then they and the definitions only
+# they use are listed here, as the inline airfoil was listed until the kernel had it.
+FORMAT_ONLY_FIELDS: set[tuple[str, str]] = {
+    ("Airplane", "installations"),
+    ("Airplane", "materials"),
+    ("Airplane", "design_requirements"),
+}
+FORMAT_ONLY_DEFINITIONS = frozenset(
+    {
+        "Installation",
+        "Placement",
+        "DrivenSurface",
+        "MotorSpecs",
+        "BatterySpecs",
+        "PropellerSpecs",
+        "PropellerTable",
+        "PropellerTableBlock",
+        "EscSpecs",
+        "ServoSpecs",
+        "Material",
+        "DesignRequirements",
+        "Loads",
+        "CgTarget",
+    }
+)
+
 
 def load_schema() -> dict[str, Any]:
     """Read the JSON Schema of the geometry format."""
@@ -64,10 +92,31 @@ def format_key(name: str, field: FieldInfo) -> str:
 
 
 def object_schemas() -> dict[str, dict[str, Any]]:
-    """Return the root and every object definition of the schema, by definition name."""
+    """Return the root and every object definition the kernel models, by definition name."""
     schema = load_schema()
-    objects = {name: d for name, d in schema["$defs"].items() if "properties" in d}
+    objects = {
+        name: d
+        for name, d in schema["$defs"].items()
+        if "properties" in d and name not in FORMAT_ONLY_DEFINITIONS
+    }
     return {"Airplane": schema} | objects
+
+
+def modelled_properties(name: str, definition: dict[str, Any]) -> dict[str, Any]:
+    """The properties of a definition without the format-only members."""
+    return {
+        key: prop
+        for key, prop in definition["properties"].items()
+        if (name, key) not in FORMAT_ONLY_FIELDS
+    }
+
+
+def test_format_only_definitions_are_in_the_schema_and_not_modelled() -> None:
+    schema = load_schema()
+    assert set(schema["$defs"]) >= FORMAT_ONLY_DEFINITIONS
+    assert not FORMAT_ONLY_DEFINITIONS & set(MODELS)
+    assert {key for _owner, key in FORMAT_ONLY_FIELDS} <= set(schema["properties"])
+    assert not {key for _owner, key in FORMAT_ONLY_FIELDS} & set(AirplaneGeometry.model_fields)
 
 
 def model_for(name: str) -> type[BaseModel]:
@@ -171,7 +220,7 @@ def test_field_types_match_the_schema() -> None:
         if name != "Airplane"
     ]
     for name, model_def, schema_def in pairs:
-        for key, prop in schema_def["properties"].items():
+        for key, prop in modelled_properties(name, schema_def).items():
             expected = type_signature(prop, schema_doc.get("$defs", {}))
             actual = type_signature(model_def["properties"][key], model_doc["$defs"])
             extra = EXTRA_BRANCHES.get((name, key), frozenset())
@@ -194,7 +243,7 @@ def test_fields_required_set_and_additional_properties_match(name: str) -> None:
         format_key(n, f) for n, f in model.model_fields.items() if f.is_required()
     } - kernel_only
     required |= {key for owner, key in REQUIRED_BY_FORMAT_ONLY if owner == name}
-    assert keys == set(definition["properties"])
+    assert keys == set(modelled_properties(name, definition))
     assert required == set(definition.get("required", []))
     assert definition["additionalProperties"] is False
     assert model.model_config.get("extra") == "forbid"
@@ -429,8 +478,8 @@ def test_a_document_setting_every_schema_field_is_accepted() -> None:
     used: set[str] = set()
     collect_keys(document, used)
     schema_keys: set[str] = set()
-    for definition in object_schemas().values():
-        schema_keys |= set(definition["properties"])
+    for name, definition in object_schemas().items():
+        schema_keys |= set(modelled_properties(name, definition))
     assert schema_keys - used == set()
     airplane = AirplaneGeometry.model_validate(document)
     assert airplane.wings is not None

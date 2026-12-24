@@ -189,6 +189,7 @@ def clone_aeroplane_subgraph(
         flight_profile_id=source.flight_profile_id,  # shared ref — kept
         xyz_ref=copy.deepcopy(source.xyz_ref),
         assumption_computation_context=copy.deepcopy(source.assumption_computation_context),
+        design_requirements=copy.deepcopy(source.design_requirements),  # gh-1543
         # Versioning metadata supplied by caller
         is_immutable=immutable,
         branch_id=branch_id,
@@ -556,6 +557,12 @@ def _clone_component_tree(
             print_type=node.print_type,
             scale_factor=node.scale_factor,
             synced_from=node.synced_from,
+            # installed part of the geometry document (gh-1535)
+            selection_source=node.selection_source,
+            placement_status=node.placement_status,
+            placement_source=node.placement_source,
+            drives_wing=node.drives_wing,
+            drives_role=node.drives_role,
         )
         db.add(new_node)
         db.flush()

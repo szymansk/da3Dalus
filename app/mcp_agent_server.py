@@ -31,7 +31,7 @@ def list_aircraft() -> dict[str, Any]:
 def get_geometry(
     aircraft_id: str, airfoils: Literal["inline", "reference"] = "inline"
 ) -> dict[str, Any]:
-    """Return one aircraft as an AIRPLANE-GEOMETRY document (lengths in m, mass in kg) with its format version and state hash.
+    """Return one aircraft as an AIRPLANE-GEOMETRY document (lengths in m, mass in kg) with its format version and state hash; it includes the aircraft's installations, the spar materials the instance knows and its design requirements.
 
     Args:
         aircraft_id: Id from list_aircraft.
@@ -48,13 +48,16 @@ def get_geometry(
 
 @mcp.tool
 def put_geometry(document: dict[str, Any]) -> dict[str, Any]:
-    """Create a new aircraft from one AIRPLANE-GEOMETRY document (format version 4; lengths in metres, angles in degrees, mass in kg) and return its id, name and state hash.
+    """Create a new aircraft from one AIRPLANE-GEOMETRY document (format version 5; lengths in metres, angles in degrees, mass in kg) and return its id, name and state hash.
 
     Always a new aircraft: a name that exists is refused, nothing is replaced. The whole document
     is checked before anything is written; a refusal lists every violation with code, path and
     message, and nothing is stored. Airfoils may be references or inline contours
-    {"coordinates": [[x, y], ...]}; inline contours are stored with the aircraft. The schema and
-    guide are the resources doc://airplane-geometry/schema and doc://airplane-geometry/guide.
+    {"coordinates": [[x, y], ...]}; inline contours are stored with the aircraft. Optional since
+    version 5: `installations` (installed parts; a part with `position_m` needs `placement`),
+    `materials` (spar strengths by material name) and `design_requirements` (loads, cg_target).
+    The schema and guide are the resources doc://airplane-geometry/schema and
+    doc://airplane-geometry/guide.
 
     Args:
         document: The geometry document, e.g. the geometry of get_geometry with a new name.
