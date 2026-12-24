@@ -117,6 +117,7 @@ RUN micromamba run -n py314 python docker_smoke_test.py \
 COPY app/ ./app/
 COPY cad_designer/ ./cad_designer/
 COPY aero_kernel/ ./aero_kernel/
+COPY docs/geometry-format/ ./docs/geometry-format/
 COPY components/ ./components/
 COPY alembic/ ./alembic/
 COPY alembic.ini ./

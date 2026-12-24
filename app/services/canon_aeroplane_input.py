@@ -133,15 +133,19 @@ def _inline_airfoil(reference: str) -> str | dict[str, list[list[float]]]:
     return {"coordinates": read_selig_coordinates(resolved)}
 
 
-def geometry_document(aeroplane: AeroplaneModel, db: Session) -> dict[str, Any]:
+def geometry_document(
+    aeroplane: AeroplaneModel, db: Session, *, inline_airfoils: bool = True
+) -> dict[str, Any]:
     """The geometry document of a stored aeroplane, with inline airfoils and spars in metres.
 
     Args:
         aeroplane: The stored aeroplane.
         db: The session it was loaded in.
+        inline_airfoils: Replace each airfoil reference by its contour (the kernel loads no
+            files); ``False`` keeps the references, which the published format schema requires.
 
     Returns:
-        The document as JSON data, ready for the kernel's input model.
+        The document as JSON data; with inline airfoils ready for the kernel's input model.
 
     Raises:
         ValidationError: If the application's own document refuses a stored body; ``input_errors``
@@ -155,7 +159,7 @@ def geometry_document(aeroplane: AeroplaneModel, db: Session) -> dict[str, Any]:
     document: dict[str, Any] = plane.model_dump(mode="json", exclude_none=True)
     if aeroplane.total_mass_kg is not None:
         document["total_mass_kg"] = aeroplane.total_mass_kg
-    for wing in document.get("wings", {}).values():
+    for wing in document.get("wings", {}).values() if inline_airfoils else ():
         for x_sec in wing["x_secs"]:
             x_sec["airfoil"] = _inline_airfoil(x_sec["airfoil"])
     return document
