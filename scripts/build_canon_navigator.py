@@ -165,6 +165,7 @@ def read_canon(root: pathlib.Path, model: dict) -> tuple[dict, dict]:
             "status": _front(t, "status"),
             "src": " ".join(source.group(1).split())[:420] if source else "",
             "worlds": mf["worlds"],
+            "worlds_by_fact": mf.get("worlds_by_fact"),
             "issues": entry_issues(t),
             "direction": mf["direction"],
         }

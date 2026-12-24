@@ -330,3 +330,55 @@ async def test_the_v_tail_aircraft_has_the_three_worlds_and_declares_its_unconve
     (not_converged,) = [w for w in neutral.warnings if w.code == "avl_mesh_not_converged"]
     assert not_converged.world == "neutral-point=avl"
     assert 0.012 < float(not_converged.detail["delta_mac"]) < 0.013  # pyright: ignore[reportArgumentType]
+
+
+# --- tailless (#1206, ADR 0031): the worlds textbook, AeroBuildup and AVL -----------------------------
+
+TAILLESS_WORLDS = ("textbook", "aerobuildup", "avl")
+# Regression goldens (m), recorded from the kernel on #1206. The issue's measurements, made outside
+# the kernel: VOODOO quarter point 0.4149, AeroBuildup 0.429-0.431 (15 m/s, alpha 3 deg), AVL 0.4074 at
+# C_L 0.3; WINDFREAK quarter point 0.3414, AeroBuildup about 0.334, AVL 0.3357.
+GOLDEN_TAILLESS_NP = {
+    FleetMember.VOODOO: (0.4149605701717664, 0.42819484584747597, 0.407149),
+    FleetMember.WINDFREAK: (0.34137803486126683, 0.3346744933447393, 0.336052),
+}
+# The CG marks of the plans (#1206, measured on the digitised plans): VOODOO's front mark; WINDFREAK's
+# one mark. Every world puts the neutral point behind them, so no mark falsifies a world.
+PLAN_CG_MARK = {FleetMember.VOODOO: 0.3193, FleetMember.WINDFREAK: 0.3312}
+VOODOO_MAX_AFT_MARK = 0.3600
+
+
+@pytest.mark.parametrize("member", list(GOLDEN_TAILLESS_NP), ids=lambda m: m.name)
+@pytest.mark.asyncio
+async def test_the_tailless_np_and_sm_per_world_are_the_regression_goldens(
+    member: FleetMember,
+) -> None:
+    aircraft = AircraftInput.model_validate(
+        {
+            "airplane": reference_document(member),
+            "values": {
+                "aircraft-mass": member.mass_kg,
+                "altitude": 0.0,
+                "centre-of-gravity-measured": PLAN_CG_MARK[member],
+            },
+        }
+    )
+    result = await compute(aircraft, request("neutral-point", "static-margin-measured"))
+    assert all(q.status is QuantityStatus.OK for q in result.quantities), result
+    neutral, margin = result.quantities
+    assert neutral.interval is not None
+    assert margin.interval is not None
+    expected = {
+        f"neutral-point={w}": x
+        for w, x in zip(TAILLESS_WORLDS, GOLDEN_TAILLESS_NP[member], strict=True)
+    }
+    assert set(neutral.interval.worlds) == set(expected)
+    for name, value in expected.items():
+        assert abs(neutral.interval.worlds[name] - value) < ABS_M, name
+        sm = (value - PLAN_CG_MARK[member]) / C_MAC[member]
+        assert abs(margin.interval.worlds[name] - sm) < ABS_M / C_MAC[member], name
+        assert margin.interval.worlds[name] > 0.0, name  # the plan's mark is ahead of every world
+    if member is FleetMember.VOODOO:
+        assert min(neutral.interval.worlds.values()) > VOODOO_MAX_AFT_MARK
+    fuselage = {w.world for w in neutral.warnings if w.code == "fuselage_not_modelled"}
+    assert fuselage == set(expected)

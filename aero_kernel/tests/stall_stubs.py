@@ -18,6 +18,7 @@ from aero_kernel.solvers.opti import (
     LevelPolar,
     MinSink,
     MinSinkSolution,
+    NeutralPointSolution,
     OptiAdapter,
     SectionConfidence,
     Stall,
@@ -151,6 +152,9 @@ class StubOpti(OptiAdapter):
         ] = []
         self.evaluate_calls: list[tuple[AirplaneGeometry, AirState, float, float]] = []
         self.zero_lift_calls: list[tuple[AirplaneGeometry, AirState, float]] = []
+        self.neutral_point_x = 0.135  # m, the stub AeroBuildup's neutral point (tailless world)
+        self.neutral_point_failure: Exception | None = None
+        self.neutral_point_calls: list[tuple[AirplaneGeometry, float, float, AirState, float]] = []
         self.delay_s = delay_s
         self.calls: list[tuple[AirplaneGeometry, float, float, float, AirState]] = []
         self.cancelled = False
@@ -255,6 +259,20 @@ class StubOpti(OptiAdapter):
         """Answer the zero-lift root without a solver: :func:`stub_zero_lift` at the speed."""
         self.zero_lift_calls.append((airplane, air, v_ms))
         return ZeroLift(solution=stub_zero_lift(v_ms), warnings=())
+
+    async def neutral_point(
+        self,
+        airplane: AirplaneGeometry,
+        mass_kg: float,
+        gravity: float,
+        air: AirState,
+        v_ms: float,
+    ) -> NeutralPointSolution:
+        """Answer AeroBuildup's neutral point without a solver: ``neutral_point_x``, or the failure."""
+        self.neutral_point_calls.append((airplane, mass_kg, gravity, air, v_ms))
+        if self.neutral_point_failure is not None:
+            raise self.neutral_point_failure
+        return NeutralPointSolution(x_np=self.neutral_point_x, alpha_deg=3.0, cl=0.5)
 
     async def level_polar(
         self,

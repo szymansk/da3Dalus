@@ -38,6 +38,7 @@ FORMULA_CARRIED = frozenset(
         "optional",
         "uncertainty",
         "worlds",
+        "worlds_by_fact",
         "cost",
     }
 )
@@ -88,6 +89,7 @@ _FORMULA_SHAPE = {
     "optional": "list",
     "uncertainty": "string",
     "worlds": "list",
+    "worlds_by_fact": "mapping",
     "cost": "string",
 }
 _FORMULA_REQUIRED = ("kind", "tool", "inputs", "outputs")

@@ -188,7 +188,6 @@ async def test_a_missing_centre_of_gravity_is_a_missing_input() -> None:
 @pytest.mark.parametrize(
     ("layout", "found"),
     [
-        (("main_wing",), ["main_wing"]),  # tailless
         (("main_wing", "canard"), ["canard", "main_wing"]),
         (("main_wing", "tandem_wing"), ["main_wing", "tandem_wing"]),
         (("main_wing", "v_tail", "canard"), ["canard", "main_wing", "v_tail"]),
@@ -204,7 +203,8 @@ async def test_a_missing_centre_of_gravity_is_a_missing_input() -> None:
 async def test_a_layout_outside_one_main_wing_and_one_pitch_surface_is_refused(
     layout: tuple[str, ...], found: list[str]
 ) -> None:
-    result, avl = await run("neutral-point", airplane=airplane_with(*layout))
+    opti = StubOpti()
+    result, avl = await run("neutral-point", airplane=airplane_with(*layout), opti=opti)
     quantity = only(result)
     assert quantity.status is QuantityStatus.ERROR
     assert quantity.error is not None
@@ -214,7 +214,9 @@ async def test_a_layout_outside_one_main_wing_and_one_pitch_surface_is_refused(
     )
     assert quantity.error.detail["surface_types"] == found
     assert avl.calls == []  # AVL is never started for a refused layout
+    assert opti.neutral_point_calls == []  # nor AeroBuildup (a canard has no horizontal tail)
     assert quantity.error.detail["worlds_ok"] == {}
+    assert quantity.error.hint == "a canard and a tandem wing are not covered yet (#1207)"
 
 
 async def test_fins_and_winglets_are_allowed_beside_the_main_wing_and_the_tail() -> None:
@@ -302,3 +304,155 @@ async def test_an_avl_run_that_exceeds_its_limit_is_a_timeout_error_with_the_val
         "neutral-point=textbook",
         "neutral-point=pappas",
     }
+
+
+# --- tailless aircraft (#1206, ADR 0031) ------------------------------------------------------------
+
+TAILLESS_WORLDS = {
+    "neutral-point=textbook",
+    "neutral-point=aerobuildup",
+    "neutral-point=avl",
+}
+X_NP_AEROBUILDUP = 0.135  # m, the stub AeroBuildup's neutral point
+
+
+def swept_flying_wing(*extra: str) -> AirplaneGeometry:
+    """A swept, tapered main wing (root chord 0.3 m at x = 0, tip chord 0.15 m at x_le = 0.2 m,
+    half span 0.6 m) and the surfaces ``extra`` with the tail fixture's planform."""
+    wings: dict[str, Any] = {
+        "wing": {
+            "name": "wing",
+            "symmetric": True,
+            "surface_type": "main_wing",
+            "x_secs": [
+                {"xyz_le": [0.0, 0.0, 0.0], "chord": 0.3, "twist": 0.0, "airfoil": "naca0012"},
+                {"xyz_le": [0.2, 0.6, 0.0], "chord": 0.15, "twist": 0.0, "airfoil": "naca0012"},
+            ],
+        }
+    }
+    for index, surface_type in enumerate(extra):
+        wings[f"{surface_type}-{index}"] = (
+            airplane_with(surface_type)
+            .wings[  # type: ignore[index]
+                f"{surface_type}-0"
+            ]
+            .model_dump(mode="json")
+        )
+    return AirplaneGeometry.model_validate({"name": "flying wing", "wings": wings})
+
+
+def tailless_opti() -> StubOpti:
+    opti = StubOpti()
+    opti.neutral_point_x = X_NP_AEROBUILDUP
+    return opti
+
+
+async def test_a_tailless_aircraft_has_the_worlds_textbook_aerobuildup_and_avl() -> None:
+    """has_horizontal_tail is false: the world set is chosen before the run (ADR 0031); Pappas,
+    a barycentre of wing and tail, is not a world without a tail."""
+    opti = tailless_opti()
+    result, avl = await run("neutral-point", airplane=swept_flying_wing(), opti=opti)
+    quantity = only(result)
+    assert quantity.status is QuantityStatus.OK, quantity.error
+    assert quantity.interval is not None
+    worlds = quantity.interval.worlds
+    assert set(worlds) == TAILLESS_WORLDS
+    assert worlds["neutral-point=aerobuildup"] == X_NP_AEROBUILDUP
+    assert worlds["neutral-point=avl"] == X_NP_AVL
+    assert quantity.interval.min == min(worlds.values())
+    assert quantity.interval.max == max(worlds.values())
+    assert len(avl.calls) == 1
+    assert len(opti.neutral_point_calls) == 1
+
+
+async def test_the_tailless_textbook_world_is_the_quarter_point_of_the_mac_by_hand() -> None:
+    """Taper 0.5: c_MAC = 2/3 * 0.3 * (1 + 0.5 + 0.25) / 1.5 = 0.23333 m; the MAC leading edge is
+    0.2 * (1 + 2 * 0.5) / (3 + 3 * 0.5) = 0.08889 m behind the root's; x_NP = x_le,MAC + 0.25 c_MAC."""
+    c_mac = 2.0 / 3.0 * 0.3 * (1.0 + 0.5 + 0.25) / 1.5
+    x_le_mac = 0.2 * (1.0 + 2.0 * 0.5) / (3.0 + 3.0 * 0.5)
+    expected = x_le_mac + 0.25 * c_mac
+    result, _ = await run("neutral-point", airplane=swept_flying_wing(), opti=tailless_opti())
+    worlds = only(result).interval.worlds  # type: ignore[union-attr]
+    assert close(worlds["neutral-point=textbook"], expected, 1e-12)
+    assert 0.14722 < expected < 0.14723
+
+
+async def test_the_tailless_textbook_world_takes_the_main_wing_from_the_geo_adapter() -> None:
+    """The quarter point is the adapter's (AeroSandbox's) MAC, the same route as the tailed worlds."""
+    airplane = swept_flying_wing()
+    main = SurfaceProperties(area=0.3, span=1.8, aspect_ratio=10.8, c_mac=0.3212, x_le_mac=0.3346)
+    geometry = StubGeometry(surfaces={"wing": main})
+    solvers = solvers_with(
+        atmosphere=StubAtmosphere({0.0: RHO}),
+        opti=tailless_opti(),
+        avl=StubAvl(),
+        geometry=geometry,
+    )
+    aircraft = AircraftInput.model_validate(
+        {"airplane": airplane, "values": {"aircraft-mass": MASS, "altitude": 0.0}}
+    )
+    result = await evaluate(
+        shipped_build(), aircraft, ComputeRequest(quantities=("neutral-point",)), solvers=solvers
+    )
+    worlds = only(result).interval.worlds  # type: ignore[union-attr]
+    assert close(worlds["neutral-point=textbook"], 0.3346 + 0.25 * 0.3212, 1e-12)
+
+
+async def test_the_aerobuildup_world_is_asked_at_the_operating_point_of_the_avl_world() -> None:
+    """The same V_md, mass, gravity and air as the AVL world's C_L = m g / (q S_ref): AeroBuildup
+    solves the angle where its lift carries m g at V_md, so both worlds fly the same point."""
+    opti = tailless_opti()
+    result, avl = await run(
+        "neutral-point", "minimum-drag-speed", airplane=swept_flying_wing(), opti=opti
+    )
+    v_md = next(q for q in result.quantities if q.slug == "minimum-drag-speed").value
+    ((airplane, mass, gravity, air, v_ms),) = opti.neutral_point_calls
+    assert isinstance(airplane, AirplaneGeometry)
+    assert (mass, gravity, v_ms) == (MASS, 9.80665, v_md)
+    assert air.density == RHO
+    ((_, cl),) = avl.calls
+    assert close(cl, math.sqrt(CD0 / K), 1e-12)
+
+
+async def test_every_tailless_world_declares_the_fuselage_as_not_modelled() -> None:
+    result, _ = await run("neutral-point", airplane=swept_flying_wing(), opti=tailless_opti())
+    worlds = {w.world for w in only(result).warnings if w.code == "fuselage_not_modelled"}
+    assert worlds == TAILLESS_WORLDS
+
+
+async def test_a_tailless_aircraft_with_a_fin_and_winglets_is_accepted() -> None:
+    airplane = swept_flying_wing("vertical_tail", "winglet", "winglet")
+    result, _ = await run("neutral-point", airplane=airplane, opti=tailless_opti())
+    quantity = only(result)
+    assert quantity.status is QuantityStatus.OK, quantity.error
+    assert set(quantity.interval.worlds) == TAILLESS_WORLDS  # type: ignore[union-attr]
+
+
+async def test_a_failing_aerobuildup_world_is_an_error_with_the_values_that_computed() -> None:
+    opti = tailless_opti()
+    opti.neutral_point_failure = FormulaError(
+        ErrorCategory.NOT_CONVERGED, "not_converged", "no level point", "check the geometry"
+    )
+    quantity = only((await run("neutral-point", airplane=swept_flying_wing(), opti=opti))[0])
+    assert quantity.status is QuantityStatus.ERROR
+    assert quantity.error is not None
+    assert quantity.error.world == "neutral-point=aerobuildup"
+    assert set(quantity.error.detail["worlds_ok"]) == {  # type: ignore[arg-type]
+        "neutral-point=textbook",
+        "neutral-point=avl",
+    }
+
+
+@pytest.mark.parametrize("pitch", ["horizontal_tail", "v_tail"])
+async def test_a_tailed_aircraft_keeps_the_worlds_textbook_pappas_and_avl(pitch: str) -> None:
+    """A V-tail counts as the horizontal tail (#1208): the tailed set, and AeroBuildup is never asked."""
+    opti = StubOpti()
+    result, _ = await run("neutral-point", airplane=airplane_with("main_wing", pitch), opti=opti)
+    quantity = only(result)
+    assert quantity.status is QuantityStatus.OK, quantity.error
+    assert set(quantity.interval.worlds) == {  # type: ignore[union-attr]
+        "neutral-point=textbook",
+        "neutral-point=pappas",
+        "neutral-point=avl",
+    }
+    assert opti.neutral_point_calls == []

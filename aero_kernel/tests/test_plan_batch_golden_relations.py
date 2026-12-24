@@ -16,11 +16,12 @@ from aero_kernel.tests import test_mvp_chain_fleet as mvp_chain
 from aero_kernel.tests.asb_fakes import stand_in_quarter_chord_x
 from aero_kernel.tests.reference_fleet import (
     PLAN_BATCH,
+    TAILLESS,
     WITH_PITCH_TAIL,
     FleetMember,
     reference_document,
 )
-from aero_kernel.tests.test_plan_batch_fleet import GOLDEN, Golden
+from aero_kernel.tests.test_plan_batch_fleet import GOLDEN, TAILLESS_MEMBERS, Golden
 
 STANDARD_GRAVITY = 9.80665  # m/s^2, the canon default
 SEA_LEVEL_DENSITY = 1.225  # kg/m^3, ISA at 0 m (the goldens were recorded at altitude 0)
@@ -121,3 +122,21 @@ def test_the_recorded_neutral_points_lie_between_the_wing_and_the_tail(
     x_tail = stand_in_quarter_chord_x(wings[member.tail_name])
     for x_np in neutral_point:
         assert x_wing < x_np < x_tail
+
+
+@pytest.mark.parametrize("member", TAILLESS, ids=lambda m: m.name)
+def test_the_recorded_tailless_textbook_world_is_the_quarter_point_of_the_main_wing(
+    member: FleetMember,
+) -> None:
+    """ADR 0031, #1206: the first of the three recorded worlds (textbook, AeroBuildup, AVL) is the
+    quarter-chord MAC point of the main wing, which AeroSandbox's panel formula gives from the
+    document (asb_fakes.stand_in_quarter_chord_x, y-z area weights; 1e-4 covers WINDFREAK's
+    dihedral tips). Every world lies behind the wing's leading edge at the root: a sanity bound."""
+    assert member in TAILLESS_MEMBERS  # the golden's worlds are textbook, AeroBuildup, AVL
+    neutral_point = worlds(GOLDEN[member]["neutral-point"])
+    assert neutral_point is not None
+    wing = (AirplaneGeometry.model_validate(reference_document(member)).wings or {})[
+        member.main_wing_name
+    ]
+    assert math.isclose(neutral_point[0], stand_in_quarter_chord_x(wing), rel_tol=1e-4)
+    assert all(x_np > wing.x_secs[0].xyz_le[0] for x_np in neutral_point)

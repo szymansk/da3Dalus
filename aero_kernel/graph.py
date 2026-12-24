@@ -18,6 +18,7 @@ from aero_kernel.canon.model import (
     Formula,
     Quantity,
     WhenTerm,
+    WorldsByFact,
 )
 from aero_kernel.devices import CROW_AILERON_ROLES, CROW_FLAP_ROLES
 from aero_kernel.devices import FLAP_ROLES as DEVICE_FLAP_ROLES
@@ -131,7 +132,10 @@ class Node(BaseModel):
         given: Qualified slugs that must be supplied, empty if none.
         reads: The quantity-bound input parameters; constants are no reads.
         produces: The exposed output parameters; unexposed ones are left out.
-        worlds: Method worlds of an uncertain formula, in canon order; empty if certain.
+        worlds: Method worlds of an uncertain formula, in canon order; empty if certain. With
+            ``worlds_by_fact`` the union, until :meth:`Subtree.for_facts` chooses the set.
+        worlds_by_fact: The formula's world set per geometry fact (ADR 0031) while it is not
+            chosen; ``None`` for a plain world set and on a chosen node.
     """
 
     model_config = _FROZEN
@@ -143,6 +147,7 @@ class Node(BaseModel):
     reads: tuple[Read, ...]
     produces: tuple[Produce, ...]
     worlds: tuple[str, ...]
+    worlds_by_fact: WorldsByFact | None = None
 
 
 class Resolved(BaseModel):
@@ -414,8 +419,8 @@ class Subtree(BaseModel):
         Raises:
             KeyError: If the quantity was not requested.
         """
-        worlds = self._worlds()
         formulas = self.uncertain_formulas(slug)
+        worlds = self._worlds(formulas)
         return tuple(
             dict(zip(formulas, combination, strict=True))
             for combination in itertools.product(*(worlds[f] for f in formulas))
@@ -441,7 +446,7 @@ class Subtree(BaseModel):
         formulas = self._uncertain_in(self._closure(node))
         if not formulas:
             return ((None, {}),)
-        worlds = self._worlds()
+        worlds = self._worlds(formulas)
         assignments = (
             dict(zip(formulas, combination, strict=True))
             for combination in itertools.product(*(worlds[f] for f in formulas))
@@ -488,15 +493,66 @@ class Subtree(BaseModel):
                 pending.extend(edge.predecessor for edge in self.edges[node])
         return found
 
-    def _worlds(self) -> dict[str, tuple[str, ...]]:
-        """The worlds per uncertain formula (bare slug) among the subtree's nodes."""
-        return {n.id.formula_slug: n.worlds for n in self.nodes if n.worlds}
+    def _worlds(self, formulas: Collection[str]) -> dict[str, tuple[str, ...]]:
+        """The worlds of the given uncertain formulas (bare slugs) among the subtree's nodes.
+
+        Raises:
+            GraphModelError: If one of them still declares its world set per fact: the set is
+                chosen by :meth:`for_facts`, never taken as the union (ADR 0031).
+        """
+        worlds: dict[str, tuple[str, ...]] = {}
+        for node in self.nodes:
+            slug = node.id.formula_slug
+            if not node.worlds or slug not in formulas:
+                continue
+            if node.worlds_by_fact is not None:
+                msg = (
+                    f"the world set of {_label(node.id)} depends on "
+                    f"`{node.worlds_by_fact.fact}` and has not been chosen from the aircraft's facts"
+                )
+                raise GraphModelError(msg)
+            worlds[slug] = node.worlds
+        return worlds
+
+    def for_facts(self, facts: WhenFacts) -> Subtree:
+        """Choose the world set of every node that declares it per fact (ADR 0031, ch. 8.13).
+
+        Args:
+            facts: The ``when`` facts of the aircraft (:func:`facts_from_geometry`).
+
+        Returns:
+            The same subtree with each such node's ``worlds`` set to the chosen set and its
+            declaration cleared; a subtree without one is returned as it is.
+
+        Raises:
+            GraphModelError: If a declaration's fact has no implementation yet
+                (:data:`PENDING_WHEN_TERMS`): no set may be chosen without it.
+        """
+        if all(node.worlds_by_fact is None for node in self.nodes):
+            return self
+        return self.model_copy(update={"nodes": tuple(_chosen(n, facts) for n in self.nodes)})
 
     def _uncertain_in(self, members: set[NodeId]) -> tuple[str, ...]:
         """The sorted bare slugs of the uncertain formulas among the given nodes."""
         return tuple(
             sorted({n.id.formula_slug for n in self.nodes if n.worlds and n.id in members})
         )
+
+
+def _chosen(node: Node, facts: WhenFacts) -> Node:
+    """The node with its world set chosen from ``facts``; a node without a declaration unchanged."""
+    declared = node.worlds_by_fact
+    if declared is None:
+        return node
+    if declared.fact in PENDING_WHEN_TERMS:
+        msg = (
+            f"the world set of {_label(node.id)} depends on `{declared.fact}`, which has no fact "
+            f"yet ({PENDING_WHEN_TERMS[declared.fact]})"
+        )
+        raise GraphModelError(msg)
+    worlds = declared.when_true if facts.holds(declared.fact) else declared.when_false
+    logger.debug("world set of %s by %s: %s", _label(node.id), declared.fact, ", ".join(worlds))
+    return node.model_copy(update={"worlds": worlds, "worlds_by_fact": None})
 
 
 def _sort_key(node: NodeId) -> tuple[str, str]:
@@ -557,6 +613,7 @@ def _node(namespace: str, slug: str, formula: Formula, application_id: str) -> N
             if quantity is not None
         ),
         worlds=formula.worlds,
+        worlds_by_fact=formula.worlds_by_fact,
     )
 
 

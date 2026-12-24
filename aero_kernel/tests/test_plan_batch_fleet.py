@@ -4,7 +4,8 @@ Aero tier, real AVL and real AeroSandbox. The goldens are **regression, not vali
 (aero_kernel/CLAUDE.md): they pin what this build computes (NeuralFoil xlarge, AVL 3.40) for the 28 plan
 models of the reference fleet, written by running the kernel at SM_target = 0.10, an aileron
 deflection of 20 deg, sea level and the masses of the README. Per quantity the golden is a value, the
-three neutral-point worlds textbook / Pappas / AVL, the worlds by name, or what the kernel answers
+three neutral-point worlds textbook / Pappas / AVL (textbook / AeroBuildup / AVL for the two tailless
+members, ADR 0031, #1206), the worlds by name, or what the kernel answers
 instead of a value: ``not_applicable`` or the error with the causes upstream. A quantity that does not
 compute is recorded, never repaired by editing a copy (reference README).
 """
@@ -25,6 +26,9 @@ SM_TARGET = 0.10
 AILERON_DEFLECTION_DEG = 20.0  # the roll-rate fleet test's command
 REL = 2e-3  # the regression tolerance of the fleet tests
 WORLDS = ("textbook", "pappas", "avl")
+# The neutral-point worlds of an aircraft without a horizontal tail or V-tail (ADR 0031, #1206).
+TAILLESS_WORLDS = ("textbook", "aerobuildup", "avl")
+TAILLESS_MEMBERS = frozenset({FleetMember.VOODOO, FleetMember.WINDFREAK})
 CORE_SLUGS = (
     "stall-speed",
     "max-lift-coefficient",
@@ -1025,64 +1029,50 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 9.636279208498136,
         "max-lift-to-drag-ratio": 18.0069237238447,
         "minimum-sink-speed": 6.932242140699631,
-        "neutral-point": Failed("unsupported_layout"),
-        "centre-of-gravity-design": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
+        "neutral-point": (0.4149605701717664, 0.42819484584747597, 0.407149),
+        "centre-of-gravity-design": (0.38283604268934923, 0.3960703183650588, 0.3750244725175828),
         "roll-rate-approach": NOT_APPLICABLE,
         "horizontal-tail-volume": NOT_APPLICABLE,
-        "turn-sideslip": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "turn-sideslip-gain": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "rudder-roll-authority-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "turn-sideslip": (7.4601740074490355, 7.377415325460253, 7.509004461671388),
+        "turn-sideslip-gain": (1.446513612105066, 1.4304668603942996, 1.4559817447045709),
+        "rudder-roll-authority-md": (
+            -5.033991635177885e-06,
+            -3.731197707272863e-06,
+            -5.894356332240606e-06,
         ),
-        "rudder-roll-authority-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "rudder-roll-authority-mp": (
+            -2.605200708017145e-06,
+            -1.9309763728671187e-06,
+            -3.0504582452521163e-06,
         ),
-        "vertical-tail-volume": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "vertical-tail-volume": (0.0025674187389736008, 0.002210368042123605, 0.002778168963743443),
+        "spiral-parameter-md": (
+            -0.0019607209212745592,
+            -0.0016880436362480726,
+            -0.002121669491368249,
         ),
-        "spiral-parameter-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "spiral-parameter-mp": (
+            -0.0010147159356866922,
+            -0.0008735994802982848,
+            -0.0010980103388462657,
         ),
-        "spiral-parameter-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "dihedral-effect-md": (-0.061573, -0.061609, -0.061553),
+        "weathercock-stability-md": (0.003363, 0.002775, 0.00371),
+        "spiral-criterion-md": (-4.2287444e-05, 6.754017999999965e-06, -7.124031400000005e-05),
+        "spiral-doubling-time-md": (58.06483867281788, -332.76229082167356, 36.19010547747677),
+        "dihedral-effect-app": (-0.11112, -0.111194, -0.111077),
+        "weathercock-stability-app": (0.014178, 0.013609, 0.014514),
+        "spiral-criterion-app": (
+            -0.0014249046359999995,
+            -0.0013144568019999997,
+            -0.0014900880650000003,
         ),
-        "dihedral-effect-md": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "weathercock-stability-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-criterion-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-doubling-time-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "dihedral-effect-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "weathercock-stability-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-criterion-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-doubling-time-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "dihedral-effect-mp": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "roll-due-to-yaw-rate-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "weathercock-stability-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-criterion-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-doubling-time-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
+        "spiral-doubling-time-app": (4.658852417531711, 4.888908958759193, 4.539120400579614),
+        "dihedral-effect-mp": (-0.114861, -0.114938, -0.114816),
+        "roll-due-to-yaw-rate-mp": (0.166148, 0.164415, 0.16717),
+        "weathercock-stability-mp": (0.015291, 0.014723, 0.015626),
+        "spiral-criterion-mp": (-0.001620073014, -0.0015038216190000004, -0.0016887333320000004),
+        "spiral-doubling-time-mp": (4.323696890794953, 4.515259101434424, 4.222901753237882),
     },
     FleetMember.WINDFREAK: {
         "stall-speed": 7.301711605466716,
@@ -1090,64 +1080,42 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 10.70300036194253,
         "max-lift-to-drag-ratio": 20.091103979236742,
         "minimum-sink-speed": 9.325518655580813,
-        "neutral-point": Failed("unsupported_layout"),
-        "centre-of-gravity-design": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
+        "neutral-point": (0.34137803486126683, 0.3346744933447393, 0.336052),
+        "centre-of-gravity-design": (0.3048554130052531, 0.2981518714887256, 0.2995293781439863),
         "roll-rate-approach": NOT_APPLICABLE,
         "horizontal-tail-volume": NOT_APPLICABLE,
-        "turn-sideslip": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "turn-sideslip-gain": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "rudder-roll-authority-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "turn-sideslip": (6.11047434268463, 6.133865793908977, 6.129067218073896),
+        "turn-sideslip-gain": (1.5171630011575292, 1.5229708390356878, 1.5217794058822292),
+        "rudder-roll-authority-md": (
+            0.021092957067889176,
+            0.021732425532074558,
+            0.02160024204005999,
         ),
-        "rudder-roll-authority-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "rudder-roll-authority-mp": (
+            0.01601298802710214,
+            0.01649844868715812,
+            0.016398099899257147,
         ),
-        "vertical-tail-volume": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
+        "vertical-tail-volume": (0.010591186060415397, 0.010750532174307431, 0.010717788238607917),
+        "spiral-parameter-md": (1.9915575977580258, 2.0215209051708736, 2.0153637634163166),
+        "spiral-parameter-mp": (1.5119164119824833, 1.5346634398795223, 1.5299891669987893),
+        "dihedral-effect-md": (-0.083312, -0.083284, -0.08329),
+        "weathercock-stability-md": (0.025794, 0.026253, 0.026159),
+        "spiral-criterion-md": (
+            -0.0016592256740000002,
+            -0.0016937775279999999,
+            -0.0016867778210000002,
         ),
-        "spiral-parameter-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-parameter-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "dihedral-effect-md": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "weathercock-stability-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-criterion-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-doubling-time-md": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "dihedral-effect-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "weathercock-stability-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-criterion-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-doubling-time-app": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "dihedral-effect-mp": Failed("upstream_failed", (("neutral-point", "unsupported_layout"),)),
-        "roll-due-to-yaw-rate-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "weathercock-stability-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-criterion-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
-        "spiral-doubling-time-mp": Failed(
-            "upstream_failed", (("neutral-point", "unsupported_layout"),)
-        ),
+        "spiral-doubling-time-md": (7.130449063355756, 7.0901633237738, 7.097989570965748),
+        "dihedral-effect-app": (-0.093338, -0.0933, -0.093307),
+        "weathercock-stability-app": (0.026985, 0.02744, 0.027347),
+        "spiral-criterion-app": (-0.002223837756, -0.0022684631800000002, -0.0022593059899999996),
+        "spiral-doubling-time-app": (5.194272171334938, 5.162373498147741, 5.168855500043133),
+        "dihedral-effect-mp": (-0.09503, -0.09499, -0.094998),
+        "roll-due-to-yaw-rate-mp": (0.144176, 0.144667, 0.144566),
+        "weathercock-stability-mp": (0.027233, 0.027687, 0.027594),
+        "spiral-criterion-mp": (-0.002325374598, -0.0023716622189999996, -0.002362218456),
+        "spiral-doubling-time-mp": (4.966580092488904, 4.935745457066043, 4.941872104614153),
     },
     FleetMember.WRISTOCRAT: {
         "stall-speed": 5.127034527483944,
@@ -1187,7 +1155,12 @@ def close(actual: float | None, expected: float) -> bool:
     return actual is not None and abs(actual - expected) <= REL * abs(expected)
 
 
-def check(quantity: QuantityResult, golden: Golden) -> None:
+def neutral_point_worlds(member: FleetMember) -> tuple[str, str, str]:
+    """The order of the three neutral-point worlds of a tuple golden: tailed or tailless."""
+    return TAILLESS_WORLDS if member in TAILLESS_MEMBERS else WORLDS
+
+
+def check(quantity: QuantityResult, golden: Golden, worlds_of_np: tuple[str, ...] = WORLDS) -> None:
     slug = quantity.slug
     if isinstance(golden, Failed):
         assert quantity.status is QuantityStatus.ERROR, (slug, quantity.status)
@@ -1210,7 +1183,7 @@ def check(quantity: QuantityResult, golden: Golden) -> None:
         expected = golden
     else:
         assert isinstance(golden, tuple), slug
-        expected = {f"neutral-point={w}": v for w, v in zip(WORLDS, golden, strict=True)}
+        expected = {f"neutral-point={w}": v for w, v in zip(worlds_of_np, golden, strict=True)}
     assert set(worlds) == set(expected), slug
     for name, value in expected.items():
         assert close(worlds[name], value), (slug, name, worlds[name], value)
@@ -1230,7 +1203,7 @@ async def run(member: FleetMember) -> ComputeResult:
 async def test_the_chain_of_the_plan_batch_is_the_regression_golden(member: FleetMember) -> None:
     by_slug = {q.slug: q for q in (await run(member)).quantities}
     for slug, golden in GOLDEN[member].items():
-        check(by_slug[slug], golden)
+        check(by_slug[slug], golden, neutral_point_worlds(member))
 
 
 # The four flapped plan models. On GEE_BEE_R3 the kernel declares `flap_confidence_low` for the flap

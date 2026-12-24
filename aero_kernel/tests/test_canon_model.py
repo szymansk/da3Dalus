@@ -524,6 +524,7 @@ def test_public_names_of_the_model_are_pinned() -> None:
             "Tool",
             "Unit",
             "WhenTerm",
+            "WorldsByFact",
             "compute_content_hash",
         ]
     )

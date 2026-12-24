@@ -8,7 +8,7 @@ on them: the status of every quantity, the error of a layout and what fails upst
 worlds, the tool and the application, and the arithmetic of the nodes that only combine inputs.
 
 Five layouts are named: BRYAN (conventional, ailerons), CHEKKER (rudder only), BELEMNITOS (V-tail),
-RV-7 (flaps) and VOODOO (tailless). The 28 plan models are compared with what the aero tier
+RV-7 (flaps) and VOODOO (tailless, with WINDFREAK: the worlds textbook / AeroBuildup / AVL, #1206). The 28 plan models are compared with what the aero tier
 recorded for them, cell by cell.
 """
 
@@ -31,6 +31,7 @@ from aero_kernel.tests.fleet_chain_fakes import (
     OK,
     ROLL_RATE_WORLDS,
     SM_TARGET,
+    TAILLESS_NEUTRAL_POINT_WORLDS,
     FleetChainRun,
     Outcome,
     run_fleet_chain,
@@ -42,6 +43,7 @@ from aero_kernel.tests.test_plan_batch_fleet import (
     GOLDEN,
     NOT_APPLICABLE,
     SLUGS,
+    TAILLESS_MEMBERS,
     Failed,
     Golden,
 )
@@ -81,7 +83,7 @@ FLAPPED_PLAN_MODELS = (
     FleetMember.SPIRIT_100,
 )
 LANDING_NEEDS_A_DEFLECTION = Outcome("upstream_failed", (("airplane-landing", "missing_input"),))
-NEEDS_A_NEUTRAL_POINT = Outcome("upstream_failed", (("neutral-point", "unsupported_layout"),))
+TAILLESS = (FleetMember.VOODOO, FleetMember.WINDFREAK)
 
 
 def expected_with_fake_solvers(golden: Golden) -> Outcome:
@@ -98,13 +100,20 @@ def expected_with_fake_solvers(golden: Golden) -> Outcome:
     return Outcome(OK) if solver_only else Outcome(golden.code, remaining)
 
 
-def has_the_shape_of(run: FleetChainRun, slug: str, golden: Golden) -> bool:
+def neutral_point_worlds_of(member: FleetMember) -> frozenset[str]:
+    """The three neutral-point worlds of a member: tailed or tailless (ADR 0031, #1206)."""
+    return TAILLESS_NEUTRAL_POINT_WORLDS if member in TAILLESS_MEMBERS else NEUTRAL_POINT_WORLDS
+
+
+def has_the_shape_of(run: FleetChainRun, slug: str, golden: Golden, member: FleetMember) -> bool:
     """Whether an ``ok`` result is a scalar, three neutral-point worlds or the named worlds, as ``golden``."""
     quantity = run.quantity(slug)
     if isinstance(golden, float):
         return quantity.value is not None and quantity.interval is None
     if isinstance(golden, tuple):
-        return quantity.value is None and frozenset(run.worlds(slug)) == NEUTRAL_POINT_WORLDS
+        return quantity.value is None and frozenset(run.worlds(slug)) == neutral_point_worlds_of(
+            member
+        )
     # Named worlds: the aero tier may have dropped a world outside its validity (roll-rate, AVL).
     return isinstance(golden, dict) and set(golden) <= set(run.worlds(slug)) <= ROLL_RATE_WORLDS
 
@@ -121,7 +130,7 @@ async def test_the_fast_chain_answers_each_cell_of_the_plan_batch_as_the_aero_ti
         expected = expected_with_fake_solvers(golden)
         assert run.outcome(slug) == expected, (slug, run.quantity(slug).error)
         if expected.status == OK and not isinstance(golden, Failed):
-            assert has_the_shape_of(run, slug, golden), slug
+            assert has_the_shape_of(run, slug, golden, member), slug
 
 
 async def test_only_the_solver_errors_of_two_aircraft_differ_from_the_aero_goldens() -> None:
@@ -170,28 +179,52 @@ async def test_the_rudder_only_chekker_has_the_turn_sideslip_and_no_roll_rate() 
     assert "`has_aileron`" in reason.message
 
 
-@pytest.mark.parametrize(
-    "member", [FleetMember.VOODOO, FleetMember.WINDFREAK], ids=lambda m: m.name
-)
-async def test_a_flying_wing_has_no_neutral_point_and_says_which_layouts_are_missing(
+@pytest.mark.parametrize("member", TAILLESS, ids=lambda m: m.name)
+async def test_a_flying_wing_has_the_tailless_neutral_point_and_everything_behind_it_computes(
     member: FleetMember,
 ) -> None:
-    """The tripwire for the tailless neutral point (#1206, P8-F18): the error names the layouts the
-    kernel does not cover and the surface types it found; the design CG and everything that needs
-    it fail upstream with that cause; the speeds, which need no neutral point, compute."""
+    """The tailless neutral point (#1206, ADR 0031; P8-F18): the worlds textbook, AeroBuildup and
+    AVL, chosen by `has_horizontal_tail` false; the design CG, the lateral quantities and the tail
+    volume of the fin carry the same three worlds; the horizontal tail volume is not applicable."""
     run = await run_fleet_chain(member, *SLUGS)
-    error = run.quantity("neutral-point").error
-    assert error is not None
-    assert error.code == "unsupported_layout"
-    assert error.hint == "a tailless wing, a canard and a tandem wing are not covered yet"
-    assert "horizontal_tail" not in cast("list[str]", error.detail["surface_types"])
-    assert "v_tail" not in cast("list[str]", error.detail["surface_types"])
-    assert "main_wing" in cast("list[str]", error.detail["surface_types"])
-    for slug in SCALARS:
+    assert run.outcome("neutral-point") == Outcome(OK), run.quantity("neutral-point").error
+    assert frozenset(run.worlds("neutral-point")) == TAILLESS_NEUTRAL_POINT_WORLDS
+    assert run.worlds("neutral-point")["neutral-point=aerobuildup"] == run.opti.neutral_point_x
+    assert run.worlds("neutral-point")["neutral-point=avl"] == FAKE_X_NP_AVL
+    for slug in (
+        "centre-of-gravity-design",
+        "vertical-tail-volume",
+        "dihedral-effect-md",
+        "spiral-doubling-time-mp",
+    ):
         assert run.outcome(slug) == Outcome(OK), slug
-    for slug in ("centre-of-gravity-design", "dihedral-effect-md", "spiral-doubling-time-mp"):
-        assert run.outcome(slug) == NEEDS_A_NEUTRAL_POINT, slug
+        assert frozenset(run.worlds(slug)) == TAILLESS_NEUTRAL_POINT_WORLDS, slug
     assert run.outcome("horizontal-tail-volume") == Outcome("not_applicable")
+    reason = run.quantity("horizontal-tail-volume").reason
+    assert reason is not None
+    assert "`has_horizontal_tail`" in reason.message
+
+
+@pytest.mark.parametrize("member", TAILLESS, ids=lambda m: m.name)
+async def test_the_design_cg_of_a_flying_wing_follows_from_each_tailless_world(
+    member: FleetMember,
+) -> None:
+    """x_CG = x_NP - SM_target c_MAC per world (A11); the textbook world is the quarter-chord MAC
+    point of the main wing. The GEO stub integrates the planform; stand_in_quarter_chord_x is the
+    independent panel formula of AeroSandbox (y-z area weights), so the two agree to 1e-4, not
+    exactly (WINDFREAK's dihedral tips: 2e-5 relative)."""
+    run = await run_fleet_chain(member, *SLUGS)
+    airplane = airplane_of(member)
+    main = stand_in_main_wing_properties(airplane)
+    main_wing = (airplane.wings or {})[tail_key(member, "main_wing")]
+    assert close(
+        run.worlds("neutral-point")["neutral-point=textbook"],
+        stand_in_quarter_chord_x(main_wing),
+        1e-4,
+    )
+    for world, x_np in run.worlds("neutral-point").items():
+        x_cg = x_np - SM_TARGET * main.c_mac
+        assert close(run.worlds("centre-of-gravity-design")[world], x_cg, 1e-12), world
 
 
 @pytest.mark.parametrize("member", WITH_TAIL, ids=lambda m: m.name)

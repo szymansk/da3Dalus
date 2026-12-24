@@ -479,7 +479,8 @@ The existing fields (`canon`, `entry`, `kind`, `tool`, `shape`, `status`, `outpu
 | `variables` | required with `embeds`, forbidden without | quantity slugs the embedder solves for or sweeps itself (or fixes in its own canonical form); inside the closure they are always the embedder's variables, also if the embedder binds the same quantity as an input |
 | `optional` | only where the entry picks its route by data | a list of input parameter names that may arrive as `None` when neither a value nor a default exists; what follows is stated per route in the entry (below) |
 | `uncertainty` | only where the entry already says `interval` | `interval` (A11) |
-| `worlds` | with `uncertainty: interval` | the method worlds, as the entry names them, in snake_case |
+| `worlds` | with `uncertainty: interval` | the method worlds, as the entry names them, in snake_case; with `worlds_by_fact` their union |
+| `worlds_by_fact` | only where the entry states a different world set per layout (ADR 0031, #1206) | `{fact, when_true, when_false}`: `fact` a term of the `when` vocabulary below, `when_true` / `when_false` the worlds (each at least two, unique) where it holds / does not hold; the two sets together are exactly `worlds`. The kernel chooses one set from the aircraft's facts before the run; the union is never a run's world set |
 | `cost` | optional, interim (O14 question 3 is open) | `instant`, `seconds` or `minutes`; set only where the entry says the computation takes minutes. Without it the importer derives `instant` or `seconds` from `tool` (ARCHITECTURE §8.7) |
 
 **Direction tag.** The tag `direction/design` marks the entries that turn a target into a
@@ -543,7 +544,7 @@ nicht als unbenötigter Code" (maintainer, 2026-10-17).
 |---|---|
 | `has_aileron` | the geometry has at least one control surface that acts as an aileron: trailing-edge devices with `role` `aileron`, `flaperon` or `elevon`. Without it the roll quantities are `not_applicable` (`roll-rate`, `roll-rate-cruise-target`, `aileron-deflection-required`) |
 | `has_no_aileron` | the complement of `has_aileron`: no trailing-edge device with `role` `aileron`, `flaperon` or `elevon`. The vocabulary has no negation (maintainer, 2026-10-27, #1275: "bei `when` bleiben und die Anzahl an Mechanismen klein halten"), so the complement is one term (`turn-sideslip`) |
-| `has_horizontal_tail` | a horizontal_tail or v_tail surface (surface_type, #1187); a V-tail counts as horizontal tail (`neutral-point`, `horizontal-tail-volume`, `horizontal-tail-arm`: S_h,eff = Σ S_i·cos²ν_i, maintainer decision 2026-10-27, #1208) |
+| `has_horizontal_tail` | a horizontal_tail or v_tail surface (surface_type, #1187); a V-tail counts as horizontal tail (`neutral-point`, `horizontal-tail-volume`, `horizontal-tail-arm`: S_h,eff = Σ S_i·cos²ν_i, maintainer decision 2026-10-27, #1208); it also chooses the world set of `neutral-point` (`worlds_by_fact`, ADR 0031, #1206) |
 | `has_separate_flap_and_aileron` | a pure flap (`role` `flap`) and an aileron-acting surface (`role` `aileron` or `elevon`); flaperons do not count — "Man hat entweder Flaperons oder Ailerons und Flaps" (maintainer, 2026-10-17, D10) (`butterfly-approach`) |
 | `has_vertical_tail` | a wing of surface_type `vertical_tail` or `v_tail` (#1187): the type follows the function, not the position or the planform, so a centre fin or tip fin typed `vertical_tail` counts and an untyped geometric fin does not (D9; `spiral-parameter`, `vertical-tail-arm`, `vertical-tail-volume`) |
 | `has_elevator` | the geometry has at least one control surface that acts as an elevator: trailing-edge devices with `role` `elevator`, `elevon` or `ruddervator`. A `stabilator` (all-moving tail) has no hinge in this sense and does not count (`control-surface-hinge-moments`) |
@@ -732,7 +733,7 @@ preconditions:
   - {id: drag_coefficient_positive, parameter: cd, on_violation: error}
 ```
 
-A **procedure** with declared uncertainty (`neutral-point`):
+A **procedure** with declared uncertainty and a world set chosen by a geometry fact (`neutral-point`):
 
 ```yaml
 kind: procedure
@@ -744,10 +745,16 @@ inputs:
   m: aircraft-mass
   g: gravity
   rho: air-density
+  mu: dynamic-viscosity
+  a: speed-of-sound
   v_md: minimum-drag-speed
   eta_h: tail-efficiency
 outputs: {x_np: neutral-point}
-worlds: [textbook, pappas, avl]
+worlds: [textbook, pappas, avl, aerobuildup]
+worlds_by_fact:
+  fact: has_horizontal_tail
+  when_true: [textbook, pappas, avl]
+  when_false: [textbook, aerobuildup, avl]
 ```
 
 An **optimization** that exists only under a condition (`butterfly-approach`):

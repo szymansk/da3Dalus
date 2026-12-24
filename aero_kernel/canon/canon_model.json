@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:0642f15831cf08d3181cbc78ba525ff87768f4f3ebe7735629b204247fce3ea6",
+  "content_hash": "sha256:28655538a10feae465eb27d6877ee99f02b47b981efddf97bd6dbdf9e4859ba9",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -2927,10 +2927,12 @@
           "applications": [
             {
               "bind": {
+                "a": "calc:speed-of-sound",
                 "airplane": "calc:airplane",
                 "eta_h": "calc:tail-efficiency",
                 "g": "calc:gravity",
                 "m": "calc:aircraft-mass",
+                "mu": "calc:dynamic-viscosity",
                 "rho": "calc:air-density",
                 "v_md": "calc:minimum-drag-speed"
               },
@@ -2947,10 +2949,12 @@
           "embeds": [],
           "embeds_closure": [],
           "inputs": {
+            "a": "calc:speed-of-sound",
             "airplane": "calc:airplane",
             "eta_h": "calc:tail-efficiency",
             "g": "calc:gravity",
             "m": "calc:aircraft-mass",
+            "mu": "calc:dynamic-viscosity",
             "rho": "calc:air-density",
             "v_md": "calc:minimum-drag-speed"
           },
@@ -2967,8 +2971,22 @@
           "worlds": [
             "textbook",
             "pappas",
-            "avl"
-          ]
+            "avl",
+            "aerobuildup"
+          ],
+          "worlds_by_fact": {
+            "fact": "has_horizontal_tail",
+            "when_false": [
+              "textbook",
+              "aerobuildup",
+              "avl"
+            ],
+            "when_true": [
+              "textbook",
+              "pappas",
+              "avl"
+            ]
+          }
         },
         "parabolic-polar-fit": {
           "applications": [

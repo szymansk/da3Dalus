@@ -905,7 +905,8 @@ function select(q){
                  <p class="sub" style="margin:6px 0 0">Procedural form \u2014 not typeset as a formula.</p>`;
     h+=`<p class="sub" style="margin:8px 0 0">${esc(f)}${e.impl?' &#183; <span style="color:var(--good)">&#10003; '+esc(e.impl)+'</span>':' &#183; not in the kernel'}${e.ticket?' &#183; '+esc(e.ticket):''} &#183; ${e.direction==='design'?'<b>design</b> (O1)':'analysis'}</p>`;
     if((VRULES.formula[f]||[]).length) h+=`<div class="lab" style="margin-top:10px">Validation rules \u00b7 ${VRULES.formula[f].length}</div>${VRULES.formula[f].map(ruleHtml).join('')}`;
-    if(e.worlds&&e.worlds.length) h+=`<p class="sub" style="margin:4px 0 0">Method worlds: ${e.worlds.map(esc).join(' &#183; ')}</p>`;
+    if(e.worlds_by_fact){const b=e.worlds_by_fact;h+=`<p class="sub" style="margin:4px 0 0">Method worlds by <code>${esc(b.fact)}</code> (ADR 0031): true &#8212; ${b.when_true.map(esc).join(' &#183; ')}; false &#8212; ${b.when_false.map(esc).join(' &#183; ')}</p>`;}
+    else if(e.worlds&&e.worlds.length) h+=`<p class="sub" style="margin:4px 0 0">Method worlds: ${e.worlds.map(esc).join(' &#183; ')}</p>`;
     const aps=(e.apps||[]).filter(a=>a.out.includes(q));
     for(const a of aps){
       if(a.consts&&a.consts.length) h+=`<div class="lab" style="margin-top:12px">Fixed constants (not overridable)${e.apps.length>1?' \u00b7 application '+esc(a.id):''}</div>`+

@@ -58,6 +58,7 @@ __all__ = [
     "Tool",
     "Unit",
     "WhenTerm",
+    "WorldsByFact",
     "compute_content_hash",
 ]
 
@@ -371,6 +372,34 @@ class Check(BaseModel):
     applications: Annotated[tuple[Identifier, ...], Field(min_length=1)] | None = None
 
 
+class WorldsByFact(BaseModel):
+    """A world set per value of one geometry fact (ADR 0031, ch. 8.13).
+
+    The fact is a term of the closed ``when`` vocabulary; the graph chooses the set from the
+    aircraft's facts before the run, so exactly one set applies.
+
+    Attributes:
+        fact: The term whose value chooses the set.
+        when_true: The worlds where the fact holds, in canon order.
+        when_false: The worlds where it does not hold, in canon order.
+    """
+
+    model_config = _MODEL_CONFIG
+
+    fact: WhenTerm
+    when_true: Annotated[tuple[WorldName, ...], Field(min_length=2)]
+    when_false: Annotated[tuple[WorldName, ...], Field(min_length=2)]
+
+    @model_validator(mode="after")
+    def _check_unique(self) -> Self:
+        """Require each set to name a world once."""
+        for name, worlds in (("when_true", self.when_true), ("when_false", self.when_false)):
+            if len(set(worlds)) != len(worlds):
+                msg = f"{name} must name its worlds unique"
+                raise ValueError(msg)
+        return self
+
+
 def _parameter_problems(
     application_id: str,
     side: str,
@@ -409,7 +438,9 @@ class Formula(BaseModel):
         preconditions: Checks on inputs, run before the call.
         postconditions: Checks on outputs, run after the call.
         uncertainty: ``interval`` where the formula has method worlds.
-        worlds: The method worlds, exactly with ``uncertainty``.
+        worlds: The method worlds, exactly with ``uncertainty``; with ``worlds_by_fact`` their union.
+        worlds_by_fact: The world set per value of a geometry fact (ADR 0031); ``None`` = ``worlds``
+            for every aircraft.
         embeds: Directly embedded applications, ``<ns>:<slug>.<application-id>``.
         variables: Quantities the embedder solves for or sweeps itself, exactly with ``embeds``.
         embeds_closure: Sorted, unique embeds reachable through ``embeds``, direct ones included.
@@ -429,6 +460,10 @@ class Formula(BaseModel):
     postconditions: tuple[Check, ...] = ()
     uncertainty: Literal["interval"] | None = None
     worlds: tuple[WorldName, ...] = ()
+    # left out of the dump while absent, so the formulas without it serialise as before (#1206)
+    worlds_by_fact: Annotated[
+        WorldsByFact | None, Field(exclude_if=lambda value: value is None)
+    ] = None
     embeds: tuple[QualifiedApplication, ...] = ()
     variables: tuple[QualifiedSlug, ...] = ()
     embeds_closure: tuple[QualifiedApplication, ...] = ()
@@ -514,6 +549,12 @@ class Formula(BaseModel):
             raise ValueError(msg)
         if self.worlds and (len(self.worlds) < 2 or len(set(self.worlds)) != len(self.worlds)):
             msg = "worlds must be at least two and unique"
+            raise ValueError(msg)
+        chosen = self.worlds_by_fact
+        if chosen is not None and set(chosen.when_true) | set(chosen.when_false) != set(
+            self.worlds
+        ):
+            msg = "worlds_by_fact: the two world sets together must be the union listed in worlds"
             raise ValueError(msg)
         if bool(self.variables) != bool(self.embeds):
             msg = "variables are required exactly with embeds"

@@ -352,7 +352,7 @@
     },
     "Formula": {
       "additionalProperties": false,
-      "description": "A canon formula with its applications, checks, worlds and embeds (ch. 8.5, 8.13).\n\nAttributes:\n    kind: The formula's kind.\n    tool: The tool that evaluates it.\n    cost: Cost class: declared in the canon, otherwise derived from ``tool`` (ch. 8.7).\n    inputs: Default quantity per input parameter; ``None`` = bound per application.\n    outputs: Default quantity per output parameter; ``None`` = produced per application.\n    optional: Input parameters that may arrive as ``None``.\n    applications: The applications, at least one.\n    preconditions: Checks on inputs, run before the call.\n    postconditions: Checks on outputs, run after the call.\n    uncertainty: ``interval`` where the formula has method worlds.\n    worlds: The method worlds, exactly with ``uncertainty``.\n    embeds: Directly embedded applications, ``<ns>:<slug>.<application-id>``.\n    variables: Quantities the embedder solves for or sweeps itself, exactly with ``embeds``.\n    embeds_closure: Sorted, unique embeds reachable through ``embeds``, direct ones included.\n    direction: The taxonomy direction (analysis or design); ``None`` only if the taxonomy has none.",
+      "description": "A canon formula with its applications, checks, worlds and embeds (ch. 8.5, 8.13).\n\nAttributes:\n    kind: The formula's kind.\n    tool: The tool that evaluates it.\n    cost: Cost class: declared in the canon, otherwise derived from ``tool`` (ch. 8.7).\n    inputs: Default quantity per input parameter; ``None`` = bound per application.\n    outputs: Default quantity per output parameter; ``None`` = produced per application.\n    optional: Input parameters that may arrive as ``None``.\n    applications: The applications, at least one.\n    preconditions: Checks on inputs, run before the call.\n    postconditions: Checks on outputs, run after the call.\n    uncertainty: ``interval`` where the formula has method worlds.\n    worlds: The method worlds, exactly with ``uncertainty``; with ``worlds_by_fact`` their union.\n    worlds_by_fact: The world set per value of a geometry fact (ADR 0031); ``None`` = ``worlds``\n        for every aircraft.\n    embeds: Directly embedded applications, ``<ns>:<slug>.<application-id>``.\n    variables: Quantities the embedder solves for or sweeps itself, exactly with ``embeds``.\n    embeds_closure: Sorted, unique embeds reachable through ``embeds``, direct ones included.\n    direction: The taxonomy direction (analysis or design); ``None`` only if the taxonomy has none.",
       "properties": {
         "applications": {
           "items": {
@@ -516,6 +516,17 @@
           },
           "title": "Worlds",
           "type": "array"
+        },
+        "worlds_by_fact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorldsByFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -1534,6 +1545,51 @@
         "tool"
       ],
       "title": "World",
+      "type": "object"
+    },
+    "WorldsByFact": {
+      "additionalProperties": false,
+      "description": "A world set per value of one geometry fact (ADR 0031, ch. 8.13).\n\nThe fact is a term of the closed ``when`` vocabulary; the graph chooses the set from the\naircraft's facts before the run, so exactly one set applies.\n\nAttributes:\n    fact: The term whose value chooses the set.\n    when_true: The worlds where the fact holds, in canon order.\n    when_false: The worlds where it does not hold, in canon order.",
+      "properties": {
+        "fact": {
+          "enum": [
+            "has_aileron",
+            "has_elevator",
+            "has_flap",
+            "has_horizontal_tail",
+            "has_no_aileron",
+            "has_rudder",
+            "has_separate_flap_and_aileron",
+            "has_vertical_tail"
+          ],
+          "title": "Fact",
+          "type": "string"
+        },
+        "when_false": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "When False",
+          "type": "array"
+        },
+        "when_true": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "When True",
+          "type": "array"
+        }
+      },
+      "required": [
+        "fact",
+        "when_true",
+        "when_false"
+      ],
+      "title": "WorldsByFact",
       "type": "object"
     }
   },

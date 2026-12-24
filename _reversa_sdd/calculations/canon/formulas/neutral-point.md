@@ -21,10 +21,16 @@ inputs:
   m: aircraft-mass
   g: gravity
   rho: air-density
+  mu: dynamic-viscosity
+  a: speed-of-sound
   v_md: minimum-drag-speed
   eta_h: tail-efficiency
 outputs: {x_np: neutral-point}
-worlds: [textbook, pappas, avl]
+worlds: [textbook, pappas, avl, aerobuildup]
+worlds_by_fact:
+  fact: has_horizontal_tail
+  when_true: [textbook, pappas, avl]
+  when_false: [textbook, aerobuildup, avl]
 ---
 
 # Neutral point of the airplane — an interval over method worlds (A11)
@@ -36,10 +42,15 @@ tail:            the horizontal tail (S_h, AR_h), or the V-tail as S_h,eff = sum
 world textbook:  x_NP = (S_w*x_ac,w + K*S_h*x_ac,h) / (S_w + K*S_h),  K = eta*(1 - 4/(AR_w+2)) * [AR_h/(AR_h+2)]/[AR_w/(AR_w+2)],  eta = eta_h
 world Pappas:    the same barycentre with K = (1 - 3.24/AR_w) * [1/(1+2/AR_h)]/[1/(1+2/AR_w)]
 world AVL:       solve for alpha at V_md:  L = m*g;   x_NP := AVL(airplane, alpha).Xnp   (CLAF by ASB's thickness rule)
+
+tailless (no horizontal_tail, no v_tail; has_horizontal_tail false — #1206, ADR 0031):
+world textbook:     x_NP = x_le,MAC,w + 0.25*c_MAC,w                        (the barycentre without a tail)
+world AeroBuildup:  solve for alpha at V_md:  L = m*g;   x_NP := AeroBuildup(airplane, V_md, alpha).x_np
+world AVL:          as above
 x_NP := [ min over worlds, max over worlds ]          (an interval, no core — A11)
 ```
 
-**Produces** [[neutral-point]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[minimum-drag-speed]] · [[tail-efficiency]]
+**Produces** [[neutral-point]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[minimum-drag-speed]] · [[tail-efficiency]]
 
 **Kind: a procedure with declared uncertainty (A11, maintainer 2026-10-03).** No single method captures
 the physics at Re 30k–300k (`scripts/canon_checks/reference_fleet/NP_NIEDRIGE_RE.md`). The neutral point
@@ -119,12 +130,34 @@ fin share is the optimistic one. The ruddervator **control** power carries a sin
 square (nothing computes it today; relevant for a future control-power entry). The share check
 `S_h,eff + S_v,eff = S_true` holds for every `nu` (tested).
 
-**Refused configurations.** The three worlds cover **one main wing with one pitch surface**, a horizontal tail or a
-V-tail (any fins and winglets). Tailless, canard and tandem layouts, and a layout with more than one pitch surface
-(a horizontal tail and a V-tail, two V-tails), are `unsupported_configuration`, decided from `surface_type` (#1187),
-never from the planform. Each is open in its own ticket: #1206 (tailless), #1207 (canard, tandem).
+**Tailless aircraft (maintainer decision 2026-12-24, #1206; ADR 0031).** One `main_wing` and **no** `horizontal_tail`
+or `v_tail`, with any `vertical_tail` (centre fin, tip fins) and `winglet` surfaces: a flying wing or a plank. The world
+set is chosen from the geometry fact `has_horizontal_tail` before the run (`worlds_by_fact`); for a tailless aircraft it
+is false, and the worlds are:
 
-**Not used:** AeroBuildup (no wing–tail downwash, about 10 % MAC aft — GH #1154); the flat rules with a
+| World | Method | Source |
+|---|---|---|
+| `textbook` | quarter point of the main wing's MAC, `x_le,MAC + 0.25 c_MAC`, from the same AeroSandbox route as the tailed worlds (`Wing.aerodynamic_center()`, `Wing.mean_aerodynamic_chord()`, #1253) — the barycentre with no tail | Scholz 07_WingDesign §7.1; Sadraey §11.4 |
+| `aerobuildup` | AeroSandbox AeroBuildup, `x_np` from `run_with_stability_derivatives(alpha=True, beta=False, p=False, q=False, r=False)`, at the operating point of the AVL world: `V_md`, `rho`, the air's viscosity and speed of sound, and the angle of attack where AeroBuildup's lift carries `m g` (the kernel's one lift-equals-weight solve); NeuralFoil model size and `xyz_ref` as in every AeroBuildup call of the kernel | AeroSandbox; sectional a.c. plus sweep correction |
+| `avl` | AVL at `C_L = m g / (q S_ref)`, as for tailed aircraft | AVL primer; lifting surface |
+
+`pappas` has no meaning without a tail and is not a world there. AeroBuildup is not used for tailed aircraft because it has
+no downwash at the tail (#1154); that reason does not apply without a tail (ADR 0031 amends ADR 0027 point 7). Measured on
+the two flying plan models (#1206): VOODOO (swept, pointed tip) AVL 22–23 % MAC, quarter point 25 %, AeroBuildup
+29.5–30 %; WINDFREAK (plank) AVL 23.4 %, quarter point 25 %, AeroBuildup 23.1 %. The spread on the swept wing (about
+8 % MAC) is as large as the usual tailless static margin; it is the honest method uncertainty (ADR 0027) and is shown as
+the interval. **Winglets and fins** enter only through the real geometry the solvers model (AVL and AeroBuildup mesh
+every surface; the textbook world takes the main wing alone); no own contribution is computed or claimed.
+`fuselage_not_modelled` is declared in every world, tailless included. **Not in this entry** (named by the expert pass,
+own tickets when needed): trim as a flyability condition (`C_m0` at the design lift coefficient, reflex, sweep with
+washout), the static-margin target for tailless aircraft, and the contribution of winglets and pods.
+
+**Refused configurations.** The worlds cover **one main wing with one pitch surface**, a horizontal tail or a V-tail,
+or with **none** (tailless, above), any fins and winglets in both. Canard and tandem layouts, and a layout with more
+than one pitch surface (a horizontal tail and a V-tail, two V-tails), are `unsupported_configuration`, decided from
+`surface_type` (#1187), never from the planform; open in #1207 (canard, tandem).
+
+**Not used:** AeroBuildup for an aircraft with a horizontal tail or V-tail (no wing–tail downwash, about 10 % MAC aft — GH #1154); the flat rules with a
 fixed tail weight (rcplanedesigner K = 0.5 and −5 % MAC, Harding, Krauss), because they ignore aspect
 ratio and miss by 5–11 % MAC on the reference fleet; Lennon's fixed 35 %.
 
@@ -156,7 +189,7 @@ uncertainty procedure: `reference_fleet/UNSCHAERFE_PRUEFUNG.md`.
 
 | node | claimed | verified | deviation |
 |---|---|---|---|
-| `aero_kernel/formulas/neutral_point.py` | EXACT | 🟢 | textbook (with the input `eta_h`) and Pappas barycentres as written, with the surfaces measured by the GEO adapter (AeroSandbox, `aero_kernel/solvers/geometry.py`); a `v_tail` surface comes back from the adapter as `S_h,eff`, the true panel aspect ratio and ASB's MAC and aerodynamic centre (`asb_airplane._v_tail_surface`, #1208); the AVL world calls the AVL adapter at C_L = m·g/(q·S_ref); every world declares `fuselage_not_modelled`; the interval over the worlds is formed by the engine (A11) |
+| `aero_kernel/formulas/neutral_point.py` | EXACT | 🟢 | the world set is chosen by `has_horizontal_tail` before the run (ADR 0031, `graph.Subtree.for_facts`); tailless: textbook = the main wing's quarter-chord MAC point from the GEO adapter, AeroBuildup = `OptiAdapter.neutral_point` at the AVL world's operating point (#1206); tailed: textbook (with the input `eta_h`) and Pappas barycentres as written, with the surfaces measured by the GEO adapter (AeroSandbox, `aero_kernel/solvers/geometry.py`); a `v_tail` surface comes back from the adapter as `S_h,eff`, the true panel aspect ratio and ASB's MAC and aerodynamic centre (`asb_airplane._v_tail_surface`, #1208); the AVL world calls the AVL adapter at C_L = m·g/(q·S_ref); every world declares `fuselage_not_modelled`; the interval over the worlds is formed by the engine (A11) |
 
 ## Approval
 
@@ -175,5 +208,9 @@ uncertainty procedure: `reference_fleet/UNSCHAERFE_PRUEFUNG.md`.
 > (#1253, #1262); fuselage not modelled (#1205, DATCOM ≈ 1–2 % MAC); the interval is a lower bound of the
 > uncertainty, not validated (A11 rule 5); conventional tails, and the V-tail added by the maintainer decisions of
 > 2026-10-27 and 2026-10-28 (#1208: S_h,eff = Σ S_i cos²ν_i with the root carried to the centreline, developed panel aspect ratio, AVL real geometry); tailless/canard/tandem
-> post-MVP. "Mit nur 4–8 mm Abweichung ist das Intervall nicht so riesig. Am Ende wird er ja erflogen, und so
+> post-MVP (tailless added 2026-12-24, below). "Mit nur 4–8 mm Abweichung ist das Intervall nicht so riesig. Am Ende wird er ja erflogen, und so
 > hat man schon einen guten Startwert."
+>
+> **Tailless aircraft** (maintainer 2026-12-24, #1206, ADR 0031): flying wings are in scope; the world set textbook
+> (quarter point of the MAC), AeroBuildup and AVL, chosen by `has_horizontal_tail` false; Pappas is not a world there.
+> Recorded under the existing approval, as the V-tail of 2026-10-27/28 was.

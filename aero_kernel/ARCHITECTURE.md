@@ -672,11 +672,12 @@ quantity.
     - **Ontology rule** (maintainer, 2026-10-17): terms that describe the aircraft's ontology — the surface
       types and the facts derived from them — are defined complete whether or not a canon entry uses them
       yet; ADR 0021 applies to mechanisms, not to the domain vocabulary.
-    - **Layout check of `neutral-point`** (#1203): decided from `surface_type`, never from the planform, in every
-      world, before AVL is started. Supported: exactly one `main_wing` and exactly one `horizontal_tail` or `v_tail`,
-      plus any `vertical_tail` and `winglet`. Tailless, canard and tandem layouts, and more than one pitch
-      surface, are `unsupported_configuration` / `unsupported_layout` (open: #1206 tailless, #1207 canard and
-      tandem). A tail-shaped surface typed `main_wing` is the main wing: the type decides.
+    - **Layout check of `neutral-point`** (#1203, #1206): decided from `surface_type`, never from the planform, in
+      every world, before a solver is started. Supported: exactly one `main_wing` with exactly one `horizontal_tail`
+      or `v_tail` (tailed; worlds textbook, Pappas, AVL), or with none of them (tailless, #1206; worlds textbook,
+      AeroBuildup, AVL, chosen by `has_horizontal_tail`, ADR 0031), plus any `vertical_tail` and `winglet` in both.
+      Canard and tandem layouts, and more than one pitch surface, are `unsupported_configuration` /
+      `unsupported_layout` (open: #1207). A tail-shaped surface typed `main_wing` is the main wing: the type decides.
     - **V-tail as the horizontal tail** (maintainer decision 2026-10-27, #1208): in the textbook and Pappas
       worlds the GEO adapter returns a `v_tail` surface with the effective area `S_h,eff = sum S_i cos^2(nu_i)`
       (per panel, `nu_i` from the section positions, `S_i` ASB's true panel area, the root carried to the centreline by an extension panel at the root angle, 2026-10-28), the aspect ratio of the true
@@ -887,6 +888,12 @@ caller's responsibility.
     adapter, which owns every AeroBuildup call (ADR 0022; `context._ADAPTER_CODE`): `aerobuildup-evaluation`
     is `opti.evaluate` (#1334), one numeric run at the caller's `(V, α)` through
     `solvers.aerobuildup.evaluate_forces`, next to `sweep_polar`, the alpha sweep of the published polars.
+    The `aerobuildup` world of the tailless `neutral-point` (#1206, ADR 0031) is `opti.neutral_point`: the
+    level-flight angle at `V_md` by the kernel's one lift-equals-weight solve (`_lift_point`, as
+    `level_flight_point`), then one numeric run of `solvers.aerobuildup.evaluate_neutral_point` at that angle,
+    `run_with_stability_derivatives(alpha=True, beta=False, p=False, q=False, r=False)` → `x_np`, every flag
+    passed. The airplane is the clean one, as in the AVL world: a deflected device, a flap included, is
+    refused; it adds no warning of its own (the regime comes with `V_md`).
   - **The model function of the Opti problems** (#1336, `solvers/aero_model.py`). Building AeroBuildup
     symbolically costs more than solving through it (BRYAN, 8 m/s, sea level, NeuralFoil `xlarge`: 3.3 s to
     build, CHEKKER 3.9 s; the zero-lift angle through the built function 0.9–1.8 s, a stall-like
@@ -1834,6 +1841,16 @@ sampled grid and no `-static` chain.
 **Worlds (A11, ADR 0027).**
 - A formula with `uncertainty: interval` declares its worlds in the canon. Each world is a run of the same
   implementation with `ctx.world` set; worlds are not separate formulas (A7).
+- **A world set per geometry fact** (ADR 0031, maintainer 2026-12-24, #1206). Besides the plain `worlds`, a
+  formula may declare `worlds_by_fact: {fact: <when term>, when_true: [...], when_false: [...]}`; `worlds` then
+  lists the union (each set has at least two unique worlds, the two sets together are exactly `worlds`). The
+  taxonomy maps every world of the union to its tool, as before. The set is chosen **before the run** from the
+  aircraft's `when` facts (`graph.facts_from_geometry`, from `surface_type` and device roles only):
+  `CanonGraph.subtree(...)` returns the subtree with the union, and `Subtree.for_facts(facts)` returns it with
+  every such node's `worlds` replaced by the chosen set; the engine computes on the chosen subtree only. Asking
+  an unchosen subtree for world assignments, or choosing by a fact that has no implementation yet, is a
+  `GraphModelError`: the union is never a run's world set (no silent default). First user: `neutral-point`
+  (`has_horizontal_tail` true: textbook, Pappas, AVL; false: textbook, AeroBuildup, AVL).
 - A **world assignment** fixes one world per uncertain formula in the subtree, written
   `neutral-point=avl,roll-rate=aerobuildup`, formulas sorted by slug, so JSON and cache keys are
   deterministic. **This format is binding** wherever a world appears (`Interval.worlds` keys, the `world`
@@ -2099,7 +2116,7 @@ model (part of `IMPORT_REPORT.md`).
 | `minimum-sink-speed` | optimization | OPT | law | 5 → 1 | 1 | – | – | seconds | core chain |
 | `motor-propeller-equilibrium` | procedure | APP | law | 9 → 1 | 1 | – | – | instant | probe · implemented for complete data, route B (#1411) |
 | `motor-propeller-part-load` | procedure | OPT | law | 13 → 4 | 1 | – | – | seconds | later · implemented for complete data, route B (#1411) |
-| `neutral-point` | procedure | AVL | law | 5 → 1 | 1 | – | A11 | seconds | core chain |
+| `neutral-point` | procedure | AVL | law | 7 → 1 | 1 | – | A11 (world set by `has_horizontal_tail`, ADR 0031) | seconds | core chain |
 | `parabolic-polar-fit` | fit | OPT | law | 6 → 2 | 1 | – | – | seconds (tens of seconds: 10 to 90 s measured, declared) | probe · implemented (#1401) |
 | `propeller-table-lookup` | procedure | APC | law | 2 → 1 | 1 | – | – | instant | probe · implemented for complete data, route B (#1411) |
 | `sink-rate` | law | APP | law | 3 → 1 | 1 | – | – | instant | core chain · implemented (#1401) |

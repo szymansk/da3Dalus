@@ -1583,7 +1583,10 @@ async def evaluate(
         )
         log_call(call_id, request, result, started)
         return result
-    subtree = build.graph.subtree(request.quantities)
+    # the world sets declared per geometry fact are chosen before the run (ADR 0031)
+    subtree = build.graph.subtree(request.quantities).for_facts(
+        facts_from_geometry(aircraft.airplane)
+    )
     call = _Call(build, aircraft, request, subtree, call_id, validation.warnings, solvers, cache)
     try:
         async with asyncio.timeout(request.time_budget_s):

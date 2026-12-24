@@ -35,6 +35,7 @@ __all__ = [
     "OK",
     "ROLL_RATE_WORLDS",
     "SM_TARGET",
+    "TAILLESS_NEUTRAL_POINT_WORLDS",
     "FleetChainRun",
     "Outcome",
     "outcome_of",
@@ -52,6 +53,10 @@ CHAIN_VALUES: dict[str, float] = {
 }
 NEUTRAL_POINT_WORLDS = frozenset(
     {"neutral-point=textbook", "neutral-point=pappas", "neutral-point=avl"}
+)
+# The neutral-point worlds of an aircraft without a horizontal tail or V-tail (ADR 0031, #1206).
+TAILLESS_NEUTRAL_POINT_WORLDS = frozenset(
+    {"neutral-point=textbook", "neutral-point=aerobuildup", "neutral-point=avl"}
 )
 ROLL_RATE_WORLDS = frozenset({"roll-rate=aerobuildup", "roll-rate=avl"})
 OK = "ok"
