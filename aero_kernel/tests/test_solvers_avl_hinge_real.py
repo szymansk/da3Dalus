@@ -25,7 +25,7 @@ from aero_kernel.solvers.avl import (
     AvlAdapter,
     AvlHinge,
 )
-from aero_kernel.solvers.avl_hinge import hinge_mesh
+from aero_kernel.solvers.avl_hinge import ROLE_DEVICE_ROLES, hinge_mesh
 from aero_kernel.solvers.avl_mesh import FLAP_CONTROL, split_at_hinge
 from aero_kernel.solvers.avl_writer import (
     avl_hinge_commands,
@@ -308,3 +308,149 @@ async def test_the_fleet_aircraft_have_hinge_moments_with_the_sign_of_the_physic
             assert right > left, (member, role)
         else:
             assert all(v < 0.0 for v in found.moments.values()), (member, role, found.moments)
+
+
+# gh-1541: a hinge at the leading edge of a section (the section turns as a whole) has a hinge moment.
+# The plan models below carry a rudder or an elevator with at least one full-chord section; before
+# gh-1541 every one of them was refused (``hinge_outside_chord``).
+FULL_CHORD_PLANS = (
+    (FleetMember.F3A_COMPETICION, "rudder"),
+    (FleetMember.BF109_E, "rudder"),
+    (FleetMember.WRISTOCRAT, "elevator"),
+    (FleetMember.ULTRA_MINI_STICK, "elevator"),
+)
+
+
+def has_full_chord_section(plane: AirplaneGeometry, role: str) -> bool:
+    """Whether a device of the role has a hinge at the leading edge on some rib."""
+    return any(
+        x.trailing_edge_device is not None
+        and x.trailing_edge_device.role in ROLE_DEVICE_ROLES[role]
+        and 0.0 in (x.trailing_edge_device.rel_chord_root, x.trailing_edge_device.rel_chord_tip)
+        for wing in (plane.wings or {}).values()
+        for x in wing.x_secs
+    )
+
+
+@pytest.mark.parametrize(("member", "role"), FULL_CHORD_PLANS)
+async def test_a_plan_model_with_a_full_chord_section_has_a_linear_restoring_hinge_moment(
+    member: FleetMember, role: str
+) -> None:
+    """Finite, restoring (negative, as for every trailing-edge-down command) and linear in the
+    deflection, on the surface that has a hinge at 0 on some rib."""
+    plane = AirplaneGeometry.model_validate(reference_document(member))
+    assert has_full_chord_section(plane, role), (member, role)
+    reference = main_wing_properties(plane)
+    speed = 15.0
+    cl = member.mass_kg * 9.80665 / (0.5 * AIR.density * speed**2 * reference.s_ref)
+    half = await hinge(plane, role, 5.0, cl=cl, speed=speed)
+    full = await hinge(plane, role, 10.0, cl=cl, speed=speed)
+    assert half.moments
+    for key, value in half.moments.items():
+        assert math.isfinite(value), (member, role, key)
+        assert value < 0.0, (member, role, key, value)
+    # at a fixed lift the angle of attack is solved, so the moment is affine in the deflection with
+    # the moment at zero deflection as the intercept: the three values lie on a line
+    rest = await hinge(plane, role, 0.0, cl=cl, speed=speed)
+    for key, value in full.moments.items():
+        slope = half.moments[key] - rest.moments[key]
+        assert math.isclose(value - rest.moments[key], 2.0 * slope, rel_tol=2e-2), (member, key)
+
+
+def horn_tail(horn: bool) -> AirplaneGeometry:
+    """A tail with an elevator over its whole half span: hinge at 0.7 of the chord, and (``horn``) a
+    full-chord outer panel (the hinge slopes to 0 over the middle panel and stays there)."""
+    devices = (
+        {
+            0: device("elevator", "elevator", 0.7, 0.7),
+            1: device("elevator", "elevator", 0.7, 0.0),
+            2: device("elevator", "elevator", 0.0, 0.0),
+        }
+        if horn
+        else {k: device("elevator", "elevator", 0.7, 0.7) for k in (0, 1, 2)}
+    )
+    wings = {
+        "Main": wing_document(
+            "Main wing", "main_wing", [(0.0, y, 0.0, 0.2) for y in (0.0, 0.2, 0.4)]
+        ),
+        "Tail": wing_document(
+            "Tail",
+            "horizontal_tail",
+            [(0.6, y, 0.0, 0.1) for y in (0.0, 0.05, 0.10, 0.15)],
+            devices,
+        ),
+        "Fin": wing_document(
+            "Fin", "vertical_tail", [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.12, 0.1)], symmetric=False
+        ),
+    }
+    return AirplaneGeometry.model_validate({"name": "horn", "wings": wings})
+
+
+async def test_a_full_chord_outer_panel_turns_about_its_leading_edge_and_carries_more_moment() -> (
+    None
+):
+    """The outer panel turns as a whole about its leading edge, so the lift it gains acts at about a
+    quarter chord from the axis, not at a fraction of the 30 % aft of a hinge at 0.7: the moment of
+    the surface with the full-chord panel is larger in magnitude than of the one without. (A horn
+    balance in the physical sense, area ahead of a hinge that stays where it is, is not a hinge at 0
+    and is not expressible by the hinge position of a segment; gh-1541 measured this, the issue's
+    expectation of a smaller moment does not hold for this representation.)"""
+    plain = await hinge(horn_tail(False), "elevator", 5.0, cl=0.3)
+    horned = await hinge(horn_tail(True), "elevator", 5.0, cl=0.3)
+    for key in plain.moments:
+        assert plain.moments[key] < 0.0
+        assert horned.moments[key] < 0.0
+        assert abs(horned.moments[key]) > abs(plain.moments[key])
+
+
+def all_moving_main(hinge_fraction: float) -> AirplaneGeometry:
+    """A rectangular wing, the whole of it one elevator (hinge at ``hinge_fraction``)."""
+    wing = wing_document(
+        "Main wing",
+        "main_wing",
+        [(0.0, y, 0.0, 0.2) for y in (0.0, 0.5, 1.0)],
+        {k: device("elev", "elevator", hinge_fraction, hinge_fraction) for k in (0, 1)},
+    )
+    return AirplaneGeometry.model_validate({"name": "plate", "wings": {"Main": wing}})
+
+
+async def test_the_hinge_moment_of_a_section_that_turns_as_a_whole_is_the_pitching_moment_about_it() -> (
+    None
+):
+    """Independent of the hinge-moment table: on a wing that is all elevator with the hinge at the
+    leading edge and the moment reference on it, the two halves' ``Chinge`` add up to AVL's ``Cmtot``
+    (avl-advisor: ``HM`` is the moment of the strip forces about the declared hinge point, here the
+    whole surface about the reference point)."""
+    plane = all_moving_main(0.0)
+    numbers: dict[Airfoil, int] = {}
+
+    def number(airfoil: Airfoil) -> int:
+        return numbers.setdefault(airfoil, len(numbers))
+
+    async with SolverRuntime(max_workers=1) as runtime:
+        adapter = AvlAdapter(runtime)
+        mesh = hinge_mesh(
+            plane,
+            "elevator",
+            N_SPAN,
+            number,
+            join_tolerance_m=adapter.join_tolerance_m(),
+            split_n_chord=SPLIT_N_CHORD,
+        )
+        assert not any("front" in s.name for s in mesh.surfaces)
+        order = control_order(mesh.surfaces)
+        values = {c.name: c.sign * 5.0 for c in mesh.controls}
+        contours = await adapter._contours(tuple(numbers))  # pyright: ignore[reportPrivateUsage]
+        stdout = await adapter._execute(  # pyright: ignore[reportPrivateUsage]
+            mesh.surfaces,
+            contours,
+            (N_CHORD, N_SPAN),
+            avl_hinge_commands(0.3, CORE_RATIO, values, order=order),
+            main_wing_properties(plane),
+            plane.xyz_ref,
+        )
+    output = parse_hinge_output(stdout, order)
+    cm = re.search(r"Cmtot\s*=\s*(-?\d+\.\d+)", stdout)
+    assert output is not None
+    assert cm is not None
+    assert math.isclose(sum(output.moments.values()), float(cm.group(1)), rel_tol=2e-3)

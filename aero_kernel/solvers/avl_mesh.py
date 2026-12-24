@@ -49,6 +49,7 @@ __all__ = [
     "section_at",
     "sine_to_tip",
     "split_at_hinge",
+    "split_at_hinge_runs",
     "uniform_stations",
     "wing_axis",
 ]
@@ -385,27 +386,8 @@ def _refuse_driven_device_off(
             )
 
 
-def split_at_hinge(
-    surface: MeshSurface, n_chord: tuple[int, int]
-) -> tuple[MeshSurface, MeshSurface]:
-    """Split a driven surface at its hinge line into a front and an aft surface (Drela's rule 3).
-
-    Both pieces have the same stations, so the strips agree (``avl_doc.txt:1110-1117``: same
-    component, same spanwise spacing). The split fraction of a station is the hinge position of its
-    control (the most forward one where a roll control and a flap meet; the other is then measured
-    from the cut); a station off the devices takes the one of the nearest controlled station, a cut that
-    is continuous and otherwise immaterial. The aft piece starts at the hinge with the leading-edge
-    z unchanged (AVL tilts the normals by the incidence, it does not rotate the lattice,
-    ``amake.f:497-511``) and carries the control with its hinge at its own leading edge, so the
-    deflected part is the whole aft strip (``amake.f:418-423``).
-
-    Args:
-        surface: The driven surface with controls on its device stations.
-        n_chord: Chordwise vortices of the front and the aft surface.
-
-    Returns:
-        The front and the aft surface.
-    """
+def _split_sections(surface: MeshSurface) -> tuple[list[MeshSection], list[MeshSection]]:
+    """The front and aft stations of a driven surface cut at its hinge line (see :func:`split_at_hinge`)."""
 
     def cut_of(section: MeshSection) -> float | None:
         """The split fraction a controlled station asks for: its most forward hinge."""
@@ -454,6 +436,31 @@ def split_at_hinge(
                 }
             )
         )
+    return front, aft
+
+
+def split_at_hinge(
+    surface: MeshSurface, n_chord: tuple[int, int]
+) -> tuple[MeshSurface, MeshSurface]:
+    """Split a driven surface at its hinge line into a front and an aft surface (Drela's rule 3).
+
+    Both pieces have the same stations, so the strips agree (``avl_doc.txt:1110-1117``: same
+    component, same spanwise spacing). The split fraction of a station is the hinge position of its
+    control (the most forward one where a roll control and a flap meet; the other is then measured
+    from the cut); a station off the devices takes the one of the nearest controlled station, a cut that
+    is continuous and otherwise immaterial. The aft piece starts at the hinge with the leading-edge
+    z unchanged (AVL tilts the normals by the incidence, it does not rotate the lattice,
+    ``amake.f:497-511``) and carries the control with its hinge at its own leading edge, so the
+    deflected part is the whole aft strip (``amake.f:418-423``).
+
+    Args:
+        surface: The driven surface with controls on its device stations.
+        n_chord: Chordwise vortices of the front and the aft surface.
+
+    Returns:
+        The front and the aft surface.
+    """
+    front, aft = _split_sections(surface)
     return (
         MeshSurface(
             name=f"{surface.name} front",
@@ -470,6 +477,56 @@ def split_at_hinge(
             component=1,
         ),
     )
+
+
+def _front_runs(front: Sequence[MeshSection]) -> list[list[MeshSection]]:
+    """The runs of adjacent stations of a front piece that have a chord (at least two stations each)."""
+    runs: list[list[MeshSection]] = [[]]
+    for section in front:
+        if section.chord > 0.0:
+            runs[-1].append(section)
+        elif runs[-1]:
+            runs.append([])
+    return [run for run in runs if len(run) >= 2]
+
+
+def split_at_hinge_runs(surface: MeshSurface, n_chord: tuple[int, int]) -> tuple[MeshSurface, ...]:
+    """Split a driven surface at its hinge line as :func:`split_at_hinge`, where a hinge may be at 0.
+
+    Where the hinge is at the leading edge (``x_hinge`` 0: the section turns as a whole) the front
+    piece has no chord. A station without a front chord ends the front piece; the front is written as
+    one surface per run of adjacent stations that have one, and a run of a single station spans
+    nothing and is not written. The aft piece is one surface over every station and carries the
+    control wherever the device is, so the deflected part is unchanged. Each front surface and the
+    aft one are of one component, so that the strips of the neighbouring pieces agree.
+
+    Args:
+        surface: The driven surface with controls on its device stations.
+        n_chord: Chordwise vortices of the front and the aft surface.
+
+    Returns:
+        The front surfaces (none if the hinge is at the leading edge everywhere), then the aft one.
+    """
+    front, aft = _split_sections(surface)
+    runs = _front_runs(front)
+    fronts = tuple(
+        MeshSurface(
+            name=f"{surface.name} front" if len(runs) == 1 else f"{surface.name} front {number}",
+            symmetric=surface.symmetric,
+            sections=tuple(run),
+            n_chord=n_chord[0],
+            component=1,
+        )
+        for number, run in enumerate(runs, start=1)
+    )
+    aft_surface = MeshSurface(
+        name=f"{surface.name} aft",
+        symmetric=surface.symmetric,
+        sections=tuple(aft),
+        n_chord=n_chord[1],
+        component=1,
+    )
+    return (*fronts, aft_surface)
 
 
 def _refuse_undrivable(

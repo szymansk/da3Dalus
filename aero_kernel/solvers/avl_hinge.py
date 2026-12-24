@@ -34,7 +34,7 @@ from aero_kernel.solvers.avl_mesh import (
     root_station,
     section_at,
     sine_to_tip,
-    split_at_hinge,
+    split_at_hinge_runs,
     uniform_stations,
     wing_axis,
 )
@@ -188,13 +188,13 @@ def _check_device(wing: Wing, point: ChainPoint, axis: int) -> tuple[float, floa
             point,
         )
     hinges = (device.hinge_start, device.hinge_end)
-    if not all(0.0 < h < 1.0 for h in hinges):
+    if not all(0.0 <= h < 1.0 for h in hinges):
         raise _refusal(
             ErrorCategory.UNSUPPORTED_CONFIGURATION,
             "hinge_outside_chord",
             f"the hinge of {label} is at {hinges[0]:g} / {hinges[1]:g} of the chord",
-            "a hinge moment needs a hinge strictly inside the chord: at the leading edge the "
-            "whole section turns, at the trailing edge nothing does",
+            "a hinge moment needs a hinge from the leading edge (0: the whole section turns) up to "
+            "but not at the trailing edge (1: nothing turns, a zero-chord control has no hinge moment)",
             wing,
             point,
         )
@@ -479,6 +479,6 @@ def hinge_mesh(
         sections = [section_at(chain, axis, at, airfoil_index) for at in stations]
         for half in _halves(wing, role, runs, axis, controls, keys):
             piece = _half_surface(wing, half, sections, runs, axis, join_tolerance_m)
-            pieces = split_at_hinge(piece, split_n_chord) if runs else (piece,)
+            pieces = split_at_hinge_runs(piece, split_n_chord) if runs else (piece,)
             surfaces += [p.model_copy(update={"component": component}) for p in pieces]
     return HingeMesh(surfaces=tuple(surfaces), controls=tuple(controls))

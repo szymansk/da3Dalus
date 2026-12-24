@@ -235,12 +235,18 @@ def test_a_device_without_a_hinge_is_refused() -> None:
     assert raised.value.code == "missing_hinge"
 
 
-@pytest.mark.parametrize("root", [0.0, 1.0, -0.1, 1.2])
-def test_a_hinge_at_or_beyond_an_edge_of_the_chord_is_refused(root: float) -> None:
+@pytest.mark.parametrize("root", [1.0, -0.1, 1.2])
+def test_a_hinge_at_the_trailing_edge_or_outside_the_chord_is_refused(root: float) -> None:
     plane = conventional(main={1: device("aileron", "aileron", root)})
     with pytest.raises(FormulaError) as raised:
         mesh_of(plane, "aileron")
     assert raised.value.code == "hinge_outside_chord"
+
+
+def test_a_hinge_at_the_leading_edge_is_allowed() -> None:
+    """gh-1541: 0 is the boundary of the new rule (the section turns as a whole), 1 stays refused."""
+    mesh = mesh_of(conventional(main={1: device("aileron", "aileron", 0.0)}), "aileron")
+    assert [c.key for c in mesh.controls] == ["Main wing.aileron_right", "Main wing.aileron_left"]
 
 
 def test_a_device_on_an_unmirrored_wing_that_spreads_sideways_is_refused() -> None:
@@ -452,3 +458,96 @@ def test_a_tall_fin_keeps_the_wing_strip_width_as_the_upper_bound_of_the_width()
     """A 0.8 m fin is round(0.8 / 0.033333) = 24 strips at the wing's width, more than the
     minimum of 16."""
     assert _fin_strips(0.8) == 24
+
+
+def _no_zero_width_surface(mesh: HingeMesh) -> None:
+    """Every written surface has two stations at least and every station a chord."""
+    for surface in mesh.surfaces:
+        assert len(surface.sections) >= 2, surface.name
+        assert all(section.chord > 0.0 for section in surface.sections), surface.name
+
+
+def test_a_rudder_that_is_full_chord_above_the_fin_has_its_control_on_the_full_chord_strips() -> (
+    None
+):
+    """Fin ribs at z = 0, 0.04, 0.08, 0.12 (chord 0.12 to 0.09); the rudder hinge is at 0.6 up to
+    0.04, slopes to 0 at 0.08 and stays at 0 above."""
+    tail = wing_document("Tail", "horizontal_tail", [(0.6, 0.0, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)])
+    fin = wing_document(
+        "Fin",
+        "vertical_tail",
+        [
+            (0.6, 0.0, 0.0, 0.12),
+            (0.6, 0.0, 0.04, 0.11),
+            (0.6, 0.0, 0.08, 0.1),
+            (0.6, 0.0, 0.12, 0.09),
+        ],
+        {
+            0: device("rudder", "rudder", 0.6, 0.6),
+            1: device("rudder", "rudder", 0.6, 0.0),
+            2: device("rudder", "rudder", 0.0, 0.0),
+        },
+        symmetric=False,
+    )
+    mesh = mesh_of(plane_with_tail_and_fin(tail, fin), "rudder")
+    _no_zero_width_surface(mesh)
+    aft = next(s for s in mesh.surfaces if s.name == "Fin aft")
+    full = [s for s in aft.sections if s.z >= 0.08 - 1e-9]
+    assert full
+    for section in full:
+        # the aft piece starts at the leading edge: it is the whole chord, and carries the control
+        assert near(section.x, 0.6)
+        assert near(section.chord, 0.1 - (section.z - 0.08) * 0.25)
+        assert [c.x_hinge for c in section.controls()] == [0.0]
+    fronts = [s for s in mesh.surfaces if s.name.startswith("Fin front")]
+    assert fronts
+    for front in fronts:
+        # nothing in front of a hinge at the leading edge: the front ends below the full-chord rib
+        assert all(section.z < 0.08 - 1e-9 for section in front.sections)
+
+
+def test_a_horn_balanced_elevator_is_cut_where_its_hinge_leaves_the_leading_edge() -> None:
+    """Tail ribs y = 0, 0.05, 0.10, 0.15: the hinge is at 0.7 inboard and 0 on the outer panel (the horn)."""
+    tail = wing_document(
+        "Tail",
+        "horizontal_tail",
+        [(0.6, 0.0, 0.0, 0.1), (0.6, 0.05, 0.0, 0.1), (0.6, 0.10, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)],
+        {
+            0: device("elevator", "elevator", 0.7, 0.7),
+            1: device("elevator", "elevator", 0.7, 0.0),
+            2: device("elevator", "elevator", 0.0, 0.0),
+        },
+    )
+    fin = wing_document(
+        "Fin", "vertical_tail", [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.12, 0.1)], symmetric=False
+    )
+    mesh = mesh_of(plane_with_tail_and_fin(tail, fin), "elevator")
+    _no_zero_width_surface(mesh)
+    for side in ("right", "left"):
+        aft = next(s for s in mesh.surfaces if s.name == f"Tail {side} aft")
+        tip = max(aft.sections, key=lambda s: abs(s.y))
+        assert near(abs(tip.y), 0.15)
+        assert near(tip.x, 0.6)
+        assert near(tip.chord, 0.1)
+        assert [c.x_hinge for c in tip.controls()] == [0.0]
+        front = next(s for s in mesh.surfaces if s.name == f"Tail {side} front")
+        assert all(abs(section.y) < 0.10 - 1e-9 for section in front.sections)
+
+
+def test_an_all_moving_surface_has_no_front_piece_at_all() -> None:
+    """The hinge at 0 on every segment: the whole surface is the aft piece, no zero-width surface."""
+    tail = wing_document(
+        "Tail",
+        "horizontal_tail",
+        [(0.6, 0.0, 0.0, 0.1), (0.6, 0.15, 0.0, 0.1)],
+        {0: device("elevator", "elevator", 0.0, 0.0)},
+    )
+    fin = wing_document(
+        "Fin", "vertical_tail", [(0.6, 0.0, 0.0, 0.12), (0.6, 0.0, 0.12, 0.1)], symmetric=False
+    )
+    mesh = mesh_of(plane_with_tail_and_fin(tail, fin), "elevator")
+    names = [s.name for s in mesh.surfaces]
+    assert "Tail right aft" in names
+    assert "Tail left aft" in names
+    assert not any(n.startswith("Tail") and "front" in n for n in names)
+    _no_zero_width_surface(mesh)

@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:2fb701ad0a2554c35ccc49665e363ffa873f92097b9b2ea82648d6ee11a00c02",
+  "content_hash": "sha256:0642f15831cf08d3181cbc78ba525ff87768f4f3ebe7735629b204247fce3ea6",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -7705,7 +7705,7 @@
             "duplicate_surface_key",
             "no_control_in_role"
           ],
-          "criterion": "A control surface whose hinge moment is read has a hinge position (missing_hinge: the tool's default hinge is never used) strictly inside the chord (hinge_outside_chord: at 0 the whole section turns, which is a stabilator, not covered; at 1 nothing turns, a zero-chord control has no hinge moment); sits on a mirrored surface if the surface spreads sideways (hinge_device_on_unmirrored_surface); has a key <wing>.<device>[_left|_right] that no other surface has (duplicate_surface_key); and a role that the conditions allow is carried by at least one segment (no_control_in_role).",
+          "criterion": "A control surface whose hinge moment is read has a hinge position (missing_hinge: the tool's default hinge is never used) from the leading edge up to but not at the trailing edge, 0 <= hinge < 1 (hinge_outside_chord: at 0 the section turns as a whole and its hinge moment is the moment about its leading edge, gh-1541; at 1 nothing turns, a zero-chord control has no hinge moment; below 0 or above 1 is no chord position); sits on a mirrored surface if the surface spreads sideways (hinge_device_on_unmirrored_surface); has a key <wing>.<device>[_left|_right] that no other surface has (duplicate_surface_key); and a role that the conditions allow is carried by at least one segment (no_control_in_role).",
           "kind": "input",
           "on_violation": "error",
           "parameters": {}
