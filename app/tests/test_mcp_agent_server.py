@@ -227,9 +227,12 @@ def test_compute_shapes_ok_interval_error_and_long_runs(plane, stub_compute):
     assert stub_compute[0].include_long_runs is False
 
 
-def test_compute_unknown_slug_names_list_quantities(plane, stub_compute):
-    with pytest.raises(ToolError, match="list_quantities"):
-        call("compute", {"aircraft_id": str(plane.uuid), "quantities": ["no-such-thing"]})
+def test_compute_unknown_slug_is_answered_per_quantity_not_refused(plane, stub_compute):
+    """gh-1547: was a refusal of the whole call (ToolError naming list_quantities)."""
+    out = call("compute", {"aircraft_id": str(plane.uuid), "quantities": ["no-such-thing"]})
+    error = out["quantities"][0]["error"]
+    assert (out["quantities"][0]["status"], error["code"]) == ("error", "unknown_quantity")
+    assert "list_quantities" in error["hint"]
     assert stub_compute == []
 
 
