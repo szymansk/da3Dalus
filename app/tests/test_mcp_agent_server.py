@@ -251,3 +251,33 @@ def test_compute_rejects_invalid_geometry_as_message(plane, session, stub_comput
     monkeypatch.setattr(svc.canon_aeroplane_input, "geometry_document", boom)
     with pytest.raises(svc.AgentInterfaceError, match="cannot convert"):
         svc.geometry_state(session, str(plane.uuid))
+
+
+def test_compute_hands_the_kernel_the_stored_aeroplane_with_inline_airfoils(
+    plane, session, monkeypatch
+):
+    """The kernel input is the Expert View's own (inline contours), not the reference document."""
+    from app.services import canon_service
+
+    seen = []
+
+    class Facade:
+        async def compute(self, aircraft, request):
+            seen.append(aircraft)
+            error = KernelError(
+                code="invalid_input", category=ErrorCategory.INVALID_INPUT, message="m", hint="h"
+            )
+            return ComputeResult(
+                quantities=(), input_errors=(error, error), provenance=Provenance(build_digest="t")
+            )
+
+    monkeypatch.setattr(canon_service, "KERNEL", Facade())
+    out = call("compute", {"aircraft_id": str(plane.uuid), "quantities": computable(1)})
+    airfoils = [x.airfoil for w in seen[0].airplane.wings.values() for x in w.x_secs]
+    assert airfoils and not any(isinstance(a, str) and a.endswith(".dat") for a in airfoils)
+    assert [e["code"] for e in out["input_errors"]] == ["invalid_input"]
+
+
+def test_compute_passes_the_stored_aeroplane_request_not_a_document(plane, stub_compute):
+    call("compute", {"aircraft_id": str(plane.uuid), "quantities": computable(1)})
+    assert stub_compute[0].aircraft.aeroplane == plane.uuid

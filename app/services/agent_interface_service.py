@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -233,6 +234,14 @@ def _shape(result: QuantityResult) -> AgentQuantityResult:
     )
 
 
+def _distinct(messages: Iterable[AgentMessage]) -> list[AgentMessage]:
+    """The messages without repeats: one per code and text, in first-seen order."""
+    seen: dict[tuple[str, str], AgentMessage] = {}
+    for message in messages:
+        seen.setdefault((message.code, message.message), message)
+    return list(seen.values())
+
+
 async def compute(
     db: Session,
     aircraft_id: str,
@@ -263,8 +272,8 @@ async def compute(
         aircraft_id=str(aeroplane.uuid),
         state=state,
         quantities=[_shape(q) for q in response.quantities],
-        input_errors=[
+        input_errors=_distinct(
             AgentMessage(code=e.code, message=e.message, hint=e.hint) for e in response.input_errors
-        ],
+        ),
         needs_confirmation=response.needs_confirmation,
     )
