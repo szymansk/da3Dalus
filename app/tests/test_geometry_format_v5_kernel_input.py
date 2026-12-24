@@ -13,7 +13,8 @@ from pathlib import Path
 
 import pytest
 from aero_kernel.components import Material
-from aero_kernel.errors import FormulaError
+from aero_kernel.errors import ErrorCategory, FormulaError, KernelError
+from aero_kernel.schema import DefaultUsed, QuantityResult, QuantityStatus
 from aero_kernel.spar_capacity import BendingCapacity, bending_capacity
 from sqlalchemy.orm import Session
 
@@ -23,7 +24,7 @@ from app.models.component import ComponentModel
 from app.models.component_tree import ComponentTreeNodeModel
 from app.models.prop_polar import PropellerPolarModel, PropellerPolarSampleModel
 from app.schemas.canon import CanonAeroplaneRef, CanonComputeRequest
-from app.services import canon_aeroplane_input, canon_service
+from app.services import canon_aeroplane_input, canon_design_load_check, canon_service
 from app.services import create_wing_configuration, geometry_import_service
 from app.tests.test_geometry_format_v5 import TABLE, v5_document
 from app.tests.test_mcp_agent_put_geometry import call, naca00xx, write_dat
@@ -365,3 +366,147 @@ def test_the_expert_view_response_carries_the_input_warnings(
     )
     response = asyncio.run(canon_service.compute_canon(request, session))
     assert [w.code for w in response.input_warnings] == ["powertrain_part_not_expressible"]
+
+
+# --- the design load case: declared, never injected (gh-1543, option C) --------------------------
+
+LOAD_FACTOR_DEFAULT = DefaultUsed(slug="load-factor", value=1.0, unit="1", source="definition")
+
+
+def _compute(aircraft_id: str, slugs: list[str], values: dict, kernel: Kernel, monkeypatch):
+    monkeypatch.setattr(canon_service, "KERNEL", kernel)
+    return call("compute", {"aircraft_id": aircraft_id, "quantities": slugs, "values": values})
+
+
+def test_the_load_quantities_are_the_outputs_of_the_two_load_formulas():
+    quantities = canon_design_load_check.load_quantities()
+    assert {"spanwise-bending-moment", "spanwise-shear-force", "hinge-moment"} <= quantities
+    assert not {"motor-torque", "sink-rate", "lift-coefficient"} & quantities
+
+
+def test_a_load_at_the_default_load_factor_gets_the_design_case_notice(
+    airfoils_dir, factory, session, monkeypatch
+):
+    aircraft_id = _put(v5_document(session))
+    kernel = Kernel([_ok("spanwise-bending-moment")], defaults=[LOAD_FACTOR_DEFAULT])
+    out = _compute(
+        aircraft_id, ["spanwise-bending-moment"], {"flight-speed": 30.0}, kernel, monkeypatch
+    )
+    assert "load-factor" not in kernel.seen[0][0].values  # nothing injected
+    (notice,) = out["warnings"]
+    assert notice["code"] == "notice:design_load_case_not_used"
+    assert notice["message"] == (
+        "spanwise-bending-moment computed at load-factor = 1.0 (canon_default), not at the "
+        "aircraft's design load case (design_requirements.loads: load_factor_positive 6.0, "
+        'design_speed_m_s 30.0). For the design case pass values {"load-factor": 6.0, '
+        '"flight-speed": 30.0}.'
+    )
+
+
+def test_a_caller_speed_other_than_the_design_speed_is_named(
+    airfoils_dir, factory, session, monkeypatch
+):
+    aircraft_id = _put(v5_document(session))
+    kernel = Kernel([_ok("hinge-moment")])
+    out = _compute(
+        aircraft_id,
+        ["hinge-moment"],
+        {"flight-speed": 15.0, "load-factor": 6.0},
+        kernel,
+        monkeypatch,
+    )
+    (notice,) = out["warnings"]
+    assert "hinge-moment computed at flight-speed = 15.0 (caller)" in notice["message"]
+    assert "load-factor =" not in notice["message"]
+
+
+def test_no_notice_when_the_caller_passes_the_design_case(
+    airfoils_dir, factory, session, monkeypatch
+):
+    aircraft_id = _put(v5_document(session))
+    kernel = Kernel([_ok("spanwise-bending-moment"), _ok("hinge-moment")])
+    out = _compute(
+        aircraft_id,
+        ["spanwise-bending-moment", "hinge-moment"],
+        {"load-factor": 6.0, "flight-speed": 30.0},
+        kernel,
+        monkeypatch,
+    )
+    assert out["warnings"] == []
+
+
+def test_only_the_requirement_fields_that_are_set_are_compared(
+    airfoils_dir, factory, session, monkeypatch
+):
+    document = v5_document(session)
+    del document["design_requirements"]["loads"]["load_factor_positive"]
+    aircraft_id = _put(document)
+    kernel = Kernel([_ok("spanwise-bending-moment")], defaults=[LOAD_FACTOR_DEFAULT])
+    out = _compute(
+        aircraft_id, ["spanwise-bending-moment"], {"flight-speed": 30.0}, kernel, monkeypatch
+    )
+    assert out["warnings"] == []
+
+
+def test_motor_torque_does_not_trigger_the_notice(airfoils_dir, factory, session, monkeypatch):
+    aircraft_id = _put(v5_document(session))
+    out = _compute(
+        aircraft_id,
+        ["motor-torque"],
+        {"flight-speed": 15.0},
+        Kernel([_ok("motor-torque")]),
+        monkeypatch,
+    )
+    assert out["warnings"] == []
+
+
+def _missing_speed(slug: str) -> QuantityResult:
+    return QuantityResult(
+        slug=slug,
+        status=QuantityStatus.ERROR,
+        error=KernelError(
+            code="missing_input",
+            category=ErrorCategory.INVALID_INPUT,
+            message=f"`{slug}` needs `flight-speed`, which was not supplied.",
+            hint="Supply `flight-speed` in `values`.",
+            detail={"inputs": ["flight-speed"]},
+        ),
+    )
+
+
+def test_a_load_missing_the_speed_names_the_design_case_in_the_hint(
+    airfoils_dir, factory, session, monkeypatch
+):
+    aircraft_id = _put(v5_document(session))
+    kernel = Kernel([_missing_speed("spanwise-bending-moment"), _missing_speed("motor-torque")])
+    out = _compute(
+        aircraft_id, ["spanwise-bending-moment", "motor-torque"], {}, kernel, monkeypatch
+    )
+    load, torque = (q["error"] for q in out["quantities"])
+    assert (
+        load["message"] == "`spanwise-bending-moment` needs `flight-speed`, which was not supplied."
+    )
+    assert load["hint"] == (
+        "Supply `flight-speed` in `values`. The aircraft's design load case "
+        '(design_requirements.loads) is values {"load-factor": 6.0, "flight-speed": 30.0}.'
+    )
+    assert torque["hint"] == "Supply `flight-speed` in `values`."  # not a load quantity
+
+
+def test_the_expert_view_response_declares_the_design_case(
+    airfoils_dir, factory, session, monkeypatch
+):
+    _put(v5_document(session))
+    session.expire_all()
+    plane = session.query(AeroplaneModel).filter(AeroplaneModel.name == "v5").one()
+    kernel = Kernel([_ok("spanwise-shear-force")], defaults=[LOAD_FACTOR_DEFAULT])
+    monkeypatch.setattr(canon_service, "KERNEL", kernel)
+    request = CanonComputeRequest(
+        aircraft=CanonAeroplaneRef(aeroplane=plane.uuid),
+        quantities=["spanwise-shear-force"],
+        values={"flight-speed": 30.0},
+    )
+    response = asyncio.run(canon_service.compute_canon(request, session))
+    (notice,) = response.input_warnings
+    assert (notice.code, notice.severity) == ("design_load_case_not_used", "notice")
+    assert notice.context["design_case_values"] == {"load-factor": 6.0, "flight-speed": 30.0}

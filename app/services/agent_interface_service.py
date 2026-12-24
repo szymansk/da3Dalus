@@ -45,6 +45,7 @@ from app.schemas.canon import CanonAeroplaneRef, CanonComputeRequest
 from app.services import (
     aeroplane_service,
     canon_aeroplane_input,
+    canon_design_load_check,
     canon_service,
     geometry_import_service,
     installation_document_service,
@@ -539,6 +540,27 @@ def _shape(result: QuantityResult) -> AgentQuantityResult:
     )
 
 
+def _add_design_speed_hint(
+    shaped: AgentQuantityResult, result: QuantityResult, loads: dict[str, Any] | None
+) -> None:
+    """Name the design case in the hint of a load quantity that misses ``flight-speed`` (gh-1543).
+
+    The kernel's message stays as it is; only the hint is extended.
+    """
+    error = result.error
+    if (
+        shaped.error is None
+        or error is None
+        or error.code != "missing_input"
+        or result.slug not in canon_design_load_check.load_quantities()
+        or "flight-speed" not in (error.detail.get("inputs") or [])
+    ):
+        return
+    extra = canon_design_load_check.missing_speed_hint(loads)
+    if extra is not None:
+        shaped.error.hint = f"{shaped.error.hint} {extra}" if shaped.error.hint else extra
+
+
 def _distinct(messages: Iterable[AgentMessage]) -> list[AgentMessage]:
     """The messages without repeats: one per code and text, in first-seen order."""
     seen: dict[tuple[str, str], AgentMessage] = {}
@@ -575,10 +597,12 @@ async def compute(
         except ServiceException as exc:
             raise AgentInterfaceError(f"The computation was refused: {exc.message}") from exc
     mass_kg = canon_aeroplane_input.effective_mass_kg(db, aeroplane)
+    design_loads = (aeroplane.design_requirements or {}).get("loads")
     by_slug: dict[str, AgentQuantityResult] = {}
     if response is not None:
         for kernel_result in response.quantities:
             shaped = _shape(kernel_result)
+            _add_design_speed_hint(shaped, kernel_result, design_loads)
             if kernel_result.status is QuantityStatus.OK:
                 shaped.inputs_used = _inputs_used(
                     kernel_result.slug, caller_values, mass_kg, response.provenance

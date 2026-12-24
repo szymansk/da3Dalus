@@ -306,6 +306,7 @@ class StoredAircraft:
 
     aircraft: AircraftInput
     warnings: list[DesignWarning]
+    design_loads: dict[str, Any] | None = None  # design_requirements.loads, never an input value
 
 
 def stored_aircraft(db: Session, aeroplane_uuid: Any, values: dict[str, float]) -> StoredAircraft:
@@ -338,6 +339,7 @@ def stored_aircraft(db: Session, aeroplane_uuid: Any, values: dict[str, float]) 
     return StoredAircraft(
         aircraft=kernel_input(document, {**own, **values}, components),
         warnings=fitted.warnings,
+        design_loads=(aeroplane.design_requirements or {}).get("loads"),
     )
 
 

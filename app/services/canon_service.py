@@ -47,6 +47,7 @@ from app.schemas.canon import (
 )
 from app.services.aeroplane_version_service import list_main_branch_heads
 from app.schemas.design_warning import DesignWarning
+from app.services import canon_design_load_check
 from app.services.canon_aeroplane_input import effective_mass_kg, stored_aircraft
 
 
@@ -187,16 +188,17 @@ def list_aircraft(db: Session) -> CanonAircraftList:
 
 def _aircraft_input(
     request: CanonComputeRequest, db: Session
-) -> tuple[AircraftInput, list[DesignWarning]]:
-    """The kernel input of the requested aircraft, with the caller's values over its own, and the
-    declared warnings about what a stored aeroplane's input left out (a fleet member has none)."""
+) -> tuple[AircraftInput, list[DesignWarning], dict[str, Any] | None]:
+    """The kernel input of the requested aircraft, with the caller's values over its own, the
+    declared warnings about what a stored aeroplane's input left out and its design loads (a fleet
+    member has neither)."""
     if isinstance(request.aircraft, CanonAeroplaneRef):
         stored = stored_aircraft(db, request.aircraft.aeroplane, request.values)
-        return stored.aircraft, stored.warnings
+        return stored.aircraft, stored.warnings, stored.design_loads
     member = FleetMember.from_fleet_id(request.aircraft.fleet)
     if member is None:
         raise NotFoundError(entity="Fleet aircraft", resource_id=request.aircraft.fleet)
-    return aircraft_input(member, request.values), []
+    return aircraft_input(member, request.values), [], None
 
 
 def _kernel_request(request: CanonComputeRequest) -> ComputeRequest:
@@ -262,12 +264,16 @@ async def compute_canon(request: CanonComputeRequest, db: Session) -> CanonCompu
         ValidationError: If the quantities cannot form a kernel request, or a stored aeroplane
             does not convert (its ``input_errors`` name each item by its input path).
     """
-    aircraft, input_warnings = _aircraft_input(request, db)
+    aircraft, input_warnings, design_loads = _aircraft_input(request, db)
     kernel_request = _kernel_request(request)
     with capture_kernel_logs() as logs:
         result = await _run_kernel(aircraft, kernel_request, fresh=request.fresh)
         verdicts = judge_result(result, aircraft.airplane)
     requested = set(kernel_request.quantities)
+    # a load computed at another case than the aircraft's design loads is declared (gh-1543)
+    input_warnings = input_warnings + canon_design_load_check.check(
+        design_loads, result.quantities, request.values, result.provenance
+    )
     return CanonComputeResponse(
         quantities=list(result.quantities),
         input_errors=list(result.input_errors),

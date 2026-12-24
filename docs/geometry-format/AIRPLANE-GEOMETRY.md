@@ -859,7 +859,9 @@ placement is `proposed`.
 | `servo` | the fields of the servo component type: `torque_kg_cm`, `speed_s_per_60deg`, `voltage_v`, `connector`, and the catalogue dimensions `servo_length`, `servo_width`, `servo_height`, `leading_length`, `latch_*`, `cable_z`, `screw_hole_lx`, `screw_hole_d` in **millimetres** |
 | `receiver`, `flight_controller`, `landing_gear`, `ballast`, `other` | no `specs` |
 
-Every spec field is optional.
+Every spec field is optional. Today the calculation core's powertrain quantities need all five
+motor fields and the battery's `cell_voltage_v` (with `capacity_mah`, `cells`, `c_rate`,
+`chemistry`); without one it answers `missing_input` naming the first absent field (§10.6).
 
 ### 10.2 Frame and rotation
 
@@ -973,7 +975,11 @@ them), as the core's components contract (`aero_kernel/components.py`, `schema_v
 - **Design requirements are not inputs yet.** `loads` is not given to the core as a default: the
   canon inputs it would feed (`load-factor`, `flight-speed`) are also read by level-flight and
   cruise quantities, where the design value would be wrong. Pass `load-factor` / `flight-speed` in
-  `values`. `load_factor_negative` and `cg_target` have no reader yet.
+  `values`. `load_factor_negative` and `cg_target` have no reader yet. A load quantity (the
+  outputs of the canon formulas `spanwise-loads` and `control-surface-hinge-moments`) computed at
+  a `load-factor` or `flight-speed` other than the requirement gets one
+  `notice:design_load_case_not_used` with the `values` of the design case, and its
+  `missing_input` for `flight-speed` names them in the hint.
 
 ---
 

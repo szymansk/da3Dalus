@@ -102,7 +102,9 @@ async def compute(
     and its spar materials are given to the calculation core (format guide section 10.6). What
     it cannot take, e.g. two motors, is left out and named in `warnings` of the answer; the
     quantities that need it answer missing_input. `design_requirements.loads` are not used as
-    defaults: pass `load-factor` and `flight-speed` in `values`.
+    defaults: pass `load-factor` and `flight-speed` in `values`; a load computed at another case
+    than the aircraft's requirement is named in `warnings` (design_load_case_not_used) with the
+    `values` of the design case.
 
     Per-control-surface quantities (hinge-moment, N*m): the result's `per_surface` is keyed
     <wing>.<device>[_left|_right] and then by role (aileron, elevator_up, elevator_down, rudder,
