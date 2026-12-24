@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_serializer
 
 
 class AgentState(BaseModel):
@@ -76,17 +76,48 @@ class AgentQuantityInput(BaseModel):
     default: float | None = Field(description="The canon's default in `unit`, if it has one.")
 
 
+class AgentSurfaceRole(BaseModel):
+    """One role a per-control-surface quantity is computed for."""
+
+    application: str = Field(
+        description="Key of the role in the result: per_surface[<surface>][<application>]."
+    )
+    deflection_input: str = Field(
+        description="Slug of the deflection (deg) the role is computed at; pass it in `values`."
+    )
+    requires: str | None = Field(
+        description="What the aircraft must have for the role to be computed, e.g. rudder."
+    )
+
+
+class AgentSurfaceSelection(BaseModel):
+    """How a per-control-surface quantity is requested and keyed."""
+
+    result_key: str = Field(description="How per_surface of the result is keyed.")
+    roles: list[AgentSurfaceRole]
+
+
 class AgentQuantity(BaseModel):
-    """A computable canon quantity."""
+    """A canon quantity: computable, or (with include_inputs) an input or a target."""
 
     slug: str
     symbol: str
     unit: str = Field(description="Unit of the value; 1 is dimensionless.")
     meaning: str
+    kind: Literal["output", "input", "target"] = Field(
+        default="output",
+        description="output: compute it. input or target: pass it in `values` of compute.",
+    )
+    default: float | None = Field(
+        default=None, description="The canon's default in `unit` for an input or target."
+    )
     inputs: list[AgentQuantityInput] = Field(
         description="Caller inputs the quantity reads; pass them in `values`."
     )
     long_run: bool = Field(description="True when computing it takes minutes.")
+    surface_selection: AgentSurfaceSelection | None = Field(
+        default=None, description="Set for per-control-surface quantities."
+    )
 
 
 class AgentQuantityList(BaseModel):
@@ -103,6 +134,32 @@ class AgentMessage(BaseModel):
     code: str
     message: str
     hint: str | None = None
+    locations: list[str] | None = Field(
+        default=None,
+        description="Where the message applies, when the same message holds for several places; "
+        "the message then writes <key> where the place goes.",
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_locations(self, handler: Any) -> dict[str, Any]:
+        """Leave `locations` out of an answer when the message has no places."""
+        data = handler(self)
+        if data.get("locations") is None:
+            data.pop("locations", None)
+        return data
+
+
+class AgentInputUsed(BaseModel):
+    """An input value a quantity was computed with."""
+
+    slug: str
+    value: float
+    unit: str
+    origin: Literal["caller", "aircraft", "canon_default"] = Field(
+        description="caller: passed in `values`; aircraft: the aircraft's own value; "
+        "canon_default: the canon's default."
+    )
+    source: str | None = Field(default=None, description="Source of a canon default.")
 
 
 class AgentQuantityResult(BaseModel):
@@ -118,6 +175,10 @@ class AgentQuantityResult(BaseModel):
     reason: AgentMessage | None = Field(default=None, description="Why not applicable or skipped.")
     error: AgentMessage | None = None
     warnings: list[AgentMessage] = Field(default_factory=list)
+    inputs_used: list[AgentInputUsed] = Field(
+        default_factory=list,
+        description="The scalar inputs the value was computed with (not the geometry).",
+    )
 
 
 class AgentComputeResult(BaseModel):

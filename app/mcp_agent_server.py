@@ -67,13 +67,18 @@ def put_geometry(document: dict[str, Any]) -> dict[str, Any]:
 
 
 @mcp.tool
-def list_quantities(filter: str | None = None) -> dict[str, Any]:
+def list_quantities(filter: str | None = None, include_inputs: bool = False) -> dict[str, Any]:
     """List the canon quantities that can be computed: slug, unit, meaning, caller inputs, long-run flag.
+
+    Per-control-surface quantities (hinge-moment) carry `surface_selection`: how the result is
+    keyed and which deflection input each role needs.
 
     Args:
         filter: Optional text matched against slug and meaning.
+        include_inputs: Also list the canon's inputs and targets (kind input or target, with unit
+            and default), the names to pass in `values` of compute. Default: results only.
     """
-    return service.list_quantities_answer(filter).model_dump(mode="json")
+    return service.list_quantities_answer(filter, include_inputs).model_dump(mode="json")
 
 
 @mcp.tool
@@ -84,6 +89,25 @@ async def compute(
     include_long_runs: bool = False,
 ) -> dict[str, Any]:
     """Compute canon quantities of a stored aircraft; each comes back with value and unit, an interval over method worlds, or an error with code, message and hint.
+
+    A slug that cannot be computed (unknown, an input, a shape not served) is answered with an
+    error of its own; the other quantities of the call are still computed. Every computed
+    quantity lists `inputs_used`: the scalar inputs it was computed with, each with value, unit
+    and origin (caller, aircraft or canon_default); the geometry itself is not listed.
+
+    Per-control-surface quantities (hinge-moment, N*m): the result's `per_surface` is keyed
+    <wing>.<device>[_left|_right] and then by role (aileron, elevator_up, elevator_down, rudder,
+    flap_takeoff, flap_landing). A role is computed at the deflection (deg) you pass in `values`
+    under its input slug (aileron-deflection, elevator-deflection-up, elevator-deflection-down,
+    rudder-deflection, flap-deflection-takeoff, flap-deflection-landing), at `flight-speed` (m/s)
+    and `load-factor` (default 1). All roles the aircraft has are computed in one call and each
+    needs its deflection: a missing one is a missing_input error naming it, while a role the
+    aircraft lacks needs none. list_quantities shows the roles under `surface_selection`.
+    Example, an aircraft with elevator and rudder, rudder at its full deflection of 25 deg at
+    15 m/s: quantities ["hinge-moment"], values {"rudder-deflection": 25,
+    "elevator-deflection-up": 20, "elevator-deflection-down": 20, "flight-speed": 15}; read
+    per_surface["vertical_tail.rudder"]["rudder"] (N*m, signed in the sense of a positive
+    deflection).
 
     Args:
         aircraft_id: Id from list_aircraft.
