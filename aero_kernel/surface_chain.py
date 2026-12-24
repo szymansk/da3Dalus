@@ -12,7 +12,26 @@ from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.geometry import Airfoil, Wing
 from pydantic import BaseModel, ConfigDict
 
-__all__ = ["ChainDevice", "ChainPoint", "oriented_chain"]
+__all__ = ["ChainDevice", "ChainPoint", "on_chord", "oriented_chain"]
+
+
+def on_chord(hinge: float) -> float:
+    """The hinge position on the chord for a model that deflects a part of the chord.
+
+    A negative hinge position (geometry format version 6, gh-1544) says that the section is all
+    control surface and turns about an axis ``|hinge|`` chords ahead of its leading edge. Only the
+    hinge moment depends on where that axis lies; the deflected part of the section, and so every
+    force of a vortex lattice or of a rotated contour, is the whole chord, as for a hinge at 0. The
+    roll, flap and lateral models therefore take a negative value as 0: this is the same section,
+    not a substitute for it.
+
+    Args:
+        hinge: The hinge position as a fraction of the chord.
+
+    Returns:
+        ``hinge``, or 0 where it lies ahead of the leading edge.
+    """
+    return max(hinge, 0.0)
 
 
 class ChainDevice(BaseModel):
@@ -22,7 +41,9 @@ class ChainDevice(BaseModel):
         name: The device's name.
         label: Its display name, the name when none is given (as the geometry format derives it).
         role: Its standardised role.
-        hinge_start: Hinge position (fraction of chord) at the start of the oriented segment.
+        hinge_start: Hinge position (fraction of chord) at the start of the oriented segment; a
+            negative value is an axis ahead of the leading edge (format version 6, see
+            :func:`on_chord`).
         hinge_end: Hinge position at the end of the oriented segment; the root hinge's where the
             format gives no tip hinge (ch. 6).
         deflection_deg: The device's deflection in degrees as the airplane is to be evaluated

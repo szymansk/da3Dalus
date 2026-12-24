@@ -58,6 +58,8 @@ for each applicable application (role r, deflection delta = the role's input):
                           pitch NOT trimmed — only this role's surfaces are deflected, by delta
   every surface s acting in role r is its own AVL control at gain 1 (internal name; key `<wing>.<device>[_left|_right]`)
   C_hinge,s := AVL(airplane, V, alpha, delta).HM      (deflection sign per role: table below)
+  if s turns about an axis ahead of a leading edge (a negative hinge, format version 6, gh-1544):
+    C_hinge,s += -sum_j( dx_j * (h . s_j) * N_j ) / (S_ref * c_ref)     (strips j of s; see below)
   H[s][r]   = q * S_ref * c_ref * C_hinge,s,      q = 0.5 * rho * V^2
 hinge-moment = { s: { application id: H } }  — the union over the applicable applications
             (positive: aerodynamic moment in the +deflection sense, right-hand rule about the hinge vector)
@@ -79,7 +81,7 @@ factor and no safety factor is applied here.
 **Roles by function.** A surface counts in the role it acts in: aileron — `aileron`, `flaperon`,
 `elevon`; elevator — `elevator`, `elevon`, `ruddervator`; rudder — `rudder`, `ruddervator`; flap —
 `flap`, `flaperon`. A dual-role surface is evaluated once per role, with only that role's deflection
-applied. A stabilator (all-moving, role `stabilator`) is not a role of the canon and is not covered. A device whose hinge is at 0 of the chord on some or every rib (a rudder over the whole chord above the fin, a horn-balanced elevator) is covered: the section turns as a whole and `H` is the moment about its leading edge (gh-1541); a hinge at the trailing edge (1) or outside the chord is refused (`hinge_outside_chord`).
+applied. A stabilator (all-moving, role `stabilator`) is not a role of the canon and is not covered. A device whose hinge is at 0 of the chord on some or every rib (a rudder over the whole chord above the fin, a horn-balanced elevator) is covered: the section turns as a whole and `H` is the moment about its leading edge (gh-1541). A negative hinge (geometry format version 6, gh-1544) is a section that turns as a whole about an axis `|hinge|` chords ahead of its leading edge (a rudder above the fin, a stabilator-like all-moving surface, a pendulum rudder): `H` is the moment about that real axis, which must be one straight line through all ribs of the device (`hinge_axis_kinked` otherwise, rule `hinge-moment-axis-straight`); a device hinged inside the chord on the fin and all-moving above it is one device on one axis. A hinge at exactly 0 on a device without a negative value is declared (`hinge_axis_at_leading_edge_assumed`, notice, one per device): a document before version 6 cannot say whether the real axis lies ahead, and then `H` is an underestimate. A hinge at the trailing edge (1) or beyond it is refused (`hinge_outside_chord`).
 
 **Deflection sign per role.** The axes follow the geometry: a dual-role surface combines a symmetric
 and an antisymmetric axis on one surface (`app/schemas/aeroplaneschema.py:42-48`). Positive is the
@@ -144,6 +146,27 @@ moment and does not change a hinge moment — the CG is no input (ADR 0021). No 
 modelled.
 The control surface must be resolved by the chordwise panels — best modelled as its own `SURFACE`
 (`avl_doc:1110-1119`).
+
+**An axis ahead of the leading edge (gh-1544, avl-advisor and the AVL source).** AVL cannot place a
+hinge ahead of the leading edge: `Xhinge < 0` is a leading-edge control (`amake.f:420-427`). Such a
+station is given `Xhinge = 0` (the whole chord turns, `amake.f:418-423`) and the **hinge vector of
+the real axis** (`XYZhvec`), so `HM` is the moment of the strip's bound-vortex forces about the line
+through the strip's leading edge `PHINGE` parallel to the axis (`aero.f:411-420`, `amake.f:455-458`).
+The moment about the real axis adds per strip `j` the moment of the strip force about that shift:
+`(dx_j x̂ × F_j)·h = −dx_j·(h·s_j)·N_j`, with `dx_j` the distance in x from the axis to the strip's
+leading edge at mid strip (the two are straight between stations), `s_j` the strip's unit spanwise
+direction (its y-z part), and `N_j = c_cl·Area/Chord` the strip's normal force over `q` along AVL's
+strip normal `x̂ × s_j` (`CNC`, `aero.f:358`; full precision from the `MRF` strip file,
+`aoutmrf.f:238-316`). Only the normal force has an arm: the axis lies in the strip's plane, and the
+force on a bound vortex is perpendicular to it. The force is that of the deflected surface: the run
+is at the deflection, and AVL tilts the normals, not the lattice, so the arm is the undeflected one,
+consistent with `HM` itself (linear theory). The forces on the trailing legs are switched off in the
+run (OPER option `T`): `HM` excludes them but the strip forces would include them; at zero sideslip
+and rotation they carry no lift, so `CLtot` and `HM` are unchanged. **Measured** (real AVL): a
+rectangular all-moving wing with the moment reference on an axis 0.5 and 1.0 chord ahead, at 5° and
+10°: the transferred moment equals AVL's `Cmtot` about the axis to 1·10⁻⁵ (`Cmtot` prints five
+decimals); a swept tapered wing with the axis not parallel to its leading edge, to 1·10⁻⁵; a swept
+tapered all-moving fin against `Cntot`, to 2·10⁻³ (with the trailing-leg forces left on, 2.5 % off).
 
 **Convergence and fuselage (implementation remark, #1399).** The mesh is the kernel's AVL mesh
 (`N_CHORD` 10, `N_SPAN` 24, the hinge-split chordwise counts `SPLIT_N_CHORD` 12 and 8; solver settings of

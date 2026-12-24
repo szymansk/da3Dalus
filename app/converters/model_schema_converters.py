@@ -350,7 +350,9 @@ def _control_surface_from_ted(
     name = f"[{role}]{display_name}"
 
     if ted.rel_chord_root is not None:
-        hinge_point = ted.rel_chord_root
+        # a hinge ahead of the leading edge (format version 6, gh-1544) deflects the whole chord:
+        # the aerodynamic projection's hinge point is 0 there, the device keeps the axis
+        hinge_point = max(ted.rel_chord_root, 0.0)
     elif fallback:
         hinge_point = fallback.hinge_point
     else:
@@ -513,7 +515,7 @@ def _asb_fuselage_is_degenerate(fuselage, *, eps: float = 1e-9) -> bool:
     try:
         length = float(fuselage.length())
         volume = float(fuselage.volume())
-    except (ValueError, ZeroDivisionError, FloatingPointError):
+    except ValueError, ZeroDivisionError, FloatingPointError:
         return True
     if not (math.isfinite(length) and math.isfinite(volume)):
         return True

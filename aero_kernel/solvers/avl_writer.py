@@ -21,6 +21,7 @@ from aero_kernel.solvers.avl_mesh import (
 from pydantic import BaseModel, ConfigDict
 
 __all__ = [
+    "HINGE_STRIPS_FILE",
     "LOADS_FILES",
     "AvlOutput",
     "HingeOutput",
@@ -43,6 +44,7 @@ __all__ = [
     "parse_lateral_output",
     "parse_loads_output",
     "parse_roll_output",
+    "parse_strip_normal_forces",
 ]
 
 # Chordwise vortex spacing: cosine (AVL's default, 1).
@@ -55,6 +57,13 @@ GEOMETRY_FILE = "airplane.avl"
 STRIP_FORCES_FILE = "strips.txt"
 SHEAR_MOMENT_FILE = "shearmoment.txt"
 LOADS_FILES = (STRIP_FORCES_FILE, SHEAR_MOMENT_FILE)
+# The strip forces of a hinge-moment run in AVL's full-precision machine-readable format (``MRF``,
+# ``aoutmrf.f:238-316``): ``ES23.15`` instead of the four decimals of the plain table.
+HINGE_STRIPS_FILE = "hingestrips.txt"
+# The surface counts line of an MRF surface block (surface #, chordwise, spanwise, first strip) and
+# the columns of a strip row (j and 14 values), ``aoutmrf.f:276-314``.
+_SURFACE_COUNTS = 4
+_STRIP_COLUMNS = 15
 # The shear-moment table of a surface has this many rows more than the surface has strips.
 SHEAR_EXTRA_ROWS = 2
 # Source and doublet nodes along a body axis, and their spacing: cosine (1.0), as for the strips. The
@@ -402,7 +411,14 @@ def avl_hinge_commands(
     """The OPER dialogue of a hinge-moment run: ``C_L`` constraint, every control driven, run, ``HM``.
 
     The pitching moment is not constrained: the angle of attack comes from the lift alone, and only
-    the controls of the role are deflected (canon ``control-surface-hinge-moments``).
+    the controls of the role are deflected (canon ``control-surface-hinge-moments``). After ``HM``
+    the strip forces are written to :data:`HINGE_STRIPS_FILE` in full precision (``MRF``, ``FS``),
+    for the transfer of a moment to an axis ahead of the leading edge. The forces on the trailing
+    legs are switched off (OPER option ``T``, ``aoper.f:1421-1428``): ``Chinge`` sums the bound
+    vortices only (``aero.f:411-420``, the trailing legs at ``aero.f:439-610`` add to the strip
+    forces but not to it), so the strip forces must too. At zero sideslip and rotation the legs
+    carry no lift (their force is ``2 Gamma V x l`` with ``l`` along x, so it has no x or z part
+    and moves neither ``CLtot`` nor ``Chinge``).
 
     Args:
         cl: The lift coefficient.
@@ -417,7 +433,10 @@ def avl_hinge_commands(
         KeyError: If a control of ``order`` has no value (a defect of the caller).
     """
     driven = "".join(f"d{index} d{index} {values[name]!r}\n" for index, name in enumerate(order, 1))
-    return f"oper\no\nc\n{core_ratio}\n\na c {cl!r}\n{driven}x\nhm\n\n\nquit\n"
+    return (
+        f"oper\no\nc\n{core_ratio}\nt\n\na c {cl!r}\n{driven}x\nhm\n\n"
+        f"mrf\nfs {HINGE_STRIPS_FILE}\n\nquit\n"
+    )
 
 
 def _first(text: str, key: str) -> float | None:
@@ -630,3 +649,43 @@ def parse_loads_output(
         shear=tuple(table[1]),
         moment=tuple(table[2]),
     )
+
+
+def parse_strip_normal_forces(text: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The normal force per dynamic pressure of every strip of every surface, from an ``MRF`` file.
+
+    The ``STRP`` file (``aoutmrf.f:238-316``) lists per surface its title and one row per strip,
+    ``j, Xle, Yle, Zle, Chord, Area, c_cl, ...``. ``c_cl`` is ``CNC = c * c_n`` (``aero.f:358``),
+    the normal force along the strip normal per unit span over ``q``; times the strip width
+    ``Area / Chord`` it is the strip's normal force over ``q`` in m^2.
+
+    Args:
+        text: The file text.
+
+    Returns:
+        Per surface in file order its title and the strips' normal forces in m^2, or ``None`` if
+        the file is not a complete ``STRP`` file (a surface with fewer rows than it declares).
+    """
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "STRP":
+        return None
+    blocks: list[list[str]] = []
+    for line in lines[1:]:
+        if line.strip() == "SURFACE":
+            blocks.append([])
+        elif blocks:
+            blocks[-1].append(line)
+    surfaces: list[tuple[str, tuple[float, ...]]] = []
+    for block in blocks:
+        counts = _numbers(block[1].partition("|")[0]) if len(block) > 1 else None
+        if counts is None or len(counts) < _SURFACE_COUNTS:
+            return None
+        strips = [
+            row
+            for line in block[2:]
+            if (row := _numbers(line)) is not None and len(row) == _STRIP_COLUMNS
+        ]
+        if len(strips) != round(counts[2]) or any(row[4] <= 0.0 for row in strips):
+            return None
+        surfaces.append((block[0].strip(), tuple(row[6] * row[5] / row[4] for row in strips)))
+    return tuple(surfaces)

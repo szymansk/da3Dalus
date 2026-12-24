@@ -262,7 +262,7 @@ nothing failed. The category enum holds only the eight rows above.
   a wing that spreads sideways and is not mirrored (the hinge-moment procedure, #1399); `duplicate_surface_key`
   (`invalid_input`) — two control surfaces have the same key `<wing>.<device>[_left|_right]`;
   `no_control_in_role` — the role's condition holds but no segment carries a device acting in it (a device on
-  the last rib of a wing spans nothing); `hinge_outside_chord` — a hinge at the trailing edge or beyond an edge of the chord (hinge < 0 or >= 1; at the trailing edge nothing turns, a zero-chord control has no hinge moment). A hinge at 0 is allowed since gh-1541: the section turns as a whole and the hinge moment is that of the whole section about its leading edge.
+  the last rib of a wing spans nothing); `hinge_outside_chord` — a hinge at the trailing edge or beyond it (hinge >= 1; at the trailing edge nothing turns, a zero-chord control has no hinge moment). A hinge at 0 is allowed since gh-1541: the section turns as a whole and the hinge moment is that of the whole section about its leading edge. A negative hinge is allowed since gh-1544 (format version 6): the section turns as a whole about an axis ahead of its leading edge; `hinge_axis_kinked` — such a device's axis points `x_le + h c` do not lie on one straight line (farther than the rule `hinge-moment-axis-straight`'s `axis_tolerance` times the device's largest chord; `detail`: wing, device, rib, deviation, tolerance): moments about different lines are not added.
 - **The parabolic polar fit (#1401):** `empty_fit_window` and `invalid_fit_points` (`invalid_input`) — the window of `C_L` is empty, or the rule's `fit_points` is no integer of at least 3; `defective_solver_drag` (`not_converged`) — a level-flight point with a solver `C_D` at or below zero, refused before anything is divided by it.
 - **Violated precondition or postcondition:** the canon entry says per check `on_violation: warning | error`.
   `warning` → a `warning` warning and the value is returned. `error` → `unsupported_configuration`, code
@@ -1052,8 +1052,27 @@ caller's responsibility.
     on a V-tail), and `HM` is positive for a positive deflection of that surface (trailing edge down on a
     surface that spreads in y, towards +y on one that stands up; the hinge vector of the image of a mirrored
     fin is −z). The moment is `q S_ref c_ref Chinge`, with the `S_ref`, `c_ref` the AVL file carries (AVL
-    prints `Chinge` with four significant digits). Declared: `hinge_moment_inviscid_estimate` and
-    `hinge_moment_pitch_untrimmed` (`notice`), `hinge_front_strip_omitted` (`notice`, one per omitted front strip of a hinge at 0, with the omitted planform area in `detail.omitted_area_m2`, gh-1541), and the Reynolds and Mach warnings of ADR 0028 per surface and
+    prints `Chinge` with four significant digits). **An axis ahead of the leading edge** (a negative
+    hinge, format version 6, gh-1544): AVL cannot place a hinge there (`Xhinge < 0` is a leading-edge
+    control, `amake.f:420-427`), so such a station carries the control at `Xhinge = 0` with the hinge
+    vector of the real axis (`avl_hinge._axis_vector`: first to last axis point in written order,
+    reversed on the image of a mirrored fin), and `HM` is the moment about the parallel line through
+    each strip's leading edge. The adapter adds per strip `-arm_j N_j / (S_ref c_ref)`
+    (`avl_hinge.axis_transfer`), `arm_j = dx_j (h . s_j)` from the mesh (`HingeTransfer`: the mean
+    distance of the axis ahead of the written leading edge at the strip's two stations times the
+    component of the hinge vector along the strip), `N_j` the strip's normal force over `q` from the
+    run's strip file in AVL's full-precision `MRF` format (`c_cl Area / Chord`). The run switches the
+    trailing-leg forces off (OPER option `T`): `HM` sums bound vortices only, the strip forces would
+    include the legs (2.5 % off on a tapered fin); at zero sideslip the legs carry no lift, so `CLtot`
+    and `HM` are unchanged. The axis must be one straight line (`hinge_axis_kinked`); a device hinged
+    inside the chord on the fin and all-moving above it is one device on one axis (its strips hinged
+    on the chord have arm 0, their aft piece starts on the axis). Verified against AVL's own total
+    moment about a reference point on the axis (rectangular and swept tapered all-moving wings to
+    1e-5, a swept tapered all-moving fin to 2e-3; aero tier). Every other consumer of a hinge (roll,
+    flap and lateral meshes, AeroBuildup's control surface and flap contour, the roll segments and
+    `hinge_line_averaged`) takes a negative value as 0 (`surface_chain.on_chord`): the whole section
+    deflects, and only the hinge moment depends on where the axis lies. Declared: `hinge_moment_inviscid_estimate` and
+    `hinge_moment_pitch_untrimmed` (`notice`), `hinge_front_strip_omitted` (`notice`, one per omitted front strip of a hinge at 0, with the omitted planform area in `detail.omitted_area_m2`, gh-1541), `hinge_axis_at_leading_edge_assumed` (`notice`, one per device with a hinge at exactly 0 and no negative one, gh-1544: a document before format version 6 cannot say whether the real axis lies ahead, then the moment is an underestimate), and the Reynolds and Mach warnings of ADR 0028 per surface and
     device (`regime_by_surface`). **No refinement run**: the approved canon entry asks for none; the mesh
     sensitivity was measured once (#1399, BRYAN, JAGUAR and RV7 with a NACA 0012 stand-in contour): doubling the
     strips and chordwise vortices changes a hinge moment by 1.5-2.2 % for ailerons and elevators and by
@@ -1652,6 +1671,7 @@ one code, one test:
 | `flaperon_with_flap_or_aileron` | a device of role `flaperon` together with a device of role `flap`, `aileron` or `elevon` anywhere in the airplane: the flaperon is the mix of both, so the set is meaningless |
 | `control_surface_without_device` | a `control_surface` without the `trailing_edge_device` it is a projection of: its role would be unknown |
 | `missing_surface_type` | a wing without its `surface_type` (D9: required, never inferred) |
+| `implausible_hinge_position` | a `rel_chord_root` / `rel_chord_tip` below the rule `hinge-position-plausible`'s `min_hinge_fraction` (−5): a negative value is an axis ahead of the leading edge (format version 6, gh-1544), further ahead it is a degenerate section; the rule is read only for a negative value; `input_path` the field |
 | `invalid_spar_extent` | a spar's `spare_start` < 0, `spare_length` <= 0, `spare_position_factor` outside [0, 1], or a zero `spare_vector` (rule `spar-extent-admissible`); non-finite values are `non_finite_number`; `input_path` the field |
 | `invalid_spar_section` | a spar `section` (format version 3, rule `spar-section-admissible`) with a dimension <= 0, a tube wall of at least half the outer diameter, or a capped flange of at least half the height; `input_path` the section |
 | `main_wing_count` | not exactly one wing of `surface_type` `main_wing` |

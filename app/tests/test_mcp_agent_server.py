@@ -176,8 +176,8 @@ def test_list_aircraft(plane, session):
 def test_get_geometry_validates_against_schema(plane):
     out = call("get_geometry", {"aircraft_id": str(plane.uuid)})
     jsonschema.validate(out["geometry"], json.loads(SCHEMA.read_text()))
-    assert out["format_version"] == 5  # gh-1535: installations, materials, design requirements
-    assert out["state"]["format_version"] == 5
+    assert out["format_version"] == 6  # gh-1544: a hinge may lie ahead of the leading edge
+    assert out["state"]["format_version"] == 6
     assert out["state"]["canon_version"].startswith("sha256:")
 
 

@@ -15,6 +15,13 @@ A surface is a run of adjacent segments of one wing that carry a device of the s
 ends of a run are stations; the half is split at its hinge line into a front and an aft surface of
 one component (Drela's rule, ``avl_doc.txt:1110-1119``), the aft one carrying the control, so that
 the deflected part is whole panels.
+
+A negative hinge position (geometry format version 6, gh-1544) is a section that is all control
+surface and turns about an axis ahead of its leading edge. AVL cannot place a hinge ahead of the
+leading edge (a negative ``Xhinge`` is a leading-edge flap, ``amake.f:420-427``), so such a station
+carries the control with ``Xhinge = 0`` and the hinge vector of the real axis, and the adapter
+moves the moment to the real axis with the strip forces (:func:`axis_transfer`). The real axis must
+be one straight line (canon rule ``hinge-moment-axis-straight``).
 """
 
 import math
@@ -46,9 +53,12 @@ __all__ = [
     "COMMAND_SIGNS",
     "ROLE_CODES",
     "ROLE_DEVICE_ROLES",
+    "AxisAtLeadingEdge",
     "HingeControl",
     "HingeMesh",
     "HingeOmission",
+    "HingeTransfer",
+    "axis_transfer",
     "hinge_mesh",
     "surface_key",
 ]
@@ -120,6 +130,49 @@ class HingeOmission(BaseModel):
     area_m2: float
 
 
+class HingeTransfer(BaseModel):
+    """What moves the hinge moment of one control from the strips' leading edges to its real axis.
+
+    Where a station turns about an axis ahead of its leading edge, AVL is given ``Xhinge = 0`` and
+    the hinge vector of the real axis, so it reports the moment about the parallel line through
+    the strip's leading edge. The moment about the real axis adds, per strip ``j``, the moment of
+    the strip's force about that line: ``-arm_j * N_j``, with ``N_j`` the strip's normal force
+    (along AVL's strip normal) and ``arm_j = dx_j * (h . s_j)``, ``dx_j`` the distance in x from
+    the axis to the strip's leading edge at mid strip, ``h`` the hinge vector, ``s_j`` the unit
+    spanwise direction of the strip (its y-z part) (:func:`axis_transfer`).
+
+    Attributes:
+        control: The internal control name.
+        surface: The index of the written surface in :attr:`HingeMesh.surfaces` (the aft piece).
+        arms_m: ``arm_j`` in m for every strip of that surface in file order; 0 where the control
+            is absent or its hinge lies on the chord.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    control: str
+    surface: int
+    arms_m: tuple[float, ...]
+
+
+class AxisAtLeadingEdge(BaseModel):
+    """A control surface whose axis is taken at the leading edge of a section (ADR 0020).
+
+    A hinge at exactly 0 is the leading edge; a document written before geometry format
+    version 6 cannot say whether the real axis lies ahead of it, and then the moment is an
+    underestimate (gh-1544).
+
+    Attributes:
+        wing: The wing name.
+        device: The device name.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    wing: str
+    device: str
+
+
 class HingeMesh(BaseModel):
     """The AVL surfaces of a hinge-moment run and the controls they declare.
 
@@ -128,6 +181,10 @@ class HingeMesh(BaseModel):
         controls: The controls in the order they are created (not AVL's numbering: use
             :func:`aero_kernel.solvers.avl_writer.control_order`).
         omitted: The strips of the fixed surface ahead of a hinge at 0 that are not meshed.
+        transfers: Per control with an axis ahead of the leading edge, the strip arms that move
+            its moment to the real axis.
+        axis_at_leading_edge: The devices with a hinge at exactly 0 and none ahead of the leading
+            edge, once per device (not per half).
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -135,10 +192,40 @@ class HingeMesh(BaseModel):
     surfaces: tuple[MeshSurface, ...]
     controls: tuple[HingeControl, ...]
     omitted: tuple[HingeOmission, ...] = ()
+    transfers: tuple[HingeTransfer, ...] = ()
+    axis_at_leading_edge: tuple[AxisAtLeadingEdge, ...] = ()
+
+
+def axis_transfer(arms_m: Sequence[float], normal_forces_m2: Sequence[float]) -> float:
+    """The moment per dynamic pressure that moves a hinge moment to the real axis, in m^3.
+
+    ``-sum(arm_j * N_j)`` (:class:`HingeTransfer`): the moment, about the parallel line through
+    each strip's leading edge, of the strip force, whose normal part ``N_j`` (m^2 per ``q``) is
+    the only part with an arm. With the force ``F_j = N_j n_j``, ``n_j = x x s_j``, and the leading
+    edge ``dx_j`` behind the axis, ``(dx_j x x F_j) . h = -dx_j N_j (h . s_j)``.
+
+    Args:
+        arms_m: ``arm_j`` per strip in m.
+        normal_forces_m2: ``N_j / q`` per strip in m^2, in the same order.
+
+    Returns:
+        The moment to add to the moment about the leading edges, per ``q``, in m^3.
+
+    Raises:
+        ValueError: If the two sequences differ in length (a defect of the caller).
+    """
+    if len(arms_m) != len(normal_forces_m2):
+        msg = f"{len(arms_m)} strip arms against {len(normal_forces_m2)} strip forces"
+        raise ValueError(msg)
+    return -math.fsum(arm * force for arm, force in zip(arms_m, normal_forces_m2, strict=True))
 
 
 class _Span(BaseModel):
-    """One segment of a run along the surface's spreading coordinate, with its hinge line."""
+    """One segment of a run along the surface's spreading coordinate, with its hinge line.
+
+    ``x_start`` / ``x_end`` are the hinge line's x at the two ribs, ahead of the leading edge for
+    a negative hinge; ``axis_start`` / ``axis_end`` the same points in space.
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -146,6 +233,10 @@ class _Span(BaseModel):
     end: float
     x_start: float
     x_end: float
+    hinges: tuple[float, float]
+    axis_start: tuple[float, float, float]
+    axis_end: tuple[float, float, float]
+    chord: float
 
 
 class _Run(BaseModel):
@@ -155,6 +246,20 @@ class _Run(BaseModel):
 
     name: str
     spans: tuple[_Span, ...]
+
+    @property
+    def ahead(self) -> bool:
+        """Whether a rib of the run turns about an axis ahead of its leading edge."""
+        return any(h < 0.0 for span in self.spans for h in span.hinges)
+
+    @property
+    def at_leading_edge(self) -> bool:
+        """Whether a rib has the hinge at exactly 0 and none lies ahead (ADR 0020 notice)."""
+        return not self.ahead and any(h == 0.0 for span in self.spans for h in span.hinges)
+
+    def axis_points(self) -> list[tuple[float, float, float]]:
+        """The axis points of the ribs, in oriented order."""
+        return [*(span.axis_start for span in self.spans), self.spans[-1].axis_end]
 
 
 def surface_key(wing_name: str, device_name: str, side: str | None) -> str:
@@ -213,13 +318,14 @@ def _check_device(wing: Wing, point: ChainPoint, axis: int) -> tuple[float, floa
             point,
         )
     hinges = (device.hinge_start, device.hinge_end)
-    if not all(0.0 <= h < 1.0 for h in hinges):
+    if not all(h < 1.0 for h in hinges):
         raise _refusal(
             ErrorCategory.UNSUPPORTED_CONFIGURATION,
             "hinge_outside_chord",
             f"the hinge of {label} is at {hinges[0]:g} / {hinges[1]:g} of the chord",
-            "a hinge moment needs a hinge from the leading edge (0: the whole section turns) up to "
-            "but not at the trailing edge (1: nothing turns, a zero-chord control has no hinge moment)",
+            "a hinge moment needs a hinge below the trailing edge (1: nothing turns, a zero-chord "
+            "control has no hinge moment); 0 or a negative value turns the whole section about an "
+            "axis at or ahead of its leading edge",
             wing,
             point,
         )
@@ -252,11 +358,17 @@ def _runs(wing: Wing, chain: Sequence[ChainPoint], axis: int, roles: frozenset[s
             last = None
             continue
         hinge_start, hinge_end = _check_device(wing, start, axis)
+        x_start = start.x + hinge_start * start.chord
+        x_end = end.x + hinge_end * end.chord
         span = _Span(
             start=_along(start, axis),
             end=_along(end, axis),
-            x_start=start.x + hinge_start * start.chord,
-            x_end=end.x + hinge_end * end.chord,
+            x_start=x_start,
+            x_end=x_end,
+            hinges=(hinge_start, hinge_end),
+            axis_start=(x_start, start.y, start.z),
+            axis_end=(x_end, end.y, end.z),
+            chord=max(start.chord, end.chord),
         )
         identity = (_device_name(start), device.role)
         if last == identity:
@@ -283,6 +395,64 @@ def _check_joints(wing: Wing, runs: Sequence[_Run], join_tolerance_m: float) -> 
                 )
 
 
+def _distance_to_line(
+    point: tuple[float, float, float],
+    start: tuple[float, float, float],
+    end: tuple[float, float, float],
+) -> float:
+    """The distance of a point from the straight line through two points, in m."""
+    line = [e - s for s, e in zip(start, end, strict=True)]
+    rel = [p - s for s, p in zip(start, point, strict=True)]
+    length = math.hypot(*line)
+    if length == 0.0:
+        return math.hypot(*rel)
+    cross = (
+        rel[1] * line[2] - rel[2] * line[1],
+        rel[2] * line[0] - rel[0] * line[2],
+        rel[0] * line[1] - rel[1] * line[0],
+    )
+    return math.hypot(*cross) / length
+
+
+def _check_axes(wing: Wing, runs: Sequence[_Run], axis_tolerance: float) -> None:
+    """Refuse a run with an axis ahead of a leading edge whose axis is not one straight line.
+
+    Args:
+        wing: The wing of the runs.
+        runs: Its runs.
+        axis_tolerance: The canon rule's tolerance as a fraction of the run's largest chord.
+
+    Raises:
+        FormulaError: ``unsupported_configuration`` (``hinge_axis_kinked``).
+    """
+    for run in runs:
+        if not run.ahead:
+            continue
+        points = run.axis_points()
+        limit = axis_tolerance * max(span.chord for span in run.spans)
+        deviations = [_distance_to_line(p, points[0], points[-1]) for p in points]
+        worst = max(range(len(points)), key=lambda k: deviations[k])
+        if deviations[worst] > limit:
+            raise FormulaError(
+                ErrorCategory.UNSUPPORTED_CONFIGURATION,
+                "hinge_axis_kinked",
+                f"the device {run.name!r} of the wing {wing.name!r} turns about an axis ahead of "
+                f"a leading edge, and its hinge points do not lie on one straight line: the rib "
+                f"{worst} of the device is {deviations[worst]:.3g} m off it",
+                "a control surface turns about one straight axis: give hinge positions that lie "
+                "on one line through all ribs of the device, or split it into devices of their "
+                "own names",
+                detail={
+                    "wing": wing.name,
+                    "device": run.name,
+                    "rib": worst,
+                    "deviation_m": deviations[worst],
+                    "tolerance_m": limit,
+                },
+                parameter="airplane",
+            )
+
+
 def _ends(runs: Sequence[_Run]) -> list[float]:
     """The two ends of every run: the stations that must exist."""
     return [end for run in runs for end in (run.spans[0].start, run.spans[-1].end)]
@@ -302,19 +472,29 @@ def _control_for(
     section: MeshSection,
     control: tuple[str, tuple[float, float, float]],
     join_tolerance_m: float,
-) -> MeshControl | None:
-    """The control of a run at a station, if the station lies on the run (ends inclusive)."""
+) -> tuple[MeshControl, float] | None:
+    """The control of a run at a station, if the station lies on the run (ends inclusive).
+
+    Returns:
+        The control and the distance in m by which the axis lies ahead of the station's leading
+        edge (0 where the hinge is on the chord). Ahead of the leading edge the control has its
+        hinge at 0: AVL cannot place it there (a negative ``Xhinge`` is a leading-edge flap).
+    """
     name, hinge_vector = control
     for span in run.spans:
         if span.start - join_tolerance_m <= at <= span.end + join_tolerance_m:
             fraction = min(max((at - span.start) / (span.end - span.start), 0.0), 1.0)
             x_line = span.x_start + fraction * (span.x_end - span.x_start)
-            return MeshControl(
-                gain=1.0,
-                x_hinge=(x_line - section.x) / section.chord,
-                name=name,
-                sgn_dup=1,
-                hinge_vector=hinge_vector,
+            ahead = max(section.x - x_line, 0.0)
+            return (
+                MeshControl(
+                    gain=1.0,
+                    x_hinge=max((x_line - section.x) / section.chord, 0.0),
+                    name=name,
+                    sgn_dup=1,
+                    hinge_vector=hinge_vector,
+                ),
+                ahead,
             )
     return None
 
@@ -335,6 +515,27 @@ def _mirrored(section: MeshSection) -> MeshSection:
     return section.model_copy(update={"y": -section.y})
 
 
+def _axis_vector(run: _Run, half: _Half, axis: int) -> tuple[float, float, float]:
+    """The hinge vector of a run on a half: the half's own, or the real axis if it lies ahead.
+
+    The real axis runs from the first to the last axis point in the order the half is written,
+    the sense AVL's default vector takes along a hinge line (``amake.f:436-446``); on the image of
+    a mirrored fin, whose vector is reversed (:data:`_MIRRORED_FIN_HINGE`), it is reversed too.
+    """
+    if not run.ahead:
+        return half.hinge_vector
+    first, *_, last = run.axis_points()
+    if half.mirrored:
+        first, last = (first[0], -first[1], first[2]), (last[0], -last[1], last[2])
+        if axis == 1:
+            first, last = last, first  # the image of a wing is written tip to root
+    direction = [e - s for s, e in zip(first, last, strict=True)]
+    if half.hinge_vector == _MIRRORED_FIN_HINGE:
+        direction = [-c for c in direction]
+    length = math.hypot(*direction)
+    return (direction[0] / length, direction[1] / length, direction[2] / length)
+
+
 def _half_surface(
     wing: Wing,
     half: _Half,
@@ -342,26 +543,60 @@ def _half_surface(
     runs: Sequence[_Run],
     axis: int,
     join_tolerance_m: float,
-) -> MeshSurface:
-    """One half as a surface, controls on the stations of its runs; the left half runs tip to root."""
+) -> tuple[MeshSurface, list[dict[str, float]]]:
+    """One half as a surface, controls on the stations of its runs; the left half runs tip to root.
+
+    Returns:
+        The surface and, per station in written order, the distance by which the axis of each of
+        its controls lies ahead of the leading edge (by control name).
+    """
     stations: list[MeshSection] = []
+    aheads: list[dict[str, float]] = []
+    vectors = [_axis_vector(run, half, axis) for run in runs]
     for section in sections:
         at = section.y if axis == 1 else section.z
-        controls = tuple(
+        found = [
             c
-            for run, name in zip(runs, half.names, strict=True)
-            if (c := _control_for(at, run, section, (name, half.hinge_vector), join_tolerance_m))
-            is not None
-        )
-        stations.append(section.model_copy(update={"others": controls}))
+            for run, name, vector in zip(runs, half.names, vectors, strict=True)
+            if (c := _control_for(at, run, section, (name, vector), join_tolerance_m)) is not None
+        ]
+        stations.append(section.model_copy(update={"others": tuple(c for c, _ in found)}))
+        aheads.append({c.name: ahead for c, ahead in found})
     if half.mirrored:
         image = [_mirrored(s) for s in stations]
         stations = image[::-1] if axis == 1 else image
-    return MeshSurface(
+        aheads = aheads[::-1] if axis == 1 else aheads
+    surface = MeshSurface(
         name=wing.name if half.suffix is None else f"{wing.name} {half.suffix}",
         symmetric=False,
         sections=tuple(stations),
     )
+    return surface, aheads
+
+
+def _transfers(
+    aft: MeshSurface, index: int, aheads: Sequence[dict[str, float]]
+) -> list[HingeTransfer]:
+    """The strip arms of every control on the aft piece whose axis lies ahead somewhere.
+
+    A strip carries a control only if both its stations declare it (``amake.f:397-399``). Its arm
+    is the mean of the two stations' distances (the axis and the written leading edge are straight
+    between two stations) times ``h . s`` of the strip.
+    """
+    names = sorted({name for ahead in aheads for name, d in ahead.items() if d > 0.0})
+    found: list[HingeTransfer] = []
+    for name in names:
+        arms: list[float] = []
+        for (a, b), (da, db) in zip(pairwise(aft.sections), pairwise(aheads), strict=True):
+            vector = next((c.hinge_vector for c in a.others if c.name == name), None)
+            if vector is None or name not in db:
+                arms.append(0.0)
+                continue
+            dy, dz = b.y - a.y, b.z - a.z
+            spanwise = (vector[1] * dy + vector[2] * dz) / math.hypot(dy, dz)
+            arms.append(0.5 * (da[name] + db[name]) * spanwise)
+        found.append(HingeTransfer(control=name, surface=index, arms_m=tuple(arms)))
+    return found
 
 
 def _main_stations(
@@ -450,6 +685,7 @@ def hinge_mesh(
     airfoil_index: Callable[[Airfoil], int],
     *,
     join_tolerance_m: float,
+    axis_tolerance: float,
     split_n_chord: tuple[int, int],
 ) -> HingeMesh:
     """The mesh of one hinge-moment run: every wing, every half explicit, every role surface a control.
@@ -461,6 +697,9 @@ def hinge_mesh(
         airfoil_index: Numbers an airfoil for the adapter's coordinate files.
         join_tolerance_m: Two positions closer than this (m) are the same rib (canon rule
             ``hinge-line-continuity``).
+        axis_tolerance: The largest distance of an axis point from the straight axis of a run
+            with an axis ahead of a leading edge, as a fraction of the run's largest chord
+            (canon rule ``hinge-moment-axis-straight``).
         split_n_chord: Chordwise vortices of the front and the aft surface of a split half.
 
     Returns:
@@ -470,8 +709,9 @@ def hinge_mesh(
         ValueError: If there is no ``main_wing`` or the role is unknown.
         FormulaError: ``invalid_input`` (``missing_hinge``, ``duplicate_surface_key``);
             ``unsupported_configuration`` (``hinge_outside_chord``,
-            ``hinge_device_on_unmirrored_surface``, ``hinge_line_discontinuous``); see
-            :func:`_runs`, :func:`_check_joints` and :func:`_halves`. The mesh of a role that no
+            ``hinge_device_on_unmirrored_surface``, ``hinge_line_discontinuous``,
+            ``hinge_axis_kinked``); see :func:`_runs`, :func:`_check_joints`, :func:`_check_axes`
+            and :func:`_halves`. The mesh of a role that no
             segment carries is empty; the adapter refuses it (``no_control_in_role``).
     """
     roles = ROLE_DEVICE_ROLES[role]
@@ -488,6 +728,8 @@ def hinge_mesh(
     surfaces: list[MeshSurface] = []
     controls: list[HingeControl] = []
     omissions: list[HingeOmission] = []
+    transfers: list[HingeTransfer] = []
+    at_leading_edge: list[AxisAtLeadingEdge] = []
     keys: set[str] = set()
     main_stations: list[float] = []
     for component, wing in enumerate([main, *tails, *others], start=_FIRST_COMPONENT):
@@ -495,6 +737,12 @@ def hinge_mesh(
         chain = main_chain if wing is main else oriented_chain(wing, axis)
         runs = _runs(wing, chain, axis, roles)
         _check_joints(wing, runs, join_tolerance_m)
+        _check_axes(wing, runs, axis_tolerance)
+        at_leading_edge += [
+            AxisAtLeadingEdge(wing=wing.name, device=run.name)
+            for run in runs
+            if run.at_leading_edge
+        ]
         if wing is main:
             main_stations = _main_stations(wing, chain, n_wing, _ends(runs))
             stations = main_stations
@@ -504,9 +752,11 @@ def hinge_mesh(
             stations = _rest_stations(chain, axis, step, _ends(runs))
         sections = [section_at(chain, axis, at, airfoil_index) for at in stations]
         for half in _halves(wing, role, runs, axis, controls, keys):
-            piece = _half_surface(wing, half, sections, runs, axis, join_tolerance_m)
+            piece, aheads = _half_surface(wing, half, sections, runs, axis, join_tolerance_m)
             pieces, lost = split_at_hinge_runs(piece, split_n_chord) if runs else ((piece,), ())
             surfaces += [p.model_copy(update={"component": component}) for p in pieces]
+            if runs:  # the aft piece is the last one (split_at_hinge_runs)
+                transfers += _transfers(pieces[-1], len(surfaces) - 1, aheads)
             index = 0 if axis == 1 else 1  # y or z of a station
             omissions += [
                 HingeOmission(
@@ -519,4 +769,10 @@ def hinge_mesh(
                 )
                 for strip in lost
             ]
-    return HingeMesh(surfaces=tuple(surfaces), controls=tuple(controls), omitted=tuple(omissions))
+    return HingeMesh(
+        surfaces=tuple(surfaces),
+        controls=tuple(controls),
+        omitted=tuple(omissions),
+        transfers=tuple(transfers),
+        axis_at_leading_edge=tuple(at_leading_edge),
+    )

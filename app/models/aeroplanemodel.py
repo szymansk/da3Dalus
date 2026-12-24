@@ -371,7 +371,9 @@ class WingModel(Base):
         fallback_cs = cls._as_payload(fallback) or {}
         return {
             "name": ted.get("name") or fallback_cs.get("name") or "Control Surface",
-            "hinge_point": ted.get("rel_chord_root")
+            # a hinge ahead of the leading edge (format version 6, gh-1544) deflects the whole
+            # chord: the projection's hinge point is 0 there, the device keeps the axis
+            "hinge_point": max(ted.get("rel_chord_root"), 0.0)
             if ted.get("rel_chord_root") is not None
             else fallback_cs.get("hinge_point", 0.8),
             "symmetric": ted.get("symmetric")

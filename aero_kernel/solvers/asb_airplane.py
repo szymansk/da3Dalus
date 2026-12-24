@@ -29,7 +29,7 @@ from aero_kernel.graph import AILERON_ROLES
 from aero_kernel.solvers.devices import flap_segments, roll_deflection, roll_segments
 from aero_kernel.solvers.regime import SurfaceSections
 from aero_kernel.superellipse import equivalent_exponent
-from aero_kernel.surface_chain import ChainPoint, oriented_chain
+from aero_kernel.surface_chain import ChainPoint, on_chord, oriented_chain
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ def _flap_state(point: ChainPoint, drive_flaps: bool) -> tuple[float, float] | N
     if device.hinge_start is None or device.hinge_end is None:
         msg = "a driven device without a hinge: flap_segments must have refused it"
         raise ValueError(msg)
-    return device.deflection_deg, (device.hinge_start + device.hinge_end) / 2.0
+    return device.deflection_deg, (on_chord(device.hinge_start) + on_chord(device.hinge_end)) / 2.0
 
 
 def _deflected(
@@ -165,7 +165,7 @@ def _xsec(
             asb.ControlSurface(
                 name=device.name or label,
                 symmetric=False,
-                hinge_point=(device.hinge_start + device.hinge_end) / 2.0,
+                hinge_point=(on_chord(device.hinge_start) + on_chord(device.hinge_end)) / 2.0,
                 deflection=roll_deflection(1, roll_deg),
             )
         ]
