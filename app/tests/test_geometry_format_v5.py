@@ -616,10 +616,8 @@ def test_cloning_carries_installations_and_design_requirements(airfoils_dir, fac
     )
     original = call("get_geometry", {"aircraft_id": created["aircraft_id"]})["geometry"]
     cloned = call("get_geometry", {"aircraft_id": str(clone.uuid)})["geometry"]
-    # the version 5 members; the rest of the document is the clone's own matter (the rib
-    # dihedral is not cloned today: bug #1549)
-    for key in ("installations", "materials", "design_requirements"):
-        assert cloned[key] == original[key], key
+    # the whole document: a clone is a complete copy (the rib dihedral used to be lost, #1549)
+    assert cloned == original
 
 
 # --- the guide -----------------------------------------------------------------------------------
