@@ -1,11 +1,16 @@
 {
  "name": "SPRITE",
+ "total_mass_kg": 1.0,
+ "xyz_ref": [
+  0.26085800000000003,
+  0.0,
+  0.00252
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -26,26 +31,21 @@
      "chord": 0.216785,
      "twist": 1.51,
      "airfoil": "./components/airfoils/sprite_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8843,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8843,
       "rel_chord_tip": 0.8489,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8843,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -57,26 +57,21 @@
      "chord": 0.166114,
      "twist": 1.51,
      "airfoil": "./components/airfoils/sprite_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8489,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8489,
       "rel_chord_tip": 0.8467,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8489,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -88,26 +83,21 @@
      "chord": 0.163681,
      "twist": 1.51,
      "airfoil": "./components/airfoils/sprite_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.8467,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.8467,
       "rel_chord_tip": 0.8465,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8467,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -150,18 +140,12 @@
      "twist": 1.51,
      "airfoil": "./components/airfoils/sprite_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -172,26 +156,21 @@
      "chord": 0.122301,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sprite_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.8411,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.8411,
       "rel_chord_tip": 0.8359,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8411,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -203,26 +182,21 @@
      "chord": 0.118069,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sprite_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.8359,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.8359,
       "rel_chord_tip": 0.8039,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8359,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -234,26 +208,21 @@
      "chord": 0.097815,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sprite_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.8039,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.8039,
       "rel_chord_tip": 0.804,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8039,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -265,26 +234,21 @@
      "chord": 0.096262,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sprite_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.804,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.804,
       "rel_chord_tip": 0.9757,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.804,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -296,26 +260,21 @@
      "chord": 0.074165,
      "twist": 0.0,
      "airfoil": "./components/airfoils/sprite_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.9757,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.9757,
       "rel_chord_tip": 1.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 15.0,
-      "negative_deflection_deg": 15.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 15.0,
+      "negative_deflection_deg": 15.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.9757,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -348,18 +307,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/sprite_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -471,17 +424,14 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/sprite_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
-  "fuselage": {
-   "name": "fuselage",
+  "spinner": {
+   "name": "spinner",
+   "role": "spinner",
+   "attached_to": "fuselage",
    "x_secs": [
     {
      "xyz": [
@@ -1287,6 +1237,280 @@
       ]
      ]
     },
+    {
+     "xyz": [
+      0.032766,
+      0.0,
+      7e-06
+     ],
+     "a": 0.018564,
+     "b": 0.018557,
+     "n": 3.4546,
+     "contour": [
+      [
+       0.0,
+       -0.018557
+      ],
+      [
+       0.00191,
+       -0.0184291
+      ],
+      [
+       0.0038041,
+       -0.0182004
+      ],
+      [
+       0.0056742,
+       -0.0178205
+      ],
+      [
+       0.0074813,
+       -0.0172468
+      ],
+      [
+       0.0092495,
+       -0.016579
+      ],
+      [
+       0.0109248,
+       -0.0157289
+      ],
+      [
+       0.0123436,
+       -0.0146677
+      ],
+      [
+       0.0137021,
+       -0.0135236
+      ],
+      [
+       0.01476,
+       -0.0120628
+      ],
+      [
+       0.0157348,
+       -0.0105417
+      ],
+      [
+       0.0165852,
+       -0.0089302
+      ],
+      [
+       0.0172533,
+       -0.0072259
+      ],
+      [
+       0.0178272,
+       -0.0054826
+      ],
+      [
+       0.0182072,
+       -0.0036763
+      ],
+      [
+       0.018436,
+       -0.0018461
+      ],
+      [
+       0.018564,
+       0.0
+      ],
+      [
+       0.018436,
+       0.0018462
+      ],
+      [
+       0.0182072,
+       0.0036764
+      ],
+      [
+       0.0178272,
+       0.0054827
+      ],
+      [
+       0.0172533,
+       0.007226
+      ],
+      [
+       0.0165852,
+       0.0089303
+      ],
+      [
+       0.0157348,
+       0.0105418
+      ],
+      [
+       0.01476,
+       0.0120629
+      ],
+      [
+       0.0137021,
+       0.0135237
+      ],
+      [
+       0.0123436,
+       0.0146678
+      ],
+      [
+       0.0109248,
+       0.015729
+      ],
+      [
+       0.0092495,
+       0.016579
+      ],
+      [
+       0.0074813,
+       0.0172469
+      ],
+      [
+       0.0056742,
+       0.0178206
+      ],
+      [
+       0.0038041,
+       0.0182004
+      ],
+      [
+       0.00191,
+       0.0184292
+      ],
+      [
+       0.0,
+       0.0185571
+      ],
+      [
+       -0.00191,
+       0.0184292
+      ],
+      [
+       -0.0038041,
+       0.0182004
+      ],
+      [
+       -0.0056742,
+       0.0178206
+      ],
+      [
+       -0.0074813,
+       0.0172469
+      ],
+      [
+       -0.0092495,
+       0.016579
+      ],
+      [
+       -0.0109248,
+       0.015729
+      ],
+      [
+       -0.0123436,
+       0.0146678
+      ],
+      [
+       -0.0137021,
+       0.0135237
+      ],
+      [
+       -0.01476,
+       0.0120629
+      ],
+      [
+       -0.0157348,
+       0.0105418
+      ],
+      [
+       -0.0165852,
+       0.0089303
+      ],
+      [
+       -0.0172533,
+       0.007226
+      ],
+      [
+       -0.0178272,
+       0.0054827
+      ],
+      [
+       -0.0182072,
+       0.0036764
+      ],
+      [
+       -0.018436,
+       0.0018462
+      ],
+      [
+       -0.018564,
+       0.0
+      ],
+      [
+       -0.018436,
+       -0.0018461
+      ],
+      [
+       -0.0182072,
+       -0.0036763
+      ],
+      [
+       -0.0178272,
+       -0.0054826
+      ],
+      [
+       -0.0172533,
+       -0.0072259
+      ],
+      [
+       -0.0165852,
+       -0.0089302
+      ],
+      [
+       -0.0157348,
+       -0.0105417
+      ],
+      [
+       -0.01476,
+       -0.0120628
+      ],
+      [
+       -0.0137021,
+       -0.0135236
+      ],
+      [
+       -0.0123436,
+       -0.0146677
+      ],
+      [
+       -0.0109248,
+       -0.0157289
+      ],
+      [
+       -0.0092495,
+       -0.016579
+      ],
+      [
+       -0.0074813,
+       -0.0172468
+      ],
+      [
+       -0.0056742,
+       -0.0178205
+      ],
+      [
+       -0.0038041,
+       -0.0182004
+      ],
+      [
+       -0.00191,
+       -0.0184291
+      ]
+     ]
+    }
+   ]
+  },
+  "fuselage": {
+   "name": "fuselage",
+   "symmetric": false,
+   "x_secs": [
     {
      "xyz": [
       0.032766,
@@ -6119,13 +6343,7 @@
      ]
     }
    ],
-   "symmetric": false,
    "role": "fuselage"
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

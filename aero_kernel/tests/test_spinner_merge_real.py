@@ -1,10 +1,12 @@
 """A spinner merged into its parent for the solvers, against real AVL and AeroSandbox (#1375).
 
-Aero tier. The reference fleet has no plan package with a separate spinner yet, so the case is built
-from the Bf 109 E of the fleet: its fuselage nose up to the section at ``SPLIT`` becomes a body of
-role ``spinner`` attached to the rest, the section at the cut shared by both. The joint sections are
-the same, so the merge must give the solvers the original fuselage back: AVL's body starts at the
-spinner tip and AeroBuildup's fuselage has the wetted area of the whole body, spinner included.
+Aero tier. The Bf 109 E of the reference fleet has a separate spinner since the fleet follows the
+digitising team's current exports (gh-1448): its nose up to the joint section is a body of role
+``spinner`` attached to the fuselage, which starts at that same section. The aircraft without the split
+is rebuilt from it (spinner and fuselage as one body, the joint section once), so the merge must give
+the solvers that original fuselage back: AVL's body starts at the spinner tip and AeroBuildup's
+fuselage has the wetted area of the whole body, spinner included. (Until gh-1448 the fleet's Bf 109
+had no spinner, and the test cut the spinner out of its whole nose.)
 """
 
 import copy
@@ -23,28 +25,25 @@ from aero_kernel.validate import validate_aircraft
 
 pytestmark = pytest.mark.aero
 
-SPLIT = 6  # the Bf 109 fuselage section at x = 0.030085 m: about the spinner's back plate
 CL = 0.5  # any lift coefficient: the split and the whole aircraft run at the same one
 
 
-def whole() -> dict[str, Any]:
+def with_spinner() -> dict[str, Any]:
+    """The Bf 109 as the fleet has it: the nose is a tractor spinner on the fuselage."""
     return reference_document(FleetMember.BF109_E)
 
 
-def with_spinner() -> dict[str, Any]:
-    """The Bf 109 with its nose up to section ``SPLIT`` written as a tractor spinner."""
-    document = whole()
+# The spinner's stations without its joint section, which the fuselage starts with: what the merge adds.
+SPLIT = len(with_spinner()["fuselages"]["spinner"]["x_secs"]) - 1
+
+
+def whole() -> dict[str, Any]:
+    """The Bf 109 without the split: spinner and fuselage as one body, the joint section once."""
+    document = with_spinner()
+    spinner = document["fuselages"].pop("spinner")
     fuselage = document["fuselages"]["fuselage"]
-    sections = fuselage["x_secs"]
-    spinner = {
-        "name": "spinner",
-        "role": "spinner",
-        "attached_to": "fuselage",
-        "symmetric": False,
-        "x_secs": copy.deepcopy(sections[: SPLIT + 1]),
-    }
-    fuselage["x_secs"] = sections[SPLIT:]
-    document["fuselages"]["spinner"] = spinner
+    assert spinner["x_secs"][-1] == fuselage["x_secs"][0]  # the section the two share
+    fuselage["x_secs"] = copy.deepcopy(spinner["x_secs"][:-1]) + fuselage["x_secs"]
     return document
 
 
@@ -64,7 +63,7 @@ def test_the_avl_body_starts_at_the_spinner_tip() -> None:
     plane = AirplaneGeometry.model_validate(with_spinner())
     tip = whole()["fuselages"]["fuselage"]["x_secs"][0]["xyz"][0]
     bodies = mesh_bodies(plane)
-    assert [b.name for b in bodies] == ["fuselage", "canopy"]
+    assert [b.name for b in bodies] == ["fuselage"]  # the canopy is merged into the fuselage too
     assert bodies[0].origin[0] == tip
     assert bodies == mesh_bodies(AirplaneGeometry.model_validate(whole()))
 
@@ -85,7 +84,7 @@ def test_the_aerobuildup_wetted_area_includes_the_spinner() -> None:
     cut = copy.deepcopy(with_spinner())
     del cut["fuselages"]["spinner"]
     without = to_asb_airplane(AirplaneGeometry.model_validate(cut)).fuselages
-    assert [f.name for f in merged] == ["fuselage", "canopy"]
+    assert [f.name for f in merged] == ["fuselage"]  # the canopy is merged into the fuselage too
     assert math.isclose(merged[0].area_wetted(), original[0].area_wetted(), rel_tol=1e-12)
     assert merged[0].area_wetted() > without[0].area_wetted()
     assert merged[0].xsecs[0].xyz_c[0] == original[0].xsecs[0].xyz_c[0]

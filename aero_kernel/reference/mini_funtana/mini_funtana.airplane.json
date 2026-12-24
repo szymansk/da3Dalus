@@ -1,11 +1,16 @@
 {
  "name": "MINI_FUNTANA",
+ "total_mass_kg": 0.539,
+ "xyz_ref": [
+  0.24371,
+  0.0,
+  0.0056
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -26,26 +31,21 @@
      "chord": 0.259192,
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7059,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7059,
       "rel_chord_tip": 0.6925,
-      "servo_placement": "top",
-      "positive_deflection_deg": 25.0,
-      "negative_deflection_deg": 25.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 25.0,
+      "negative_deflection_deg": 25.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7059,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -68,18 +68,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -90,26 +84,21 @@
      "chord": 0.08573,
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.8888,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.8888,
       "rel_chord_tip": 0.8888,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8888,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -121,26 +110,21 @@
      "chord": 0.08573,
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.8888,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.8888,
       "rel_chord_tip": 0.7713,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8888,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -152,26 +136,21 @@
      "chord": 0.098791,
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.7713,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.7713,
       "rel_chord_tip": 0.7388,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.7713,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -183,26 +162,21 @@
      "chord": 0.102875,
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.7388,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.7388,
       "rel_chord_tip": 0.4953,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.7388,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -214,26 +188,21 @@
      "chord": 0.138349,
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4953,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4953,
       "rel_chord_tip": 0.4953,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4953,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -246,18 +215,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/mini_funtana_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -278,26 +241,21 @@
      "chord": 0.0032,
      "twist": 0.0,
      "airfoil": "./components/airfoils/bryan_platte.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 1.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 1.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 35.0,
-      "negative_deflection_deg": 35.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 35.0,
+      "negative_deflection_deg": 35.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 1.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -309,26 +267,21 @@
      "chord": 0.077956,
      "twist": 0.0,
      "airfoil": "./components/airfoils/bryan_platte.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 35.0,
-      "negative_deflection_deg": 35.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 35.0,
+      "negative_deflection_deg": 35.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -340,26 +293,21 @@
      "chord": 0.08596,
      "twist": 0.0,
      "airfoil": "./components/airfoils/bryan_platte.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 35.0,
-      "negative_deflection_deg": 35.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 35.0,
+      "negative_deflection_deg": 35.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -371,26 +319,21 @@
      "chord": 0.076154,
      "twist": 0.0,
      "airfoil": "./components/airfoils/bryan_platte.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.586,
-      "servo_placement": "top",
-      "positive_deflection_deg": 35.0,
-      "negative_deflection_deg": 35.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 35.0,
+      "negative_deflection_deg": 35.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -402,26 +345,21 @@
      "chord": 0.176125,
      "twist": 0.0,
      "airfoil": "./components/airfoils/bryan_platte.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.586,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.586,
       "rel_chord_tip": 0.5495,
-      "servo_placement": "top",
-      "positive_deflection_deg": 35.0,
-      "negative_deflection_deg": 35.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 35.0,
+      "negative_deflection_deg": 35.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.586,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -433,26 +371,21 @@
      "chord": 0.151984,
      "twist": 0.0,
      "airfoil": "./components/airfoils/bryan_platte.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5495,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5495,
       "rel_chord_tip": 0.4373,
-      "servo_placement": "top",
-      "positive_deflection_deg": 35.0,
-      "negative_deflection_deg": 35.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 35.0,
+      "negative_deflection_deg": 35.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5495,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -475,17 +408,13 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/bryan_platte.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
   "fuselage": {
    "name": "fuselage",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -784,14 +713,7 @@
      "n": 3.0,
      "n_lower": 4.0
     }
-   ],
-   "symmetric": false,
-   "role": "fuselage"
+   ]
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

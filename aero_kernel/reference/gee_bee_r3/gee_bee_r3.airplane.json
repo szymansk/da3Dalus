@@ -1,11 +1,16 @@
 {
  "name": "GEE_BEE_R3",
+ "total_mass_kg": 12.0,
+ "xyz_ref": [
+  0.8208,
+  0.0,
+  -0.02219
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -36,26 +41,21 @@
      "chord": 0.578178,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.686,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.686,
       "rel_chord_tip": 0.6879,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 0.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.686,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -67,26 +67,21 @@
      "chord": 0.575818,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.6879,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.6879,
       "rel_chord_tip": 0.6901,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 0.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.6879,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -98,26 +93,21 @@
      "chord": 0.569085,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.6901,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.6901,
       "rel_chord_tip": 0.6932,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 0.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.6901,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -129,26 +119,21 @@
      "chord": 0.563435,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.6932,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.6932,
       "rel_chord_tip": 0.6946,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 0.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.6932,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -160,26 +145,21 @@
      "chord": 0.560859,
      "twist": -0.096,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.6946,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.6946,
       "rel_chord_tip": 0.6969,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 0.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.6946,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -191,26 +171,21 @@
      "chord": 0.555739,
      "twist": -0.254,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.6969,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "flap",
       "role": "flap",
       "rel_chord_root": 0.6969,
       "rel_chord_tip": 0.6995,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 0.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.6969,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -232,26 +207,21 @@
      "chord": 0.550518,
      "twist": -0.3961,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7401,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7401,
       "rel_chord_tip": 0.7214,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7401,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -263,26 +233,21 @@
      "chord": 0.54207,
      "twist": -0.5998,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7214,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7214,
       "rel_chord_tip": 0.7025,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7214,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -294,26 +259,21 @@
      "chord": 0.531602,
      "twist": -0.8172,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.7025,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.7025,
       "rel_chord_tip": 0.6858,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.7025,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -325,26 +285,21 @@
      "chord": 0.520728,
      "twist": -1.0034,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6858,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6858,
       "rel_chord_tip": 0.6741,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6858,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -356,26 +311,21 @@
      "chord": 0.512361,
      "twist": -1.1377,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6741,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6741,
       "rel_chord_tip": 0.6619,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6741,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -387,26 +337,21 @@
      "chord": 0.502673,
      "twist": -1.2819,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6619,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6619,
       "rel_chord_tip": 0.6502,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6619,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -418,26 +363,21 @@
      "chord": 0.491941,
      "twist": -1.4287,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6502,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6502,
       "rel_chord_tip": 0.6384,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6502,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -449,26 +389,21 @@
      "chord": 0.478723,
      "twist": -1.5791,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6384,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6384,
       "rel_chord_tip": 0.6273,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6384,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -480,26 +415,21 @@
      "chord": 0.463863,
      "twist": -1.7321,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6273,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6273,
       "rel_chord_tip": 0.6172,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6273,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -511,26 +441,21 @@
      "chord": 0.447275,
      "twist": -1.888,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6172,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6172,
       "rel_chord_tip": 0.6097,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6172,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -542,26 +467,21 @@
      "chord": 0.432164,
      "twist": -2.0177,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.6097,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.6097,
       "rel_chord_tip": 0.599,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.6097,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -573,26 +493,21 @@
      "chord": 0.406458,
      "twist": -2.2064,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.599,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.599,
       "rel_chord_tip": 0.592,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.599,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -604,26 +519,21 @@
      "chord": 0.382091,
      "twist": -2.3693,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.592,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.592,
       "rel_chord_tip": 0.5894,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.592,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -635,26 +545,21 @@
      "chord": 0.366501,
      "twist": -2.4637,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5894,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5894,
       "rel_chord_tip": 0.5867,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5894,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -666,26 +571,21 @@
      "chord": 0.354249,
      "twist": -2.531,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5867,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5867,
       "rel_chord_tip": 0.5843,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5867,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -697,26 +597,21 @@
      "chord": 0.323745,
      "twist": -2.6848,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5843,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5843,
       "rel_chord_tip": 0.5868,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5843,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -728,26 +623,21 @@
      "chord": 0.299538,
      "twist": -2.7937,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5868,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5868,
       "rel_chord_tip": 0.5865,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5868,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -759,26 +649,21 @@
      "chord": 0.289127,
      "twist": -2.834,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5865,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5865,
       "rel_chord_tip": 0.5938,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5865,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -790,26 +675,21 @@
      "chord": 0.250315,
      "twist": -2.9704,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.5938,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.5938,
       "rel_chord_tip": 0.5974,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.5938,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -902,18 +782,12 @@
      "twist": -2.992,
      "airfoil": "./components/airfoils/gee_bee_r3_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -934,26 +808,21 @@
      "chord": 0.347863,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5162,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5162,
       "rel_chord_tip": 0.516,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5162,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -965,26 +834,21 @@
      "chord": 0.34767,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.516,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.516,
       "rel_chord_tip": 0.5132,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.516,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -996,26 +860,21 @@
      "chord": 0.3452,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5132,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5132,
       "rel_chord_tip": 0.5095,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5132,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1027,26 +886,21 @@
      "chord": 0.340218,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5095,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5095,
       "rel_chord_tip": 0.5045,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5095,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1058,26 +912,21 @@
      "chord": 0.333427,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5045,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5045,
       "rel_chord_tip": 0.4986,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5045,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1089,26 +938,21 @@
      "chord": 0.325203,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4986,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4986,
       "rel_chord_tip": 0.4917,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4986,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1120,26 +964,21 @@
      "chord": 0.31598,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4917,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4917,
       "rel_chord_tip": 0.4839,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4917,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1151,26 +990,21 @@
      "chord": 0.305541,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4839,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4839,
       "rel_chord_tip": 0.4752,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4839,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1182,26 +1016,21 @@
      "chord": 0.294156,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4752,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4752,
       "rel_chord_tip": 0.4651,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4752,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1213,26 +1042,21 @@
      "chord": 0.281453,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4651,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4651,
       "rel_chord_tip": 0.454,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4651,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1244,26 +1068,21 @@
      "chord": 0.268281,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.454,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.454,
       "rel_chord_tip": 0.4409,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.454,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1275,26 +1094,21 @@
      "chord": 0.25327,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4409,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4409,
       "rel_chord_tip": 0.4256,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4409,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1306,26 +1120,21 @@
      "chord": 0.237692,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4256,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4256,
       "rel_chord_tip": 0.4077,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4256,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1337,26 +1146,21 @@
      "chord": 0.221437,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4077,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4077,
       "rel_chord_tip": 0.39,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4077,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1368,26 +1172,21 @@
      "chord": 0.207063,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.39,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.39,
       "rel_chord_tip": 0.3726,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.39,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1399,26 +1198,21 @@
      "chord": 0.194382,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.3726,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.3726,
       "rel_chord_tip": 0.3527,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.3726,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1430,26 +1224,21 @@
      "chord": 0.181679,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.3527,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.3527,
       "rel_chord_tip": 0.33,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.3527,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1461,26 +1250,21 @@
      "chord": 0.169086,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.33,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.33,
       "rel_chord_tip": 0.3053,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.33,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1492,26 +1276,21 @@
      "chord": 0.157483,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.3053,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.3053,
       "rel_chord_tip": 0.2825,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.3053,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1624,18 +1403,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -1646,26 +1419,21 @@
      "chord": 0.0001,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1677,26 +1445,21 @@
      "chord": 0.037992,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1708,26 +1471,21 @@
      "chord": 0.06747,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1739,26 +1497,21 @@
      "chord": 0.092574,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1770,26 +1523,21 @@
      "chord": 0.117073,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1801,26 +1549,21 @@
      "chord": 0.141291,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1832,26 +1575,21 @@
      "chord": 0.165004,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1863,26 +1601,21 @@
      "chord": 0.188448,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1894,26 +1627,21 @@
      "chord": 0.211604,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1925,26 +1653,21 @@
      "chord": 0.237179,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1956,26 +1679,21 @@
      "chord": 0.254471,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -1987,26 +1705,21 @@
      "chord": 0.266807,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2018,26 +1731,21 @@
      "chord": 0.28066,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2049,26 +1757,21 @@
      "chord": 0.293615,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2080,26 +1783,21 @@
      "chord": 0.304371,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2111,26 +1809,21 @@
      "chord": 0.318352,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2142,26 +1835,21 @@
      "chord": 0.324151,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2173,26 +1861,21 @@
      "chord": 0.328148,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2204,26 +1887,21 @@
      "chord": 0.331253,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2235,26 +1913,21 @@
      "chord": 0.333463,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2266,26 +1939,21 @@
      "chord": 0.334595,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2297,26 +1965,21 @@
      "chord": 0.334787,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2328,26 +1991,21 @@
      "chord": 0.333897,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2359,26 +2017,21 @@
      "chord": 0.332477,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2390,26 +2043,21 @@
      "chord": 0.330469,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2421,26 +2069,21 @@
      "chord": 0.327889,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2452,26 +2095,21 @@
      "chord": 0.339718,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0829,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2483,26 +2121,21 @@
      "chord": 0.350068,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0829,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0829,
       "rel_chord_tip": 0.118,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0829,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2514,26 +2147,21 @@
      "chord": 0.359067,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.118,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.118,
       "rel_chord_tip": 0.1623,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.118,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2545,26 +2173,21 @@
      "chord": 0.369874,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.1623,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.1623,
       "rel_chord_tip": 0.2307,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.1623,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2576,26 +2199,21 @@
      "chord": 0.386592,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.2307,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.2307,
       "rel_chord_tip": 0.3248,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.2307,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2607,26 +2225,21 @@
      "chord": 0.413395,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.3248,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.3248,
       "rel_chord_tip": 0.4104,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.3248,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2638,26 +2251,21 @@
      "chord": 0.440342,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.4104,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.4104,
       "rel_chord_tip": 0.4589,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.4104,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2669,26 +2277,21 @@
      "chord": 0.458032,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.4589,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.4589,
       "rel_chord_tip": 0.4939,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.4589,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2700,26 +2303,21 @@
      "chord": 0.470966,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.4939,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.4939,
       "rel_chord_tip": 0.5543,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.4939,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2731,26 +2329,21 @@
      "chord": 0.496722,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.5543,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.5543,
       "rel_chord_tip": 0.6194,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.5543,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2762,26 +2355,21 @@
      "chord": 0.527312,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6194,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6194,
       "rel_chord_tip": 0.632,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6194,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2793,26 +2381,21 @@
      "chord": 0.533989,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.632,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.632,
       "rel_chord_tip": 0.6361,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.632,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2824,26 +2407,21 @@
      "chord": 0.505592,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6361,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6361,
       "rel_chord_tip": 0.6529,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6361,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2855,26 +2433,21 @@
      "chord": 0.435034,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6529,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6529,
       "rel_chord_tip": 0.6824,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6529,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2886,26 +2459,21 @@
      "chord": 0.366336,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.6824,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.6824,
       "rel_chord_tip": 0.7319,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.6824,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2917,26 +2485,21 @@
      "chord": 0.300567,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.7319,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.7319,
       "rel_chord_tip": 0.8221,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.7319,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2948,26 +2511,21 @@
      "chord": 0.234607,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.8221,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.8221,
       "rel_chord_tip": 0.861,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.8221,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -2979,26 +2537,21 @@
      "chord": 0.215467,
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.861,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.861,
       "rel_chord_tip": 0.8815,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.861,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -3041,17 +2594,13 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/gee_bee_r3_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
   "fuselage": {
    "name": "fuselage",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -3743,14 +3292,7 @@
      "b": 0.122027,
      "n": 2.0
     }
-   ],
-   "symmetric": false,
-   "role": "fuselage"
+   ]
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }

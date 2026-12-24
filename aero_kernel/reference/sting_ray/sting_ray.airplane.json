@@ -14,16 +14,6 @@
    "x_secs": [
     {
      "xyz_le": [
-      0.318419,
-      6.3e-05,
-      -0.079231
-     ],
-     "chord": 0.31005,
-     "twist": 0.0,
-     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
-    },
-    {
-     "xyz_le": [
       0.317024,
       0.002262,
       -0.079142

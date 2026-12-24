@@ -1,11 +1,16 @@
 {
  "name": "EXTRA_300_EP",
+ "total_mass_kg": 0.75,
+ "xyz_ref": [
+  0.23365000000000002,
+  0.0,
+  -0.021
+ ],
  "wings": {
   "main_wing": {
    "name": "main_wing",
    "surface_type": "main_wing",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -46,26 +51,21 @@
      "chord": 0.216625,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_main_wing_kulfan.dat",
-     "control_surface": {
-      "name": "ail",
-      "hinge_point": 0.841,
-      "symmetric": false,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "ail",
       "role": "aileron",
       "rel_chord_root": 0.841,
       "rel_chord_tip": 0.7309,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": false,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.841,
+      "symmetric": false,
+      "deflection": 0.0
      }
     },
     {
@@ -88,18 +88,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_main_wing_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "horizontal_tail": {
    "name": "horizontal_tail",
    "surface_type": "horizontal_tail",
    "symmetric": true,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -140,26 +134,21 @@
      "chord": 0.097461,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.7747,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.7747,
       "rel_chord_tip": 0.742,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.7747,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -171,26 +160,21 @@
      "chord": 0.101385,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.742,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.742,
       "rel_chord_tip": 0.5068,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.742,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -202,26 +186,21 @@
      "chord": 0.136844,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.5068,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.5068,
       "rel_chord_tip": 0.4902,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.5068,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -233,26 +212,21 @@
      "chord": 0.102204,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_horizontal_tail_kulfan.dat",
-     "control_surface": {
-      "name": "elev",
-      "hinge_point": 0.4902,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevator",
       "rel_chord_root": 0.4902,
       "rel_chord_tip": 0.4822,
-      "servo_placement": "top",
-      "positive_deflection_deg": 20.0,
-      "negative_deflection_deg": 20.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 20.0,
+      "negative_deflection_deg": 20.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.4902,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -265,18 +239,12 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_horizontal_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   },
   "vertical_tail": {
    "name": "vertical_tail",
    "surface_type": "vertical_tail",
    "symmetric": false,
-   "design_model": "asb",
    "x_secs": [
     {
      "xyz_le": [
@@ -287,26 +255,21 @@
      "chord": 0.0001,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -318,26 +281,21 @@
      "chord": 0.095881,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.0,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -349,26 +307,21 @@
      "chord": 0.086867,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.0,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.0,
       "rel_chord_tip": 0.523,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.0,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -380,26 +333,21 @@
      "chord": 0.177625,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.523,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.523,
       "rel_chord_tip": 0.4848,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.523,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -411,26 +359,21 @@
      "chord": 0.161316,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.4848,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.4848,
       "rel_chord_tip": 0.3541,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.4848,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -442,26 +385,21 @@
      "chord": 0.099441,
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat",
-     "control_surface": {
-      "name": "rudder",
-      "hinge_point": 0.3541,
-      "symmetric": true,
-      "deflection": 0.0
-     },
-     "spare_list": [],
      "trailing_edge_device": {
       "name": "rudder",
       "role": "rudder",
       "rel_chord_root": 0.3541,
       "rel_chord_tip": 0.2791,
-      "servo_placement": "top",
-      "positive_deflection_deg": 30.0,
-      "negative_deflection_deg": 30.0,
-      "deflection_deg": 0.0,
       "symmetric": true,
-      "mix_gain_primary": 1.0,
-      "mix_gain_secondary": 1.0,
-      "differential_ratio": 1.0
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 30.0,
+      "negative_deflection_deg": 30.0
+     },
+     "control_surface": {
+      "name": "rudder",
+      "hinge_point": 0.3541,
+      "symmetric": true,
+      "deflection": 0.0
      }
     },
     {
@@ -474,17 +412,13 @@
      "twist": 0.0,
      "airfoil": "./components/airfoils/extra_300_ep_vertical_tail_kulfan.dat"
     }
-   ],
-   "units": {
-    "geometry_length": "m",
-    "detail_length": "m",
-    "angle": "deg"
-   }
+   ]
   }
  },
  "fuselages": {
   "fuselage": {
    "name": "fuselage",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -784,11 +718,11 @@
      "n_lower": 4.0
     }
    ],
-   "symmetric": false,
    "role": "fuselage"
   },
   "canopy": {
    "name": "canopy",
+   "symmetric": false,
    "x_secs": [
     {
      "xyz": [
@@ -956,13 +890,8 @@
      "n_lower": 1.0
     }
    ],
-   "symmetric": false,
-   "role": "fuselage"
+   "role": "canopy",
+   "attached_to": "fuselage"
   }
- },
- "xyz_ref": [
-  0.0,
-  0.0,
-  0.0
- ]
+ }
 }
