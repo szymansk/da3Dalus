@@ -47,6 +47,7 @@ from app.services import (
     canon_aeroplane_input,
     canon_service,
     geometry_import_service,
+    installation_document_service,
 )
 
 FORMAT_DIR = Path(__file__).resolve().parents[2] / "docs" / "geometry-format"
@@ -113,6 +114,8 @@ def _document(db: Session, aeroplane, *, inline_airfoils: bool = True) -> dict[s
         document = canon_aeroplane_input.geometry_document(
             aeroplane, db, inline_airfoils=inline_airfoils
         )
+        # format version 5 (gh-1535, gh-1543): installations, materials, design requirements
+        document.update(installation_document_service.document_parts(db, aeroplane, document))
     except ServiceException as exc:
         raise AgentInterfaceError(
             f"The aircraft's geometry cannot be built: {exc.message}"

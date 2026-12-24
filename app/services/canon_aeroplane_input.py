@@ -33,6 +33,7 @@ from pydantic_core import ErrorDetails
 from sqlalchemy.orm import Session
 
 from app import schemas
+from app.converters.exact_units import scale_exact
 from app.core.exceptions import ValidationError
 from app.models.aeroplanemodel import AeroplaneModel
 from app.models.component import ComponentModel
@@ -184,7 +185,7 @@ def spar_material_names(document: dict[str, Any]) -> list[str]:
 def _strength_pa(specs: dict[str, Any]) -> float | None:
     """The published bending strength of a material component in Pa, or ``None`` if it has none."""
     strength_mpa = specs.get("bending_strength_mpa")
-    return None if strength_mpa is None else float(strength_mpa) * 1.0e6
+    return None if strength_mpa is None else scale_exact(float(strength_mpa), 6)
 
 
 def _strength_source(specs: dict[str, Any]) -> str | None:

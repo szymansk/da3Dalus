@@ -734,6 +734,19 @@ DEFAULT_SEED_TYPES: list[dict[str, Any]] = [
         "description": "Grooved wood strip / Nutleiste. bbox: height × width × length (mm).",
         "schema": _wood_stock_schema(pack=True, groove=True),
     },
+    # gh-1535: kinds of installed parts in geometry format version 5 without a type so far.
+    {
+        "name": "landing_gear",
+        "label": "Landing Gear",
+        "description": "Landing gear, wheels and struts.",
+        "schema": [],
+    },
+    {
+        "name": "ballast",
+        "label": "Ballast",
+        "description": "Ballast mass for the centre of gravity.",
+        "schema": [],
+    },
 ]
 
 

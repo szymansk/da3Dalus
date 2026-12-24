@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://da3dalus.dev/schemas/airplane-geometry.schema.json",
   "title": "Airplane geometry document",
-  "x-format-version": 4,
+  "x-format-version": 5,
   "description": "Complete geometric description of an aeroplane — every wing surface and every fuselage — as returned by the v2 REST API and accepted on write. Mirrors app/schemas/aeroplaneschema.py. Lengths are metres and angles are degrees UNLESS a field name or description says otherwise; see AIRPLANE-GEOMETRY.md §2 for the unit table, which has genuine exceptions. This schema is deliberately STRICTER than the runtime: it forbids unknown properties so that typos in hand-written or agent-written documents fail loudly, while the FastAPI layer silently ignores them.",
   "type": "object",
   "required": ["name"],
@@ -32,6 +32,25 @@
       "type": ["object", "null"],
       "description": "Fuselage bodies keyed by name. Also used for non-lifting bodies of revolution — nacelles, gear fairings, pods.",
       "additionalProperties": { "$ref": "#/$defs/Fuselage" }
+    }
+,
+    "installations": {
+      "type": "array",
+      "description": "Installed parts (format version 5, gh-1535): battery, motor, propeller, servos, ballast and the like, each with what it is, who chose it and, once placed, where it sits. Optional; a document without it is a valid version 4 document. Names are unique within the list (checked by put_geometry, code duplicate_name). See AIRPLANE-GEOMETRY.md section 10.",
+      "items": {
+        "$ref": "#/$defs/Installation"
+      }
+    },
+    "materials": {
+      "type": "object",
+      "description": "Spar materials by the name a spar gives in `material` (format version 5, gh-1535): the published breaking strength in bending, so a spar capacity can be computed in an instance whose catalogue does not know the material. Every key must be named by a spar of this document (put_geometry, code material_unused). See AIRPLANE-GEOMETRY.md section 10.4.",
+      "additionalProperties": {
+        "$ref": "#/$defs/Material"
+      }
+    },
+    "design_requirements": {
+      "$ref": "#/$defs/DesignRequirements",
+      "description": "What the designer requires of the aircraft (format version 5, gh-1543): limit loads and the centre-of-gravity target. Requirements, not results. See AIRPLANE-GEOMETRY.md section 10.5."
     }
   },
 
@@ -544,6 +563,747 @@
             "minItems": 2
           },
           "examples": [null, [[0.0, -0.04], [0.03, 0.0], [0.0, 0.04], [-0.03, 0.0]]]
+        }
+      }
+    },
+
+    "Source": {
+      "enum": [
+        "user",
+        "plan",
+        "da3dalus",
+        "balsa-konstruktion",
+        "bauplan-digitalisierung"
+      ],
+      "description": "Who chose, sized or placed it: the user, the building plan, or the tool that proposed it."
+    },
+
+    "Size3": {
+      "type": "array",
+      "description": "[length, width, height] in metres, each >= 0.",
+      "items": {
+        "type": "number",
+        "minimum": 0.0
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+
+    "Installation": {
+      "type": "object",
+      "description": "One installed part (format version 5). It is chosen when listed and placed only when `position_m` is given; `placement` is required exactly then. Each kind that carries data has its own `specs` shape; the kinds receiver, flight_controller, landing_gear, ballast and other carry no specs.",
+      "required": [
+        "name",
+        "kind",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the entry, unique within the list.",
+          "examples": [
+            "battery",
+            "rudder_servo"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "battery",
+            "motor",
+            "propeller",
+            "esc",
+            "receiver",
+            "flight_controller",
+            "servo",
+            "landing_gear",
+            "ballast",
+            "other"
+          ],
+          "description": "What the part is."
+        },
+        "part": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain product name, not a storage id. Absent: the part is not named; the instance then names its library entry after the installation and reports that name as `part` (AIRPLANE-GEOMETRY.md section 10.3).",
+          "examples": [
+            "LiPo 3S 2200",
+            "A20-34 S EVO"
+          ]
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many of this part sit at this position."
+        },
+        "mass_kg": {
+          "type": "number",
+          "description": "Mass of one part in kilograms.",
+          "minimum": 0.0
+        },
+        "size_m": {
+          "$ref": "#/$defs/Size3",
+          "description": "Bounding box of the part in its own frame: [length, width, height], metres. At zero rotation the length lies along x."
+        },
+        "source": {
+          "$ref": "#/$defs/Source",
+          "description": "Who chose or sized the part (the selection). Required."
+        },
+        "position_m": {
+          "$ref": "#/$defs/Point3",
+          "description": "Centre of the part's bounding box in the aeroplane frame of this document (x aft, y right, z up), metres. Absent: the part is chosen but not placed."
+        },
+        "rotation_deg": {
+          "$ref": "#/$defs/Point3",
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "description": "Right-handed rotations about the fixed aeroplane axes, degrees, applied X then Y then Z (R = Rz Ry Rx). At [0, 0, 0] the part's length lies along x and a motor's or propeller's thrust points to -x. rot_y = -downthrust, rot_z = -right thrust: 2 deg downthrust and 1.5 deg right thrust is [0, -2.0, -1.5]."
+        },
+        "placement": {
+          "$ref": "#/$defs/Placement",
+          "description": "Status and source of the placement. Required exactly when position_m is given, forbidden otherwise."
+        },
+        "attached_to": {
+          "type": "string",
+          "description": "Key of a wing or fuselage of this document the part sits in or on (checked by put_geometry, code unknown_attachment)."
+        },
+        "drives": {
+          "$ref": "#/$defs/DrivenSurface",
+          "description": "The control surface a servo moves. Only for kind servo."
+        },
+        "specs": {
+          "type": "object",
+          "description": "Data of the part, shaped by its kind: MotorSpecs, BatterySpecs, PropellerSpecs, EscSpecs or ServoSpecs. Other kinds carry no specs."
+        }
+      },
+      "dependentRequired": {
+        "position_m": [
+          "placement"
+        ],
+        "placement": [
+          "position_m"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "motor"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "specs": {
+                "$ref": "#/$defs/MotorSpecs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "battery"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "specs": {
+                "$ref": "#/$defs/BatterySpecs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "propeller"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "specs": {
+                "$ref": "#/$defs/PropellerSpecs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "esc"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "specs": {
+                "$ref": "#/$defs/EscSpecs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "servo"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "specs": {
+                "$ref": "#/$defs/ServoSpecs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "receiver",
+                  "flight_controller",
+                  "landing_gear",
+                  "ballast",
+                  "other"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "specs": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "servo"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "drives": false
+            }
+          }
+        }
+      ]
+    },
+
+    "Placement": {
+      "type": "object",
+      "description": "How a position came about. 'fixed': set by the user or the plan, a tool never moves it. 'proposed': a tool's suggestion, may be moved. 'measured': from a built model.",
+      "required": [
+        "status",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "fixed",
+            "proposed",
+            "measured"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Source",
+          "description": "Who placed the part."
+        }
+      }
+    },
+
+    "DrivenSurface": {
+      "type": "object",
+      "description": "A control surface named by its wing and the device role, not by a free name.",
+      "required": [
+        "wing",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wing": {
+          "type": "string",
+          "description": "Key of a wing of this document (checked by put_geometry, code unknown_wing)."
+        },
+        "role": {
+          "enum": [
+            "elevator",
+            "aileron",
+            "rudder",
+            "elevon",
+            "flaperon",
+            "ruddervator",
+            "stabilator",
+            "flap",
+            "other"
+          ],
+          "description": "Role of the trailing-edge device it moves."
+        }
+      }
+    },
+
+    "MotorSpecs": {
+      "type": "object",
+      "description": "Data of a motor.",
+      "additionalProperties": false,
+      "properties": {
+        "kv_rpm_per_volt": {
+          "type": "number",
+          "description": "Speed constant, rpm per volt.",
+          "exclusiveMinimum": 0.0
+        },
+        "max_power_w": {
+          "type": "number",
+          "description": "Maximum power, W.",
+          "exclusiveMinimum": 0.0
+        },
+        "io_no_load_a": {
+          "type": "number",
+          "description": "No-load current, A.",
+          "minimum": 0.0
+        },
+        "rm_ohm": {
+          "type": "number",
+          "description": "Winding resistance, ohm.",
+          "minimum": 0.0
+        },
+        "efficiency_pct": {
+          "type": "number",
+          "description": "Efficiency the manufacturer publishes, percent.",
+          "minimum": 0.0,
+          "maximum": 100.0
+        }
+      }
+    },
+
+    "BatterySpecs": {
+      "type": "object",
+      "description": "Data of a battery pack.",
+      "additionalProperties": false,
+      "properties": {
+        "capacity_mah": {
+          "type": "number",
+          "description": "Capacity, mAh.",
+          "exclusiveMinimum": 0.0
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Cells in series (S)."
+        },
+        "c_rate": {
+          "type": "number",
+          "description": "Continuous discharge rate, C.",
+          "exclusiveMinimum": 0.0
+        },
+        "cell_voltage_v": {
+          "type": "number",
+          "description": "Nominal voltage of one cell, V.",
+          "exclusiveMinimum": 0.0
+        },
+        "chemistry": {
+          "enum": [
+            "lipo",
+            "lihv",
+            "life",
+            "li_ion",
+            "nimh"
+          ]
+        },
+        "lead_exit": {
+          "enum": [
+            "front",
+            "rear"
+          ],
+          "description": "End of the pack the leads leave, in the part's own frame (front = -x at zero rotation). Absent: not stated."
+        }
+      }
+    },
+
+    "PropellerSpecs": {
+      "type": "object",
+      "description": "Data of a propeller.",
+      "additionalProperties": false,
+      "properties": {
+        "diameter_in": {
+          "type": "number",
+          "description": "Diameter, inch.",
+          "exclusiveMinimum": 0.0
+        },
+        "pitch_in": {
+          "type": "number",
+          "description": "Pitch, inch.",
+          "exclusiveMinimum": 0.0
+        },
+        "blades": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Number of blades."
+        },
+        "table": {
+          "$ref": "#/$defs/PropellerTable"
+        }
+      }
+    },
+
+    "PropellerTable": {
+      "type": "object",
+      "description": "Measured or computed propeller coefficients by rotational speed.",
+      "required": [
+        "blocks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/PropellerTableBlock"
+          }
+        }
+      }
+    },
+
+    "PropellerTableBlock": {
+      "type": "object",
+      "description": "The coefficients at one rotational speed. j, ct and cp have the same length (checked by put_geometry, code table_length_mismatch).",
+      "required": [
+        "rpm",
+        "j",
+        "ct",
+        "cp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rpm": {
+          "type": "number",
+          "description": "Rotational speed, rpm.",
+          "exclusiveMinimum": 0.0
+        },
+        "j": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "description": "Advance ratio J = V / (n D)."
+        },
+        "ct": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "description": "Thrust coefficient C_T at each J."
+        },
+        "cp": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "description": "Power coefficient C_P at each J."
+        }
+      }
+    },
+
+    "EscSpecs": {
+      "type": "object",
+      "description": "Data of a speed controller: the fields of the application's ESC component type.",
+      "additionalProperties": false,
+      "properties": {
+        "continuous_current_a": {
+          "type": "number",
+          "description": "Continuous current, A.",
+          "minimum": 0.0
+        },
+        "max_current_a": {
+          "type": "number",
+          "description": "Burst current, A.",
+          "minimum": 0.0
+        },
+        "cells_lipo_min": {
+          "type": "number",
+          "description": "LiPo cells, minimum (S).",
+          "minimum": 0.0
+        },
+        "cells_lipo_max": {
+          "type": "number",
+          "description": "LiPo cells, maximum (S).",
+          "minimum": 0.0
+        },
+        "cells_nixx_min": {
+          "type": "number",
+          "description": "NiCd/NiMH cells, minimum.",
+          "minimum": 0.0
+        },
+        "cells_nixx_max": {
+          "type": "number",
+          "description": "NiCd/NiMH cells, maximum.",
+          "minimum": 0.0
+        },
+        "cells_liion_min": {
+          "type": "number",
+          "description": "Li-Ion/LiHV cells, minimum (S).",
+          "minimum": 0.0
+        },
+        "cells_liion_max": {
+          "type": "number",
+          "description": "Li-Ion/LiHV cells, maximum (S).",
+          "minimum": 0.0
+        },
+        "bec_voltage_5v": {
+          "type": "boolean",
+          "description": "BEC offers 5.0 V."
+        },
+        "bec_voltage_5_5v": {
+          "type": "boolean",
+          "description": "BEC offers 5.5 V."
+        },
+        "bec_voltage_6v": {
+          "type": "boolean",
+          "description": "BEC offers 6.0 V."
+        },
+        "bec_voltage_6_5v": {
+          "type": "boolean",
+          "description": "BEC offers 6.5 V."
+        },
+        "bec_voltage_7_4v": {
+          "type": "boolean",
+          "description": "BEC offers 7.4 V."
+        },
+        "bec_voltage_8_4v": {
+          "type": "boolean",
+          "description": "BEC offers 8.4 V."
+        },
+        "bec_voltage_9v": {
+          "type": "boolean",
+          "description": "BEC offers 9.0 V."
+        },
+        "bec_voltage_12v": {
+          "type": "boolean",
+          "description": "BEC offers 12.0 V."
+        },
+        "bec_current_a": {
+          "type": "number",
+          "description": "BEC current, A.",
+          "minimum": 0.0
+        },
+        "protocol": {
+          "enum": [
+            "pwm",
+            "oneshot",
+            "dshot150",
+            "dshot300",
+            "dshot600"
+          ]
+        },
+        "art_no": {
+          "type": "string",
+          "description": "Article number."
+        }
+      }
+    },
+
+    "ServoSpecs": {
+      "type": "object",
+      "description": "Data of a servo: the fields of the application's servo component type. The dimensions are MILLIMETRES, as in the wing servo object; size_m of the installation is the bounding box in metres.",
+      "additionalProperties": false,
+      "properties": {
+        "torque_kg_cm": {
+          "type": "number",
+          "description": "Torque, kg cm.",
+          "minimum": 0.0
+        },
+        "speed_s_per_60deg": {
+          "type": "number",
+          "description": "Speed, seconds per 60 degrees.",
+          "minimum": 0.0
+        },
+        "voltage_v": {
+          "type": "number",
+          "description": "Operating voltage, V.",
+          "minimum": 0.0
+        },
+        "connector": {
+          "enum": [
+            "jr",
+            "futaba",
+            "universal"
+          ]
+        },
+        "servo_length": {
+          "type": "number",
+          "description": "Body length (x), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "servo_width": {
+          "type": "number",
+          "description": "Body width (y), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "servo_height": {
+          "type": "number",
+          "description": "Body height (z), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "leading_length": {
+          "type": "number",
+          "description": "Front face to output shaft axis (x), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "latch_z": {
+          "type": "number",
+          "description": "Lower edge of the mounting lug (z), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "latch_x": {
+          "type": "number",
+          "description": "Mounting lug (x), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "latch_thickness": {
+          "type": "number",
+          "description": "Mounting lug thickness, MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "latch_length": {
+          "type": "number",
+          "description": "Mounting lug length, MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "cable_z": {
+          "type": "number",
+          "description": "Cable exit (z), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "screw_hole_lx": {
+          "type": "number",
+          "description": "Screw hole from the front face (x), MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        },
+        "screw_hole_d": {
+          "type": "number",
+          "description": "Screw hole diameter, MILLIMETRES (catalogue dimension, as the wing servo object).",
+          "minimum": 0.0
+        }
+      }
+    },
+
+    "Material": {
+      "type": "object",
+      "description": "A spar material: the published breaking strength in bending, with no safety, resistance or knock-down factor.",
+      "required": [
+        "bending_strength_pa"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bending_strength_pa": {
+          "type": "number",
+          "description": "Published breaking strength in bending, Pa.",
+          "exclusiveMinimum": 0.0,
+          "examples": [
+            80000000.0
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "Document, table and condition the strength is cited from.",
+          "examples": [
+            "DIN 68364"
+          ]
+        }
+      }
+    },
+
+    "DesignRequirements": {
+      "type": "object",
+      "description": "Requirements set by the designer (format version 5, gh-1543). Every field is optional; an absent field is not set and no reader invents a value.",
+      "additionalProperties": false,
+      "properties": {
+        "loads": {
+          "$ref": "#/$defs/Loads"
+        },
+        "cg_target": {
+          "$ref": "#/$defs/CgTarget"
+        }
+      }
+    },
+
+    "Loads": {
+      "type": "object",
+      "description": "Limit loads the structure must carry without permanent damage. The safety factor stays with the structural method, not in the document. The canon's limit-load-factor and break-load-factor are computed capacities, a different quantity.",
+      "additionalProperties": false,
+      "properties": {
+        "load_factor_positive": {
+          "type": "number",
+          "description": "Positive limit load factor, dimensionless, >= 0.",
+          "minimum": 0.0,
+          "examples": [
+            6.0
+          ]
+        },
+        "load_factor_negative": {
+          "type": "number",
+          "description": "Negative limit load factor, dimensionless, written as a number <= 0.",
+          "maximum": 0.0,
+          "examples": [
+            -3.0
+          ]
+        },
+        "design_speed_m_s": {
+          "type": "number",
+          "description": "Speed for air loads (hinge moments, torsion), equivalent airspeed, m/s.",
+          "exclusiveMinimum": 0.0,
+          "examples": [
+            30.0
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      }
+    },
+
+    "CgTarget": {
+      "type": "object",
+      "description": "The one centre-of-gravity target of the aircraft: a range of x in the aeroplane frame, metres, x_forward_m <= x_aft_m (checked by put_geometry, code cg_target_order). A point mark is written with x_forward_m = x_aft_m. A plan's range is written with source plan and takes precedence; xyz_ref stays the moment reference point.",
+      "required": [
+        "x_forward_m",
+        "x_aft_m"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x_forward_m": {
+          "type": "number",
+          "description": "Forward limit, x in metres."
+        },
+        "x_aft_m": {
+          "type": "number",
+          "description": "Aft limit, x in metres."
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       }
     }

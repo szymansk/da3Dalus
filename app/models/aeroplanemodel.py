@@ -700,6 +700,10 @@ class AeroplaneModel(Base):
     )
     xyz_ref = Column(JSON, default=[0, 0, 0])  # Store as JSON array
     assumption_computation_context = Column(JSON, nullable=True)
+    # What the designer requires (geometry format version 5, gh-1543): ``{"loads": {...},
+    # "cg_target": {...}}`` exactly as the document gives it; NULL when not set. Not the design
+    # assumptions g_limit / design speed, which are other quantities.
+    design_requirements = Column(JSON, nullable=True)
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

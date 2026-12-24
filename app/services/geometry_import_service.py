@@ -1,17 +1,19 @@
-"""Create a new aircraft from one AIRPLANE-GEOMETRY document (gh-1540, format version 4).
+"""Create a new aircraft from one AIRPLANE-GEOMETRY document (gh-1540; format version 5, gh-1535).
 
 The document is checked in full before anything is written, by the checks that already exist and
 in this order, each stage reporting every violation it finds:
 
 1. the published JSON schema (``docs/geometry-format``), the name (no aircraft may carry it yet),
-   the keys of ``wings`` and ``fuselages`` against the ``name`` inside, and fields this way of
-   writing does not take (``step_path``, ``solid_step_path``: storage paths, ADR 0019);
+   the keys of ``wings`` and ``fuselages`` against the ``name`` inside, fields this way of
+   writing does not take (``step_path``, ``solid_step_path``: storage paths, ADR 0019), and the
+   rules of the version 5 members the schema cannot express (``installation_document_service``);
 2. the application's own schema (``AeroplaneSchema``), as the REST writes check it;
 3. the aero kernel's input model and its geometry rules (``validate_aircraft``), so the new
    aircraft is one the kernel computes with.
 
 Then everything is written in one transaction through the services the REST handlers call, with
-their side effects (surface-type check, spar vectors, component-tree groups, change hook). An
+their side effects (surface-type check, spar vectors, component-tree groups, change hook), then
+the installations, materials and design requirements (``installation_document_service``). An
 inline airfoil is stored as a ``.dat`` file named by its contour, so equal contours share one file
 and none is overwritten; the files are written first, because the spar vectors read them, and
 the ones this call created are removed again if anything after them fails.
@@ -47,6 +49,7 @@ from app.services import (
     airfoil_service,
     canon_aeroplane_input,
     fuselage_service,
+    installation_document_service,
     tessellation_hooks,
     wing_service,
 )
@@ -329,7 +332,7 @@ def create_aircraft(db: Session, document: dict[str, Any]) -> CreatedAircraft:
 
     Args:
         db: The session; committed on success, rolled back on any failure.
-        document: The AIRPLANE-GEOMETRY document (format version 4), lengths in metres.
+        document: The AIRPLANE-GEOMETRY document (format version 5), lengths in metres.
 
     Returns:
         The new aircraft's id and the kernel's warnings about its geometry.
@@ -344,17 +347,20 @@ def create_aircraft(db: Session, document: dict[str, Any]) -> CreatedAircraft:
         + _name_violations(db, document)
         + _key_violations(document)
         + _refused_field_violations(document)
+        + installation_document_service.violations(db, document)
     )
     if stage_one:
         raise GeometryRefused(stage_one)
-    planned = _planned_airfoils(document)
-    plane = _application_schema(_stored_form(document, planned))
-    warnings = _kernel_check(document)
+    geometry = installation_document_service.geometry_only(document)
+    planned = _planned_airfoils(geometry)
+    plane = _application_schema(_stored_form(geometry, planned))
+    warnings = _kernel_check(geometry)
 
     created: list[Path] = []
     try:
         _write_airfoils(planned, created)
         aeroplane = _write(db, plane)
+        installation_document_service.write(db, aeroplane, document)
         uuid = aeroplane.uuid
         db.commit()
     except Exception:

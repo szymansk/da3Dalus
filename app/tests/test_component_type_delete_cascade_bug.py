@@ -17,10 +17,11 @@ class TestDeleteDoesNotCascade:
     def test_deleting_one_user_type_leaves_all_others_intact(self, client_and_db):
         client, _ = client_and_db
 
-        # Baseline: 14 seeded types (gh-1083 added 4 wood-stock types)
+        # Baseline: 16 seeded types (gh-1083 added 4 wood-stock types, gh-1535 landing_gear
+        # and ballast)
         before = client.get("/component-types").json()
         seeded_ids = {t["id"] for t in before}
-        assert len(seeded_ids) == 14
+        assert len(seeded_ids) == 16
 
         # Create two user types
         ut1 = client.post(
@@ -41,7 +42,7 @@ class TestDeleteDoesNotCascade:
         ).json()
 
         mid = client.get("/component-types").json()
-        assert len(mid) == 16  # 14 seeded + 2 user
+        assert len(mid) == 18  # 16 seeded + 2 user
 
         # Delete the second user type
         res = client.delete(f"/component-types/{ut2['id']}")
@@ -51,8 +52,8 @@ class TestDeleteDoesNotCascade:
         after = client.get("/component-types").json()
         remaining_ids = {t["id"] for t in after}
 
-        assert len(after) == 15, (
-            f"Expected 15 types after deleting one, got {len(after)}. "
+        assert len(after) == 17, (
+            f"Expected 17 types after deleting one, got {len(after)}. "
             f"Remaining: {[t['name'] for t in after]}"
         )
         assert ut1["id"] in remaining_ids

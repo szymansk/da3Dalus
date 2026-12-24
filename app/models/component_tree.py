@@ -13,6 +13,9 @@ class ComponentTreeNodeModel(Base):
     - "group": structural grouping (e.g. "main_wing", "electronics")
     - "cad_shape": reference to a CadQuery shape from the Creator pipeline
     - "cots": reference to a COTS component in the components catalog
+
+    Positions are in the aeroplane frame (x aft, y right, z up; mm), absolute, and rotations are
+    right-handed about the fixed aeroplane axes, X then Y then Z (degrees), gh-1535.
     """
 
     __tablename__ = "component_tree"
@@ -62,6 +65,18 @@ class ComponentTreeNodeModel(Base):
 
     # Sync protection
     synced_from = Column(String, nullable=True)  # e.g. "wing:main_wing" or "segment:main_wing:0"
+
+    # Installed part of the geometry document (format version 5, gh-1535). A "cots" node with a
+    # selection_source is an installation; its name is the installation's name and pos_*/rot_*
+    # are its pose in the aeroplane frame (absolute, not parent-relative; mm and degrees, R =
+    # Rz·Ry·Rx about the fixed axes). The node is placed exactly when placement_status is set:
+    # the format ties the placement to the position, so pos 0,0,0 without a placement is an
+    # unplaced part. NULL on every node that is not an installation.
+    selection_source = Column(String, nullable=True)  # who chose or sized the part
+    placement_status = Column(String, nullable=True)  # fixed | proposed | measured
+    placement_source = Column(String, nullable=True)  # who placed it
+    drives_wing = Column(String, nullable=True)  # servo: wing key of the surface it moves
+    drives_role = Column(String, nullable=True)  # servo: role of that trailing-edge device
 
     created_at = Column(
         DateTime(timezone=True),

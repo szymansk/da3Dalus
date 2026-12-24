@@ -6,6 +6,12 @@ Konstruktion zu lesen sind.*
 Begleitdatei: [`airplane-geometry.schema.json`](./airplane-geometry.schema.json) —
 JSON Schema (Draft 2020-12), maschinell prüfbar.
 
+**Format version 5** (gh-1535, gh-1543): three optional top-level members, `installations`
+(installed parts with selection, size, mass, data and, once placed, their pose), `materials` (the
+strength of the spar materials) and `design_requirements` (limit loads and the CG target), §10.
+Version 5 **only adds optional members**: every version 4 document is unchanged a valid version 5
+document.
+
 **Format version 4** (`x-format-version` in the schema, gh-1540): `airfoil` may be the contour
 itself, `{"coordinates": [[x, y], ...]}`, instead of a reference (§4.4a), so a document can be
 self-contained. Version 4 **only widens one field**: every version 3 document is unchanged a
@@ -83,6 +89,12 @@ kommt, ist metrisch; was aus dem Bauteilkatalog kommt, ist in Millimetern.
 | alle Felder von `servo` | **mm** | Katalogmaße eines Bauteils |
 | `rel_chord_*`, `*_position_factor`, `position_root/tip`, `hinge_point` | — | dimensionslose Anteile |
 | `n`, `n_lower` (Superellipsenexponenten) | — | dimensionslos |
+| `installations[].position_m`, `size_m` | **m** | format version 5, §10 |
+| `installations[].rotation_deg` | **deg** | about the fixed aeroplane axes, §10.2 |
+| `installations[].mass_kg` | **kg** | mass of one part |
+| `installations[].specs` of a servo (`servo_length`, …) | **mm** | catalogue dimensions, as the wing servo |
+| `materials[].bending_strength_pa` | **Pa** | |
+| `design_requirements.cg_target.x_*_m` | **m** | `design_speed_m_s` in m/s |
 
 Der `units`-Block am Flügel meldet `geometry_length: "m"`, `detail_length: "m"`,
 `angle: "deg"`. **Er deckt die Geometrie und die Holme ab, nicht das Ruder** — die drei
@@ -104,6 +116,9 @@ total_mass_kg   number | null
 xyz_ref         [x, y, z]                Momentenbezugspunkt, m
 wings           { "<Name>": Wing }       jede auftrieberzeugende Fläche, mit Rolle (surface_type)
 fuselages       { "<Name>": Fuselage }   jeder Körper
+installations   [ Installation ]         installed parts (format version 5, §10)
+materials       { "<Name>": Material }   spar materials by name (format version 5, §10.4)
+design_requirements  { loads, cg_target } requirements of the designer (format version 5, §10.5)
 ```
 
 Flächen und Rümpfe sind **Abbildungen über den Namen**, keine Listen — der Name ist der
@@ -780,6 +795,154 @@ Geometrie und die Holmfelder. Die Millimeterfelder am Ruder — `hinge_spacing`,
 `side_spacing_root`, `side_spacing_tip` — fallen nicht darunter und werden auch nicht
 umgerechnet. Wer `detail_length: "m"` liest und daraus schließt, dass *alle* Detailfelder
 in Metern stehen, liegt um den Faktor 1000 daneben.
+
+---
+
+## 10. Installations, materials, design requirements (format version 5, gh-1535, gh-1543)
+
+*(English, as all new in-tree documentation, ADR 0029.)*
+
+Version 5 carries in the document what the calculation core and the construction tools need beyond
+the geometry: which parts are installed and where, how strong the spar materials are, and what the
+designer requires. All three members are optional; an absent member or field is **not set**, and
+no reader invents a value for it (ADR 0020).
+
+### 10.1 Installations
+
+```json
+"installations": [
+  {"name": "battery", "kind": "battery", "part": "LiPo 3S 2200", "quantity": 1,
+   "mass_kg": 0.185, "size_m": [0.105, 0.034, 0.024], "source": "da3dalus",
+   "specs": {"capacity_mah": 2200, "cells": 3, "c_rate": 30, "chemistry": "lipo", "lead_exit": "rear"}},
+  {"name": "motor", "kind": "motor", "part": "A20-34 S EVO", "mass_kg": 0.052,
+   "position_m": [0.020, 0.0, 0.0], "rotation_deg": [0, -2.0, -1.5],
+   "placement": {"status": "fixed", "source": "plan"}, "source": "plan", "attached_to": "fuselage",
+   "specs": {"kv_rpm_per_volt": 1500, "max_power_w": 180, "io_no_load_a": 0.9, "rm_ohm": 0.12}},
+  {"name": "propeller", "kind": "propeller", "part": "APC 8x6E", "source": "plan",
+   "specs": {"diameter_in": 8.0, "pitch_in": 6.0, "blades": 2,
+             "table": {"blocks": [{"rpm": 8000, "j": [0.0, 0.2], "ct": [0.11, 0.09], "cp": [0.05, 0.05]}]}}},
+  {"name": "rudder_servo", "kind": "servo", "part": "AN-12", "mass_kg": 0.012,
+   "position_m": [0.300, -0.012, 0.010], "placement": {"status": "fixed", "source": "plan"},
+   "source": "plan", "attached_to": "fuselage", "drives": {"wing": "vertical_tail", "role": "rudder"}}
+]
+```
+
+| field | meaning |
+|---|---|
+| `name` | required; unique within the list (`duplicate_name`) |
+| `kind` | required: `battery`, `motor`, `propeller`, `esc`, `receiver`, `flight_controller`, `servo`, `landing_gear`, `ballast`, `other` |
+| `source` | required: who **chose or sized** the part — `user`, `plan`, `da3dalus`, `balsa-konstruktion`, `bauplan-digitalisierung` |
+| `part` | plain product name, not a storage id |
+| `quantity` | default 1: how many of this part sit at this position |
+| `mass_kg` | mass of one part |
+| `size_m` | bounding box `[length, width, height]` in the part's own frame, metres |
+| `position_m` | centre of the part's bounding box in the aeroplane frame, metres; absent: the part is chosen but **not placed** |
+| `rotation_deg` | default `[0, 0, 0]`; §10.2 |
+| `placement` | `{status, source}`, required **exactly when** `position_m` is given and forbidden otherwise. `status`: `fixed` (user or plan, never moved by a tool), `proposed` (a tool's suggestion, may be moved), `measured` (from a built model); `source`: who **placed** it |
+| `attached_to` | key of a wing or fuselage of the same document (`unknown_attachment`) |
+| `drives` | servo only: `{wing, role}` — the wing key and the role of the trailing-edge device it moves; the wing must exist (`unknown_wing`) |
+| `specs` | the part's data, shaped by `kind` (below); the other kinds carry none |
+
+The selection and the placement have separate sources: a battery sized by da3Dalus
+(`source: da3dalus`) and placed by the construction tool keeps `source: da3dalus` and gets
+`placement.source: balsa-konstruktion`. Rule for writers: a tool changes only entries whose
+placement is `proposed`.
+
+`specs` by kind, with the field names of the application's component types:
+
+| kind | fields |
+|---|---|
+| `motor` | `kv_rpm_per_volt`, `max_power_w`, `io_no_load_a`, `rm_ohm`, `efficiency_pct` |
+| `battery` | `capacity_mah`, `cells`, `c_rate`, `cell_voltage_v`, `chemistry` (`lipo`/`lihv`/`life`/`li_ion`/`nimh`), `lead_exit` (`front`/`rear`, optional) |
+| `propeller` | `diameter_in`, `pitch_in`, `blades`, optional `table.blocks[]` of `{rpm, j[], ct[], cp[]}` with `j`, `ct`, `cp` of equal length (`table_length_mismatch`) |
+| `esc` | the fields of the ESC component type: `continuous_current_a`, `max_current_a`, `cells_lipo_min/max`, `cells_nixx_min/max`, `cells_liion_min/max`, `bec_voltage_5v` … `bec_voltage_12v` (booleans), `bec_current_a`, `protocol`, `art_no` |
+| `servo` | the fields of the servo component type: `torque_kg_cm`, `speed_s_per_60deg`, `voltage_v`, `connector`, and the catalogue dimensions `servo_length`, `servo_width`, `servo_height`, `leading_length`, `latch_*`, `cable_z`, `screw_hole_lx`, `screw_hole_d` in **millimetres** |
+| `receiver`, `flight_controller`, `landing_gear`, `ballast`, `other` | no `specs` |
+
+Every spec field is optional.
+
+### 10.2 Frame and rotation
+
+The frame is the **aeroplane frame of the document** (§1): x aft, y right, z up, the same frame as
+`xyz_le` and `xyz_ref`. A position is the **centre of the part's bounding box**.
+
+`rotation_deg = [rot_x, rot_y, rot_z]` are right-handed rotations about the **fixed aeroplane
+axes**, applied in the order X, then Y, then Z:
+
+    R = Rz·Ry·Rx
+
+At zero rotation the part's length `size_m[0]` lies along x, and the thrust of a motor or
+propeller points to −x (forward). A vector `v` of the part's own frame is `R·v` in the aeroplane
+frame. From this, written out:
+
+- **rot_y = −downthrust** (downthrust tilts the thrust down, towards −z),
+- **rot_z = −right thrust** (right thrust tilts the thrust right, towards +y).
+
+Worked example: 2° downthrust and 1.5° right thrust is `rotation_deg = [0, -2.0, -1.5]`, and the
+thrust direction is R·(−1, 0, 0) = (−0.99905, +0.02616, −0.03490): forward, right, down.
+(`[0, 2.0, 1.5]` would point it up and left: (−0.99905, −0.02616, +0.03490).) The helper
+`app/services/installation_frame.py` computes `R` and the thrust direction.
+
+### 10.3 Storage in da3Dalus
+
+The **component tree is the single store of positions** (ADR 0022). Each installation is one
+`cots` node of the aeroplane's tree: its name is the node name, `position_m`/`rotation_deg` are
+`pos_*` in mm and `rot_*` in degrees, **from now on defined as the aeroplane frame above, absolute
+and not relative to the parent**; `attached_to` is the parent node, the synced group of that wing
+or fuselage. The node carries the selection `source`, the placement `status`/`source` and `drives`;
+it is placed exactly when it has a placement status, so a part placed at (0, 0, 0) and an unplaced
+part stay distinct.
+
+`kind`, `part`, `mass_kg`, `size_m` and `specs` are a component of the instance's library (type,
+name, mass in g, bounding box in mm, specs). An existing component with the **same type, name,
+mass, bounding box and specs** is reused; otherwise a new one is created, and an existing component
+of the same name is never changed. Without `part` the component is named after the installation,
+and `get_geometry` then reports that name as `part`. Lengths and masses are shifted between units
+on their decimal form, so they read back exactly.
+
+Tree nodes that are not installations are not part of the document: structure groups, CAD shapes,
+nodes added in the UI, and the servo nodes synced from a trailing-edge device (that servo is in the
+device's `servo` already).
+
+### 10.4 Materials
+
+```json
+"materials": {"Kiefer": {"bending_strength_pa": 8.0e7, "source": "DIN 68364"}}
+```
+
+The key is the name a spar gives in `material` (§5.1); every key must be named by a spar of the
+document (`material_unused`). `bending_strength_pa` is the **published breaking strength in
+bending**, with no safety, resistance or knock-down factor; `source` cites it. With it a spar
+capacity can be computed in an instance whose catalogue does not know the material.
+
+da3Dalus stores a material as a library component of type `material` (`bending_strength_mpa`,
+`bending_strength_source`; Pa ↔ MPa shifted exactly). If the instance has a material of that name,
+it must read back equal, else the document is refused (`material_conflict`); the instance's
+material is never changed. `get_geometry` lists the materials the spars name that the instance
+knows with a published strength; when the source states a basis (mean, minimum), `source` reads
+`"<source> [<basis>]"`.
+
+### 10.5 Design requirements
+
+```json
+"design_requirements": {
+  "loads": {"load_factor_positive": 6.0, "load_factor_negative": -3.0,
+            "design_speed_m_s": 30.0, "source": "user"},
+  "cg_target": {"x_forward_m": 0.3557, "x_aft_m": 0.3842, "source": "da3dalus"}
+}
+```
+
+- `loads`: the **limit loads** the structure carries without permanent damage;
+  `load_factor_negative ≤ 0 ≤ load_factor_positive`; `design_speed_m_s` is the equivalent airspeed
+  for air loads (hinge moments, torsion). The safety factor stays with the structural method. These
+  are **requirements**; the canon's `limit-load-factor`, `break-load-factor-*`, `max-level-speed`
+  and `dive-speed` are computed results, other quantities. Comparing the two is evaluation.
+- `cg_target`: the **one** CG target of the aircraft, an x range in the aeroplane frame with
+  `x_forward_m ≤ x_aft_m` (`cg_target_order`). A plan's range (`source: plan`) takes precedence; a
+  point mark is written as `x_forward_m = x_aft_m`. `xyz_ref` stays the moment reference point.
+
+da3Dalus stores the object per aeroplane as given (`aeroplanes.design_requirements`). It is not the
+design assumption `g_limit` or a design speed assumption, which are other quantities.
 
 ---
 
