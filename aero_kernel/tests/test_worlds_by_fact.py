@@ -177,3 +177,15 @@ def test_the_importer_refuses_a_declaration_outside_the_worlds(tmp_path: Path) -
 def test_the_importer_refuses_a_declaration_that_is_no_mapping(tmp_path: Path) -> None:
     result = import_canon(write_canon(tmp_path, with_declaration("worlds_by_fact: [simple]\n")))
     assert [(f.file, f.field) for f in result.findings] == [(ESTIMATE, "worlds_by_fact")]
+
+
+def test_a_fact_without_an_implementation_chooses_no_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A vocabulary term whose fact is pending (PENDING_WHEN_TERMS) cannot choose a world set: a
+    model error naming the ticket, never the union."""
+    from aero_kernel import graph
+
+    monkeypatch.setattr(graph, "PENDING_WHEN_TERMS", {"has_horizontal_tail": "#9999"})
+    model = layout_model(worlds=UNION, worlds_by_fact=by_fact(TAILED, TAILLESS))
+    subtree = CanonGraph(model).subtree(["cg"])
+    with pytest.raises(GraphModelError, match="#9999"):
+        subtree.for_facts(facts(horizontal_tail=True))
