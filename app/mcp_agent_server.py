@@ -1,8 +1,9 @@
 """Agent-facing MCP server (gh-1536), mounted at ``/mcp-agent``.
 
-Five tools and two resources that hand an agent a stored aircraft and its canon values and let it
-create one from a geometry document (gh-1540). A thin
-layer: every tool opens a session, calls :mod:`app.services.agent_interface_service` and returns
+Six tools and two resources that hand an agent a stored aircraft and its canon values, let it
+create one from a geometry document (gh-1540) and sum its placed masses into a centre of gravity
+against the target (``balance``, gh-1535). A thin layer: every tool opens a session, calls
+:mod:`app.services.agent_interface_service` (or :mod:`app.services.balance_service`) and returns
 its answer. Failures are raised as ``ToolError`` with a message that says how to recover.
 """
 
@@ -15,6 +16,7 @@ from fastmcp.exceptions import ToolError
 
 from app.db.session import SessionLocal
 from app.services import agent_interface_service as service
+from app.services import balance_service
 from app.services.agent_interface_service import AgentInterfaceError
 
 mcp = FastMCP(name="da3dalus-agent")
@@ -31,7 +33,7 @@ def list_aircraft() -> dict[str, Any]:
 def get_geometry(
     aircraft_id: str, airfoils: Literal["inline", "reference"] = "inline"
 ) -> dict[str, Any]:
-    """Return one aircraft as an AIRPLANE-GEOMETRY document (lengths in m, mass in kg) with its format version and state hash; it includes the aircraft's installations, the spar materials the instance knows and its design requirements.
+    """Return one aircraft as an AIRPLANE-GEOMETRY document (lengths in m, mass in kg) with its format version and state hash; it includes the aircraft's installations, the spar materials the instance knows, its design requirements and its airframe masses (structure_mass).
 
     Args:
         aircraft_id: Id from list_aircraft.
@@ -48,15 +50,15 @@ def get_geometry(
 
 @mcp.tool
 def put_geometry(document: dict[str, Any]) -> dict[str, Any]:
-    """Create a new aircraft from one AIRPLANE-GEOMETRY document (format version 5; lengths in metres, angles in degrees, mass in kg) and return its id, name and state hash.
+    """Create a new aircraft from one AIRPLANE-GEOMETRY document (format version 7; lengths in metres, angles in degrees, mass in kg) and return its id, name and state hash.
 
     Always a new aircraft: a name that exists is refused, nothing is replaced. The whole document
     is checked before anything is written; a refusal lists every violation with code, path and
     message, and nothing is stored. Airfoils may be references or inline contours
     {"coordinates": [[x, y], ...]}; inline contours are stored with the aircraft. Optional since
     version 5: `installations` (installed parts; a part with `position_m` needs `placement`),
-    `materials` (spar strengths by material name) and `design_requirements` (loads, cg_target).
-    The schema and guide are the resources doc://airplane-geometry/schema and
+    `materials` (spar strengths by material name) and `design_requirements` (loads, cg_target);
+    since version 7 `structure_mass` (mass and centre of gravity per airframe assembly). The schema and guide are the resources doc://airplane-geometry/schema and
     doc://airplane-geometry/guide.
 
     Args:
@@ -131,6 +133,50 @@ async def compute(
     try:
         with SessionLocal() as db:
             result = await service.compute(db, aircraft_id, quantities, values, include_long_runs)
+    except AgentInterfaceError as exc:
+        raise ToolError(str(exc)) from exc
+    return result.model_dump(mode="json")
+
+
+@mcp.tool
+async def balance(
+    aircraft_id: str,
+    battery_stroke_m: list[float] | None = None,
+    ballast_x_m: float | None = None,
+) -> dict[str, Any]:
+    """Sum a stored aircraft's placed masses into a total mass and centre of gravity and judge it against design_requirements.cg_target; read-only.
+
+    The sum takes every installation with a position_m and a mass_kg (mass times quantity, all at
+    that position) and every structure_mass entry (format version 7). Completeness rule:
+    installations without a position or a mass (by name) and wings or fuselage bodies without
+    their own structure_mass entry (by key) are listed in `missing`; while anything is missing,
+    `complete` is false and cg_m is NOT the aircraft's centre of gravity. The sum is compared with
+    total_mass_kg (difference in kg and %). Against cg_target only x is judged (y and z are
+    reported): inside, or the shift to the nearest bound in mm and in % of the main wing's mean
+    aerodynamic chord (mm only, with a notice, when the MAC cannot be computed). Outside the
+    target, and only when there is exactly one battery placed with status proposed, the answer
+    gives the battery shift along x to the nearest bound, dx = (x_target - x_cg) * m_total /
+    m_battery; otherwise it says why no shift is proposed. All lengths in metres in the aeroplane
+    frame (x aft, y right, z up); every shift is positive aft, negative forward.
+
+    Inputs: `battery_stroke_m` [forward, aft], optional, both >= 0, metres from the battery's
+    present position: whether the stroke suffices and, if not, the centre of gravity with the
+    battery at the stop. `ballast_x_m`, optional, x in metres: when the stroke does not suffice,
+    the ballast mass needed there to reach the nearest bound, or why it cannot (wrong side, or at
+    the bound itself). An unknown id or an invalid stroke is a tool error saying how to recover.
+
+    Args:
+        aircraft_id: Id from list_aircraft.
+        battery_stroke_m: Optional [forward, aft], both >= 0, metres: how far the battery can
+            travel from its present position. The answer says whether the stroke suffices and,
+            if not, gives the centre of gravity with the battery at the stop.
+        ballast_x_m: Optional x in metres (aeroplane frame) of a ballast position. Used when the
+            stroke does not suffice: the ballast mass needed there to reach the nearest bound, or
+            why ballast there cannot reach it (wrong side, or at the bound itself).
+    """
+    try:
+        with SessionLocal() as db:
+            result = await balance_service.balance(db, aircraft_id, battery_stroke_m, ballast_x_m)
     except AgentInterfaceError as exc:
         raise ToolError(str(exc)) from exc
     return result.model_dump(mode="json")

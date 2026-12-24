@@ -130,7 +130,7 @@ def computable(limit: int = 3) -> list[str]:
     return [q.slug for q in svc.list_quantities(None)][:limit]
 
 
-def test_exactly_five_tools_and_two_resources():
+def test_exactly_six_tools_and_two_resources():
     async def go():
         async with Client(mcp_agent_server.mcp) as client:
             return await client.list_tools(), await client.list_resources()
@@ -143,6 +143,7 @@ def test_exactly_five_tools_and_two_resources():
         "put_geometry",  # gh-1540
         "list_quantities",
         "compute",
+        "balance",  # gh-1535 step 3
     }
     assert all(t.description for t in tools.values())
     assert len(resources) == 2
@@ -176,8 +177,8 @@ def test_list_aircraft(plane, session):
 def test_get_geometry_validates_against_schema(plane):
     out = call("get_geometry", {"aircraft_id": str(plane.uuid)})
     jsonschema.validate(out["geometry"], json.loads(SCHEMA.read_text()))
-    assert out["format_version"] == 6  # gh-1544: a hinge may lie ahead of the leading edge
-    assert out["state"]["format_version"] == 6
+    assert out["format_version"] == 7  # gh-1535 step 3: structure_mass
+    assert out["state"]["format_version"] == 7
     assert out["state"]["canon_version"].startswith("sha256:")
 
 

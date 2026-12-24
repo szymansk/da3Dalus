@@ -1,6 +1,9 @@
 """Installations, materials and design requirements of the geometry document (format version 5).
 
 gh-1535 and gh-1543, step 1: the format, the storage and the round trip. Nothing here computes.
+The airframe masses of format version 7 (``structure_mass``) live in
+``structure_mass_document_service``; this module is the one entry point for checking, writing and
+reading every non-geometry member.
 
 Where each part of the document is stored:
 
@@ -39,11 +42,16 @@ from app.models.aeroplanemodel import AeroplaneModel
 from app.models.component import ComponentModel
 from app.models.component_tree import ComponentTreeNodeModel
 from app.schemas.agent_interface import AgentViolation
-from app.services import canon_aeroplane_input
+from app.services import canon_aeroplane_input, structure_mass_document_service
 
-# The top-level members of format version 5 that are not geometry: the kernel's geometry model
-# does not take them, so they are taken off before the geometry checks.
-VERSION_5_KEYS = ("installations", "materials", "design_requirements")
+# The top-level members that are not geometry (format versions 5 and 7): the kernel's geometry
+# model does not take them, so they are taken off before the geometry checks.
+NON_GEOMETRY_KEYS = (
+    "installations",
+    "materials",
+    "design_requirements",
+    structure_mass_document_service.KEY,
+)
 
 # Installation kind -> component type of the library, and back.
 TYPE_OF_KIND = {
@@ -66,8 +74,8 @@ _MPA = -6  # Pa -> MPa
 
 
 def geometry_only(document: dict[str, Any]) -> dict[str, Any]:
-    """The document without its version 5 members, for the geometry checks."""
-    return {key: value for key, value in document.items() if key not in VERSION_5_KEYS}
+    """The document without its non-geometry members, for the geometry checks."""
+    return {key: value for key, value in document.items() if key not in NON_GEOMETRY_KEYS}
 
 
 # --- checks beyond the schema -------------------------------------------------------------------
@@ -258,7 +266,7 @@ def _material_violations(db: Session, document: dict[str, Any]) -> list[AgentVio
 
 
 def violations(db: Session, document: dict[str, Any]) -> list[AgentViolation]:
-    """Every rule of the version 5 members the JSON schema cannot express, each with code and path.
+    """Every rule of the non-geometry members the JSON schema cannot express, with code and path.
 
     Defensive about types: it runs next to the schema check and must not fail on what the schema
     reports.
@@ -267,6 +275,7 @@ def violations(db: Session, document: dict[str, Any]) -> list[AgentViolation]:
         _installation_violations(document)
         + _requirement_violations(document)
         + _material_violations(db, document)
+        + structure_mass_document_service.violations(document)
     )
 
 
@@ -387,7 +396,7 @@ def _write_materials(db: Session, document: dict[str, Any]) -> None:
 
 
 def write(db: Session, aeroplane: AeroplaneModel, document: dict[str, Any]) -> None:
-    """Store the version 5 members of a checked document for a new aeroplane (no commit).
+    """Store the non-geometry members of a checked document for a new aeroplane (no commit).
 
     The wings and fuselages must be written first: an installation's parent is their synced group.
     """
@@ -395,6 +404,7 @@ def write(db: Session, aeroplane: AeroplaneModel, document: dict[str, Any]) -> N
     _write_installations(db, aeroplane, document)
     if document.get("design_requirements") is not None:
         aeroplane.design_requirements = copy.deepcopy(document["design_requirements"])
+    structure_mass_document_service.write(aeroplane, document)
     db.flush()
 
 
@@ -491,7 +501,7 @@ def materials(db: Session, geometry: dict[str, Any]) -> dict[str, dict[str, Any]
 def document_parts(
     db: Session, aeroplane: AeroplaneModel, geometry: dict[str, Any]
 ) -> dict[str, Any]:
-    """The version 5 members of a stored aeroplane's document; a member without content is left out.
+    """The non-geometry members of a stored aeroplane's document; a member without content is left out.
 
     Args:
         db: The session.
@@ -505,4 +515,6 @@ def document_parts(
         parts["materials"] = known
     if aeroplane.design_requirements is not None:
         parts["design_requirements"] = copy.deepcopy(aeroplane.design_requirements)
+    if (structure := structure_mass_document_service.read(aeroplane)) is not None:
+        parts[structure_mass_document_service.KEY] = structure
     return parts

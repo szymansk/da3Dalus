@@ -56,6 +56,8 @@ FORMAT_ONLY_FIELDS: set[tuple[str, str]] = {
     ("Airplane", "installations"),
     ("Airplane", "materials"),
     ("Airplane", "design_requirements"),
+    # format version 7 (gh-1535, step 3): the airframe masses, read by the agent tool balance
+    ("Airplane", "structure_mass"),
 }
 FORMAT_ONLY_DEFINITIONS = frozenset(
     {
@@ -73,6 +75,7 @@ FORMAT_ONLY_DEFINITIONS = frozenset(
         "DesignRequirements",
         "Loads",
         "CgTarget",
+        "StructureMass",
     }
 )
 

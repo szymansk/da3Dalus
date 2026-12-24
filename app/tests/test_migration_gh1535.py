@@ -115,9 +115,12 @@ def test_upgrade_adds_the_columns_and_types_and_downgrade_removes_them(tmp_db) -
 
 
 def test_the_migration_is_the_single_head_and_chains_on_the_previous_one() -> None:
+    """Single head when it was written; later migrations (gh-1535 step 3) stack on top of it."""
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
     script = ScriptDirectory.from_config(Config(str(ALEMBIC_CFG)))
-    assert script.get_heads() == [THIS_REVISION]
+    heads = script.get_heads()
+    assert len(heads) == 1
+    assert THIS_REVISION in {r.revision for r in script.iterate_revisions(heads[0], "base")}
     assert script.get_revision(THIS_REVISION).down_revision == PREV_REVISION

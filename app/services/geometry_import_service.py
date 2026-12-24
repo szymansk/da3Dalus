@@ -6,7 +6,7 @@ in this order, each stage reporting every violation it finds:
 1. the published JSON schema (``docs/geometry-format``), the name (no aircraft may carry it yet),
    the keys of ``wings`` and ``fuselages`` against the ``name`` inside, fields this way of
    writing does not take (``step_path``, ``solid_step_path``: storage paths, ADR 0019), and the
-   rules of the version 5 members the schema cannot express (``installation_document_service``);
+   rules of the version 5 and 7 members the schema cannot express (``installation_document_service``);
 2. the application's own schema (``AeroplaneSchema``), as the REST writes check it;
 3. the aero kernel's input model and its geometry rules (``validate_aircraft``), so the new
    aircraft is one the kernel computes with.
