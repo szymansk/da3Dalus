@@ -366,11 +366,13 @@ def test_a_quantity_is_computed(client_and_db, monkeypatch):
     assert set(body) == {
         "quantities",
         "input_errors",
+        "input_warnings",
         "provenance",
         "verdicts",
         "needs_confirmation",
         "logs",
     }
+    assert body["input_warnings"] == []  # a fleet aircraft has no stored installations
     assert body["quantities"][0]["slug"] == "stall-speed"
     assert body["quantities"][0]["value"] == pytest.approx(7.5)
     assert body["needs_confirmation"] == []

@@ -189,6 +189,12 @@ class AgentComputeResult(BaseModel):
     state: AgentState
     quantities: list[AgentQuantityResult]
     input_errors: list[AgentMessage] = Field(default_factory=list)
+    warnings: list[AgentMessage] = Field(
+        default_factory=list,
+        description="Caveats about the aircraft's own input, once per call; code is "
+        "severity:code. E.g. an installed part the calculation core cannot take (twin motors) "
+        "is left out, and the quantities that need it answer missing_input.",
+    )
     needs_confirmation: list[str] = Field(
         description="Quantities skipped because they take minutes; repeat with "
         "include_long_runs=true to run them."

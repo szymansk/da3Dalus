@@ -13,6 +13,8 @@ from aero_kernel.evaluation import RuleVerdict
 from aero_kernel.schema import KernelError, Provenance, QuantityResult
 from pydantic import BaseModel, ConfigDict, Discriminator, Field, Tag
 
+from app.schemas.design_warning import DesignWarning
+
 
 class CanonFleetEntry(BaseModel):
     """An aircraft of the kernel's reference fleet."""
@@ -124,6 +126,11 @@ class CanonComputeResponse(BaseModel):
     )
     input_errors: list[KernelError] = Field(
         description="Rejected input; when present, nothing was computed."
+    )
+    input_warnings: list[DesignWarning] = Field(
+        default_factory=list,
+        description="What the application left out of a stored aeroplane's input, declared "
+        "(ADR 0020): e.g. a fitted part the calculation core cannot express.",
     )
     provenance: Provenance
     verdicts: list[RuleVerdict] = Field(

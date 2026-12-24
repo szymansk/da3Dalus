@@ -596,5 +596,11 @@ async def compute(
         else _distinct(
             AgentMessage(code=e.code, message=e.message, hint=e.hint) for e in response.input_errors
         ),
+        warnings=[]
+        if response is None
+        else [
+            AgentMessage(code=f"{w.severity}:{w.code}", message=w.message)
+            for w in response.input_warnings
+        ],
         needs_confirmation=[] if response is None else response.needs_confirmation,
     )

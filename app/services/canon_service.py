@@ -46,7 +46,8 @@ from app.schemas.canon import (
     CanonFleetEntry,
 )
 from app.services.aeroplane_version_service import list_main_branch_heads
-from app.services.canon_aeroplane_input import effective_mass_kg, stored_aircraft_input
+from app.schemas.design_warning import DesignWarning
+from app.services.canon_aeroplane_input import effective_mass_kg, stored_aircraft
 
 
 # Nodes the process-wide kernel cache keeps (gh-1332). An entry is a node's outputs, warnings and
@@ -184,14 +185,18 @@ def list_aircraft(db: Session) -> CanonAircraftList:
     )
 
 
-def _aircraft_input(request: CanonComputeRequest, db: Session) -> AircraftInput:
-    """The kernel input of the requested aircraft, with the caller's values over its own."""
+def _aircraft_input(
+    request: CanonComputeRequest, db: Session
+) -> tuple[AircraftInput, list[DesignWarning]]:
+    """The kernel input of the requested aircraft, with the caller's values over its own, and the
+    declared warnings about what a stored aeroplane's input left out (a fleet member has none)."""
     if isinstance(request.aircraft, CanonAeroplaneRef):
-        return stored_aircraft_input(db, request.aircraft.aeroplane, request.values)
+        stored = stored_aircraft(db, request.aircraft.aeroplane, request.values)
+        return stored.aircraft, stored.warnings
     member = FleetMember.from_fleet_id(request.aircraft.fleet)
     if member is None:
         raise NotFoundError(entity="Fleet aircraft", resource_id=request.aircraft.fleet)
-    return aircraft_input(member, request.values)
+    return aircraft_input(member, request.values), []
 
 
 def _kernel_request(request: CanonComputeRequest) -> ComputeRequest:
@@ -248,15 +253,16 @@ async def compute_canon(request: CanonComputeRequest, db: Session) -> CanonCompu
         db: The session a stored aeroplane is read from.
 
     Returns:
-        The kernel's results, Drela's verdicts for the requested quantities, the quantities that
-        wait for a confirmation and the kernel's log records of this request.
+        The kernel's results, the declared warnings about the aircraft's input, Drela's verdicts
+        for the requested quantities, the quantities that wait for a confirmation and the kernel's
+        log records of this request.
 
     Raises:
         NotFoundError: If the fleet or the database has no such aircraft.
         ValidationError: If the quantities cannot form a kernel request, or a stored aeroplane
             does not convert (its ``input_errors`` name each item by its input path).
     """
-    aircraft = _aircraft_input(request, db)
+    aircraft, input_warnings = _aircraft_input(request, db)
     kernel_request = _kernel_request(request)
     with capture_kernel_logs() as logs:
         result = await _run_kernel(aircraft, kernel_request, fresh=request.fresh)
@@ -265,6 +271,7 @@ async def compute_canon(request: CanonComputeRequest, db: Session) -> CanonCompu
     return CanonComputeResponse(
         quantities=list(result.quantities),
         input_errors=list(result.input_errors),
+        input_warnings=input_warnings,
         provenance=result.provenance,
         verdicts=[v for v in verdicts if v.quantity in requested],
         needs_confirmation=_needs_confirmation(result),
