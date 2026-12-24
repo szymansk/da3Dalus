@@ -10,8 +10,10 @@ from aero_kernel.body_axis import AeroBuildupBodies
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.reference_fleet import (
     FLAP_DEFLECTIONS_DEG,
+    PLAN_CG_MARKS,
     REFERENCE_DIR,
     FleetMember,
+    PlanCgMark,
     aircraft_input,
     flap_values,
     fleet_values,
@@ -20,14 +22,18 @@ from aero_kernel.reference_fleet import (
 )
 
 __all__ = [
+    "COMPARISON_TAILLESS",
     "FLAP_DEFLECTIONS_DEG",
     "MVP_FLEET",
     "PLAN_BATCH",
+    "PLAN_CG_MARKS",
+    "PLAN_COMPARISON",
     "REFERENCE_DIR",
     "TAILLESS",
     "VALIDATION",
     "WITH_PITCH_TAIL",
     "FleetMember",
+    "PlanCgMark",
     "aircraft_input",
     "bryan_as_the_prototype",
     "convert_with_the_true_body_axes",
@@ -51,12 +57,22 @@ MVP_FLEET = (
 # Aircraft with published measurements (#1388, #1392): geometry from published sources, not from
 # the app.
 VALIDATION = (FleetMember.AVISTAR_ELITE, FleetMember.ULTRA_STICK_120)
+# Three more plan-derived models (gh-1448, szymansk/da3Dalus-plugins#15): they exist to compare the
+# neutral point with the designer's CG mark. They have no golden cell, so they are not in PLAN_BATCH.
+PLAN_COMPARISON = (FleetMember.LITTLE_PLANK_III, FleetMember.SPECTRE, FleetMember.STING_RAY)
 PLAN_BATCH = tuple(
-    member for member in FleetMember if member not in MVP_FLEET and member not in VALIDATION
+    member
+    for member in FleetMember
+    if member not in MVP_FLEET and member not in VALIDATION and member not in PLAN_COMPARISON
 )
 # The flying wings of the batch: a main wing and a fin, no surface that trims the pitch.
 TAILLESS = (FleetMember.VOODOO, FleetMember.WINDFREAK)
-WITH_PITCH_TAIL = tuple(member for member in FleetMember if member not in TAILLESS)
+# The two comparison models without a pitch surface: LITTLE_PLANK_III (a plank with a fin) and
+# SPECTRE (a swept flying wing without any fin).
+COMPARISON_TAILLESS = (FleetMember.LITTLE_PLANK_III, FleetMember.SPECTRE)
+WITH_PITCH_TAIL = tuple(
+    member for member in FleetMember if member not in TAILLESS and member not in COMPARISON_TAILLESS
+)
 
 
 def bryan_as_the_prototype() -> dict[str, Any]:

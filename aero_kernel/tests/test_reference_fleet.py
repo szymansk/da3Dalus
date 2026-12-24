@@ -11,6 +11,7 @@ from aero_kernel.schema import AircraftInput
 from aero_kernel.tests.reference_fleet import (
     FLAP_DEFLECTIONS_DEG,
     PLAN_BATCH,
+    PLAN_COMPARISON,
     REFERENCE_DIR,
     FleetMember,
     fleet_values,
@@ -58,6 +59,11 @@ SOURCE_CANONICAL_SHA256 = {
     FleetMember.VOODOO: "b10bb0ef0b2b9b0290254e341f8c675062a5789f1e92c7851d31e025224c5945",
     FleetMember.WINDFREAK: "42ffcf810fd42b1f560db9b4920945772e3ea79fb0a15f348bc850df614feb31",
     FleetMember.WRISTOCRAT: "f51ea5f344750d13d4f216075c7abfe1b2a6656ca93326f67576c64680fa5fce",
+    # The three plan comparison models of gh-1448: the plugin's documents as delivered (commit 5effb44
+    # of szymansk/da3Dalus-plugins), `xyz_ref` = the designer's CG mark.
+    FleetMember.LITTLE_PLANK_III: "ba287866471988643e8f680c9145484a5f4693a745143ad64c26c553a6c71e69",
+    FleetMember.SPECTRE: "e55d5eb98905284aeb3fae498b1aff5f190b84e8f2cea5a909c0f209cf4e8713",
+    FleetMember.STING_RAY: "39b9a5e11029ad74ff00d58a89c7fa934ab9ce5b3a223db67ce3f4e4f51ae222",
     # The validation aircraft of #1388 has no source file: its source is the generator
     # scripts/canon_checks/reference_fleet/avistar_elite/build_document.py (README).
     FleetMember.AVISTAR_ELITE: "14bbbf2fef893b850f31fc67041ea76df3b5a898c34f6acf8fc014b5ad118593",
@@ -169,6 +175,12 @@ AIRFOIL_SHA256 = {
     "wristocrat/wristocrat_main_wing_kulfan.dat": "17668189add6b04dcb08b9689f6005b6d7bcf2a153b1393b8c0c8cf5f2901081",
     "wristocrat/wristocrat_horizontal_tail_kulfan.dat": "7e1ed736e3cb914e6af2079157a3b1202260d47e600c570a3652a378b44a88d2",
     "wristocrat/wristocrat_vertical_tail_kulfan.dat": "285c7673e2e8e19fad721c09abb99a26ae47ac2f9388c23bdc72ad56cca9993f",
+    "little_plank_iii/eh1590.dat": "90c72858c4a7ebec64c49a44e2c38305c093b38b90f9cb73c65f9303be51769a",
+    "little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat": "e4375c8405787de22e4205d34bcf103a9d1d477d2fa2bcc96aea3143fc5c01fe",
+    "spectre/spectre_main_wing_kulfan.dat": "ed3a5242d7a96894991c61cb8e9564bdf991fb7b4a373bbe6387d6f758309864",
+    "sting_ray/sting_ray_horizontal_tail_kulfan.dat": "78da30ea94b5e9c9f2199d7fbf60a7f48894f901aaf2b88f188bf283c5879b78",
+    "sting_ray/sting_ray_main_wing_kulfan.dat": "ebb9e6e526ccd2ba94eeedc386c30de492d0f50d9df7da9b40af919013508b45",
+    "sting_ray/sting_ray_vertical_tail_kulfan.dat": "873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851",
     # AVISTAR of the UIUC Airfoil Database and the repository's NACA 0006 (README, #1388).
     "avistar_elite/avistar.dat": "b71d63826ada136382d26bb4df7954cefce0b2f49ca5910c16c13d6ddb48dce5",
     "avistar_elite/naca0006.dat": "b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d",
@@ -349,6 +361,30 @@ PLAN_BATCH_MASS_KG = {
     FleetMember.WINDFREAK: 2.6,
     FleetMember.WRISTOCRAT: 0.34,
 }
+
+
+# The comparison models' masses: the plan's for LITTLE_PLANK_III (920 g) and STING_RAY (6-1/2 lb); the
+# document carries them, so there is nothing to conflict with. SPECTRE's plan has none: its document
+# says null and the fleet's 1.40 kg is an estimate for the neutral point only (README).
+PLAN_COMPARISON_MASS_KG = {
+    FleetMember.LITTLE_PLANK_III: 0.92,
+    FleetMember.SPECTRE: 1.40,
+    FleetMember.STING_RAY: 2.948,
+}
+
+
+@pytest.mark.parametrize("member", PLAN_COMPARISON)
+def test_the_plan_comparison_masses_are_the_recorded_ones(member: FleetMember) -> None:
+    assert member.mass_kg == PLAN_COMPARISON_MASS_KG[member]
+    in_document = json.loads(member.json_path.read_text())["total_mass_kg"]
+    assert in_document == (None if member is FleetMember.SPECTRE else member.mass_kg)
+
+
+def test_spectres_estimated_mass_is_the_flying_wing_wing_loading_times_the_area() -> None:
+    """21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (VOODOO's rule),
+    times the main wing's S_ref of 65.2 dm2, rounded to 10 g."""
+    area_dm2 = FleetMember.SPECTRE.asb_reference[0] * 100.0
+    assert round(0.0215 * area_dm2, 2) == FleetMember.SPECTRE.mass_kg
 
 
 @pytest.mark.parametrize("member", PLAN_BATCH)

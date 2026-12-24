@@ -1,0 +1,511 @@
+{
+ "name": "SPECTRE",
+ "total_mass_kg": null,
+ "xyz_ref": [
+  0.582787,
+  0.0,
+  0.00103
+ ],
+ "wings": {
+  "main_wing": {
+   "name": "main_wing",
+   "surface_type": "main_wing",
+   "symmetric": true,
+   "x_secs": [
+    {
+     "xyz_le": [
+      0.261967,
+      0.0,
+      0.000975
+     ],
+     "chord": 0.347467,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.272047,
+      0.016942,
+      0.003612
+     ],
+     "chord": 0.344396,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "flap",
+      "role": "flap",
+      "rel_chord_root": 0.9604,
+      "rel_chord_tip": 0.8587,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.9604,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.277782,
+      0.02658,
+      0.005106
+     ],
+     "chord": 0.383633,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "flap",
+      "role": "flap",
+      "rel_chord_root": 0.8587,
+      "rel_chord_tip": 0.903,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.8587,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.392363,
+      0.219163,
+      0.03508
+     ],
+     "chord": 0.335292,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "flap",
+      "role": "flap",
+      "rel_chord_root": 0.903,
+      "rel_chord_tip": 0.9277,
+      "symmetric": true,
+      "deflection_deg": 0.0,
+      "positive_deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "flap",
+      "hinge_point": 0.903,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.397548,
+      0.227877,
+      0.036437
+     ],
+     "chord": 0.32506,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.403121,
+      0.237245,
+      0.037896
+     ],
+     "chord": 0.314635,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.711149,
+      0.754962,
+      0.118466
+     ],
+     "chord": 0.243419,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.801683,
+      0.903712,
+      0.154687
+     ],
+     "chord": 0.222642,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.801953,
+      0.904156,
+      0.15479
+     ],
+     "chord": 0.260239,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.938293,
+      1.128165,
+      0.209338
+     ],
+     "chord": 0.22748,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.941213,
+      1.12889,
+      0.209515
+     ],
+     "chord": 0.224895,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.943841,
+      1.130855,
+      0.209993
+     ],
+     "chord": 0.221729,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.945984,
+      1.132343,
+      0.210364
+     ],
+     "chord": 0.168086,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.960546,
+      1.139772,
+      0.212184
+     ],
+     "chord": 0.092298,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.9749,
+      1.144118,
+      0.213249
+     ],
+     "chord": 0.048441,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.993178,
+      1.146157,
+      0.213753
+     ],
+     "chord": 0.0001,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    }
+   ]
+  }
+ },
+ "fuselages": {
+  "fuselage": {
+   "name": "fuselage",
+   "symmetric": false,
+   "x_secs": [
+    {
+     "xyz": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "a": 0.0,
+     "b": 0.0,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0037,
+      0.0,
+      -0.000257
+     ],
+     "a": 0.001319,
+     "b": 0.001319,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.02,
+      0.0,
+      0.000428
+     ],
+     "a": 0.011285,
+     "b": 0.011285,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0259,
+      0.0,
+      0.000414
+     ],
+     "a": 0.013878,
+     "b": 0.013878,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.026728,
+      0.0,
+      -8.6e-05
+     ],
+     "a": 0.000257,
+     "b": 0.000257,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0279,
+      0.0,
+      0.000575
+     ],
+     "a": 0.014918,
+     "b": 0.014917,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0302,
+      0.0,
+      0.000875
+     ],
+     "a": 0.015976,
+     "b": 0.015975,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0314,
+      0.0,
+      0.003653
+     ],
+     "a": 0.019212,
+     "b": 0.019213,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0578,
+      0.0,
+      0.001783
+     ],
+     "a": 0.025484,
+     "b": 0.025484,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.0889,
+      0.0,
+      0.001073
+     ],
+     "a": 0.03143,
+     "b": 0.03143,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.1022,
+      0.0,
+      0.001573
+     ],
+     "a": 0.033465,
+     "b": 0.033466,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.1321,
+      0.0,
+      0.012182
+     ],
+     "a": 0.036331,
+     "b": 0.047529,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.1434,
+      0.0,
+      0.01397
+     ],
+     "a": 0.037308,
+     "b": 0.050622,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.1592,
+      0.0,
+      0.014171
+     ],
+     "a": 0.038673,
+     "b": 0.052649,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.1784,
+      0.0,
+      0.012778
+     ],
+     "a": 0.040332,
+     "b": 0.053474,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.2084,
+      0.0,
+      0.009666
+     ],
+     "a": 0.04226,
+     "b": 0.052499,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.2377,
+      0.0,
+      0.005681
+     ],
+     "a": 0.043442,
+     "b": 0.049199,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.2686,
+      0.0,
+      0.000771
+     ],
+     "a": 0.044289,
+     "b": 0.044289,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.2874,
+      0.0,
+      0.000476
+     ],
+     "a": 0.04396,
+     "b": 0.043961,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.2898,
+      0.0,
+      -0.000827
+     ],
+     "a": 0.045202,
+     "b": 0.045202,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.3463,
+      0.0,
+      0.00048
+     ],
+     "a": 0.040758,
+     "b": 0.040758,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.4067,
+      0.0,
+      0.000987
+     ],
+     "a": 0.034382,
+     "b": 0.034382,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.4803,
+      0.0,
+      0.001542
+     ],
+     "a": 0.024016,
+     "b": 0.024015,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.5817,
+      0.0,
+      0.002349
+     ],
+     "a": 0.007318,
+     "b": 0.007318,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.5833,
+      0.0,
+      0.003084
+     ],
+     "a": 0.00769,
+     "b": 0.007689,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.584585,
+      0.0,
+      0.002484
+     ],
+     "a": 0.006939,
+     "b": 0.006939,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.6351,
+      0.0,
+      0.00251
+     ],
+     "a": 0.000453,
+     "b": 0.000454,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.642667,
+      0.0,
+      0.002741
+     ],
+     "a": 0.0,
+     "b": 0.0,
+     "n": 2.0
+    }
+   ]
+  }
+ }
+}

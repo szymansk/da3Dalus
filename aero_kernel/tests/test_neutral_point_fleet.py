@@ -20,7 +20,7 @@ from aero_kernel.solvers.asb_airplane import load_aerosandbox
 from aero_kernel.solvers.avl import AIRFOIL_POINTS_PER_SIDE, AvlAdapter, contour_worker
 from aero_kernel.tests.engine_builders import request
 from aero_kernel.tests.formula_builders import StubAtmosphere, close, context_with
-from aero_kernel.tests.reference_fleet import FleetMember, reference_document
+from aero_kernel.tests.reference_fleet import PLAN_CG_MARKS, FleetMember, reference_document
 
 pytestmark = [pytest.mark.aero]
 
@@ -342,10 +342,11 @@ GOLDEN_TAILLESS_NP = {
     FleetMember.VOODOO: (0.4149605701717664, 0.42819484584747597, 0.407149),
     FleetMember.WINDFREAK: (0.34137803486126683, 0.3346744933447393, 0.336052),
 }
-# The CG marks of the plans (#1206, measured on the digitised plans): VOODOO's front mark; WINDFREAK's
-# one mark. Every world puts the neutral point behind them, so no mark falsifies a world.
-PLAN_CG_MARK = {FleetMember.VOODOO: 0.3193, FleetMember.WINDFREAK: 0.3312}
-VOODOO_MAX_AFT_MARK = 0.3600
+# The CG marks of the plans (#1206, gh-1448): the designers' marks of PLAN_CG_MARKS. VOODOO has the plan's
+# range "Dead safe" to "Max aft", of which the aft limit is the extreme case; WINDFREAK has one mark.
+# Every world puts the neutral point behind them, so no mark falsifies a world.
+PLAN_CG_MARK = {member: PLAN_CG_MARKS[member].x_m for member in GOLDEN_TAILLESS_NP}
+VOODOO_MAX_AFT_MARK = PLAN_CG_MARKS[FleetMember.VOODOO].x_aft_m
 
 
 @pytest.mark.parametrize("member", list(GOLDEN_TAILLESS_NP), ids=lambda m: m.name)
@@ -379,6 +380,7 @@ async def test_the_tailless_np_and_sm_per_world_are_the_regression_goldens(
         assert abs(margin.interval.worlds[name] - sm) < ABS_M / C_MAC[member], name
         assert margin.interval.worlds[name] > 0.0, name  # the plan's mark is ahead of every world
     if member is FleetMember.VOODOO:
+        assert VOODOO_MAX_AFT_MARK is not None
         assert min(neutral.interval.worlds.values()) > VOODOO_MAX_AFT_MARK
     fuselage = {w.world for w in neutral.warnings if w.code == "fuselage_not_modelled"}
     assert fuselage == set(expected)

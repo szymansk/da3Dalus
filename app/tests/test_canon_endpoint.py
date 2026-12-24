@@ -97,7 +97,8 @@ def use_kernel(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(canon_service, "KERNEL", Facade())
 
 
-# The first six and the 28 plan models of #1372, by their fleet ids.
+# The first six, the 28 plan models of #1372, the three plan comparison models (gh-1448) and the two
+# validation aircraft, by their fleet ids.
 FLEET_IDS = {
     "bryan",
     "jaguar",
@@ -133,6 +134,9 @@ FLEET_IDS = {
     "voodoo",
     "windfreak",
     "wristocrat",
+    "little_plank_iii",
+    "spectre",
+    "sting_ray",
     "avistar_elite",
     "ultra_stick_120",
 }

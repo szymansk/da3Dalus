@@ -96,6 +96,100 @@ geometry too.
 The DB's CHEKKER is not used: its fin has 48 ribs against the source's 12 and its wings and airfoil
 files carry other names; the source file is the better document.
 
+### The plan CG marks and the comparison models (gh-1448)
+
+The plugin that digitised the plans (`szymansk/da3Dalus-plugins`, branch `claude/plan-models-1798124011`,
+commit `5effb44`, `data/plan-models/import/modelle/<model>/flugzeug.json`; discussion in
+szymansk/da3Dalus-plugins#15) delivers, per plan model, a geometry document whose `xyz_ref` is the
+**centre-of-gravity mark the designer drew on the plan**. `PLAN_CG_MARKS` in `aero_kernel/reference_fleet.py`
+is the table of those marks: `x_m` is that `xyz_ref` x in the frame of the document (m), the distance the
+plan states behind the main wing's root nose (`behind_root_nose_mm`), the stated range where the plan has
+one (`x_forward_m`, `x_aft_m`) and the `source` text or symbol. `test_plan_cg_marks.py` checks that `x_m`,
+the stated distance and the root leading edge of the fleet's own document agree within 0.2 mm.
+
+A mark is the designer's choice for a model that flies, **not an optimum**: the comparison with the
+kernel's neutral point asks only whether the kernel calls a flying model unstable
+(`test_plan_batch_golden_relations.py` for the recorded goldens, `test_plan_comparison_fleet.py` with the
+real solvers). A mark far ahead of the neutral point is a stable model, not a failure.
+
+The 28 documents of the plan batch above are **unchanged**; the table takes only the mark from the
+plugin's export. The plugin's export of the same 28 models differs from the fleet's copy beyond
+`xyz_ref` (also its z), `total_mass_kg` and the spelling of defaults (`design_model`, `units`, empty
+`spare_list`, servo and mix defaults of a trailing-edge device): VOODOO's wing control devices are
+`elevon` there, `elevator` in the copy; in 10 models the fuselage is cut differently (a spinner or
+deck fairing is a body of its own, the canopy and the fuselage nose are trimmed, and bodies have a
+`role` / `attached_to`): A6M2_ZERO, BF109_E, D520_DEWOITINE, ESTRELA, F3A_COMPETICION, FW190_A8,
+MILES_MAGISTER, P36_HAWK, SONAS_40, SPRITE. Wing planforms and airfoil coordinates are identical. The
+differences were **not** adopted, as they would move recorded goldens (maintainer's call).
+
+Marks (`PLAN_CG_MARKS`, 26 entries: 23 of the plan batch and the three comparison models):
+
+| model | x_m (document frame) | behind root nose [mm] | range stated by the plan | source |
+|---|---|---|---|---|
+| AERONCA_CHAMP | 0.147152 | 47.6 | - | plan text "Balance 1-7/8 in", symbol in the side view |
+| BARRACUDA | 0.310203 | 51.1 | - | symbol "C.G." |
+| DARDO | 0.430515 | 143.2 | - | symbols MIN. and MAX. in the side view; the stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README) |
+| ESTRELA | 0.362840 | 75.8 | - | symbol in the side view |
+| FORCE_5 | 0.374787 | 85.7 | 85.7 to 98.4 mm | plan, "C.G. Range" |
+| FORCE_FOUR | 0.227627 | 37.4 | - | plan; a second mark at 36 % chord applies with 5 deg elevator trim at 5 to 10 mph |
+| GEE_BEE_R3 | 0.820800 | 158.6 | - | CG symbol in the side view |
+| KASTAWAY | 0.257641 | 62.4 | - | symbol in the side view |
+| SNOOPY | 0.395737 | 87.5 | - | CG symbol |
+| SONAS_40 | 0.344741 | 72.4 | 68.6 to 76.2 mm | plan text "CG 2.7 in to 3 in" |
+| SPIRIT_100 | 0.452121 | 92.5 | 85 to 100.1 mm | plan, "Balance Range" |
+| SPRITE | 0.260858 | 82.5 | - | symbol "Balance point" in the plan view |
+| SUPER_TRIDENT | 0.329061 | 55.5 | - | arrow "BALANCE POINT" |
+| VOODOO | 0.319281 | 133 | 115.4 to 173.7 mm | filled C.G. symbol; "Dead safe" to "Max aft" |
+| WINDFREAK | 0.331214 | 81.2 | - | symbol "C.G." |
+| WRISTOCRAT | 0.228318 | 53.8 | - | symbol "CG" in the side view |
+| ALBATROS_4 | 0.551862 | 128.2 | - | sheet 2, "Balance range" symbol; only one point was read |
+| MILES_MAGISTER | 0.156548 | 40.5 | - | mark "CG" on the wing plan view |
+| A6M2_ZERO | 0.145580 | 30 | - | mark "CG" on the wing plan view (about 10.6 % MAC, far forward as on the plan); a second mark in the section view of sheet 2 lies 3.6 to 5.5 mm further aft |
+| BF109_E | 0.173181 | 30 | - | mark "CG" on the wing plan view (about 10 % MAC) |
+| D520_DEWOITINE | 0.207558 | 30 | - | as BF109_E (same plan series) |
+| FW190_A8 | 0.171321 | 30 | - | as BF109_E (same plan series) |
+| P36_HAWK | 0.094103 | 30 | - | as BF109_E (same plan series) |
+| LITTLE_PLANK_III | 0.331174 | 76.2 | - | plan text "start with the C.G. 3 in from the wing leading edge": a starting position, no range (the Italian leaflet says 75 mm) |
+| SPECTRE | 0.582787 | 320.8 | - | symbol "C.G." on the root section; no number and no range in the plan |
+| STING_RAY | 0.417204 | 100.2 | - | CG symbol (32 % of the root chord); no range in the plan |
+
+Left out on purpose:
+
+- EXTRA_300_EP, F3A_COMPETICION, ULTRA_MINI_STICK and P39: the plan has no mark and the plugin
+  *assumed* one (28 %, 30 %, 28 % and 25 % of the mean chord). An assumption is not a designer's choice.
+- MINI_FUNTANA: the plan text "Balance Point for Precision 3.12 in" is 79.2 mm behind the root nose; the
+  document's mark lies 82.5 mm behind the root leading edge of its first section, 3.3 mm further aft, beyond
+  the 0.2 mm the cross-check allows. The plugin gives 87.4 mm "measured at the fuselage side" as the 3D value.
+- DARDO's range: the plan symbols MIN. and MAX. are stated as 36.5 and 41.6 % MAC (about x 0.427 and
+  0.437 m), but the document's mark is 38.5 % of the kernel's MAC, not the stated 38 %, so the percentages
+  do not turn into document x within 0.2 mm with certainty; only the mark is taken.
+- ALBATROS_4 states a "Balance range" of which the plugin read one point; FORCE_FOUR and A6M2_ZERO
+  have a second mark (the source column) that is not a range.
+
+STING_RAY's `root_nose_section` is 1: the first section of its main wing is a stub of 0.06 mm span whose
+twisted leading edge lies 1.4 mm behind that of the root rib, from which the plan's 100.2 mm is measured.
+
+The three comparison models are copied as delivered (the copy is the source; SHA-256 below). They have
+no golden cell and are not in `PLAN_BATCH`; `PLAN_COMPARISON` is their own group.
+
+| model | copy | SHA-256 of the source as canonical JSON | mass | source of the mass |
+|---|---|---|---|---|
+| LITTLE_PLANK_III | `little_plank_iii/little_plank_iii.airplane.json` | `ba287866471988643e8f680c9145484a5f4693a745143ad64c26c553a6c71e69` | 0.92 kg | plan text (920 g) |
+| SPECTRE | `spectre/spectre.airplane.json` | `e55d5eb98905284aeb3fae498b1aff5f190b84e8f2cea5a909c0f209cf4e8713` | 1.40 kg | **estimate, not from the plan** (`total_mass_kg` is `null`): 21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (as VOODOO), times S = 65.2 dm2; to be confirmed by the maintainer |
+| STING_RAY | `sting_ray/sting_ray.airplane.json` | `39b9a5e11029ad74ff00d58a89c7fa934ab9ce5b3a223db67ce3f4e4f51ae222` | 2.948 kg | plan, 6-1/2 lb |
+
+- LITTLE_PLANK_III: a plank (Brett, 1524 mm) with a fin, no pitch surface; elevons as a symmetric `elevator`;
+  airfoil EH 1.5/9.0; mark 3 in behind the wing's leading edge, a *starting* position.
+- SPECTRE: a swept flying wing, 2333 mm, no fin. **For the neutral point only**: the plugin's export lacks
+  the reflex at the tip, the wing-tip rudders and a small control surface behind the trailing edge, and the
+  dihedral is ambiguous in the plan, so its zero-moment and trim values are not meaningful. It has no
+  mass in the plan.
+- STING_RAY: a low wing, 1.76 m, horizontal and vertical tail; the plan gives no control deflections
+  (marked missing, not guessed); the span is drawn 67.8 in against 69-1/4 in in the text, exported as drawn.
+
+The kernel validates all three documents without an error (`validate_aircraft`); the notices are
+`fuselage_axis_straightened` (all) and `spinner_merged_into_body` (STING_RAY).
+
 ### The validation aircraft (#1388, #1392)
 
 AVISTAR_ELITE is the Great Planes Avistar Elite of the UAVDB project, one of the two aircraft of the
@@ -247,6 +341,9 @@ are AeroSandbox's `include_centerline_distance` values of the main wing (`FleetM
 | VOODOO | 1.764 m | 54.1 dm2 | 0.321 m | 21 N/m2 | 2.2e5 |
 | WINDFREAK | 2.493 m | 90.7 dm2 | 0.365 m | 28 N/m2 | 2.5e5 |
 | WRISTOCRAT | 1.456 m | 21.3 dm2 | 0.148 m | 16 N/m2 | 1.0e5 |
+| LITTLE_PLANK_III | 1.524 m | 51.7 dm2 | 0.339 m | 17 N/m2 | 2.3e5 |
+| SPECTRE | 2.333 m | 65.2 dm2 | 0.288 m | 21 N/m2 | 2.0e5 |
+| STING_RAY | 1.723 m | 49.1 dm2 | 0.294 m | 59 N/m2 | 2.0e5 |
 | AVISTAR_ELITE | 1.588 m | 37.6 dm2 | 0.237 m | 96 N/m2 | 1.6e5 |
 | ULTRA_STICK_120 | 1.931 m | 78.3 dm2 | 0.406 m | 112 N/m2 | 2.8e5 |
 
@@ -405,6 +502,12 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `wristocrat/wristocrat_main_wing_kulfan.dat` | `17668189add6b04dcb08b9689f6005b6d7bcf2a153b1393b8c0c8cf5f2901081` |
 | `wristocrat/wristocrat_horizontal_tail_kulfan.dat` | `7e1ed736e3cb914e6af2079157a3b1202260d47e600c570a3652a378b44a88d2` |
 | `wristocrat/wristocrat_vertical_tail_kulfan.dat` | `285c7673e2e8e19fad721c09abb99a26ae47ac2f9388c23bdc72ad56cca9993f` |
+| `little_plank_iii/eh1590.dat` | `90c72858c4a7ebec64c49a44e2c38305c093b38b90f9cb73c65f9303be51769a` |
+| `little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat` | `e4375c8405787de22e4205d34bcf103a9d1d477d2fa2bcc96aea3143fc5c01fe` |
+| `spectre/spectre_main_wing_kulfan.dat` | `ed3a5242d7a96894991c61cb8e9564bdf991fb7b4a373bbe6387d6f758309864` |
+| `sting_ray/sting_ray_horizontal_tail_kulfan.dat` | `78da30ea94b5e9c9f2199d7fbf60a7f48894f901aaf2b88f188bf283c5879b78` |
+| `sting_ray/sting_ray_main_wing_kulfan.dat` | `ebb9e6e526ccd2ba94eeedc386c30de492d0f50d9df7da9b40af919013508b45` |
+| `sting_ray/sting_ray_vertical_tail_kulfan.dat` | `873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851` |
 | `avistar_elite/avistar.dat` | `b71d63826ada136382d26bb4df7954cefce0b2f49ca5910c16c13d6ddb48dce5` |
 | `avistar_elite/naca0006.dat` | `b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d` |
 | `ultra_stick_120/ultra_stick_120_main_wing_kulfan.dat` | `37a644fc0248bcddcb4ee4ad0fec76c2837c6fca6ddcd10e7edc926fbee26c47` |
