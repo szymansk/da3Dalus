@@ -1,0 +1,557 @@
+"""The ``evaluate`` query of the agent interface, first slice: static margin / CG (gh-1565).
+
+Evaluation lives outside the canon, which computes and never judges (A10). It is always per mission:
+an aerobatic model may be neutrally stable, a trainer should not be (maintainer, 2026-12-25).
+Without a mission the answer gives the values and says that no position can be stated.
+
+**One authority per number (ADR 0022).** This module produces no aerodynamic number of its own:
+the neutral point, the mean aerodynamic chord, the static margin at a CG
+(``static-margin-measured``) and the CG for a target margin (``centre-of-gravity-design``) come
+from the ``compute`` path of the agent interface; the CG of the placed masses and what the battery
+and ballast can deliver come from :mod:`app.services.balance_service`; the target margin of a
+mission comes from its mission preset (the single author of mission default values, ADR 0022
+corollary 5); published values come from :mod:`app.services.static_margin_sources`; the fleet
+examples come from the generated ``app/data/evaluation_reference.json``. What it adds is
+arithmetic on shown numbers only: a CG shift (target minus current), a distance behind the root
+leading edge and the difference between the conservative margin and a source's value.
+
+**Conservative world.** Every per-world value is reported with its interval and the value in the
+world of the most forward neutral point; statements about a first flight use that world, with no
+allowance added on top.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Sequence
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from aero_kernel.reference_fleet import MissionClass
+from sqlalchemy.orm import Session
+
+from app.schemas.agent_evaluation import (
+    AgentCgPoint,
+    AgentCgShift,
+    AgentCurrentCg,
+    AgentEvaluation,
+    AgentFleetExample,
+    AgentFleetMark,
+    AgentFlightTesting,
+    AgentMeasure,
+    AgentMissionPosition,
+    AgentSource,
+    AgentSourcesByState,
+    AgentSourceValue,
+    AgentStartValue,
+    AgentWorldValues,
+)
+from app.schemas.agent_interface import AgentBalance, AgentMessage, AgentQuantityResult
+from app.services import agent_interface_service, balance_service, mission_objective_service
+from app.services import static_margin_sources as sources
+from app.services.agent_interface_service import AgentInterfaceError
+
+NEUTRAL_POINT = "neutral-point"
+MAC = "mean-aerodynamic-chord"
+MARGIN = "static-margin-measured"
+DESIGN_CG = "centre-of-gravity-design"
+CG_INPUT = "centre-of-gravity-measured"
+TARGET_INPUT = "static-margin-target"
+SINGLE_WORLD = "single"
+CALLER = "caller"
+BALANCE = "balance"
+CG_TARGET = "cg_target"
+REFERENCE_FILE = Path(__file__).resolve().parents[1] / "data" / "evaluation_reference.json"
+
+# The mission presets (app/services/mission_preset_seed.py, 9 ids) carry the start values of the
+# missions (Q-MS-14). Only the missions that name one preset unambiguously are mapped; the others
+# have no preset today (the presets are to follow the selection graph's missions, auswahl README
+# §4) and get no start value: aileron_trainer, speed (wing_racer is pylon/FPV, not asserted to be
+# BAENDER's Speed), electric_glider (motor_glider is a self-launching sailplane), scale, park,
+# glider_trainer, throw_glider, scale_glider (the sailplane preset names a thermal glider), racer,
+# launch_glider.
+PRESET_OF_MISSION: dict[str, str] = {
+    MissionClass.TRAINER.value: "trainer",
+    MissionClass.SPORT.value: "sport",
+    MissionClass.AEROBATIC.value: "acro_3d",
+    MissionClass.THREE_D.value: "acro_3d",
+    MissionClass.SLOPE.value: "slope_soarer",
+    MissionClass.THERMAL.value: "sailplane",
+    MissionClass.FLYING_WING.value: "flying_wing",
+}
+
+_NO_MISSION = (
+    "No mission was given, so no position can be stated: evaluation is per mission (an aerobatic "
+    "model may be neutrally stable, a trainer should not be). The values are given; pass `mission` "
+    "for the start value, the published values and the fleet examples of that mission."
+)
+
+
+# --- inputs --------------------------------------------------------------------------------------
+
+
+def checked_mission(mission: str | None) -> MissionClass | None:
+    """The mission as a :class:`MissionClass`, or an error listing the valid values."""
+    if mission is None:
+        return None
+    try:
+        return MissionClass(mission)
+    except ValueError as exc:
+        valid = ", ".join(m.value for m in MissionClass)
+        raise AgentInterfaceError(f"`{mission}` is no mission; use one of: {valid}.") from exc
+
+
+def checked_target(target: float | None) -> float | None:
+    if target is not None and not math.isfinite(target):
+        raise AgentInterfaceError(
+            f"static_margin_target must be a finite fraction of the MAC (0.10 = 10 %); got {target}."
+        )
+    return target
+
+
+def checked_values(values: dict[str, float] | None) -> dict[str, float]:
+    given = dict(values or {})
+    if TARGET_INPUT in given:
+        raise AgentInterfaceError(
+            "Pass the target static margin as static_margin_target, not in `values`: evaluate "
+            "computes the CG for several target margins."
+        )
+    return given
+
+
+# --- per-world values ----------------------------------------------------------------------------
+
+
+def worlds_of(result: AgentQuantityResult) -> dict[str, float]:
+    """The values per world of a computed quantity; ``single`` for one without worlds."""
+    if result.interval is not None:
+        return dict(result.interval.worlds)
+    if result.value is not None:
+        return {SINGLE_WORLD: result.value}
+    return {}
+
+
+def world_values(worlds: dict[str, float]) -> AgentWorldValues | None:
+    """The values with interval and the conservative one.
+
+    The conservative world is the one with the smallest value. For the neutral point, the static
+    margin at a CG and the CG for a target margin this is the same world, the most forward
+    neutral point: the margin and the CG fall with x_NP at one chord.
+    """
+    if not worlds:
+        return None
+    world = min(worlds, key=lambda key: worlds[key])
+    return AgentWorldValues(
+        worlds=worlds,
+        min=min(worlds.values()),
+        max=max(worlds.values()),
+        conservative_world=world,
+        conservative=worlds[world],
+    )
+
+
+def behind_root_mm(x_m: float, root_x: float | None) -> float | None:
+    return None if root_x is None else (x_m - root_x) * 1000.0
+
+
+def root_leading_edge_x(document: dict[str, Any]) -> float | None:
+    """x of the main wing's root leading edge (first section) in the document, m."""
+    for wing in (document.get("wings") or {}).values():
+        if wing.get("surface_type") == "main_wing" and wing.get("x_secs"):
+            return float(wing["x_secs"][0]["xyz_le"][0])
+    return None
+
+
+# --- the current centre of gravity ---------------------------------------------------------------
+
+
+def current_cg_points(
+    values: dict[str, float], balance: AgentBalance, document: dict[str, Any]
+) -> tuple[str, list[tuple[str, float]], str]:
+    """Which CG the margin is given for: origin, (label, x) per point, and a sentence."""
+    if CG_INPUT in values:
+        return CALLER, [(CALLER, values[CG_INPUT])], (f"The CG passed in values ({CG_INPUT}).")
+    if balance.complete and balance.cg_m is not None:
+        return (
+            BALANCE,
+            [(BALANCE, balance.cg_m[0])],
+            ("The CG of the placed masses: balance is complete."),
+        )
+    target = (document.get("design_requirements") or {}).get(CG_TARGET)
+    if target is not None:
+        source = target.get("source")
+        sentence = f"design_requirements.cg_target (source {source}): a target, not a measured CG."
+        forward, aft = target["x_forward_m"], target["x_aft_m"]
+        if math.isclose(forward, aft, abs_tol=1e-9):
+            return CG_TARGET, [(CG_TARGET, forward)], sentence
+        return (
+            CG_TARGET,
+            [("cg_target forward bound", forward), ("cg_target aft bound", aft)],
+            sentence,
+        )
+    return (
+        "none",
+        [],
+        (
+            "No CG is known: balance is incomplete and the aircraft has no cg_target. The neutral "
+            "points and the CG for each target margin are given."
+        ),
+    )
+
+
+def cg_notices(origin: str, balance: AgentBalance) -> list[AgentMessage]:
+    notices = []
+    if origin in (CG_TARGET, "none") and not balance.complete:
+        notices.append(AgentMessage(code="notice:balance_incomplete", message=balance.completeness))
+    if origin == CG_TARGET:
+        notices.append(
+            AgentMessage(
+                code="notice:cg_from_target",
+                message="The static margin is given at design_requirements.cg_target in place of "
+                "a measured CG; pass centre-of-gravity-measured in `values` or complete the "
+                "balance for the aircraft's own CG.",
+            )
+        )
+    if origin == "none":
+        notices.append(
+            AgentMessage(
+                code="notice:no_cg",
+                message="No CG is known, so no static margin is given at the current CG.",
+            )
+        )
+    return notices
+
+
+# --- the mission ---------------------------------------------------------------------------------
+
+
+@lru_cache(maxsize=1)
+def reference() -> dict[str, Any]:
+    """The generated fleet examples (scripts/build_evaluation_reference.py)."""
+    return json.loads(REFERENCE_FILE.read_text(encoding="utf-8"))
+
+
+def start_value(
+    db: Session, mission: MissionClass | None, target: float | None
+) -> AgentStartValue | None:
+    """The target margin the measures aim at: the caller's, else the mission preset's."""
+    preset_id = None if mission is None else PRESET_OF_MISSION.get(mission.value)
+    preset_value = None
+    if preset_id is not None:
+        presets = {p.id: p for p in mission_objective_service.list_mission_presets(db)}
+        preset = presets.get(preset_id)
+        preset_value = None if preset is None else preset.suggested_estimates.target_static_margin
+    if target is not None:
+        return AgentStartValue(
+            static_margin=target,
+            origin=CALLER,
+            authority="static_margin_target of this call",
+            preset_static_margin=preset_value,
+        )
+    if mission is None:
+        return None
+    if preset_value is not None:
+        return AgentStartValue(
+            static_margin=preset_value,
+            origin="mission_preset",
+            authority=f"mission preset `{preset_id}` (target_static_margin), the single author "
+            "of mission default values (ADR 0022)",
+            preset_static_margin=preset_value,
+        )
+    return AgentStartValue(
+        static_margin=None,
+        origin="none",
+        authority=f"No mission preset carries the mission `{mission.value}`; pass "
+        "static_margin_target for a target.",
+    )
+
+
+def _source(entry: sources.StaticMarginSource, margin: float | None) -> AgentSource:
+    return AgentSource(
+        id=entry.id,
+        state=entry.state,
+        missions=None if entry.missions is None else [m.value for m in entry.missions],
+        values=[
+            AgentSourceValue(
+                label=label,
+                static_margin=value,
+                conservative_margin_minus_value=None if margin is None else margin - value,
+            )
+            for label, value in entry.values
+        ],
+        text=entry.text,
+        url=entry.url,
+        kind=entry.kind,
+    )
+
+
+def by_state(
+    entries: Sequence[sources.StaticMarginSource], margin: float | None
+) -> AgentSourcesByState:
+    shaped = [_source(entry, margin) for entry in entries]
+    return AgentSourcesByState(
+        first_flight=[s for s in shaped if s.state == sources.FIRST_FLIGHT],
+        trimmed=[s for s in shaped if s.state == sources.TRIMMED],
+        general=[s for s in shaped if s.state == sources.GENERAL],
+    )
+
+
+def _example(raw: dict[str, Any]) -> AgentFleetExample:
+    marks = []
+    for mark in raw["marks"]:
+        margin = world_values(mark["static_margin"])
+        if margin is None:
+            continue
+        marks.append(
+            AgentFleetMark(
+                name=mark["name"],
+                x_m=mark["x_m"],
+                condition=mark["condition"],
+                source=mark["source"],
+                static_margin=margin,
+            )
+        )
+    mission = raw["mission"]
+    return AgentFleetExample(
+        member=raw["member"],
+        class_basis=mission["class_basis"],
+        wording=mission["wording"],
+        where=mission["where"],
+        mean_aerodynamic_chord_m=raw["mean_aerodynamic_chord_m"],
+        neutral_point_m=raw["neutral_point_m"],
+        marks=marks,
+    )
+
+
+def fleet_examples(mission: MissionClass) -> tuple[list[AgentFleetExample], str]:
+    examples = [_example(raw) for raw in reference()["examples"].get(mission.value, [])]
+    if not examples:
+        return examples, (
+            f"No flown plan model of the mission `{mission.value}` with a designer's CG mark is in "
+            "the reference fleet: no example."
+        )
+    return examples, (
+        f"{len(examples)} flown plan model(s) of the mission `{mission.value}` with the "
+        "designer's CG mark(s), each mark's static margin per neutral-point world. Examples, not "
+        "a range."
+    )
+
+
+def mission_position(
+    mission: MissionClass, start: AgentStartValue, margin: float | None
+) -> AgentMissionPosition:
+    specific = sources.specific_sources(mission)
+    examples, statement = fleet_examples(mission)
+    return AgentMissionPosition(
+        mission=mission.value,
+        start_value=start,
+        sources=by_state(specific, margin),
+        general_sources=by_state(sources.general_sources(), margin),
+        no_source_statement=None
+        if specific
+        else f"No source names the mission `{mission.value}`: there is no band for it; only the "
+        "general sources apply.",
+        fleet_examples=examples,
+        fleet_statement=statement,
+        data_sources=reference()["sources"],
+    )
+
+
+# --- measures ------------------------------------------------------------------------------------
+
+
+def measure_targets(
+    mission: MissionClass | None, start: AgentStartValue | None
+) -> list[tuple[str, float, list[str]]]:
+    """The margins to give a CG for: the start value, then the first-flight values by value."""
+    targets: list[tuple[str, float, list[str]]] = []
+    if start is not None and start.static_margin is not None:
+        targets.append(("target", start.static_margin, [start.origin]))
+    if mission is None:
+        return targets
+    first: dict[float, list[str]] = {}
+    for entry in sources.specific_sources(mission) + sources.general_sources():
+        if entry.state == sources.FIRST_FLIGHT:
+            for _label, value in entry.values:
+                first.setdefault(value, []).append(entry.id)
+    targets += [(sources.FIRST_FLIGHT, value, ids) for value, ids in sorted(first.items())]
+    return targets
+
+
+def _balance_delivery(
+    origin: str,
+    document: dict[str, Any],
+    x_target: float | None,
+    stroke: Sequence[float] | None,
+    ballast_x: float | None,
+) -> tuple[Any, str | None]:
+    if x_target is None:
+        return None, "No CG for this margin was computed."
+    if origin != BALANCE:
+        return None, (
+            "What the battery can deliver is given only when the current CG is the complete "
+            "balance of the placed masses."
+        )
+    return balance_service.battery_delivery(document, x_target, stroke, ballast_x), None
+
+
+# --- the query -----------------------------------------------------------------------------------
+
+
+class _Context:
+    """What one evaluation call carries between its steps."""
+
+    def __init__(
+        self,
+        db: Session,
+        aircraft_id: str,
+        values: dict[str, float],
+        document: dict[str, Any],
+    ) -> None:
+        self.db = db
+        self.aircraft_id = aircraft_id
+        self.values = values
+        self.document = document
+        self.root_x = root_leading_edge_x(document)
+        self.notices: list[AgentMessage] = []
+        self.warnings: list[AgentMessage] = []
+
+    async def compute(self, slugs: list[str], extra: dict[str, float]) -> list[AgentQuantityResult]:
+        answer = await agent_interface_service.compute(
+            self.db, self.aircraft_id, slugs, {**self.values, **extra}
+        )
+        self.warnings += answer.warnings
+        for result in answer.quantities:
+            self.notices += result.warnings
+        return answer.quantities
+
+    def mm(self, values: AgentWorldValues | None) -> AgentWorldValues | None:
+        if values is None or self.root_x is None:
+            return None
+        return world_values({k: (x - self.root_x) * 1000.0 for k, x in values.worlds.items()})
+
+
+async def _cg_point(context: _Context, label: str, x_m: float) -> AgentCgPoint:
+    (result,) = await context.compute([MARGIN], {CG_INPUT: x_m})
+    return AgentCgPoint(
+        label=label,
+        x_m=x_m,
+        behind_root_le_mm=behind_root_mm(x_m, context.root_x),
+        static_margin=world_values(worlds_of(result)),
+        error=result.error,
+    )
+
+
+async def _measure(
+    context: _Context,
+    target: tuple[str, float, list[str]],
+    points: list[AgentCgPoint],
+    origin: str,
+    balance_inputs: tuple[Sequence[float] | None, float | None],
+) -> AgentMeasure:
+    state, margin, origins = target
+    (result,) = await context.compute([DESIGN_CG], {TARGET_INPUT: margin})
+    cg = world_values(worlds_of(result))
+    x_target = None if cg is None else cg.conservative
+    delivery, note = _balance_delivery(origin, context.document, x_target, *balance_inputs)
+    return AgentMeasure(
+        state=state,  # type: ignore[arg-type]
+        static_margin=margin,
+        origins=origins,
+        origin=origins[0],
+        cg_m=cg,
+        behind_root_le_mm=context.mm(cg),
+        shifts=[]
+        if x_target is None
+        else [
+            AgentCgShift(from_label=p.label, shift_mm=(x_target - p.x_m) * 1000.0) for p in points
+        ],
+        balance=delivery,
+        balance_note=note,
+        error=result.error,
+    )
+
+
+def _distinct(messages: list[AgentMessage]) -> list[AgentMessage]:
+    seen: dict[tuple[str, str], AgentMessage] = {}
+    for message in messages:
+        seen.setdefault((message.code, message.message), message)
+    return list(seen.values())
+
+
+def _power_notice() -> AgentMessage:
+    return AgentMessage(
+        code="notice:power_effects_not_in_worlds",
+        message="No neutral-point world contains the effect of the propeller: power on moves the "
+        f"neutral point a few % MAC forward of power off ({sources.POWER_EFFECTS_SOURCE}).",
+    )
+
+
+def _single_margin(points: list[AgentCgPoint]) -> float | None:
+    if len(points) == 1 and points[0].static_margin is not None:
+        return points[0].static_margin.conservative
+    return None
+
+
+async def evaluate(
+    db: Session,
+    aircraft_id: str,
+    mission: str | None = None,
+    static_margin_target: float | None = None,
+    values: dict[str, float] | None = None,
+    battery_stroke_m: Sequence[float] | None = None,
+    ballast_x_m: float | None = None,
+) -> AgentEvaluation:
+    """The static margin of a stored aircraft per neutral-point world, for a mission (read-only).
+
+    Raises:
+        AgentInterfaceError: For an unknown aircraft or mission, a non-finite target, a target in
+            ``values``, or an invalid battery stroke or ballast position.
+    """
+    chosen = checked_mission(mission)
+    target = checked_target(static_margin_target)
+    given = checked_values(values)
+    document, state = agent_interface_service.geometry_state(db, aircraft_id)
+    balance = await balance_service.balance(db, aircraft_id, battery_stroke_m, ballast_x_m)
+    context = _Context(db, aircraft_id, given, document)
+    neutral_point, mac = await context.compute([NEUTRAL_POINT, MAC], {})
+    np_values = world_values(worlds_of(neutral_point))
+    origin, located, statement = current_cg_points(given, balance, document)
+    points = [await _cg_point(context, label, x) for label, x in located]
+    start = start_value(db, chosen, target)
+    if chosen is not None and start is not None and start.origin == "none":
+        context.notices.append(
+            AgentMessage(code="notice:no_mission_preset", message=start.authority)
+        )
+    measures = [
+        await _measure(context, t, points, origin, (battery_stroke_m, ballast_x_m))
+        for t in measure_targets(chosen, start)
+    ]
+    return AgentEvaluation(
+        aircraft_id=aircraft_id,
+        state=state,
+        mission=None if chosen is None else chosen.value,
+        position_statement=_NO_MISSION
+        if chosen is None
+        else f"Static margin for the mission `{chosen.value}`: its start value, the published "
+        "values and the fleet examples of this mission are shown next to the computed values. "
+        "Nothing here is a pass/fail verdict.",
+        neutral_point=neutral_point,
+        mean_aerodynamic_chord=mac,
+        conservative_world=None if np_values is None else np_values.conservative_world,
+        root_leading_edge_x_m=context.root_x,
+        current_cg=AgentCurrentCg(origin=origin, statement=statement, points=points),  # type: ignore[arg-type]
+        mission_position=None
+        if chosen is None or start is None
+        else mission_position(chosen, start, _single_margin(points)),
+        measures=measures,
+        flight_testing=AgentFlightTesting(
+            text=sources.FLIGHT_TESTING_TEXT,
+            source=sources.FLIGHT_TESTING_SOURCE,
+            url=sources.FLIGHT_TESTING_URL,
+        ),
+        notices=_distinct(context.notices + cg_notices(origin, balance) + [_power_notice()]),
+        warnings=_distinct(context.warnings),
+    )

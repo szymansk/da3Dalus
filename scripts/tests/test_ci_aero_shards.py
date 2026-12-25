@@ -65,3 +65,12 @@ def test_the_script_prints_the_files_of_the_requested_shard(capsys):
     printed = capsys.readouterr().out.split()
     shards, _, _ = _pack()
     assert printed == [f"aero_kernel/tests/{n}" for n in shards[0]]
+
+
+def test_the_missing_files_are_reported_in_one_order_whatever_the_input_order():
+    table = {"default_seconds": 60, "files": {"test_a.py": 100}}
+    names = ["test_a.py", "test_new_one.py", "test_new_two.py"]
+    forward = ci_aero_shards.pack(names, table, 2)
+    backward = ci_aero_shards.pack(list(reversed(names)), table, 2)
+    assert forward == backward
+    assert forward[2] == ["test_new_one.py", "test_new_two.py"]
