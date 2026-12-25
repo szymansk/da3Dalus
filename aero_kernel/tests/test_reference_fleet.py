@@ -398,9 +398,7 @@ PLAN_COMPARISON_WITHOUT_PLAN_MASS = (
 def test_the_plan_comparison_masses_are_the_recorded_ones(member: FleetMember) -> None:
     assert member.mass_kg == PLAN_COMPARISON_MASS_KG[member]
     in_document = json.loads(member.json_path.read_text())["total_mass_kg"]
-    assert in_document == (
-        None if member in PLAN_COMPARISON_WITHOUT_PLAN_MASS else member.mass_kg
-    )
+    assert in_document == (None if member in PLAN_COMPARISON_WITHOUT_PLAN_MASS else member.mass_kg)
 
 
 def test_spectres_estimated_mass_is_the_flying_wing_wing_loading_times_the_area() -> None:
