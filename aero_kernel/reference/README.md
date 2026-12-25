@@ -96,11 +96,27 @@ before (`<model>/<model>.airplane.json`, the folder of the plugin's `rcm_flying_
 verified blob by blob (`git hash-object` of every copied file equals the blob sha of the commit's tree). The whole tree
 `data/plan-models` was diffed between `d84b84f` and `9040e51`: eight files were added, nothing else changed (no note, no
 other model): `import/modelle/magnum_60/flugzeug.json` with its three airfoil files and `import/modelle/cloud_niner/`
-with `flugzeug.json` and its three airfoil files. **Only MAGNUM_60 is taken over.** CLOUD_NINER (RCM 10/91) is not in the
-fleet: the kernel rejects its document as a whole (`invalid_input`, `flaperon_with_flap_or_aileron`: the main wing has a
-flaperon device `ail` and, one section before it, a split `flap` device that the plan marks as optional; the kernel does
-not allow the two together), so no golden row can be recorded for it; the decision is open (gh-1565). STING_RAY's
-corrected export is still pending and is not taken.
+with `flugzeug.json` and its three airfoil files. **Only MAGNUM_60 is taken over at this point.** CLOUD_NINER (RCM 10/91) was not: the kernel rejected its document as
+a whole (`invalid_input`, `flaperon_with_flap_or_aileron`: the main wing had a flaperon device `ail` and, one section
+before it, a split `flap` device that the plan marks as optional; the kernel does not allow the two together). STING_RAY's
+corrected export was still pending and was not taken.
+
+**Fifth source line (2026-12-25, gh-1448): CLOUD_NINER without the optional split flap.** Commit `a9e24e0` of the same
+branch (szymansk/da3Dalus-plugins#15, "CLOUD_NINER without the optional split flap as control surface"), the document
+`import/modelle/cloud_niner/flugzeug.json` (blob `bdd8e2311eeb3414966e7e488a7cabc4a0705f66`), fetched read-only and
+verified (`git hash-object` of the file equals the blob sha; the three airfoil files are those of `9040e51`, their blob
+shas equal in both commits). The team's statement was checked against the document of `9040e51` (blob `a6e1b1c`) by a
+structural diff: exactly two keys are gone, `trailing_edge_device` and `control_surface` (both named `flap`, role `flap`,
+hinge 0.6964 / 0.696, deflection 0 with a positive stop of 60 deg) at `main_wing` `x_secs[1]` (y = 49.6 mm); the flaperon
+`ail` at `x_secs[2]` is unchanged, and so is every other value, including the section at the flap's outer edge
+(`x_secs[2]`, y = 203.9 mm, which stays as geometry). The commit also adds four lines to `data/plan-models/README.md`
+(the plan's sheet 2 says "AREA FOR OPTIONAL SPLIT FLAP ON BOTTOM"; the flap is not exported because da3Dalus does not
+allow flaperons plus flaps on one wing). The tree `data/plan-models` was diffed between `d65931a` (the commit before
+`d657dba`) and `a9e24e0`: three files changed, the note above, CLOUD_NINER's `flugzeug.json` (+1 -17 lines) and STING_RAY's
+`flugzeug.json` (`d657dba`: root section x_le 0.317024 -> 0.317008 m, chord 0.31284 -> 0.313055 m, no stub section;
+**not taken over**, its takeover waits for a kernel fix). No other model and no airfoil file changed. Because the plan's
+split flap is not a device in the document, **the kernel's rule "flaperons XOR ailerons + flaps" is not met by the plan
+model as the plan draws it; the document carries the flaperon only.** Taken over: CLOUD_NINER only.
 
 Each copy **is** its export, byte for byte (`xyz_ref` is the designer's CG mark, `total_mass_kg` the mass
 below; the airfoil `.dat` files are the export's, so nine of them differ from the former copies in their name
@@ -178,7 +194,7 @@ Since 2026-12-24 the 28 documents of the plan batch **are** the plugin's current
 the documents come from one source (see the plan batch above for what the export changed against the
 fleet's former copies).
 
-Marks (`PLAN_CG_MARKS`, 30 entries: 24 of the plan batch and the six comparison models):
+Marks (`PLAN_CG_MARKS`, 31 entries: 24 of the plan batch and the seven comparison models):
 
 | model | x_m (document frame) | behind root nose [mm] | range stated by the plan | source |
 |---|---|---|---|---|
@@ -212,6 +228,7 @@ Marks (`PLAN_CG_MARKS`, 30 entries: 24 of the plan batch and the six comparison 
 | RCM_FLYING_WING | 0.280271 | 57.15 | - | plan text "2-1/4 in IMPORTANT!" from the wing leading edge (57.15 mm); no range in the plan |
 | ME_163B | 0.388651 | 215.4 | 207.6 to 223.3 mm | plan, "C.G. RANGE" (two symbols); the document's mark is the mid point |
 | MAGNUM_60 | 0.461010 | 94.2 | - | C.G. symbol (31.3 % of the root chord of 301.4 mm, the team's measurement); no number printed, no range in the plan |
+| CLOUD_NINER | 0.385546 | 104.4 | 104.4 to 115.1 mm | plan, fuselage side view: "OPTIMUM BALANCE POINT" (first flight, the exported mark) and "REAR BALANCE LIMIT" (aft limit, not in the document); the plan states no forward limit, so the range is optimum to rear limit; the team's 31.4 % and 34.6 % of the root chord are not 104.4 / 334.5 = 31.2 % and 115.1 / 334.5 = 34.4 %: **open question to the team** |
 
 Left out on purpose:
 
@@ -236,7 +253,7 @@ artefact of tracing at the centre line; the copy left it out and the test put it
 of `dc83662` has no stub, so the copy **is** the export again, and the first section is the root rib the plan's
 100.2 mm is measured from.
 
-The six comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
+The seven comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
 not in `PLAN_BATCH` (the 28 of #1372); `PLAN_COMPARISON` is their own group, the one with a CG-mark comparison.
 Since 2026-12-25 (maintainer decision, gh-1448) they are also computed through the MVP chain and have golden
 rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARISON`).
@@ -249,6 +266,7 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
 | ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 2.90 kg | estimate, not from the plan: the plan names the engine class .40 to .60 glow (szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded; the plan gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. Until 2026-12-25 the estimate was 1.03 kg (21.5 g/dm2 x S, the rule for unpowered flying wings), made before the plan's engine was read |
 | RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values |
 | MAGNUM_60 | `magnum_60/magnum_60.airplane.json` | `6401090d8a7682093a7bc5712f63844ca565f588a178f0cb79ceccb311a82ed5` | 2.95 kg | estimate, not from the plan: no engine named on the plan; the '60' of the name read as the .60 engine class (an inference); taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
+| CLOUD_NINER | `cloud_niner/cloud_niner.airplane.json` | `66592e35b0ca11811dc4382b969c394aa74f8f54afda8fde61a853fb64b114c5` | 2.95 kg | estimate, not from the plan: the plan names a K&B .65 Sportster; taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
 
 - LITTLE_PLANK_III: a plank (Brett, 1524 mm) with a fin, no pitch surface; since `9d80058` the elevons are
   `elevon` devices, not symmetric (`elevator` before), and the fin's profile is on its drawn side;
@@ -293,7 +311,24 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
   an rms of 0.39 mm (sharp taper behind the maximum thickness at 34 % of the chord). The plan gives no weight, so the
   fleet's 2.95 kg is an estimate (mass cell above).
 
-The kernel validates all six documents without an error (`validate_aircraft`); the notice is
+- CLOUD_NINER (RCM plan 10/91, plugins#15; `a9e24e0`, fifth source line): a conventional model, span 1798.3 mm, main wing of
+  334.5 mm root chord (58.3 dm2), a flaperon device `ail` (the 15-character AVL name limit), elevator, rudder, a spinner and a
+  canopy as bodies of their own. The mark is a **range**: "OPTIMUM BALANCE POINT" (first flight) 104.4 mm and "REAR BALANCE
+  LIMIT" (aft limit) 115.1 mm behind the root leading edge; the document's `xyz_ref` x 0.385546 m is the first, the second is
+  not in the document. The plan's **optional split flap** ("AREA FOR OPTIONAL SPLIT FLAP ON BOTTOM", sheet 2; "60 deg
+  action") is **not exported as a device**: the kernel allows flaperons XOR ailerons + flaps, so the document carries the
+  flaperon only and the section at the flap's outer edge stays as geometry. The export's own statements (plugins#15,
+  2026-12-25): deflections from the plan text, flaperon "PROVIDE 15 deg UP AILERON (MIN) 15 deg DOWN AILERON 15 deg AILERON
+  DROOP" exported as +30 deg down / -15 deg up (15 deg droop plus 15 deg aileron; 15 deg up is a minimum), elevator 20 deg
+  up/down, rudder 30 deg each way; **washout -0.6 deg at rib G and -1.5 deg at the tip is an assumption** (read from the
+  rib drawings against the jig blocks; the plan says only "CONSIDERABLE TWIST OR WASHOUT IN THE TIP"), +-0.3 deg;
+  dihedral 2.19 deg per side outboard of rib C (the plan prints "1 inch", = 2.14 deg); incidence 0.83 deg (side-view
+  chord); engine on the plan K&B .65 Sportster, Master Airscrew 12-6, 2-1/4 in spinner, 1 deg right and 2 deg down
+  thrust. The plan gives no weight, so the fleet's 2.95 kg is an estimate (mass cell above). **Open question to the
+  team:** the percentages they give (31.4 % and 34.6 % of the root chord) do not equal the distances over the root
+  chord (31.2 % and 34.4 %).
+
+The kernel validates all seven documents without an error (`validate_aircraft`); the notice is
 `fuselage_axis_straightened` (all; `spinner_merged_into_body` for STING_RAY).
 
 ### What the plans themselves state (gh-1565)
@@ -305,7 +340,7 @@ ME_163B and RCM_FLYING_WING). The facts are typed data in `aero_kernel/reference
 reading and have not been re-read from the plans here. They are the data basis of the evaluation per
 mission (#1565); no mass and no golden changed.
 
-- **`PLAN_MASS_SOURCES`** (34 rows, the plan batch and the six comparison models) is the one table of
+- **`PLAN_MASS_SOURCES`** (35 rows, the plan batch and the seven comparison models) is the one table of
   mass sources of the plan models; `ESTIMATED_MASS_SOURCE` is derived from it. Kinds: `plan` (a flying
   weight is stated: ALBATROS_4, DARDO, ESTRELA, EXTRA_300_EP, FORCE_5, FORCE_FOUR, MINI_FUNTANA, SNOOPY,
   WRISTOCRAT, LITTLE_PLANK_III, STING_RAY), `plan_dry_estimate` (GEE_BEE_R3: "Estimated weight dry: 26 - 28
@@ -315,7 +350,7 @@ mission (#1565); no mass and no golden changed.
   `estimate` (no weight in the plan, a stated estimating rule) and `unverified_db` (no weight in the plan and
   no rule on record: F3A_COMPETICION, ULTRA_MINI_STICK). The fleet's `mass_kg` lies inside every stated
   weight (0.5 % rounding tolerance); the mass column above quotes the plan where it states one.
-- **`PLAN_MISSIONS`** (34 rows): the plan's words about its type or mission with their place, the team's
+- **`PLAN_MISSIONS`** (35 rows): the plan's words about its type or mission with their place, the team's
   assessment where the plan says nothing, and a `mission_class` only where the plan's words give it
   unambiguously. `MissionClass` takes the missions of the selection graph's bands
   (`_reversa_sdd/calculations/auswahl/BAENDER.md`) and, without a band, `RACER` and `LAUNCH_GLIDER`.
@@ -502,6 +537,7 @@ are AeroSandbox's `include_centerline_distance` values of the main wing (`FleetM
 | RCM_FLYING_WING | 1.109 m | 30.0 dm2 | 0.276 m | 39 N/m2 | 1.9e5 |
 | ME_163B | 1.551 m | 47.9 dm2 | 0.328 m | 59 N/m2 | 2.2e5 |
 | MAGNUM_60 | 1.785 m | 52.8 dm2 | 0.299 m | 55 N/m2 | 2.0e5 |
+| CLOUD_NINER | 1.798 m | 58.3 dm2 | 0.326 m | 50 N/m2 | 2.2e5 |
 | AVISTAR_ELITE | 1.588 m | 37.6 dm2 | 0.237 m | 96 N/m2 | 1.6e5 |
 | ULTRA_STICK_120 | 1.931 m | 78.3 dm2 | 0.406 m | 112 N/m2 | 2.8e5 |
 
@@ -675,6 +711,9 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `magnum_60/magnum_60_main_wing_kulfan.dat` | `475de1ca7309f1a003c8614fb15839b6e1b551346427b6ed4368ca7e96047c95` |
 | `magnum_60/magnum_60_horizontal_tail_kulfan.dat` | `d6d97159cdc6d5b6b77821e946c62de8920583b595e191c111e8e9d4a223e2b8` |
 | `magnum_60/magnum_60_vertical_tail_kulfan.dat` | `8e7c24d3ee6622eec856fb6d3c0842802d15fb056f3620ebd0ad8ad838a27854` |
+| `cloud_niner/cloud_niner_main_wing_kulfan.dat` | `7277962ce6cefcbb13eeb28904642ab432be63bd881cd8e2500160d973f78a04` |
+| `cloud_niner/cloud_niner_horizontal_tail_kulfan.dat` | `80cb4183660f29c353b8bdfcf164a03e69ab72ed7c4d284a6d9d14098dc339d7` |
+| `cloud_niner/cloud_niner_fin_kulfan.dat` | `1be080b912f28f2df328870da8cb495c8d84b33256d32364153fff5ee3c92139` |
 | `avistar_elite/avistar.dat` | `b71d63826ada136382d26bb4df7954cefce0b2f49ca5910c16c13d6ddb48dce5` |
 | `avistar_elite/naca0006.dat` | `b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d` |
 | `ultra_stick_120/ultra_stick_120_main_wing_kulfan.dat` | `37a644fc0248bcddcb4ee4ad0fec76c2837c6fca6ddcd10e7edc926fbee26c47` |
@@ -729,6 +768,12 @@ same run as the other members: SM_target 0.10, aileron deflection 20 deg, sea le
 computes except `turn-sideslip`, `turn-sideslip-gain` and the two `rudder-roll-authority` quantities (`not_applicable`:
 the model has an aileron, a roll device). The roll rate on approach (AeroBuildup world only) carries the kernel's
 `avl_roll_rate_beyond_range` warning; the stall speed, C_L,max and the approach cells carry `reynolds_outside_band_at_device`.
+
+**Recording of 2026-12-25 (gh-1448, plugin commit `a9e24e0`).** CLOUD_NINER is recorded whole through the real kernel
+(the same run: SM_target 0.10, aileron deflection 20 deg, sea level, 2.95 kg). The roll rate on approach and the four
+`-app` lateral cells are `upstream_failed` (cause `airplane-landing`, `missing_input`): the flaperon is a flap device, the
+landing configuration needs a flap deflection and the batch gives none (as for the four flapped plan models); the
+`turn-sideslip` and `rudder-roll-authority` quantities are `not_applicable`. Every other quantity computes in all worlds.
 
 ME_163B's mass was changed from 1.03 to 2.90 kg the same day, after the plan's engine (.40 to .60 glow, sheet 2) was read (mass cell above); its golden row was re-recorded whole: stall, minimum-drag and minimum-sink speed, roll rate, the lateral cells, the AeroBuildup and AVL neutral points and the design CG moved, the textbook neutral point did not.
 

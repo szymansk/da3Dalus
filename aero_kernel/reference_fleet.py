@@ -215,7 +215,7 @@ class FleetMember(Enum):
         (0.7832835122050638, 1.9305440837919214, 0.4057319999999999),
     )
 
-    # The five plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
+    # The seven plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
     # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered, with the designer's CG mark in ``xyz_ref``
     # (``PLAN_CG_MARKS``); they are computed through the MVP chain like the plan batch (2026-12-25).
     # Each mass and its source are in the README.
@@ -248,6 +248,11 @@ class FleetMember(Enum):
         "magnum_60/magnum_60.airplane.json",
         2.95,  # estimate, not from the plan: STING_RAY's flying weight, rounded (README, ESTIMATED_MASS_SOURCE)
         (0.5281155185850749, 1.7846040114762087, 0.29862835046346625),
+    )
+    CLOUD_NINER = (
+        "cloud_niner/cloud_niner.airplane.json",
+        2.95,  # estimate, not from the plan: STING_RAY's flying weight, rounded (README, ESTIMATED_MASS_SOURCE)
+        (0.5834811754568252, 1.798308105646947, 0.32623545303144963),
     )
 
     def __init__(
@@ -593,6 +598,14 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
             "estimate, not from the plan: no engine named on the plan; the '60' of the name read as the "
             ".60 engine class (an inference); taken as the flying weight of STING_RAY (engine class "
             ".49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15"
+        ),
+    ),
+    FleetMember.CLOUD_NINER: PlanMassSource(
+        kind=MassKind.ESTIMATE,
+        basis=(
+            "estimate, not from the plan: the plan names a K&B .65 Sportster; taken as the flying "
+            "weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; "
+            "szymansk/da3Dalus-plugins#15"
         ),
     ),
 }
@@ -1023,6 +1036,40 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
             "measurement, szymansk/da3Dalus-plugins#15, 2026-12-25); no number printed, no range in the plan"
         ),
     ),
+    FleetMember.CLOUD_NINER: PlanCgMark(
+        x_m=0.385546,
+        behind_root_nose_mm=104.4,
+        x_forward_m=0.385498,
+        x_aft_m=0.396198,
+        range_behind_root_nose_mm=(104.4, 115.1),
+        range_labels=("OPTIMUM BALANCE POINT", "REAR BALANCE LIMIT"),
+        source=(
+            "the plan's two marks in the fuselage side view, behind the wing root leading edge: "
+            '"OPTIMUM BALANCE POINT" = first flight, 104.4 mm (the team: 31.4 % c; exported, = xyz_ref) '
+            'and "REAR BALANCE LIMIT" = aft limit, 115.1 mm (the team: 34.6 %; not in the document). '
+            "The first is the plan's optimum for the first flight, not a forward limit: the plan states "
+            "no forward limit, so the range is optimum to rear limit "
+            "(szymansk/da3Dalus-plugins#15, 2026-12-25)"
+        ),
+        named_marks=(
+            NamedCgMark(
+                name="OPTIMUM BALANCE POINT",
+                condition="first flight",
+                behind_root_nose_mm=104.4,
+                x_m=0.385546,
+                percent_of_root_chord=31.4,
+                note="the exported mark (xyz_ref); the team's 31.4 % is not 104.4 / 334.5 = 31.2 %, a question to the team",
+            ),
+            NamedCgMark(
+                name="REAR BALANCE LIMIT",
+                condition="aft limit",
+                behind_root_nose_mm=115.1,
+                x_m=0.396198,
+                percent_of_root_chord=34.6,
+                note="not in the document; the team's 34.6 % is not 115.1 / 334.5 = 34.4 %, a question to the team",
+            ),
+        ),
+    ),
 }
 
 
@@ -1226,6 +1273,9 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         ),
     ),
     FleetMember.MAGNUM_60: PlanMission(
+        note="the team's comment gives no plan wording about type or mission (szymansk/da3Dalus-plugins#15)",
+    ),
+    FleetMember.CLOUD_NINER: PlanMission(
         note="the team's comment gives no plan wording about type or mission (szymansk/da3Dalus-plugins#15)",
     ),
 }

@@ -52,27 +52,28 @@ STATES_A_WEIGHT = tuple(
 def test_every_plan_model_has_a_mass_source_and_a_mission_entry() -> None:
     assert set(PLAN_MASS_SOURCES) == set(PLAN_MODELS)
     assert set(PLAN_MISSIONS) == set(PLAN_MODELS)
-    assert len(PLAN_MODELS) == 34
+    assert len(PLAN_MODELS) == 35
 
 
 def test_the_kinds_are_counted_as_the_digitising_team_counted() -> None:
     """19 of the 31 plans of the first table state a weight (Gee Bee only an estimate, Super Trident
-    without R/C); the three comparison models of the second table state none."""
+    without R/C); the five comparison models of the second table state none."""
     assert Counter(s.kind for s in PLAN_MASS_SOURCES.values()) == {
         MassKind.PLAN: 11,
         MassKind.PLAN_DRY_ESTIMATE: 1,
         MassKind.PLAN_WITHOUT_RC: 1,
         MassKind.SERIES_TEMPLATE: 6,
-        MassKind.ESTIMATE: 13,
+        MassKind.ESTIMATE: 14,
         MassKind.UNVERIFIED_DB: 2,
     }
     assert len(STATES_A_WEIGHT) == 19
     unstated = set(PLAN_MODELS) - set(STATES_A_WEIGHT)
-    assert len(unstated) == 15
+    assert len(unstated) == 16
     assert {
         FleetMember.RCM_FLYING_WING,
         FleetMember.ME_163B,
         FleetMember.MAGNUM_60,
+        FleetMember.CLOUD_NINER,
     } <= unstated
 
 
@@ -283,6 +284,7 @@ def test_the_plans_with_further_named_marks() -> None:
         FleetMember.DARDO,
         FleetMember.FORCE_FOUR,
         FleetMember.MINI_FUNTANA,
+        FleetMember.CLOUD_NINER,
     }
 
 
@@ -389,7 +391,10 @@ def test_only_the_mini_funtana_3d_mark_is_foreign_to_its_geometry() -> None:
 
 
 def test_voodoos_range_has_the_plans_labels_and_the_ranges_are_unchanged() -> None:
-    assert {m for m, mark in PLAN_CG_MARKS.items() if mark.range_labels} == {FleetMember.VOODOO}
+    assert {m for m, mark in PLAN_CG_MARKS.items() if mark.range_labels} == {
+        FleetMember.VOODOO,
+        FleetMember.CLOUD_NINER,
+    }
     voodoo = PLAN_CG_MARKS[FleetMember.VOODOO]
     assert voodoo.range_labels == ("Dead safe C.G.", "Max aft C.G. position")
     assert voodoo.range_behind_root_nose_mm == (115.4, 173.7)
@@ -397,6 +402,25 @@ def test_voodoos_range_has_the_plans_labels_and_the_ranges_are_unchanged() -> No
     assert {m for m, mark in PLAN_CG_MARKS.items() if mark.x_aft_m is not None} == set(
         RANGE_MEMBERS
     )
+
+
+def test_cloud_niners_range_runs_from_the_optimum_to_the_rear_limit() -> None:
+    """The plan names two marks: "OPTIMUM BALANCE POINT" (first flight, the exported mark) and "REAR
+    BALANCE LIMIT" (aft limit, not in the document); it states no forward limit. The team's
+    percentages (31.4 / 34.6 % of the root chord) differ from distance / root chord (31.2 / 34.4 %
+    of 334.5 mm): kept as the team's numbers and flagged in the notes, an open question."""
+    mark = PLAN_CG_MARKS[FleetMember.CLOUD_NINER]
+    assert mark.range_labels == ("OPTIMUM BALANCE POINT", "REAR BALANCE LIMIT")
+    assert mark.range_behind_root_nose_mm == (104.4, 115.1)
+    assert mark.behind_root_nose_mm == 104.4
+    optimum, rear = mark.named_marks
+    assert (optimum.condition, rear.condition) == ("first flight", "aft limit")
+    assert (optimum.percent_of_root_chord, rear.percent_of_root_chord) == (31.4, 34.6)
+    assert "104.4 / 334.5 = 31.2 %" in optimum.note
+    assert "115.1 / 334.5 = 34.4 %" in rear.note
+    assert mark.x_forward_m is not None
+    assert mark.x_aft_m is not None
+    assert mark.x_forward_m < mark.x_aft_m
 
 
 def test_albatros_4_has_one_mark_and_no_disputed_alternative_and_no_range() -> None:
@@ -439,6 +463,7 @@ def test_the_main_marks_are_the_teams_numbers() -> None:
         FleetMember.WINDFREAK: 81.2, FleetMember.WRISTOCRAT: 53.8, FleetMember.LITTLE_PLANK_III: 76.2,
         FleetMember.SPECTRE: 320.8, FleetMember.STING_RAY: 100.2, FleetMember.RCM_FLYING_WING: 57.15,
         FleetMember.ME_163B: 215.4, FleetMember.MAGNUM_60: 94.2,
+        FleetMember.CLOUD_NINER: 104.4,
     }  # fmt: skip
     for member, mm in team_mm.items():
         assert PLAN_CG_MARKS[member].behind_root_nose_mm == mm, member.name

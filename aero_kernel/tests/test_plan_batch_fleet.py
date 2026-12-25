@@ -2,8 +2,8 @@
 
 Aero tier, real AVL and real AeroSandbox. The goldens are **regression, not validated**
 (aero_kernel/CLAUDE.md): they pin what this build computes (NeuralFoil xlarge, AVL 3.40) for the 28 plan
-models of the reference fleet and, since 2026-12-25 (maintainer decision, gh-1448), for the six plan
-comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B and MAGNUM_60 (``PLAN_GOLDEN``), written by running the
+models of the reference fleet and, since 2026-12-25 (maintainer decision, gh-1448), for the seven plan
+comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B, MAGNUM_60 and CLOUD_NINER (``PLAN_GOLDEN``), written by running the
 kernel at SM_target = 0.10, an aileron deflection of 20 deg, sea level and the masses of the README.
 
 Mass-dependent cells: the mass is a caller value, and for the members of ``ESTIMATED_MASS_SOURCE``
@@ -83,7 +83,7 @@ Golden = float | tuple[float, float, float] | dict[str, float] | str | Failed
 # The export of 2026-12-24 with the hinge positions unclipped (commit dc83662, bauplan-digitalisierung 2.8.1)
 # changed only rudder, elevator and stabilator devices of tails, which no mesh of this chain deflects: all
 # 812 cells came out equal to the value, so no golden was re-recorded for it.
-# The comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B and MAGNUM_60 (last six entries,
+# The comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B, MAGNUM_60 and CLOUD_NINER (last seven entries,
 # recorded on 2026-12-25 by running the kernel, each member whole, sequentially). Re-recorded on
 # 2026-12-25 for the plugin's commits 37ce7fd and 9d80058 (README, third source line): the profiles of
 # SONAS_40, F3A_COMPETICION, EXTRA_300_EP, GEE_BEE_R3 and MINI_FUNTANA (main wing) and of
@@ -1433,6 +1433,49 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "weathercock-stability-mp": (0.057928, 0.056639, 0.057924),
         "spiral-criterion-mp": (-0.003398297227, -0.0032606870639999997, -0.0033978203839999995),
         "spiral-doubling-time-mp": (7.3401306026324376, 7.48314811617534, 7.340673946116616),
+    },
+    FleetMember.CLOUD_NINER: {
+        "stall-speed": 7.2230040783664125,
+        "max-lift-coefficient": 1.5515805557419624,
+        "minimum-drag-speed": 13.952130925210277,
+        "max-lift-to-drag-ratio": 15.345069295242837,
+        "minimum-sink-speed": 10.375111875688237,
+        "neutral-point": (0.40777864267897584, 0.42179840222604037, 0.428536),
+        "centre-of-gravity-design": (0.37515509737583086, 0.3891748569228954, 0.395912454696855),
+        "roll-rate-approach": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "horizontal-tail-volume": (0.5007597520714309, 0.490785143992088, 0.48599155983924347),
+        "turn-sideslip": NOT_APPLICABLE,
+        "turn-sideslip-gain": NOT_APPLICABLE,
+        "rudder-roll-authority-md": NOT_APPLICABLE,
+        "rudder-roll-authority-mp": NOT_APPLICABLE,
+        "vertical-tail-volume": (0.03347204997019328, 0.03283119534546724, 0.03252321426501498),
+        "spiral-parameter-md": (2.151145269190389, 2.109959521814719, 2.0901665290101255),
+        "spiral-parameter-mp": (1.1895267988075486, 1.1667521629268596, 1.155807158092979),
+        "dihedral-effect-md": (-0.074622, -0.074661, -0.074681),
+        "weathercock-stability-md": (0.063212, 0.061437, 0.060585),
+        "spiral-criterion-md": (
+            -0.0011733581520000013,
+            -0.0010720633079999995,
+            -0.0010233536240000004,
+        ),
+        "spiral-doubling-time-md": (25.581584203770845, 27.2455460747105, 28.163643157587153),
+        "dihedral-effect-app": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "weathercock-stability-app": Failed(
+            "upstream_failed", (("airplane-landing", "missing_input"),)
+        ),
+        "spiral-criterion-app": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "spiral-doubling-time-app": Failed(
+            "upstream_failed", (("airplane-landing", "missing_input"),)
+        ),
+        "dihedral-effect-mp": (-0.107594, -0.107751, -0.107827),
+        "roll-due-to-yaw-rate-mp": (0.179097, 0.177535, 0.176782),
+        "weathercock-stability-mp": (0.067841, 0.066067, 0.065215),
+        "spiral-criterion-mp": (
+            -0.0030990971090000003,
+            -0.0029102164989999995,
+            -0.0028194356859999985,
+        ),
+        "spiral-doubling-time-mp": (8.34600223338817, 8.668720144049013, 8.839281274099484),
     },
 }
 
