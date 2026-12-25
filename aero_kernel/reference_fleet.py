@@ -76,7 +76,7 @@ class FleetMember(Enum):
     )
     ALBATROS_4 = (
         "albatros_4/albatros_4.airplane.json",
-        5.0,  # DB, unverified (plugin)
+        5.0,  # plan, "Peso 5000 g"
         (1.1311692134091602, 4.064558065525576, 0.29417471214604574),
     )
     BARRACUDA = (
@@ -96,7 +96,7 @@ class FleetMember(Enum):
     )
     DARDO = (
         "dardo/dardo.airplane.json",
-        1.35,  # DB, unverified (plugin)
+        1.35,  # plan, "PESO (en orden de vuelo): 1350 g"
         (0.36946099131525617, 1.927554320345861, 0.1958035204702476),
     )
     ESTRELA = (
@@ -106,7 +106,7 @@ class FleetMember(Enum):
     )
     EXTRA_300_EP = (
         "extra_300_ep/extra_300_ep.airplane.json",
-        0.75,  # DB, unverified (plugin)
+        0.75,  # plan, "Flying weight 26.5oz / 750g"
         (0.19197062149999997, 1.0406, 0.18985958664669428),
     )
     F3A_COMPETICION = (
@@ -116,12 +116,12 @@ class FleetMember(Enum):
     )
     FORCE_5 = (
         "force_5/force_5.airplane.json",
-        1.22,  # DB, unverified (plugin)
+        1.22,  # plan, "WEIGHT: 42-44 OZ." (1.19-1.25 kg)
         (0.5724266395037543, 2.527810402831847, 0.2299532119717108),
     )
     FORCE_FOUR = (
         "force_four/force_four.airplane.json",
-        0.68,  # DB, unverified (plugin)
+        0.68,  # plan, 24 oz prototype
         (0.1797914721005986, 1.5527399940193276, 0.11761377164746496),
     )
     FW190_A8 = (
@@ -131,7 +131,7 @@ class FleetMember(Enum):
     )
     GEE_BEE_R3 = (
         "gee_bee_r3/gee_bee_r3.airplane.json",
-        12.0,  # plan's estimated dry weight 26-27 lb (maintainer); no fuel
+        12.0,  # plan's estimated dry weight 26-28 lb (11.8-12.7 kg); no fuel
         (1.287059606197243, 2.640250014911991, 0.5166963370124031),
     )
     KASTAWAY = (
@@ -146,7 +146,7 @@ class FleetMember(Enum):
     )
     MINI_FUNTANA = (
         "mini_funtana/mini_funtana.airplane.json",
-        0.539,  # DB, unverified (plugin)
+        0.539,  # plan, 19 oz
         (0.20968555679999998, 0.9398, 0.22814871664371625),
     )
     P36_HAWK = (
@@ -161,7 +161,7 @@ class FleetMember(Enum):
     )
     SNOOPY = (
         "snoopy/snoopy.airplane.json",
-        1.474,  # DB, unverified (plugin)
+        1.474,  # plan, 52.0 oz
         (0.5972707311632537, 3.202277572817502, 0.190562377571955),
     )
     SONAS_40 = (
@@ -181,7 +181,7 @@ class FleetMember(Enum):
     )
     SUPER_TRIDENT = (
         "super_trident/super_trident.airplane.json",
-        1.05,  # DB, unverified (plugin)
+        1.05,  # DB figure; the plan states 0.85 kg WITHOUT R/C equipment, so 1.05 kg is an assumption
         (0.42168247164334927, 2.5332538154891835, 0.16764138961672956),
     )
     ULTRA_MINI_STICK = (
@@ -201,7 +201,7 @@ class FleetMember(Enum):
     )
     WRISTOCRAT = (
         "wristocrat/wristocrat.airplane.json",
-        0.34,  # DB, unverified (plugin)
+        0.34,  # plan, 11 to 13 oz (0.312-0.369 kg)
         (0.21277910716807166, 1.4556142295425263, 0.14754900416659267),
     )
     AVISTAR_ELITE = (
@@ -329,37 +329,276 @@ def reference_document(member: FleetMember) -> dict[str, Any]:
     return document
 
 
+class MassKind(Enum):
+    """What the plan of a plan model states about its weight (the digitising team's reading, gh-1565).
+
+    Attributes:
+        PLAN: The plan states a flying weight, a single value or a range.
+        PLAN_DRY_ESTIMATE: The plan states only a designer's estimate of the dry weight.
+        PLAN_WITHOUT_RC: The plan states the weight without the R/C equipment: no flying weight.
+        SERIES_TEMPLATE: The plan states a weight, but the digitising team judges it stock text of
+            the plan series (the same figure, engine and battery on every plan of the series); their
+            assessment, not a fact of the plan.
+        ESTIMATE: The plan states no weight; the fleet's mass is an estimate (``basis`` says how).
+        UNVERIFIED_DB: The plan states no weight; the fleet's mass is a DB figure nobody has
+            confirmed and no estimating rule is on record.
+    """
+
+    PLAN = "plan"
+    PLAN_DRY_ESTIMATE = "plan_dry_estimate"
+    PLAN_WITHOUT_RC = "plan_without_rc"
+    SERIES_TEMPLATE = "series_template"
+    ESTIMATE = "estimate"
+    UNVERIFIED_DB = "unverified_db"
+
+
+_OZ_KG = 0.028349523125
+_LB_KG = 0.45359237
+
+
+class PlanMassSource(BaseModel):
+    """What the plan says about the weight of one plan model, and where the fleet's mass comes from.
+
+    The plan quotes are verbatim, in the plan's own language; the surrounding text is English. The
+    quote and the location are the digitising team's reading (szymansk/da3Dalus-plugins#51,
+    2026-12-25), not re-read from the plan here.
+
+    Attributes:
+        kind: What the plan states.
+        plan_quote: The plan's words, verbatim; ``None`` where the plan states no weight.
+        location: File, sheet and place of the quote; ``None`` with no quote.
+        plan_kg: The stated weight as (lower, upper) in kilograms, converted from the plan's unit;
+            equal ends for a single value.
+        basis: Where the fleet's mass comes from where the plan does not give it.
+        assessment: The digitising team's judgement ("Einschaetzung"), where it differs from the
+            plain reading of the plan.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    kind: MassKind
+    plan_quote: str | None = None
+    location: str | None = None
+    plan_kg: tuple[float, float] | None = None
+    basis: str | None = None
+    assessment: str | None = None
+
+    @model_validator(mode="after")
+    def _the_fields_follow_the_kind(self) -> Self:
+        """A stated weight has quote, location and kilograms; no stated weight has none of them."""
+        stated = self.kind not in (MassKind.ESTIMATE, MassKind.UNVERIFIED_DB)
+        if stated != (
+            self.plan_quote is not None and self.location is not None and self.plan_kg is not None
+        ):
+            raise ValueError("quote, location and plan_kg belong to the kinds that state a weight")
+        if not stated and (self.plan_quote or self.location or self.plan_kg):
+            raise ValueError("a plan without a weight has no quote, location or kilograms")
+        if self.plan_kg is not None and not 0.0 < self.plan_kg[0] <= self.plan_kg[1]:
+            raise ValueError("plan_kg is (lower, upper) with 0 < lower <= upper")
+        if self.kind not in (MassKind.PLAN, MassKind.SERIES_TEMPLATE) and self.basis is None:
+            raise ValueError("a mass that is not the plan's flying weight needs its basis")
+        return self
+
+
+_RC_NETWORK_MEDIAN = "median wing loading of comparable models of the RC-Network table x S"
+_WARBIRD_ASSESSMENT = (
+    "the digitising team's assessment (szymansk/da3Dalus-plugins#51): the same weight, motor and "
+    "battery on every plan of the series suggest stock text of the series, not a design weight "
+    "of this model"
+)
+
+# One row per plan model of ``PLAN_BATCH`` and ``PLAN_COMPARISON`` (gh-1565): what its plan states
+# about the weight, and the basis of the fleet's ``mass_kg``. The only table of the fleet's mass
+# sources of the plan models; ``ESTIMATED_MASS_SOURCE`` is derived from it. The tests check every
+# stated weight against ``mass_kg`` (``test_plan_facts.py``).
+PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
+    FleetMember.A6M2_ZERO: PlanMassSource(
+        kind=MassKind.SERIES_TEMPLATE,
+        plan_quote="Full Weight 360 g",
+        location="A6m_Plans.pdf, sheet 1, table",
+        plan_kg=(0.36, 0.36),
+        assessment=_WARBIRD_ASSESSMENT,
+    ),
+    FleetMember.AERONCA_CHAMP: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
+    FleetMember.ALBATROS_4: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="Peso 5000 g",
+        location="albatros_4.pdf, page 1",
+        plan_kg=(5.0, 5.0),
+    ),
+    FleetMember.BARRACUDA: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
+    FleetMember.BF109_E: PlanMassSource(
+        kind=MassKind.SERIES_TEMPLATE,
+        plan_quote="Full Weight 360 g",
+        location="BF109_Plans.pdf, sheet 1",
+        plan_kg=(0.36, 0.36),
+        assessment=_WARBIRD_ASSESSMENT,
+    ),
+    FleetMember.D520_DEWOITINE: PlanMassSource(
+        kind=MassKind.SERIES_TEMPLATE,
+        plan_quote="Full Weight 360 g",
+        location='D520_Plans.pdf, sheet 1 (the table is headed "Dewoitine 551")',
+        plan_kg=(0.36, 0.36),
+        assessment=_WARBIRD_ASSESSMENT,
+    ),
+    FleetMember.DARDO: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="PESO (en orden de vuelo): 1350 g",
+        location="Plano-Dardo-Modelhob.pdf, title block",
+        plan_kg=(1.35, 1.35),
+    ),
+    FleetMember.ESTRELA: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="POIDS : 1600 – 1800 GR",  # noqa: RUF001 (the plan's en dash, verbatim)
+        location="ESTRELA.pdf, page 1, title block",
+        plan_kg=(1.6, 1.8),
+    ),
+    FleetMember.EXTRA_300_EP: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="Flying weight 26.5oz / 750g",
+        location="extra_300.pdf, title",
+        plan_kg=(0.75, 0.75),
+    ),
+    FleetMember.F3A_COMPETICION: PlanMassSource(
+        kind=MassKind.UNVERIFIED_DB,
+        basis="DB figure, origin unconfirmed; its ~70 g/dm2 was raised as a question and is not answered",
+    ),
+    FleetMember.FORCE_5: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="WEIGHT: 42-44 OZ.",
+        location="force_5_100in_oz8943_4.pdf",
+        plan_kg=(42.0 * _OZ_KG, 44.0 * _OZ_KG),
+    ),
+    FleetMember.FORCE_FOUR: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="total weight 24.0 ozs (prototype)",
+        location="force_four.pdf",
+        plan_kg=(24.0 * _OZ_KG, 24.0 * _OZ_KG),
+    ),
+    FleetMember.FW190_A8: PlanMassSource(
+        kind=MassKind.SERIES_TEMPLATE,
+        plan_quote="Full Weight 350 g",
+        location="Fw190_A8_Plan-A0.pdf, sheet 1",
+        plan_kg=(0.35, 0.35),
+        assessment=_WARBIRD_ASSESSMENT,
+    ),
+    FleetMember.GEE_BEE_R3: PlanMassSource(
+        kind=MassKind.PLAN_DRY_ESTIMATE,
+        plan_quote="Estimated weight dry: 26 - 28 pounds",
+        location="geebee-r3_redbull_2640mm.pdf, page 1, title block",
+        plan_kg=(26.0 * _LB_KG, 28.0 * _LB_KG),
+        basis="plan: estimated dry weight 26-28 lb, the fleet's 12.0 kg lies inside it; fuel not added",
+    ),
+    FleetMember.KASTAWAY: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
+    FleetMember.MILES_MAGISTER: PlanMassSource(
+        kind=MassKind.SERIES_TEMPLATE,
+        plan_quote="Full Weight 360 g",
+        location="Miles_Magister_Plans.pdf, sheet 1",
+        plan_kg=(0.36, 0.36),
+        assessment=_WARBIRD_ASSESSMENT,
+    ),
+    FleetMember.MINI_FUNTANA: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="19 oz. Weight",
+        location="Mini_Funtana_Plans_R3.pdf, title block",
+        plan_kg=(19.0 * _OZ_KG, 19.0 * _OZ_KG),
+    ),
+    FleetMember.P36_HAWK: PlanMassSource(
+        kind=MassKind.SERIES_TEMPLATE,
+        plan_quote="Full Weight 360 g",
+        location="P36_Plans.pdf, sheet 1",
+        plan_kg=(0.36, 0.36),
+        assessment=_WARBIRD_ASSESSMENT,
+    ),
+    FleetMember.P39: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
+    FleetMember.SNOOPY: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="FLYING WEIGHT : 52.0 OZ.",
+        location="snoopy_125in_rcm-498.pdf, sheet 1",
+        plan_kg=(52.0 * _OZ_KG, 52.0 * _OZ_KG),
+    ),
+    FleetMember.SONAS_40: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
+    FleetMember.SPIRIT_100: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
+    FleetMember.SPRITE: PlanMassSource(
+        kind=MassKind.ESTIMATE,
+        basis="median 53 g/dm2 of the 1.5 cc models of about 1 m of the RC-Network table",
+    ),
+    FleetMember.SUPER_TRIDENT: PlanMassSource(
+        kind=MassKind.PLAN_WITHOUT_RC,
+        plan_quote="WEIGHT (WITHOUT R/C EQUIPMENT) 0·85 Kg",
+        location="super_trident.pdf, sheet 1",
+        plan_kg=(0.85, 0.85),
+        basis=(
+            "the plan's 0.85 kg is no flying weight; the fleet's 1.05 kg is a DB figure, "
+            "0.20 kg above it for the R/C equipment (an assumption, the plan gives no figure for it)"
+        ),
+    ),
+    FleetMember.ULTRA_MINI_STICK: PlanMassSource(
+        kind=MassKind.UNVERIFIED_DB, basis="DB figure, origin unconfirmed"
+    ),
+    FleetMember.VOODOO: PlanMassSource(
+        kind=MassKind.ESTIMATE,
+        basis="median 21.5 g/dm2 of the unpowered flying wings of the RC-Network comparison table",
+    ),
+    FleetMember.WINDFREAK: PlanMassSource(
+        kind=MassKind.ESTIMATE,
+        basis="median 28.8 g/dm2 of the plank flying wings of the RC-Network table x 90.7 dm2",
+    ),
+    FleetMember.WRISTOCRAT: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="WEIGHT 11 TO 13 OZ.",
+        location="Wristocrat.pdf",
+        plan_kg=(11.0 * _OZ_KG, 13.0 * _OZ_KG),
+    ),
+    FleetMember.LITTLE_PLANK_III: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="Peso in o.d.v.: 920 g",
+        location="Little_Plank_III_Plan.pdf, page 1",
+        plan_kg=(0.92, 0.92),
+    ),
+    FleetMember.SPECTRE: PlanMassSource(
+        kind=MassKind.ESTIMATE, basis="estimate, not from the plan"
+    ),
+    FleetMember.STING_RAY: PlanMassSource(
+        kind=MassKind.PLAN,
+        plan_quote="WEIGHT 6-1/2 LBS.",
+        location="sting_ray_rcm-363.pdf, sheet 1",
+        plan_kg=(6.5 * _LB_KG, 6.5 * _LB_KG),
+    ),
+    FleetMember.RCM_FLYING_WING: PlanMassSource(
+        kind=MassKind.ESTIMATE,
+        basis=(
+            "estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell "
+            "1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; "
+            "szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg "
+            "airframe for 30.1 dm2; component masses are not plan values"
+        ),
+    ),
+    FleetMember.ME_163B: PlanMassSource(
+        kind=MassKind.ESTIMATE,
+        basis=(
+            "estimate, not from the plan: the plan names the engine class .40 to .60 glow "
+            "(szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet "
+            "member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded"
+        ),
+    ),
+}
+
 # Members whose mass is an estimate, not a figure of the plan, a measurement or a DB total (gh-1448).
 # A golden that depends on the mass (stall speed, minimum-drag speed, minimum-sink speed and every
 # speed-based cell; see the header of test_plan_batch_fleet.py) is only as good as this number.
-# The source text is the README's; test_estimated_masses checks the table against it. DB values
-# the README calls "unverified" are not estimates and are not listed here.
+# Derived from ``PLAN_MASS_SOURCES`` (one table, gh-1565) plus the three members that are not plan
+# models; the source text is the README's, test_estimated_masses checks the table against it. DB
+# values the README calls "unverified" and the plans' own figures are not estimates and are not listed.
 ESTIMATED_MASS_SOURCE: dict[FleetMember, str] = {
     FleetMember.JAGUAR: "approx., maintainer 2026-10-14",
     FleetMember.BELEMNITOS: "estimated total mass, maintainer 2026-10-26, exact value after the build",
     FleetMember.RV7: "approx., maintainer 2026-10-25",
-    FleetMember.AERONCA_CHAMP: "median wing loading of comparable models of the RC-Network table x S",
-    FleetMember.BARRACUDA: "median wing loading of comparable models of the RC-Network table x S",
-    FleetMember.GEE_BEE_R3: "plan: estimated dry weight 26-27 lb (maintainer); fuel not added",
-    FleetMember.KASTAWAY: "median wing loading of comparable models of the RC-Network table x S",
-    FleetMember.P39: "median wing loading of comparable models of the RC-Network table x S",
-    FleetMember.SONAS_40: "median wing loading of comparable models of the RC-Network table x S",
-    FleetMember.SPIRIT_100: "median wing loading of comparable models of the RC-Network table x S",
-    FleetMember.SPRITE: "median 53 g/dm2 of the 1.5 cc models of about 1 m of the RC-Network table",
-    FleetMember.VOODOO: "median 21.5 g/dm2 of the unpowered flying wings of the RC-Network comparison table",
-    FleetMember.WINDFREAK: "median 28.8 g/dm2 of the plank flying wings of the RC-Network table x 90.7 dm2",
-    FleetMember.SPECTRE: "estimate, not from the plan",
-    FleetMember.ME_163B: (
-        "estimate, not from the plan: the plan names the engine class .40 to .60 glow "
-        "(szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet "
-        "member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded"
-    ),
-    FleetMember.RCM_FLYING_WING: (
-        "estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell "
-        "1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; "
-        "szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg "
-        "airframe for 30.1 dm2; component masses are not plan values"
-    ),
+    **{
+        member: source.basis
+        for member, source in PLAN_MASS_SOURCES.items()
+        if source.kind in (MassKind.ESTIMATE, MassKind.PLAN_DRY_ESTIMATE) and source.basis
+    },
 }
 
 
@@ -399,6 +638,37 @@ def aircraft_input(member: FleetMember, values: dict[str, float] | None = None) 
     )
 
 
+class NamedCgMark(BaseModel):
+    """A further mark a plan names besides the model's main mark (gh-1565).
+
+    Attributes:
+        name: The plan's label of the mark, verbatim.
+        condition: The flight condition or purpose the plan ties it to, if any.
+        behind_root_nose_mm: The distance the plan states, in millimetres, measured as the main mark's.
+        x_m: The mark in the frame of the document, in metres; None where it is not converted.
+        percent_of_root_chord: The mark in per cent of the root chord, where the plan states it so.
+        note: Why the mark is not converted, or any caveat.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str
+    condition: str | None = None
+    behind_root_nose_mm: float | None = None
+    x_m: float | None = None
+    percent_of_root_chord: float | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _a_conversion_needs_the_distance_and_a_gap_needs_its_note(self) -> Self:
+        """A document x follows from a distance; a mark with no x says why."""
+        if self.x_m is not None and self.behind_root_nose_mm is None:
+            raise ValueError("a document x needs the distance it follows from")
+        if self.x_m is None and self.note is None:
+            raise ValueError("a mark that is not converted needs its note")
+        return self
+
+
 class PlanCgMark(BaseModel):
     """The centre-of-gravity mark a designer drew on a building plan (gh-1448).
 
@@ -422,6 +692,16 @@ class PlanCgMark(BaseModel):
             measured from the nose of the first section, at y = 0).
         fuselage_side_y_m: The half-width of the fuselage at the wing, in metres: the y at which the
             plan's distance is measured; given together with the field above.
+        model_specific: False where the mark is not a design value of this model: the five warbirds
+            carry the identical symbol at the identical sheet position (the digitising team's
+            measurement, szymansk/da3Dalus-plugins#51, their assessment: template stock).
+        second_sheet_behind_root_nose_mm: Where the second sheet of a template-series plan marks the
+            centre of gravity, as (lower, upper) in millimetres behind the root nose; None where
+            the sheet has no such mark.
+        range_labels: The plan's labels of the forward and the aft end of the stated range.
+        named_marks: Further marks the plan names (other conditions, other missions).
+        disputed_alternative_behind_root_nose_mm: A second reading of the mark that is an open
+            question to the digitising team; the mark is then disputed.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -434,6 +714,11 @@ class PlanCgMark(BaseModel):
     range_behind_root_nose_mm: tuple[float, float] | None = None
     stated_behind_nose_at_fuselage_side_mm: float | None = None
     fuselage_side_y_m: float | None = None
+    model_specific: bool = True
+    second_sheet_behind_root_nose_mm: tuple[float, float] | None = None
+    range_labels: tuple[str, str] | None = None
+    named_marks: tuple[NamedCgMark, ...] = ()
+    disputed_alternative_behind_root_nose_mm: float | None = None
 
     @model_validator(mode="after")
     def _fuselage_side_is_both_or_none(self) -> Self:
@@ -486,7 +771,21 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.DARDO: PlanCgMark(
         x_m=0.430515,
         behind_root_nose_mm=143.2,
-        source="symbols MIN. and MAX. in the side view; the stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README)",
+        source='symbols "MIN." and "MAX." in the side view; the stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README); the digitising team measured the symbols at 131.0 and 144.1 mm (named_marks) and called 143.2 mm their mid point, which is 137.55 mm: an open inconsistency, x_m is kept',
+        named_marks=(
+            NamedCgMark(
+                name="MIN.",
+                behind_root_nose_mm=131.0,
+                x_m=0.418295,
+                note="forward symbol, measured by the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
+            ),
+            NamedCgMark(
+                name="MAX.",
+                behind_root_nose_mm=144.1,
+                x_m=0.431395,
+                note="aft symbol, measured by the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
+            ),
+        ),
     ),
     FleetMember.ESTRELA: PlanCgMark(
         x_m=0.36284,
@@ -504,12 +803,20 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.FORCE_FOUR: PlanCgMark(
         x_m=0.227627,
         behind_root_nose_mm=37.4,
-        source="plan; a second mark at 36 % chord applies with 5 deg elevator trim at 5 to 10 mph",
+        source='plan, "c.g. range 27% 36%": 27 % (37.4 mm = 27 % of the root chord) is the mark for "10-25 m.p.h. wind 27% with elevators neutral"',
+        named_marks=(
+            NamedCgMark(
+                name="36%",
+                condition="5-10 mph, with 5 deg elevator down",
+                percent_of_root_chord=36.0,
+                note="the aft end of the plan's c.g. range; the team gave per cent only, no millimetres, so it is not converted",
+            ),
+        ),
     ),
     FleetMember.GEE_BEE_R3: PlanCgMark(
         x_m=0.8208,
         behind_root_nose_mm=158.6,
-        source="CG symbol in the side view",
+        source='CG symbol in the side view; the plan text "CG set @ 6.25" from root LE" is 158.75 mm (0.15 mm further aft than the symbol)',
     ),
     FleetMember.KASTAWAY: PlanCgMark(
         x_m=0.257641,
@@ -522,6 +829,14 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
         stated_behind_nose_at_fuselage_side_mm=79.2,
         fuselage_side_y_m=0.044147,
         source='plan text "Balance Point for Precision 3.12 in" = 79.2 mm behind the nose at the fuselage side; 82.5 mm behind the nose of the first section at y = 0 (the leading edge is swept 3.3 mm back there)',
+        named_marks=(
+            NamedCgMark(
+                name="3.44 Balance Point for 3D",
+                condition="3D, with the plan's Extreme 3D Wing & Tube Location",
+                behind_root_nose_mm=87.4,
+                note="measured at another wing position than the main mark; a question to the digitising team is open, so it is not converted to document x",
+            ),
+        ),
     ),
     FleetMember.SNOOPY: PlanCgMark(
         x_m=0.395737,
@@ -560,7 +875,8 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
         x_forward_m=0.301717,
         x_aft_m=0.360017,
         range_behind_root_nose_mm=(115.4, 173.7),
-        source='filled C.G. symbol; "Dead safe" to "Max aft"',
+        source='filled C.G. symbol 133.0 mm; "Dead safe C.G." 115.4 mm to "Max aft C.G. position" 173.7 mm',
+        range_labels=("Dead safe C.G.", "Max aft C.G. position"),
     ),
     FleetMember.WINDFREAK: PlanCgMark(
         x_m=0.331214,
@@ -576,6 +892,7 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
         x_m=0.551862,
         behind_root_nose_mm=128.2,
         source='sheet 2, "Balance range" symbol; only one point was read',
+        disputed_alternative_behind_root_nose_mm=110.4,
     ),
     FleetMember.MILES_MAGISTER: PlanCgMark(
         x_m=0.156548,
@@ -586,26 +903,35 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
         x_m=0.14558,
         behind_root_nose_mm=30.0,
         source='mark "CG" on the wing plan view (about 10.6 % MAC, far forward as on the plan); a second mark in the section view of sheet 2 lies 3.6 to 5.5 mm further aft',
+        model_specific=False,
+        second_sheet_behind_root_nose_mm=(33.6, 35.5),
     ),
     FleetMember.BF109_E: PlanCgMark(
         x_m=0.173181,
         behind_root_nose_mm=30.0,
-        source='mark "CG" on the wing plan view (about 10 % MAC)',
+        source='mark "CG" on the wing plan view (about 10 % MAC); sheet 2 has no mark',
+        model_specific=False,
     ),
     FleetMember.D520_DEWOITINE: PlanCgMark(
         x_m=0.207558,
         behind_root_nose_mm=30.0,
-        source="as BF109_E (same plan series)",
+        source="as BF109_E (same plan series); sheet 2 has a mark at about 35.1 to 35.5 mm",
+        model_specific=False,
+        second_sheet_behind_root_nose_mm=(35.1, 35.5),
     ),
     FleetMember.FW190_A8: PlanCgMark(
         x_m=0.171321,
         behind_root_nose_mm=30.0,
-        source="as BF109_E (same plan series)",
+        source="as BF109_E (same plan series); sheet 2 has a mark about 1.3 mm further forward (about 28.7 mm)",
+        model_specific=False,
+        second_sheet_behind_root_nose_mm=(28.7, 28.7),
     ),
     FleetMember.P36_HAWK: PlanCgMark(
         x_m=0.094103,
         behind_root_nose_mm=30.0,
-        source="as BF109_E (same plan series)",
+        source="as BF109_E (same plan series); sheet 2 has a mark at 35.7 mm",
+        model_specific=False,
+        second_sheet_behind_root_nose_mm=(35.7, 35.7),
     ),
     FleetMember.LITTLE_PLANK_III: PlanCgMark(
         x_m=0.331174,
@@ -633,6 +959,208 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.RCM_FLYING_WING: PlanCgMark(
         x_m=0.280271,
         behind_root_nose_mm=57.15,
-        source='plan text "2-1/4 in IMPORTANT!" from the wing leading edge; no range in the plan',
+        source='plan text "2-1/4 in IMPORTANT!" from the wing leading edge, with the arrow "C G" in the side view (the arrow itself stands at 59.1 mm); no range in the plan',
+    ),
+}
+
+
+class MissionClass(Enum):
+    """The mission of a plan model, in the vocabulary of the selection graph's bands.
+
+    The first fifteen are the missions of ``_reversa_sdd/calculations/auswahl/BAENDER.md`` (section
+    2, with the German name); the last ones are named by plans and have **no band** in the selection
+    graph (``has_band`` is false), they are not forced onto one.
+    """
+
+    TRAINER = "trainer"  # Trainer
+    AILERON_TRAINER = "aileron_trainer"  # Querruder-/Kunstflugtrainer
+    SPORT = "sport"  # Sport
+    AEROBATIC = "aerobatic"  # Kunstflug
+    THREE_D = "3d"  # 3D
+    SPEED = "speed"  # Speed
+    ELECTRIC_GLIDER = "electric_glider"  # Elektrosegler
+    SCALE = "scale"  # Scale
+    PARK = "park"  # Park
+    GLIDER_TRAINER = "glider_trainer"  # Segelflug-Trainer
+    THERMAL = "thermal"  # Thermik
+    SLOPE = "slope"  # Hang
+    THROW_GLIDER = "throw_glider"  # Wurf
+    SCALE_GLIDER = "scale_glider"  # Scale-Segler
+    FLYING_WING = "flying_wing"  # Nurfluegel (alle)
+    # Named by plans, no band in the selection graph:
+    RACER = "racer"  # ESTRELA: "TYPE : RACER"; BAENDER's Speed is pylon/F5B, not asserted to be the same
+    LAUNCH_GLIDER = (
+        "launch_glider"  # KASTAWAY: "GRENADE LAUNCH GLIDER"; not asserted to be BAENDER's Wurf
+    )
+
+    @property
+    def has_band(self) -> bool:
+        """Whether the selection graph has a band for this mission."""
+        return self not in (MissionClass.RACER, MissionClass.LAUNCH_GLIDER)
+
+
+class PlanMission(BaseModel):
+    """What the plan of a plan model says about its mission or type (szymansk/da3Dalus-plugins#51).
+
+    Evaluation is per mission (#1565); this is the data basis.
+
+    Attributes:
+        plan_text: The plan's words, verbatim in the plan's language; ``None`` where the plan says
+            nothing about the type.
+        location: Where the text stands; ``None`` with no text.
+        assessment: The digitising team's judgement ("Einschaetzung", English), where they gave
+            one; it is not a statement of the plan.
+        mission_class: The mission, only where it follows unambiguously from ``plan_text``.
+        note: What else the plan has near the topic, or why ``mission_class`` is left ``None``.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    plan_text: str | None = None
+    location: str | None = None
+    assessment: str | None = None
+    mission_class: MissionClass | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _a_class_needs_the_plans_words(self) -> Self:
+        """A mission class rests on the plan's text, never on an assessment alone."""
+        if (self.plan_text is None) != (self.location is None):
+            raise ValueError("plan_text and location come together")
+        if self.mission_class is not None and self.plan_text is None:
+            raise ValueError("a mission class needs the plan's words")
+        return self
+
+
+PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
+    FleetMember.A6M2_ZERO: PlanMission(
+        assessment="scale warbird, park/sport model",
+        note='the plan has only "Powered Electric" and "Channels 3"',
+    ),
+    FleetMember.AERONCA_CHAMP: PlanMission(
+        plan_text="PROFILE SINGLE CHANNEL R/C SPORT",
+        location="Aeronca_scaled_for_print_.pdf, lower right",
+        mission_class=MissionClass.SPORT,
+    ),
+    FleetMember.ALBATROS_4: PlanMission(
+        assessment="sailplane with a tow coupling",
+        note='page 2 has "TOW SYSTEM ... (Remolcador ...)"',
+    ),
+    FleetMember.BARRACUDA: PlanMission(assessment="sailplane, V-tail"),
+    FleetMember.BF109_E: PlanMission(assessment="scale warbird"),
+    FleetMember.D520_DEWOITINE: PlanMission(assessment="scale warbird"),
+    FleetMember.DARDO: PlanMission(
+        plan_text="F3F-ACROBATICO",
+        location="Plano-Dardo-Modelhob.pdf, title block",
+        note=(
+            "two missions in one word: F3F is slope racing, 'acrobatico' aerobatics; neither "
+            "follows alone, the selection graph has no band for the combination"
+        ),
+    ),
+    FleetMember.ESTRELA: PlanMission(
+        plan_text="TYPE : RACER",
+        location="ESTRELA.pdf, page 1, title block",
+        mission_class=MissionClass.RACER,
+    ),
+    FleetMember.EXTRA_300_EP: PlanMission(
+        assessment="aerobatics",
+        note='the plan has only "Extra 300 EP" and "For Brushless outrunner..."',
+    ),
+    FleetMember.F3A_COMPETICION: PlanMission(
+        assessment="F3A aerobatics",
+        note='"F3A" only from the file name (f3a_competicion.pdf), not on the sheet',
+    ),
+    FleetMember.FORCE_5: PlanMission(
+        plan_text="A STANDARD CLASS SAILPLANE",
+        location="force_5_100in_oz8943_4.pdf",
+        note="a type, not a mission: a standard class sailplane may fly thermal, slope or tasks",
+    ),
+    FleetMember.FORCE_FOUR: PlanMission(
+        plan_text='A 61" SPAN SLOPE SOARER FOR 2 FUNCTION R/C',
+        location="force_four.pdf",
+        mission_class=MissionClass.SLOPE,
+    ),
+    FleetMember.FW190_A8: PlanMission(assessment="scale warbird"),
+    FleetMember.GEE_BEE_R3: PlanMission(
+        assessment="large scale/sport model", note='the plan has "Engine range: 80 - 110cc"'
+    ),
+    FleetMember.KASTAWAY: PlanMission(
+        plan_text="GRENADE LAUNCH GLIDER",
+        location="Kastaway.pdf, title block",
+        mission_class=MissionClass.LAUNCH_GLIDER,
+    ),
+    FleetMember.MILES_MAGISTER: PlanMission(assessment="scale model of a trainer prototype"),
+    FleetMember.MINI_FUNTANA: PlanMission(
+        plan_text='"Balance Point for Precision" / "for 3D", "Extreme 3D Wing & Tube Location"',
+        location="Mini_Funtana_Plans_R3.pdf, side view",
+        note="names two missions (precision aerobatics and 3D) with a balance point each; not one class",
+    ),
+    FleetMember.P36_HAWK: PlanMission(assessment="scale warbird"),
+    FleetMember.P39: PlanMission(
+        assessment="scale warbird P-39",
+        note='the plan has only "Wingspan : 2320mm (91")" (full_size_pdf_plans.pdf)',
+    ),
+    FleetMember.SNOOPY: PlanMission(
+        assessment="competition thermal sailplane",
+        note='no type word; "CONTEST PERFORMANCE 1971 NATIONALS ..." and the tow hook "TOWHOOK"',
+    ),
+    FleetMember.SONAS_40: PlanMission(
+        plan_text='A 56" span sports model for 0.36 to 0.46 two stroke engine and 4 function R/C',
+        location="sonas_40.pdf, sheet 2",
+        mission_class=MissionClass.SPORT,
+    ),
+    FleetMember.SPIRIT_100: PlanMission(
+        assessment="thermal sailplane",
+        note='the plan has only "SPIRIT 100", a tow hook and a ballast box',
+    ),
+    FleetMember.SPRITE: PlanMission(
+        plan_text="BASIC R/C AEROBATIC MODEL FOR 1·5cc DIESEL ENGINES",
+        location="SPRITE.pdf, page 2",
+        mission_class=MissionClass.AEROBATIC,
+    ),
+    FleetMember.SUPER_TRIDENT: PlanMission(
+        plan_text="high performance R/C Sailplane kit",
+        location="super_trident.pdf, sheet 1, building instructions",
+        note="a type, not a mission: a sailplane may fly thermal, slope or tasks",
+    ),
+    FleetMember.ULTRA_MINI_STICK: PlanMission(
+        assessment="sport/aerobatics",
+        note='the plan has only "Ultra Stick - 50 % Of 60 Size Ultra Stick" (Ultra_Mini_Stick_WCW.pdf)',
+    ),
+    FleetMember.VOODOO: PlanMission(
+        plan_text="tailless slope soarer for 2 function rc gear",
+        location="voodoo.pdf, page 1",
+        mission_class=MissionClass.SLOPE,
+        note=(
+            'page 2: "Aerobatic flying-wing soarer, for breeze-to-gale!"; the class is the slope '
+            "soarer, the flying-wing configuration is the geometry's, not a second mission"
+        ),
+    ),
+    FleetMember.WINDFREAK: PlanMission(assessment="slope plank"),
+    FleetMember.WRISTOCRAT: PlanMission(
+        assessment="small sailplane",
+        note='the plan has "RADIO REQUIRED - 2 OR 3 CHANNELS" and "OPTIONAL TOW HOOK"',
+    ),
+    FleetMember.LITTLE_PLANK_III: PlanMission(
+        assessment="electric or winch-launched sailplane, plank flying wing",
+        note='no type word; the plan has "WINCH LAUNCHING", "sensitive to thermals" and "150W - 200W motor"',
+    ),
+    FleetMember.SPECTRE: PlanMission(
+        assessment="swept flying wing with a combustion engine",
+        note='the plan has only "FLAP ... to D/T" and a drawn engine',
+    ),
+    FleetMember.STING_RAY: PlanMission(
+        assessment="powered sport model", note='the plan has "POWER .49-.61"'
+    ),
+    FleetMember.RCM_FLYING_WING: PlanMission(
+        plan_text="AN ELECTRIC POWERED SPORT DESIGN",
+        location="rcm_flying_wing_1259 plan, title block (szymansk/da3Dalus-plugins#15)",
+        mission_class=MissionClass.SPORT,
+    ),
+    FleetMember.ME_163B: PlanMission(
+        note=(
+            'the plan states no type; its engine statement is ".40 TO .60" (szymansk/da3Dalus-'
+            "plugins#15, sheet 2, fuselage side view)"
+        ),
     ),
 }
