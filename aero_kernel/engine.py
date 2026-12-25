@@ -1136,7 +1136,10 @@ class _Call:
             f"`{name}`" if item.datum is None else f"`{name}` (`{item.datum}`)"
             for name, item in zip(shown, missing, strict=True)
         ]
-        source = "not supplied" if not data else "not given (the pushed components do not carry it)"
+        pronoun = "it" if len(shown) == 1 else "them"
+        source = (
+            f"not given (the pushed components do not carry {pronoun})" if data else "not supplied"
+        )
         detail: dict[str, JsonValue] = {"inputs": list[JsonValue](shown)}
         if data:
             detail["data"] = list[JsonValue](data)
