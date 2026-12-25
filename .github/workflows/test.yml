@@ -345,8 +345,10 @@ jobs:
         # Memory-heavy slow tests must NOT be parallelised (per project
         # convention); each part runs sequentially.
         #
-        # `rest` is everything outside aero_kernel/tests; `aero-N` is every
-        # eighth test file of the kernel. SIGABRT on the time limit makes
+        # `rest` is everything outside aero_kernel/tests; `aero-N` is shard N of
+        # the kernel's test files, packed by measured duration
+        # (scripts/ci_aero_shards.py, weights in
+        # aero_kernel/tests/ci_shard_durations.json). SIGABRT on the time limit makes
         # faulthandler dump every thread, so a run that does not exit says
         # what holds it.
         #
@@ -362,7 +364,9 @@ jobs:
           else
             limit=1800
             index="${{ matrix.part }}"; index="${index#aero-}"
-            targets=$(ls aero_kernel/tests/test_*.py | awk -v n=8 -v i="$index" '(NR - 1) % n == i')
+            targets=$(poetry run python scripts/ci_aero_shards.py "$index" --count 8)
+            # An empty list would make pytest run the whole suite.
+            if [ -z "$targets" ]; then echo "shard $index has no test files"; exit 1; fi
           fi
           timeout --signal=ABRT --kill-after=30s 18000 \
             poetry run pytest -v --tb=short -rfE --durations=25 \
