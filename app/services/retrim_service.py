@@ -84,7 +84,9 @@ async def retrim_dirty_ops(aeroplane_id: int) -> None:
 
         for op in dirty_ops:
             op.status = "COMPUTING"
-            db.flush()
+            # Commit, not flush (gh-1552): a flush would keep SQLite's write
+            # lock for the whole trim and block every other writer.
+            db.commit()
 
             try:
                 op_schema = operating_point_model_to_schema(op)
@@ -132,7 +134,7 @@ async def retrim_dirty_ops(aeroplane_id: int) -> None:
                 )
                 op.status = "NOT_TRIMMED"
 
-            db.flush()
+            db.commit()  # releases the write lock before the next solver run
 
         if any_trimmed:
             first_trimmed = next((op for op in dirty_ops if op.status == "TRIMMED"), None)

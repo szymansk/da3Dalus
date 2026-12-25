@@ -19,7 +19,7 @@ from __future__ import annotations
 import logging
 import math
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 from sqlalchemy.orm import Session
@@ -58,8 +58,47 @@ from app.services.stability_service import _scalar
 logger = logging.getLogger(__name__)
 
 
-def recompute_assumptions(db: Session, aeroplane_uuid) -> None:
+def recompute_assumptions_in_own_session(
+    session_factory: Callable[[], Session], aeroplane_id: int
+) -> None:
+    """Background entry point: recompute in a session of its own.
+
+    Runs in a worker thread (see the recompute wrapper in ``app/main.py``).
+    Commits the result; rolls back and re-raises on failure.
+    """
+    db = session_factory()
+    try:
+        aeroplane = db.query(AeroplaneModel).filter(AeroplaneModel.id == aeroplane_id).first()
+        if aeroplane is None:
+            return
+        recompute_assumptions(db, str(aeroplane.uuid), release_write_lock=True)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+def _release_write_lock(db: Session, enabled: bool) -> None:
+    """Commit so the SQLite write lock is not held while a solver runs (gh-1552).
+
+    The first INSERT/UPDATE of a transaction takes SQLite's single write
+    lock and keeps it until commit. Callers that run inside a request
+    transaction leave ``enabled`` False and keep their all-or-nothing
+    semantics; the background job commits here instead of blocking every
+    other writer for the duration of the AeroBuildup sweeps.
+    """
+    if enabled:
+        db.commit()
+
+
+def recompute_assumptions(db: Session, aeroplane_uuid, *, release_write_lock: bool = False) -> None:
     """Recompute cl_max, cd0, cg_x from geometry via AeroSandbox.
+
+    With ``release_write_lock=True`` (background job only) the transaction
+    is committed before each solver phase, so results become visible in
+    two steps (calculated values first, then the cached context).
 
     Sync function — caller MUST wrap in asyncio.to_thread() when invoked
     from async context (see app/main.py recompute wrapper).
@@ -90,6 +129,9 @@ def recompute_assumptions(db: Session, aeroplane_uuid) -> None:
 
     config = _load_or_create_config(db, aircraft.id)
     v_cruise, v_max, user_set_cruise = _load_flight_profile_speeds(db, aircraft)
+    # The seed rows are the first write of this transaction: release the
+    # lock before the AeroBuildup sweeps below.
+    _release_write_lock(db, release_write_lock)
 
     try:
         x_np, mac, cd0, s_ref = _stability_run_at_cruise(asb_airplane, v_cruise)
@@ -206,6 +248,9 @@ def recompute_assumptions(db: Session, aeroplane_uuid) -> None:
         "aerobuildup",
         auto_switch_source=True,
     )
+    # Next come the polar fit and the flap-configuration sweeps (more
+    # AeroBuildup runs): do not hold the lock taken by the writes above.
+    _release_write_lock(db, release_write_lock)
 
     # --- Parabolic polar fit (gh-486) -----------------------------------
     # Fit C_D = C_D0 + C_L² / (π·e·AR) to the raw sweep data; cache the

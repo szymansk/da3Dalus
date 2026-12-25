@@ -50,6 +50,11 @@ class JobTracker:
         self._recompute_jobs: dict[int, RecomputeAssumptionsJob] = {}
         self._recompute_debounce_tasks: dict[int, asyncio.Task] = {}
         self._recompute_function: Callable[[int], Awaitable[None]] | None = None
+        # One recompute per aeroplane at a time (gh-1552). The recompute no
+        # longer holds SQLite's write lock while it computes, so the lock
+        # stops ordering two overlapping runs; a newer run waits for the
+        # running one instead, which keeps the newest inputs written last.
+        self._recompute_run_locks: dict[int, asyncio.Lock] = {}
         # Reference to the FastAPI event loop, captured at startup. Lets
         # us schedule from worker threads (asyncio.to_thread inside the
         # recompute pipeline) instead of silently failing with
@@ -172,7 +177,12 @@ class JobTracker:
             )
             return
 
-        if existing_task and not existing_task.done():
+        # A run that is already computing is never cancelled (gh-1552):
+        # cancelling would only abandon the await while its worker thread
+        # keeps running. The new task waits for it in _debounced_recompute.
+        existing_job = self._recompute_jobs.get(aeroplane_id)
+        still_debouncing = existing_job is None or existing_job.status != JobStatus.COMPUTING
+        if existing_task and not existing_task.done() and still_debouncing:
             existing_task.cancel()
         self._recompute_jobs[aeroplane_id] = RecomputeAssumptionsJob(aeroplane_id=aeroplane_id)
         self._recompute_debounce_tasks[aeroplane_id] = new_task
@@ -188,23 +198,27 @@ class JobTracker:
             )
             return
 
-        job = self._recompute_jobs.get(aeroplane_id)
-        if job is None:
-            return
+        run_lock = self._recompute_run_locks.setdefault(aeroplane_id, asyncio.Lock())
+        async with run_lock:
+            job = self._recompute_jobs.get(aeroplane_id)
+            if job is None:
+                return
 
-        job.status = JobStatus.COMPUTING
-        job.started_at = datetime.now(timezone.utc)
+            job.status = JobStatus.COMPUTING
+            job.started_at = datetime.now(timezone.utc)
 
-        try:
-            await self._recompute_function(aeroplane_id)
-            job.status = JobStatus.DONE
-        except Exception as exc:
-            logger.exception("Recompute assumptions failed for aeroplane %d", aeroplane_id)
-            job.status = JobStatus.FAILED
-            job.error = str(exc)
-        finally:
-            job.finished_at = datetime.now(timezone.utc)
-            self._recompute_debounce_tasks.pop(aeroplane_id, None)
+            try:
+                await self._recompute_function(aeroplane_id)
+                job.status = JobStatus.DONE
+            except Exception as exc:
+                logger.exception("Recompute assumptions failed for aeroplane %d", aeroplane_id)
+                job.status = JobStatus.FAILED
+                job.error = str(exc)
+            finally:
+                job.finished_at = datetime.now(timezone.utc)
+                # Only drop our own entry: a newer task may be waiting.
+                if self._recompute_debounce_tasks.get(aeroplane_id) is asyncio.current_task():
+                    self._recompute_debounce_tasks.pop(aeroplane_id, None)
 
     def get_job(self, aeroplane_id: int) -> RetrimJob | None:
         return self._jobs.get(aeroplane_id)
