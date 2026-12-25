@@ -3,6 +3,7 @@
 import importlib.metadata
 import math
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 from aero_kernel.errors import ErrorCategory, FormulaError
@@ -325,6 +326,48 @@ async def test_the_minimum_sink_problem_is_constrained_by_the_lift_balance(
     assert_the_one_constraint_is_the_lift_balance(boundary)
     (minimised,) = boundary.problems[0].objectives
     assert minimised.name == f"(D_profile+{K_E_D0}*D_induced)*speed"
+
+
+async def test_the_glide_starts_on_the_lift_balance(monkeypatch: pytest.MonkeyPatch) -> None:
+    """gh-1570: alpha_0 = 0.5 * 15.75 deg, C_L there from the bracketing sweep (1.19 - 0.04 * 7.875 =
+    0.875), V_0 = sqrt(2 m g / (rho S C_L)): IPOPT starts where L = m g, not at 1.7 times it."""
+    problems: list[RecordingBoundary] = []
+    request = install_optimum(monkeypatch, 12.0, 4.0, problems=problems)
+    opti_module.best_glide_worker(request)
+    (boundary,) = problems
+    variables = boundary.problems[0].variables
+    alpha_0 = opti_module.GLIDE_ALPHA_FRACTION * UPRIGHT_PEAK[0]
+    v_0 = math.sqrt(2.0 * MASS * GRAVITY / (AIR.density * 0.28 * (1.19 - 0.04 * alpha_0)))
+    assert math.isclose(variables["alpha"]["init_guess"], alpha_0, rel_tol=1e-12)
+    assert math.isclose(variables["speed"]["init_guess"], v_0, rel_tol=1e-12)
+
+
+async def test_a_glide_without_lift_at_the_start_angle_is_not_converged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """C_L = 0.1 (alpha - 6 deg) up to a first peak of 0.4 at 10 deg: C_L = -0.1 at the start angle
+    5 deg, no speed carries the weight there, so the failure is declared before IPOPT is started
+    (ADR 0020)."""
+    problems: list[RecordingBoundary] = []
+    request = install_optimum(monkeypatch, 12.0, 4.0, problems=problems)
+    alphas = [-15.0 + 0.25 * k for k in range(161)]
+    late = Polar(
+        alpha_deg=tuple(alphas),
+        cl=tuple(0.1 * (a - 6.0) if a <= 10.0 else 0.4 - 0.1 * (a - 10.0) for a in alphas),
+        cd=(0.05,) * len(alphas),
+    )
+
+    def sweep(*_: object) -> Polar:
+        return late
+
+    monkeypatch.setattr(opti_module, "sweep_lift", sweep)
+    with pytest.raises(FormulaError) as raised:
+        opti_module.best_glide_worker(request)
+    assert raised.value.category is ErrorCategory.NOT_CONVERGED
+    detail = raised.value.detail
+    assert math.isclose(cast("float", detail["cl"]), -0.1, rel_tol=1e-9)
+    assert math.isclose(cast("float", detail["alpha_deg"]), 5.0, rel_tol=1e-12)
+    assert not problems[0].problems  # no problem stated: IPOPT never ran
 
 
 V_HIGH = opti_module.V_MAX_MACH * AIR.speed_of_sound

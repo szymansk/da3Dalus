@@ -480,6 +480,7 @@ class _Bracketed:
         lift: The signed lift the balance asks for, ``n m g`` in N.
         v_bracket: The speed of the bracketing sweep in m/s.
         alpha_peak: The first C_L extremum of that sweep in degrees.
+        lift_curve: That sweep (C_L over alpha at ``v_bracket``).
         low: Lower bound of alpha in degrees.
         high: Upper bound of alpha in degrees.
         v_low: Lower bound of the speed in m/s.
@@ -490,6 +491,7 @@ class _Bracketed:
     lift: float
     v_bracket: float
     alpha_peak: float
+    lift_curve: LiftCurve
     low: float
     high: float
     v_low: float
@@ -518,6 +520,21 @@ class _Solved:
     note: str = ""
 
 
+def _speed_carrying(lift: float, density: float, area: float, cl: float) -> float:
+    """The speed at which the lift coefficient ``cl`` carries ``lift``: ``sqrt(2 |L| / (rho S |C_L|))``.
+
+    Args:
+        lift: The lift in N (its sign is the branch's, so only its magnitude counts).
+        density: Air density in kg/m^3.
+        area: Reference area in m^2.
+        cl: The lift coefficient, not zero.
+
+    Returns:
+        The speed in m/s.
+    """
+    return math.sqrt(2.0 * abs(lift) / (density * area * abs(cl)))
+
+
 def _bracketed(request: StallRequest, *, peak_margin_deg: float = ALPHA_STEP_DEG) -> _Bracketed:
     """Locate the first C_L extremum and the bounds of the problem (canon K32).
 
@@ -539,10 +556,9 @@ def _bracketed(request: StallRequest, *, peak_margin_deg: float = ALPHA_STEP_DEG
     lift = request.n_load * request.mass_kg * request.gravity
     grid = _grid()
     area = float(airplane.s_ref)
-    v_first = math.sqrt(2.0 * abs(lift) / (air.density * area * BRACKET_CL))
+    v_first = _speed_carrying(lift, air.density, area, BRACKET_CL)
     first = sweep_lift(airplane, air, v_first, grid, NEURALFOIL_MODEL_SIZE)
-    cl_first = abs(first.cl[_bracket(first, upright)])
-    v_bracket = math.sqrt(2.0 * abs(lift) / (air.density * area * cl_first))
+    v_bracket = _speed_carrying(lift, air.density, area, first.cl[_bracket(first, upright)])
     bracket = sweep_lift(airplane, air, v_bracket, grid, NEURALFOIL_MODEL_SIZE)
     alpha_peak = bracket.alpha_deg[_bracket(bracket, upright)]
     if upright:
@@ -554,6 +570,7 @@ def _bracketed(request: StallRequest, *, peak_margin_deg: float = ALPHA_STEP_DEG
         lift=lift,
         v_bracket=v_bracket,
         alpha_peak=alpha_peak,
+        lift_curve=bracket,
         low=low,
         high=high,
         v_low=V_MIN_MS,
@@ -748,15 +765,47 @@ def sweep_worker(request: SweepRequest) -> WorkerOutcome[Polar]:
     return WorkerOutcome(value=polar, diagnostics=diagnostics)
 
 
-# The first guess of the best-glide solve: V_md lies above the stall speed (1.48 times it for the
-# BRYAN of the prototype); IPOPT only needs to start on the pre-stall branch.
-GLIDE_SPEED_FACTOR = 1.4
-# Start value of alpha for that solve, as a fraction of the first C_L peak's angle: a start only, not a
-# result or a bound; the optimum is wherever IPOPT finds it inside the window. 0.4 made IPOPT report
-# 'Infeasible_Problem_Detected' for BRYAN at exactly its mass (reference S_ref +0.06 %, gh-1262) while
-# its neighbours 0.1 % either side converged; 0.3, 0.5 and 0.6 converged on all nine masses
-# 0.99 ... 1.01 of both fleet members.
+# Start value of alpha for the best-glide solve, as a fraction of the first C_L peak's angle: a start
+# only, not a result or a bound; the optimum is wherever IPOPT finds it inside the window. The start
+# speed is the one at which the bracketing sweep's C_L at that angle carries the weight
+# (``_glide_start``), so IPOPT starts on the lift balance. Until gh-1570 it started at 1.4 times the
+# bracketing speed, where the lift is far above the weight (1.7 times it on STING_RAY); from there
+# IPOPT's first steps could leave the pre-stall branch for alpha below the zero-lift angle, where
+# L < 0 at every speed and the infeasibility |L - m g| has a local minimum on the lower speed bound:
+# 'Infeasible_Problem_Detected'.
+# Whether it did depended on details far below plan accuracy (STING_RAY 'd65931a' failed, 'd657dba',
+# whose root chord is 0.2 mm longer, converged; the same symptom as BRYAN at 0.4 here, gh-1262).
+# Started on the balance, the STING_RAY documents converge in 4 to 8 iterations from 0.2 to 0.6 of the
+# peak angle, to the optimum they had where they converged.
 GLIDE_ALPHA_FRACTION = 0.5
+
+
+def _glide_start(problem: _Bracketed, density: float) -> tuple[float, float]:
+    """The start of the best-glide solve on the lift balance (gh-1570): ``(V_0, alpha_0)``.
+
+    ``alpha_0 = GLIDE_ALPHA_FRACTION * alpha_peak``; ``V_0`` is the speed at which the bracketing
+    sweep's C_L at ``alpha_0`` (interpolated between its samples) carries the lift. A start only.
+
+    Args:
+        problem: The bracketed problem; its lift is positive (the best glide is upright only).
+        density: Air density in kg/m^3.
+
+    Raises:
+        FormulaError: ``not_converged`` if the lift coefficient at ``alpha_0`` is not positive: no
+            speed carries the weight there, and the failure is declared instead of starting IPOPT.
+    """
+    alpha = GLIDE_ALPHA_FRACTION * problem.alpha_peak
+    curve = problem.lift_curve
+    cl = float(np.interp(alpha, curve.alpha_deg, curve.cl))
+    if cl <= 0.0:
+        raise _not_converged(
+            f"the best-glide problem has no start on the lift balance: C_L = {cl:.4f} at the start "
+            f"angle {alpha:.3f} deg",
+            SPEED_HINT,
+            alpha_deg=alpha,
+            cl=cl,
+        )
+    return _speed_carrying(problem.lift, density, float(problem.airplane.s_ref), cl), alpha
 
 
 def best_glide_worker(request: StallRequest) -> WorkerOutcome[BestGlideSolution]:
@@ -764,8 +813,8 @@ def best_glide_worker(request: StallRequest) -> WorkerOutcome[BestGlideSolution]
 
     The same bracketing as the stall (the window of alpha ends one sweep step past the first
     C_L peak), then IPOPT minimises ``D`` subject to ``L = n m g``, ``D`` the kernel's drag
-    (``kernel_drag``, #1346). At fixed lift the minimum drag is the maximum lift-to-drag ratio. A bound
-    active at the optimum is an error.
+    (``kernel_drag``, #1346), started on the lift balance (``_glide_start``, gh-1570). At fixed lift
+    the minimum drag is the maximum lift-to-drag ratio. A bound active at the optimum is an error.
 
     Args:
         request: The problem; ``n_load`` must be positive.
@@ -774,8 +823,8 @@ def best_glide_worker(request: StallRequest) -> WorkerOutcome[BestGlideSolution]
         The solution with the worker's diagnostics.
 
     Raises:
-        FormulaError: ``not_converged`` if the sweep has no extremum, the solve fails or ends on
-            a bound.
+        FormulaError: ``not_converged`` if the sweep has no extremum, the start angle has no positive
+            lift coefficient, or the solve fails or ends on a bound.
     """
     started = time.perf_counter()
     problem = _bracketed(request)
@@ -783,7 +832,7 @@ def best_glide_worker(request: StallRequest) -> WorkerOutcome[BestGlideSolution]
         problem,
         request,
         lambda _speed, aero: kernel_drag(aero, request.k_e_d0),
-        (GLIDE_SPEED_FACTOR * problem.v_bracket, GLIDE_ALPHA_FRACTION * problem.alpha_peak),
+        _glide_start(problem, request.air.density),
         "best-glide",
     )
     drag = optimum.value(kernel_drag(optimum.aero, request.k_e_d0))

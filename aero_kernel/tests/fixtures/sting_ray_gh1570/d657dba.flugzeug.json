@@ -1,0 +1,1978 @@
+{
+ "name": "STING_RAY",
+ "total_mass_kg": 2.948,
+ "xyz_ref": [
+  0.417204,
+  0.0,
+  -0.078939
+ ],
+ "wings": {
+  "main_wing": {
+   "name": "main_wing",
+   "surface_type": "main_wing",
+   "symmetric": true,
+   "x_secs": [
+    {
+     "xyz_le": [
+      0.317008,
+      6.3e-05,
+      -0.079231
+     ],
+     "chord": 0.313055,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.31918,
+      0.052321,
+      -0.077115
+     ],
+     "chord": 0.305412,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.31918,
+      0.053026,
+      -0.077086
+     ],
+     "chord": 0.317278,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.9668,
+      "rel_chord_tip": 0.8949,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.9668,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.319349,
+      0.055561,
+      -0.076981
+     ],
+     "chord": 0.342344,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8949,
+      "rel_chord_tip": 0.892,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8949,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.319434,
+      0.057588,
+      -0.076899
+     ],
+     "chord": 0.34319,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.892,
+      "rel_chord_tip": 0.8875,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.892,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.322351,
+      0.131711,
+      -0.073898
+     ],
+     "chord": 0.334778,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8875,
+      "rel_chord_tip": 0.8863,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8875,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.321973,
+      0.132855,
+      -0.073851
+     ],
+     "chord": 0.335532,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8863,
+      "rel_chord_tip": 0.8869,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8863,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.322731,
+      0.135153,
+      -0.073758
+     ],
+     "chord": 0.334271,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8869,
+      "rel_chord_tip": 0.8687,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8869,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.337069,
+      0.470278,
+      -0.06019
+     ],
+     "chord": 0.293048,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8687,
+      "rel_chord_tip": 0.8683,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8687,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.337834,
+      0.471777,
+      -0.060129
+     ],
+     "chord": 0.292157,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8683,
+      "rel_chord_tip": 0.8684,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8683,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.336934,
+      0.473975,
+      -0.06004
+     ],
+     "chord": 0.292931,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8684,
+      "rel_chord_tip": 0.8647,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8684,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.340738,
+      0.565172,
+      -0.056348
+     ],
+     "chord": 0.281137,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.8647,
+      "rel_chord_tip": 0.9132,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.8647,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.348931,
+      0.768134,
+      -0.048131
+     ],
+     "chord": 0.238959,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "ail",
+      "role": "aileron",
+      "rel_chord_root": 0.9132,
+      "rel_chord_tip": 0.9175,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "ail",
+      "hinge_point": 0.9132,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.349615,
+      0.782346,
+      -0.047556
+     ],
+     "chord": 0.235824,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.350122,
+      0.784627,
+      -0.047464
+     ],
+     "chord": 0.234471,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.349995,
+      0.789061,
+      -0.047284
+     ],
+     "chord": 0.23371,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.350502,
+      0.79622,
+      -0.046995
+     ],
+     "chord": 0.226926,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.351867,
+      0.805503,
+      -0.04662
+     ],
+     "chord": 0.207647,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.352548,
+      0.807002,
+      -0.04656
+     ],
+     "chord": 0.203944,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.352024,
+      0.809524,
+      -0.046458
+     ],
+     "chord": 0.199155,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.353546,
+      0.817824,
+      -0.046123
+     ],
+     "chord": 0.180577,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.35376,
+      0.818592,
+      -0.046092
+     ],
+     "chord": 0.177945,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.358301,
+      0.834485,
+      -0.045452
+     ],
+     "chord": 0.13873,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.36033,
+      0.839047,
+      -0.045268
+     ],
+     "chord": 0.125288,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.361091,
+      0.839934,
+      -0.045232
+     ],
+     "chord": 0.122118,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.361303,
+      0.842173,
+      -0.045142
+     ],
+     "chord": 0.115942,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.368446,
+      0.852477,
+      -0.044728
+     ],
+     "chord": 0.07634,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.373772,
+      0.856785,
+      -0.044555
+     ],
+     "chord": 0.053514,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.383283,
+      0.859953,
+      -0.044429
+     ],
+     "chord": 0.02384,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.390384,
+      0.860713,
+      -0.044399
+     ],
+     "chord": 0.007102,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_main_wing_kulfan.dat"
+    }
+   ]
+  },
+  "horizontal_tail": {
+   "name": "horizontal_tail",
+   "surface_type": "horizontal_tail",
+   "symmetric": true,
+   "x_secs": [
+    {
+     "xyz_le": [
+      1.048703,
+      0.000761,
+      0.042914
+     ],
+     "chord": 0.17931,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.048936,
+      0.002092,
+      0.042914
+     ],
+     "chord": 0.17876,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.049232,
+      0.00298,
+      0.042914
+     ],
+     "chord": 0.179098,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.049401,
+      0.003561,
+      0.042916
+     ],
+     "chord": 0.175378,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.054093,
+      0.021367,
+      0.042918
+     ],
+     "chord": 0.171193,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.054346,
+      0.022255,
+      0.042916
+     ],
+     "chord": 0.17392,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.9793,
+      "rel_chord_tip": 0.9628,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.9793,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.054854,
+      0.024061,
+      0.042915
+     ],
+     "chord": 0.176357,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.9628,
+      "rel_chord_tip": 0.7646,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.9628,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.057686,
+      0.03519,
+      0.042898
+     ],
+     "chord": 0.218324,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.7646,
+      "rel_chord_tip": 0.7598,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.7646,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.058805,
+      0.039561,
+      0.042898
+     ],
+     "chord": 0.21822,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.7598,
+      "rel_chord_tip": 0.7681,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.7598,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.09017,
+      0.160161,
+      0.042916
+     ],
+     "chord": 0.174554,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.7681,
+      "rel_chord_tip": 0.7862,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.7681,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.125487,
+      0.295594,
+      0.042937
+     ],
+     "chord": 0.125098,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.7862,
+      "rel_chord_tip": 0.8094,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.7862,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.12884,
+      0.308761,
+      0.04294
+     ],
+     "chord": 0.117327,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.8094,
+      "rel_chord_tip": 0.8408,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8094,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.130432,
+      0.314869,
+      0.042943
+     ],
+     "chord": 0.111022,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.8408,
+      "rel_chord_tip": 0.9296,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8408,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.1317,
+      0.319961,
+      0.042948
+     ],
+     "chord": 0.099042,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevator",
+      "rel_chord_root": 0.9296,
+      "rel_chord_tip": 0.9724,
+      "symmetric": true,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.9296,
+      "symmetric": true,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.132186,
+      0.321843,
+      0.04295
+     ],
+     "chord": 0.094178,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.134871,
+      0.329515,
+      0.042959
+     ],
+     "chord": 0.071267,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.141072,
+      0.334161,
+      0.042968
+     ],
+     "chord": 0.050148,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.153955,
+      0.337948,
+      0.042981
+     ],
+     "chord": 0.019529,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.163339,
+      0.338709,
+      0.042988
+     ],
+     "chord": 0.001776,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_horizontal_tail_kulfan.dat"
+    }
+   ]
+  },
+  "vertical_tail": {
+   "name": "vertical_tail",
+   "surface_type": "vertical_tail",
+   "symmetric": false,
+   "x_secs": [
+    {
+     "xyz_le": [
+      1.249008,
+      0.0,
+      -0.023206
+     ],
+     "chord": 0.000576,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.249456,
+      0.0,
+      -0.022445
+     ],
+     "chord": 0.01471,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.250127,
+      0.0,
+      -0.021306
+     ],
+     "chord": 0.015432,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.253154,
+      0.0,
+      -0.016168
+     ],
+     "chord": 0.053938,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.255394,
+      0.0,
+      -0.012364
+     ],
+     "chord": 0.070846,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.258727,
+      0.0,
+      -0.006706
+     ],
+     "chord": 0.081541,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.263311,
+      0.0,
+      0.001078
+     ],
+     "chord": 0.087657,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.269063,
+      0.0,
+      0.010842
+     ],
+     "chord": 0.088626,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.279224,
+      0.0,
+      0.028094
+     ],
+     "chord": 0.085313,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.288,
+      0.0,
+      0.042994
+     ],
+     "chord": 0.082439,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.949298,
+      0.0,
+      0.043052
+     ],
+     "chord": 0.421199,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.8042,
+      "rel_chord_tip": 0.8118,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.8042,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.949298,
+      0.0,
+      0.055035
+     ],
+     "chord": 0.425954,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.8118,
+      "rel_chord_tip": 0.8059,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.8118,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.963184,
+      0.0,
+      0.055606
+     ],
+     "chord": 0.412259,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.8059,
+      "rel_chord_tip": 0.7506,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.8059,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.055882,
+      0.0,
+      0.056621
+     ],
+     "chord": 0.319941,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.7506,
+      "rel_chord_tip": 0.7102,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.7506,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.105338,
+      0.0,
+      0.061312
+     ],
+     "chord": 0.272387,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.7102,
+      "rel_chord_tip": 0.6806,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.7102,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.136254,
+      0.0,
+      0.066994
+     ],
+     "chord": 0.243728,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.6806,
+      "rel_chord_tip": 0.6814,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.6806,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.13723,
+      0.0,
+      0.068604
+     ],
+     "chord": 0.243411,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.6814,
+      "rel_chord_tip": 0.6694,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.6814,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.147196,
+      0.0,
+      0.069694
+     ],
+     "chord": 0.233837,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.6694,
+      "rel_chord_tip": 0.6385,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.6694,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.175971,
+      0.0,
+      0.079066
+     ],
+     "chord": 0.208729,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.6385,
+      "rel_chord_tip": 0.6171,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.6385,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.197084,
+      0.0,
+      0.089654
+     ],
+     "chord": 0.191863,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.6171,
+      "rel_chord_tip": 0.6073,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.6171,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.211731,
+      0.0,
+      0.101131
+     ],
+     "chord": 0.181972,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.6073,
+      "rel_chord_tip": 0.5176,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.6073,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.344861,
+      0.0,
+      0.224961
+     ],
+     "chord": 0.09722,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "rud",
+      "role": "rudder",
+      "rel_chord_root": 0.5176,
+      "rel_chord_tip": 0.5992,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "rud",
+      "hinge_point": 0.5176,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      1.34534,
+      0.0,
+      0.225404
+     ],
+     "chord": 0.083617,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.346915,
+      0.0,
+      0.226863
+     ],
+     "chord": 0.03138,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.349129,
+      0.0,
+      0.226989
+     ],
+     "chord": 0.00913,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/sting_ray_vertical_tail_kulfan.dat"
+    }
+   ]
+  }
+ },
+ "fuselages": {
+  "spinner": {
+   "name": "spinner",
+   "role": "spinner",
+   "attached_to": "fuselage",
+   "x_secs": [
+    {
+     "xyz": [
+      0.000824,
+      0.0,
+      0.000254
+     ],
+     "a": 0.0,
+     "b": 0.0,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.008496,
+      0.0,
+      0.000254
+     ],
+     "a": 0.007862,
+     "b": 0.006848,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.023396,
+      0.0,
+      0.000476
+     ],
+     "a": 0.016747,
+     "b": 0.015629,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.032671,
+      0.0,
+      0.000801
+     ],
+     "a": 0.020542,
+     "b": 0.019949,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.048695,
+      0.0,
+      -0.00021971384686721144
+     ],
+     "a": 0.02572730064336637,
+     "b": 0.02501727612589115,
+     "n": 2.0,
+     "n_lower": 2.0
+    }
+   ]
+  },
+  "fuselage": {
+   "name": "fuselage",
+   "symmetric": false,
+   "x_secs": [
+    {
+     "xyz": [
+      0.048695,
+      0.0,
+      -0.00021971384686721144
+     ],
+     "a": 0.02572730064336637,
+     "b": 0.02501727612589115,
+     "n": 2.0,
+     "n_lower": 2.0
+    },
+    {
+     "xyz": [
+      0.049924,
+      0.0,
+      -0.000298
+     ],
+     "a": 0.026125,
+     "b": 0.025406,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.050978,
+      0.0,
+      -0.00019
+     ],
+     "a": 0.02663,
+     "b": 0.025806,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.053724,
+      0.0,
+      0.000317
+     ],
+     "a": 0.02775,
+     "b": 0.02627,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.055987,
+      0.0,
+      -9.5e-05
+     ],
+     "a": 0.028651,
+     "b": 0.026979,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.057001,
+      0.0,
+      -3.2e-05
+     ],
+     "a": 0.029008,
+     "b": 0.027169,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.062171,
+      0.0,
+      -0.004519
+     ],
+     "a": 0.030792,
+     "b": 0.03267,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.065071,
+      0.0,
+      -0.010407
+     ],
+     "a": 0.031834,
+     "b": 0.039193,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.065571,
+      0.0,
+      -0.02625
+     ],
+     "a": 0.031991,
+     "b": 0.055035,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.084124,
+      0.0,
+      -0.027201
+     ],
+     "a": 0.037237,
+     "b": 0.05941,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.114024,
+      0.0,
+      -0.027454
+     ],
+     "a": 0.042167,
+     "b": 0.063595,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.130234,
+      0.0,
+      -0.027835
+     ],
+     "a": 0.043749,
+     "b": 0.065624,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.131471,
+      0.0,
+      -0.028041
+     ],
+     "a": 0.043777,
+     "b": 0.06583,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.133404,
+      0.0,
+      -0.027645
+     ],
+     "a": 0.043844,
+     "b": 0.065561,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.164599,
+      0.0,
+      -0.028025
+     ],
+     "a": 0.044764,
+     "b": 0.068477,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.230124,
+      0.0,
+      -0.028261
+     ],
+     "a": 0.044574,
+     "b": 0.072299,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.263955,
+      0.0,
+      -0.029008
+     ],
+     "a": 0.044574,
+     "b": 0.073898,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.265371,
+      0.0,
+      -0.029251
+     ],
+     "a": 0.044574,
+     "b": 0.074268,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.267771,
+      0.0,
+      -0.028823
+     ],
+     "a": 0.044574,
+     "b": 0.073841,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.32159,
+      0.0,
+      -0.029547
+     ],
+     "a": 0.044637,
+     "b": 0.07634,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.344124,
+      0.0,
+      -0.030352
+     ],
+     "a": 0.044637,
+     "b": 0.077272,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.34543,
+      0.0,
+      -0.030625
+     ],
+     "a": 0.044637,
+     "b": 0.077544,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.347839,
+      0.0,
+      -0.030244
+     ],
+     "a": 0.044637,
+     "b": 0.077164,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.376371,
+      0.0,
+      -0.030498
+     ],
+     "a": 0.044574,
+     "b": 0.078686,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.384995,
+      0.0,
+      -0.028025
+     ],
+     "a": 0.044574,
+     "b": 0.081666,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.414324,
+      0.0,
+      -0.016657
+     ],
+     "a": 0.04451,
+     "b": 0.093921,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.427671,
+      0.0,
+      -0.011857
+     ],
+     "a": 0.044574,
+     "b": 0.098468,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.430583,
+      0.0,
+      -0.011318
+     ],
+     "a": 0.044574,
+     "b": 0.099324,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.431153,
+      0.0,
+      -0.007418
+     ],
+     "a": 0.044574,
+     "b": 0.095805,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.433372,
+      0.0,
+      -0.00688
+     ],
+     "a": 0.044574,
+     "b": 0.09628,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.434471,
+      0.0,
+      -0.007175
+     ],
+     "a": 0.044574,
+     "b": 0.097083,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.435424,
+      0.0,
+      -0.010122
+     ],
+     "a": 0.044531,
+     "b": 0.10037,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.457424,
+      0.0,
+      -0.005833
+     ],
+     "a": 0.044574,
+     "b": 0.10297,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.481524,
+      0.0,
+      -0.003043
+     ],
+     "a": 0.044574,
+     "b": 0.103857,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.506478,
+      0.0,
+      -0.001332
+     ],
+     "a": 0.044574,
+     "b": 0.103413,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.544471,
+      0.0,
+      -0.000292
+     ],
+     "a": 0.04451,
+     "b": 0.100903,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.589602,
+      0.0,
+      -0.001617
+     ],
+     "a": 0.044447,
+     "b": 0.095773,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.638071,
+      0.0,
+      -0.004103
+     ],
+     "a": 0.044447,
+     "b": 0.089193,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.640136,
+      0.0,
+      -0.005516
+     ],
+     "a": 0.044447,
+     "b": 0.090098,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.641848,
+      0.0,
+      -0.006118
+     ],
+     "a": 0.044447,
+     "b": 0.09032,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.644324,
+      0.0,
+      -0.005835
+     ],
+     "a": 0.044447,
+     "b": 0.08953,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.645671,
+      0.0,
+      -0.005982
+     ],
+     "a": 0.044447,
+     "b": 0.089423,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.647427,
+      0.0,
+      -0.006309
+     ],
+     "a": 0.044383,
+     "b": 0.089369,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.647971,
+      0.0,
+      -0.004438
+     ],
+     "a": 0.044383,
+     "b": 0.087372,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.654271,
+      0.0,
+      -0.004692
+     ],
+     "a": 0.044249,
+     "b": 0.086358,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.654771,
+      0.0,
+      -0.006784
+     ],
+     "a": 0.044187,
+     "b": 0.088323,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.657224,
+      0.0,
+      -0.007243
+     ],
+     "a": 0.04413,
+     "b": 0.088402,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.65846,
+      0.0,
+      -0.007577
+     ],
+     "a": 0.04413,
+     "b": 0.088355,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.659094,
+      0.0,
+      -0.006055
+     ],
+     "a": 0.04413,
+     "b": 0.086706,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.661924,
+      0.0,
+      -0.005188
+     ],
+     "a": 0.044117,
+     "b": 0.084974,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.69403,
+      0.0,
+      -0.006594
+     ],
+     "a": 0.04245,
+     "b": 0.07989,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.696376,
+      0.0,
+      -0.005802
+     ],
+     "a": 0.042228,
+     "b": 0.080429,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.697581,
+      0.0,
+      -0.006784
+     ],
+     "a": 0.042196,
+     "b": 0.07932,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.708171,
+      0.0,
+      -0.007038
+     ],
+     "a": 0.041148,
+     "b": 0.077606,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.709184,
+      0.0,
+      -0.007101
+     ],
+     "a": 0.040452,
+     "b": 0.077417,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.738324,
+      0.0,
+      -0.007228
+     ],
+     "a": 0.039523,
+     "b": 0.074311,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.788947,
+      0.0,
+      -0.006309
+     ],
+     "a": 0.036268,
+     "b": 0.069143,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.790524,
+      0.0,
+      -0.006019
+     ],
+     "a": 0.036141,
+     "b": 0.069305,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.792971,
+      0.0,
+      -0.006467
+     ],
+     "a": 0.036014,
+     "b": 0.068604,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.869724,
+      0.0,
+      -0.004058
+     ],
+     "a": 0.030878,
+     "b": 0.062137,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.872071,
+      0.0,
+      -0.004248
+     ],
+     "a": 0.030688,
+     "b": 0.062454,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.873224,
+      0.0,
+      -0.004432
+     ],
+     "a": 0.030688,
+     "b": 0.062511,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.875495,
+      0.0,
+      -0.003868
+     ],
+     "a": 0.030482,
+     "b": 0.06182,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.901071,
+      0.0,
+      -0.003214
+     ],
+     "a": 0.028807,
+     "b": 0.060025,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.949024,
+      0.0,
+      -0.001195
+     ],
+     "a": 0.025742,
+     "b": 0.05625,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      0.949824,
+      0.0,
+      -0.007133
+     ],
+     "a": 0.025693,
+     "b": 0.050185,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      1.249024,
+      0.0,
+      0.009937
+     ],
+     "a": 0.00577,
+     "b": 0.033115,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      1.286739,
+      0.0,
+      0.041952
+     ],
+     "a": 0.002853,
+     "b": 0.001099,
+     "n": 2.0
+    },
+    {
+     "xyz": [
+      1.288034,
+      0.0,
+      0.043052
+     ],
+     "a": 0.0,
+     "b": 0.0,
+     "n": 2.0
+    }
+   ],
+   "role": "fuselage"
+  }
+ }
+}
