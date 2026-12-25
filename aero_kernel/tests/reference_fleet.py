@@ -58,11 +58,17 @@ MVP_FLEET = (
 # Aircraft with published measurements (#1388, #1392): geometry from published sources, not from
 # the app.
 VALIDATION = (FleetMember.AVISTAR_ELITE, FleetMember.ULTRA_STICK_120)
-# Three more plan-derived models (gh-1448, szymansk/da3Dalus-plugins#15): the neutral point is
+# Five more plan-derived models (gh-1448, szymansk/da3Dalus-plugins#15): the neutral point is
 # compared with the designer's CG mark (test_plan_comparison_fleet.py). They are their own group, not
 # in PLAN_BATCH (the 28 models of #1372), but since 2026-12-25 they are computed through the same MVP
 # chain and have golden cells like the batch (PLAN_GOLDEN).
-PLAN_COMPARISON = (FleetMember.LITTLE_PLANK_III, FleetMember.SPECTRE, FleetMember.STING_RAY)
+PLAN_COMPARISON = (
+    FleetMember.LITTLE_PLANK_III,
+    FleetMember.SPECTRE,
+    FleetMember.STING_RAY,
+    FleetMember.RCM_FLYING_WING,
+    FleetMember.ME_163B,
+)
 PLAN_BATCH = tuple(
     member
     for member in FleetMember
@@ -72,9 +78,15 @@ PLAN_BATCH = tuple(
 PLAN_GOLDEN = PLAN_BATCH + PLAN_COMPARISON
 # The flying wings of the batch: a main wing and a fin, no surface that trims the pitch.
 TAILLESS = (FleetMember.VOODOO, FleetMember.WINDFREAK)
-# The two comparison models without a pitch surface: LITTLE_PLANK_III (a plank with a fin) and
-# SPECTRE (a swept flying wing without any fin).
-COMPARISON_TAILLESS = (FleetMember.LITTLE_PLANK_III, FleetMember.SPECTRE)
+# The comparison models without a pitch surface: LITTLE_PLANK_III (a plank with a fin), SPECTRE (a
+# swept flying wing, since the re-export of 2026-12-25 with tip fins) and RCM_FLYING_WING (a rectangular
+# flying wing with twin fins and a ventral fin) and ME_163B (a swept flying wing with one fin).
+COMPARISON_TAILLESS = (
+    FleetMember.LITTLE_PLANK_III,
+    FleetMember.SPECTRE,
+    FleetMember.RCM_FLYING_WING,
+    FleetMember.ME_163B,
+)
 WITH_PITCH_TAIL = tuple(
     member for member in FleetMember if member not in TAILLESS and member not in COMPARISON_TAILLESS
 )

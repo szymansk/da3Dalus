@@ -62,11 +62,14 @@ SOURCE_CANONICAL_SHA256 = {
     FleetMember.VOODOO: "1ed02692e5e336390136145373a772774bb22dce4f59b012ab330a324670500a",
     FleetMember.WINDFREAK: "f1ba1e1efd4908b090cc2fb7650b53147a2f3c472f38a04a6f3a4f96134dd542",
     FleetMember.WRISTOCRAT: "6dd652dbb272ae9e79e5bbe92cab9650c5104b2be44536405e9c075e53e401cc",
-    # The three plan comparison models of gh-1448: the plugin's documents as delivered (commit dc83662
-    # of szymansk/da3Dalus-plugins), `xyz_ref` = the designer's CG mark.
-    FleetMember.LITTLE_PLANK_III: "ba287866471988643e8f680c9145484a5f4693a745143ad64c26c553a6c71e69",
-    FleetMember.SPECTRE: "e55d5eb98905284aeb3fae498b1aff5f190b84e8f2cea5a909c0f209cf4e8713",
+    # The plan comparison models of gh-1448: the plugin's documents as delivered (commit dc83662 of
+    # szymansk/da3Dalus-plugins; LITTLE_PLANK_III and SPECTRE re-exported and RCM_FLYING_WING new in
+    # commit 9d80058), `xyz_ref` = the designer's CG mark.
+    FleetMember.LITTLE_PLANK_III: "50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c",
+    FleetMember.SPECTRE: "a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b",
     FleetMember.STING_RAY: "4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703",
+    FleetMember.RCM_FLYING_WING: "d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814",
+    FleetMember.ME_163B: "0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a",
     # The validation aircraft of #1388 has no source file: its source is the generator
     # scripts/canon_checks/reference_fleet/avistar_elite/build_document.py (README).
     FleetMember.AVISTAR_ELITE: "14bbbf2fef893b850f31fc67041ea76df3b5a898c34f6acf8fc014b5ad118593",
@@ -120,10 +123,10 @@ AIRFOIL_SHA256 = {
     "estrela/estrela_main_wing_kulfan.dat": "354876e2c46083b09268fcd837a1d429dd40d91ecaec3a62515970c4fff4a125",
     "estrela/estrela_horizontal_tail_kulfan.dat": "6c2eb133fb1255cc00eff99c179888d564b8e282a469bc48e3aba541cda7a86a",
     "estrela/estrela_vertical_tail_kulfan.dat": "7a34c2eb2f6bf9a47f438009f2da843110ae2f155f390cc9589fe700243139ac",
-    "extra_300_ep/extra_300_ep_main_wing_kulfan.dat": "414a36af9620cfc9fa081fd0f07c5384cfaaafbfe7a578c65231de7d59efb88b",
+    "extra_300_ep/extra_300_ep_main_wing_kulfan.dat": "e804e18d15bcb6251727d74799edc05b872e4ecb4a8a1d7b6eee9ffbdecfdcae",
     "extra_300_ep/extra_300_ep_horizontal_tail_kulfan.dat": "a2d03425322374516e901410ee7ff833eea3f399cd93c6dc399bdaba85435fba",
     "extra_300_ep/extra_300_ep_vertical_tail_kulfan.dat": "88031b4d388269ea9a114a58a268c99d2995334f961a95fe35fb840a00455c4f",
-    "f3a_competicion/f3a_competicion_main_wing_kulfan.dat": "a3e6a0e0ed3a36743d037731439bfb37f87f13ca23027e3fedafed91d852a1d2",
+    "f3a_competicion/f3a_competicion_main_wing_kulfan.dat": "5d0b76bef647c172e730a089c3eb35f3a4d2675ffb114910cffe142224feece7",
     "f3a_competicion/f3a_competicion_horizontal_tail_kulfan.dat": "11560244f92b1b77ede210d9030c17a8ee29f957408595973678f63d83e3a8cf",
     "f3a_competicion/f3a_competicion_vertical_tail_kulfan.dat": "4cfcbbd58657e5c6d3215c3aa51bb8d650326221b7f72db03698ed4b5dc458fe",
     "force_5/force_5_main_wing_kulfan.dat": "9c4641c18aae7022ef8e3b3958d84b6732184825564cb43456f12bae8f9a3729",
@@ -135,7 +138,7 @@ AIRFOIL_SHA256 = {
     "fw190_a8/fw190_a8_main_wing_kulfan.dat": "80a570b28d44422200b18855c77033a3a0d018091f6fc217ec24dceb0a96cb18",
     "fw190_a8/fw190_a8_horizontal_tail_kulfan.dat": "1a684258caeac32caa56ef8c27fdff231349ab958f52ce8e5a9abbd8bc719476",
     "fw190_a8/fw190_a8_vertical_tail_kulfan.dat": "6dbe0ff203b1b540e4b70dadff1b95f020eba3017a3193b4ea6c59e51a81f6e6",
-    "gee_bee_r3/gee_bee_r3_main_wing_kulfan.dat": "737ea33e71f217056f6d38db2e5e0872f3463bd9c7848c0eac671e9b12a5b84f",
+    "gee_bee_r3/gee_bee_r3_main_wing_kulfan.dat": "0d2f7ce1c0e1a9dab5db71ed6440061c2d2ce5a2eafde642b9b01267caa8da74",
     "gee_bee_r3/gee_bee_r3_horizontal_tail_kulfan.dat": "547def8bcc18fb3e1f80eff92efd25f47d0d21ac61c0a5a435c0b2a843cb4409",
     "gee_bee_r3/gee_bee_r3_vertical_tail_kulfan.dat": "52b984b883089760a823ffac2c37a26665ecf9af86d3d4066a6d11f7ea92038b",
     "kastaway/kastaway_main_wing_kulfan.dat": "016c8743003ea2fefce2f831b4071de53d79b576588f956928b2c21093549ccc",
@@ -144,7 +147,7 @@ AIRFOIL_SHA256 = {
     "miles_magister/miles_magister_main_wing_kulfan.dat": "bbe7f91f9e0b6929ff7d27a2cd5f24c615e9d77bfc7087a9753a3642f34f4eef",
     "miles_magister/bryan_platte.dat": "209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65",
     "miles_magister/miles_magister_vertical_tail_kulfan.dat": "f19a080a6a946da400db3bfc088c6f913e033d071af071fd71b15aa517788d67",
-    "mini_funtana/mini_funtana_main_wing_kulfan.dat": "5bcf54cb7549ee6521ecf9121d8804fbb73508dae6e60a409a13fe8d6ce19794",
+    "mini_funtana/mini_funtana_main_wing_kulfan.dat": "c62a9b84780ec1aff2dcb9c82df36af87aa5075207ee7f37d17ad7c9707e871a",
     "mini_funtana/mini_funtana_horizontal_tail_kulfan.dat": "c23a38823b551ac620ae10375974daec2f504cdf61963fe4be563c03c495f51f",
     "mini_funtana/bryan_platte.dat": "209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65",
     "p36_hawk/p36_hawk_main_wing_kulfan.dat": "9dff6c273fddb0adb104ec7954c3a2a3f993549e7ca731ded8dfa48d52fce483",
@@ -155,7 +158,7 @@ AIRFOIL_SHA256 = {
     "snoopy/snoopy_main_wing_kulfan.dat": "55d83bcc143f19334c8cd57eee403d2c818f5caf149ee0dd499ebf6d6f5e1cb9",
     "snoopy/naca0008.dat": "25045bbf2748e89088d3dd3d4fed50821ef943122780acc0a880e6dc676cb460",
     "snoopy/snoopy_vertical_tail_kulfan.dat": "0d230f5b0e6a376b521452708398557ed700d4348266c964582e50bfc444b9f7",
-    "sonas_40/sonas_40_main_wing_kulfan.dat": "9c4084c87f2b7df9a5062287701069329e6bcbe4f72f2d259ebbd547faa30a2a",
+    "sonas_40/sonas_40_main_wing_kulfan.dat": "2efc1531d2b22658bc55f9c394459ff81b6fe96358ed9551ec6b3fe1f50cfe2d",
     "sonas_40/sonas_40_horizontal_tail_kulfan.dat": "1c5b71c917763b81a078746f9328cc6cbb61c79f93140e9ffbf397eb9c8b065c",
     "sonas_40/sonas_40_vertical_tail_kulfan.dat": "4c824abf832f736bd9d53108f3739f95ab60674eeb291af16a0395f750a15142",
     "spirit_100/spirit_100_main_wing_kulfan.dat": "39a88d985a692acfe9b84cce5470ed8521bb737e6ecaee7fe5c4185f6c4301aa",
@@ -179,11 +182,17 @@ AIRFOIL_SHA256 = {
     "wristocrat/wristocrat_horizontal_tail_kulfan.dat": "7e1ed736e3cb914e6af2079157a3b1202260d47e600c570a3652a378b44a88d2",
     "wristocrat/wristocrat_vertical_tail_kulfan.dat": "285c7673e2e8e19fad721c09abb99a26ae47ac2f9388c23bdc72ad56cca9993f",
     "little_plank_iii/eh1590.dat": "90c72858c4a7ebec64c49a44e2c38305c093b38b90f9cb73c65f9303be51769a",
-    "little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat": "e4375c8405787de22e4205d34bcf103a9d1d477d2fa2bcc96aea3143fc5c01fe",
-    "spectre/spectre_main_wing_kulfan.dat": "ed3a5242d7a96894991c61cb8e9564bdf991fb7b4a373bbe6387d6f758309864",
+    "little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat": "454638f94fd8825a1d5648b32b8109f6fed43c15f2b26b41757e90c580008a3e",
+    "spectre/spectre_main_wing_kulfan.dat": "ecf83b499759387e0dbcbdf88053c8b18a548d78c1b0d64c37d7379a0a7a8c5f",
+    "spectre/spectre_tip_fin_kulfan.dat": "9a903f938978a5166415582b90719599afe217bba504448ec100b6270fd7de10",
     "sting_ray/sting_ray_horizontal_tail_kulfan.dat": "78da30ea94b5e9c9f2199d7fbf60a7f48894f901aaf2b88f188bf283c5879b78",
     "sting_ray/sting_ray_main_wing_kulfan.dat": "ebb9e6e526ccd2ba94eeedc386c30de492d0f50d9df7da9b40af919013508b45",
     "sting_ray/sting_ray_vertical_tail_kulfan.dat": "873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851",
+    "rcm_flying_wing/rcm_flying_wing_main_wing_kulfan.dat": "be64ca0c8523956e2cf9161bce69d75f3836eaad907b222364d29033ad2fc51b",
+    "rcm_flying_wing/rcm_flying_wing_twin_fin_kulfan.dat": "e9a2ac14f2bb4dec53631e589eb3878a26bd41833c9b2a8a0a067e3a8380610a",
+    "me_163b/me_163b_main_wing_kulfan.dat": "d3e365f909039649e6246463aef3017f35d8afea419429c7c6fac992e5125c7e",
+    "me_163b/me_163b_fin_kulfan.dat": "2e7db468b4fa4ea8a2ad98d5d69fa045d25e8bf10ecac1803447242756c691a8",
+    "rcm_flying_wing/rcm_flying_wing_ventral_fin_kulfan.dat": "6b116b180141eb3f3dfd18045de991686193e21eb42a8adc7b92ae81e2bd2116",
     # AVISTAR of the UIUC Airfoil Database and the repository's NACA 0006 (README, #1388).
     "avistar_elite/avistar.dat": "b71d63826ada136382d26bb4df7954cefce0b2f49ca5910c16c13d6ddb48dce5",
     "avistar_elite/naca0006.dat": "b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d",
@@ -368,20 +377,30 @@ PLAN_BATCH_MASS_KG = {
 
 
 # The comparison models' masses: the plan's for LITTLE_PLANK_III (920 g) and STING_RAY (6-1/2 lb); the
-# document carries them, so there is nothing to conflict with. SPECTRE's plan has none: its document
-# says null and the fleet's 1.40 kg is an estimate for the neutral point only (README).
+# document carries them, so there is nothing to conflict with. The plans of SPECTRE,
+# RCM_FLYING_WING and ME_163B have none: their documents say null and the fleet's 1.41 kg, 1.20 kg
+# and 1.03 kg are estimates (README).
 PLAN_COMPARISON_MASS_KG = {
     FleetMember.LITTLE_PLANK_III: 0.92,
-    FleetMember.SPECTRE: 1.40,
+    FleetMember.SPECTRE: 1.41,
     FleetMember.STING_RAY: 2.948,
+    FleetMember.RCM_FLYING_WING: 1.20,
+    FleetMember.ME_163B: 1.03,
 }
+PLAN_COMPARISON_WITHOUT_PLAN_MASS = (
+    FleetMember.SPECTRE,
+    FleetMember.RCM_FLYING_WING,
+    FleetMember.ME_163B,
+)
 
 
 @pytest.mark.parametrize("member", PLAN_COMPARISON)
 def test_the_plan_comparison_masses_are_the_recorded_ones(member: FleetMember) -> None:
     assert member.mass_kg == PLAN_COMPARISON_MASS_KG[member]
     in_document = json.loads(member.json_path.read_text())["total_mass_kg"]
-    assert in_document == (None if member is FleetMember.SPECTRE else member.mass_kg)
+    assert in_document == (
+        None if member in PLAN_COMPARISON_WITHOUT_PLAN_MASS else member.mass_kg
+    )
 
 
 def test_spectres_estimated_mass_is_the_flying_wing_wing_loading_times_the_area() -> None:

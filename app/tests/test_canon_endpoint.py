@@ -137,6 +137,8 @@ FLEET_IDS = {
     "little_plank_iii",
     "spectre",
     "sting_ray",
+    "rcm_flying_wing",
+    "me_163b",
     "avistar_elite",
     "ultra_stick_120",
 }
