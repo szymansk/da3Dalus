@@ -178,8 +178,8 @@ def test_list_aircraft(plane, session):
 def test_get_geometry_validates_against_schema(plane):
     out = call("get_geometry", {"aircraft_id": str(plane.uuid)})
     jsonschema.validate(out["geometry"], json.loads(SCHEMA.read_text()))
-    assert out["format_version"] == 7  # gh-1535 step 3: structure_mass
-    assert out["state"]["format_version"] == 7
+    assert out["format_version"] == 8  # gh-1587: inertia_kg_m2
+    assert out["state"]["format_version"] == 8
     assert out["state"]["canon_version"].startswith("sha256:")
 
 

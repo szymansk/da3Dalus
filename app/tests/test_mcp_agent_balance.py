@@ -181,3 +181,30 @@ def test_an_invalid_stroke_is_a_tool_error(airfoils_dir, factory, session, mac_s
     created = call("put_geometry", {"document": placed_document(session, 0.6, 0.7)})
     with pytest.raises(ToolError, match=r"battery_stroke_m must be \[forward, aft\]"):
         call("balance", {"aircraft_id": created["aircraft_id"], "battery_stroke_m": [0.1, -0.1]})
+
+
+def test_balance_returns_the_total_inertia_about_the_cg(airfoils_dir, factory, session, mac_stub):
+    document = placed_document(session, 0.3, 0.5)
+    tensor = {"ixx": 0.01, "iyy": 0.004, "izz": 0.012, "ixy": 0.0, "ixz": 0.0005, "iyz": 0.0}
+    document["structure_mass"][0]["inertia_kg_m2"] = tensor
+    created = call("put_geometry", {"document": document})
+    out = call("balance", {"aircraft_id": created["aircraft_id"]})
+    inertia = out["inertia"]
+    assert inertia["reference_cg_m"] == pytest.approx(out["cg_m"])
+    assert inertia["complete"] is out["complete"] is False
+    # the wing entry carries its own tensor (0.312 of 0.811 kg); battery and the rest are points
+    assert inertia["own_tensor_mass_fraction"] == pytest.approx(0.312 / 0.811)
+    assert "battery" in inertia["point_mass_only"]
+    assert "main_wing" not in inertia["point_mass_only"]
+    assert inertia["ixz"] != pytest.approx(0.0, abs=1e-9)
+    # the wing's own tensor is in the total: the total is at least its Iyy
+    assert inertia["iyy"] > tensor["iyy"]
+
+
+def test_a_stored_aircraft_without_a_tensor_has_a_point_mass_total(
+    airfoils_dir, factory, session, mac_stub
+):
+    created = call("put_geometry", {"document": placed_document(session, 0.3, 0.5)})
+    inertia = call("balance", {"aircraft_id": created["aircraft_id"]})["inertia"]
+    assert inertia["own_tensor_mass_fraction"] == pytest.approx(0.0)
+    assert len(inertia["point_mass_only"]) == 5  # battery and the four structure entries

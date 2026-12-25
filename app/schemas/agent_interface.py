@@ -310,6 +310,37 @@ class AgentBatteryShift(BaseModel):
     )
 
 
+class AgentBalanceInertia(BaseModel):
+    """The total inertia tensor of the summed masses about the total centre of gravity (gh-1587).
+
+    Axes parallel to the aeroplane frame (x aft, y right, z up), kg*m^2. The diagonal values are
+    moments of inertia; the products are the tensor entries, I_xy = -sum m x y (signed), the same
+    convention as ``structure_mass[].inertia_kg_m2``.
+    """
+
+    ixx: float = Field(description="Moment of inertia about x (roll), kg*m^2.")
+    iyy: float = Field(description="Moment of inertia about y (pitch), kg*m^2.")
+    izz: float = Field(description="Moment of inertia about z (yaw), kg*m^2.")
+    ixy: float = Field(description="Tensor entry I_xy = -sum m x y, kg*m^2 (signed).")
+    ixz: float = Field(description="Tensor entry I_xz = -sum m x z, kg*m^2 (signed).")
+    iyz: float = Field(description="Tensor entry I_yz = -sum m y z, kg*m^2 (signed).")
+    reference_cg_m: list[float] = Field(
+        description="[x, y, z] the tensor is about: the cg_m of this answer, metres."
+    )
+    complete: bool = Field(
+        description="Same as the answer's `complete`. False: the tensor is that of the listed "
+        "masses only, not of the aircraft."
+    )
+    point_mass_only: list[str] = Field(
+        description="Entries that entered as point masses only: every installation and every "
+        "structure_mass entry without inertia_kg_m2 (names as in `masses`). Their own inertia "
+        "is missing from the total."
+    )
+    own_tensor_mass_fraction: float = Field(
+        description="Share of the summed mass (0 to 1) that carries an own tensor."
+    )
+
+
 class AgentBalanceResult(BaseModel):
     """The balance of a geometry document: the centre of gravity of its placed masses."""
 
@@ -331,6 +362,11 @@ class AgentBalanceResult(BaseModel):
     battery_shift: AgentBatteryShift | None = Field(
         description="Set when the centre of gravity is outside the target; says why when no "
         "shift is proposed."
+    )
+    inertia: AgentBalanceInertia | None = Field(
+        default=None,
+        description="Total inertia tensor of the summed masses about cg_m (format version 8); "
+        "null when there is no mass. Computed here, never stored in the document.",
     )
     notices: list[AgentMessage] = Field(
         default_factory=list, description="Declared limits of this answer; code is severity:code."
