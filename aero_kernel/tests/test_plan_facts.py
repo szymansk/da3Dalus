@@ -7,6 +7,8 @@ extra CG marks agree with the fleet's documents like the main marks do.
 """
 
 from collections import Counter
+from collections.abc import Callable
+from typing import Any, cast
 
 import pytest
 from aero_kernel.reference_fleet import (
@@ -50,6 +52,10 @@ STATES_A_WEIGHT = tuple(
     for m, s in PLAN_MASS_SOURCES.items()
     if s.kind not in (MassKind.ESTIMATE, MassKind.PUBLISHED_DRY, MassKind.UNVERIFIED_DB)
 )
+PLANS_WITHOUT_A_WEIGHT = sorted(set(PLAN_MODELS) - set(STATES_A_WEIGHT), key=lambda m: m.name)
+
+# pytest.approx is partially typed under pyright strict; one alias keeps the call sites unchanged.
+approx: Callable[..., Any] = cast(Any, pytest).approx
 
 
 def test_every_plan_model_has_a_mass_source_and_a_mission_entry() -> None:
@@ -96,9 +102,7 @@ def test_a_stated_weight_has_its_verbatim_quote_and_place(member: FleetMember) -
     assert source.location
 
 
-@pytest.mark.parametrize(
-    "member", sorted(set(PLAN_MODELS) - set(STATES_A_WEIGHT), key=lambda m: m.name)
-)
+@pytest.mark.parametrize("member", PLANS_WITHOUT_A_WEIGHT)
 def test_a_plan_without_a_weight_stores_none(member: FleetMember) -> None:
     source = PLAN_MASS_SOURCES[member]
     assert source.plan_quote is None
@@ -127,7 +131,7 @@ def test_super_tridents_plan_weight_is_without_rc_so_the_fleet_mass_is_above_it(
     source = PLAN_MASS_SOURCES[FleetMember.SUPER_TRIDENT]
     assert source.kind is MassKind.PLAN_WITHOUT_RC
     assert source.plan_kg == (0.85, 0.85)
-    assert FleetMember.SUPER_TRIDENT.mass_kg == pytest.approx(0.85 + 0.20)
+    assert FleetMember.SUPER_TRIDENT.mass_kg == approx(0.85 + 0.20)
     assert "assumption" in (source.basis or "")
 
 
@@ -135,7 +139,7 @@ def test_the_gee_bee_estimate_is_the_plans_dry_weight_not_a_flying_weight() -> N
     source = PLAN_MASS_SOURCES[FleetMember.GEE_BEE_R3]
     assert source.kind is MassKind.PLAN_DRY_ESTIMATE
     assert source.plan_quote == "Estimated weight dry: 26 - 28 pounds"
-    assert source.plan_kg == pytest.approx((11.79, 12.70), abs=0.01)
+    assert source.plan_kg == approx((11.79, 12.70), abs=0.01)
     assert FleetMember.GEE_BEE_R3 in ESTIMATED_MASS_SOURCE
 
 
@@ -148,9 +152,9 @@ def test_me_163bs_mass_is_the_articles_published_dry_weight_not_an_estimate() ->
     assert source.plan_kg is None
     assert source.published_quote == "7 lbs dry less take-off dolly"
     assert source.published_url == "https://outerzone.co.uk/plan_details.asp?ID=7303"
-    assert source.published_kg == pytest.approx(3.175, abs=1e-3)
+    assert source.published_kg == approx(3.175, abs=1e-3)
     assert FleetMember.ME_163B.mass_kg == 3.18
-    assert FleetMember.ME_163B.mass_kg == pytest.approx(source.published_kg, rel=ROUNDING)
+    assert FleetMember.ME_163B.mass_kg == approx(source.published_kg, rel=ROUNDING)
     assert FleetMember.ME_163B not in ESTIMATED_MASS_SOURCE
     assert source.basis is not None
     assert "dry (no fuel), without the take-off dolly" in source.basis
@@ -349,8 +353,8 @@ def test_little_plank_iiis_published_page_is_the_fleet_documents_design() -> Non
     """Span 60 in and 812 sq in of the page against the document's 1.524 m and its planform area."""
     _, span_m, _ = FleetMember.LITTLE_PLANK_III.asb_reference
     area_m2 = FleetMember.LITTLE_PLANK_III.asb_reference[0]
-    assert span_m / 0.0254 == pytest.approx(60.0, abs=0.01)
-    assert area_m2 / 0.00064516 == pytest.approx(812.0, rel=0.02)
+    assert span_m / 0.0254 == approx(60.0, abs=0.01)
+    assert area_m2 / 0.00064516 == approx(812.0, rel=0.02)
 
 
 def test_a_published_class_needs_published_words_and_a_silent_plan() -> None:
@@ -552,9 +556,9 @@ def test_dardos_symbols_and_mark_have_different_noses() -> None:
     assert forward.behind_root_nose_mm is not None
     assert aft.behind_root_nose_mm is not None
     mid_mm = (forward.behind_root_nose_mm + aft.behind_root_nose_mm) / 2.0
-    assert mid_mm == pytest.approx(137.3)
-    assert mid_mm + forward.reference_offset_mm == pytest.approx(mark.behind_root_nose_mm, abs=0.3)
-    assert abs(mid_mm + forward.reference_offset_mm - mark.behind_root_nose_mm) == pytest.approx(
+    assert mid_mm == approx(137.3)
+    assert mid_mm + forward.reference_offset_mm == approx(mark.behind_root_nose_mm, abs=0.3)
+    assert abs(mid_mm + forward.reference_offset_mm - mark.behind_root_nose_mm) == approx(
         0.20, abs=0.01
     )  # the residual, pinned so it is not lost
 
@@ -566,10 +570,10 @@ def test_dardos_stated_sweep_to_the_root_rib_is_checked_against_the_document() -
     from aero_kernel.tests.test_plan_cg_marks import main_wing_sections
 
     sections = main_wing_sections(FleetMember.DARDO)
-    assert sections[1]["xyz_le"][1] == pytest.approx(0.0354, abs=1e-4)
+    assert sections[1]["xyz_le"][1] == approx(0.0354, abs=1e-4)
     sweep_mm = (sections[1]["xyz_le"][0] - sections[0]["xyz_le"][0]) * 1000.0
-    assert sweep_mm == pytest.approx(5.43, abs=0.01)
-    assert abs(sweep_mm - 5.70) == pytest.approx(0.27, abs=0.01)
+    assert sweep_mm == approx(5.43, abs=0.01)
+    assert abs(sweep_mm - 5.70) == approx(0.27, abs=0.01)
     assert abs(sweep_mm - 5.70) < 0.3
 
 
@@ -578,9 +582,10 @@ def test_force_fours_two_marks_are_27_and_36_percent_of_the_root_chord() -> None
 
     mark = PLAN_CG_MARKS[FleetMember.FORCE_FOUR]
     root_chord_mm = float(main_wing_sections(FleetMember.FORCE_FOUR)[0]["chord"]) * 1000.0
-    assert mark.behind_root_nose_mm / root_chord_mm == pytest.approx(0.27, abs=0.002)
+    assert mark.behind_root_nose_mm / root_chord_mm == approx(0.27, abs=0.002)
     (aft,) = mark.named_marks
     assert aft.percent_of_root_chord == 36.0
+    assert aft.percent_of_root_chord is not None
     assert aft.percent_of_root_chord > 100.0 * mark.behind_root_nose_mm / root_chord_mm
     assert aft.x_m is None
     assert aft.behind_root_nose_mm is None  # per cent only; not converted
@@ -595,6 +600,7 @@ def test_mini_funtanas_3d_mark_is_recorded_as_not_applicable_to_the_exported_geo
     assert three_d.x_m is None  # never converted, so nobody evaluates it
     assert "another place of the wing" in (three_d.note or "")
     assert "digitising team's, not the plan's" in (three_d.note or "")
+    assert three_d.behind_root_nose_mm is not None
     assert three_d.behind_root_nose_mm > (mark.stated_behind_nose_at_fuselage_side_mm or 0.0)
 
 
@@ -612,6 +618,7 @@ def test_voodoos_range_has_the_plans_labels_and_the_ranges_are_unchanged() -> No
     voodoo = PLAN_CG_MARKS[FleetMember.VOODOO]
     assert voodoo.range_labels == ("Dead safe C.G.", "Max aft C.G. position")
     assert voodoo.range_behind_root_nose_mm == (115.4, 173.7)
+    assert voodoo.range_behind_root_nose_mm is not None
     assert voodoo.range_behind_root_nose_mm[0] < voodoo.behind_root_nose_mm == 133.0
     assert {m for m, mark in PLAN_CG_MARKS.items() if mark.x_aft_m is not None} == set(
         RANGE_MEMBERS
@@ -630,6 +637,8 @@ def test_cloud_niners_range_runs_from_the_optimum_to_the_rear_limit() -> None:
     optimum, rear = mark.named_marks
     assert (optimum.condition, rear.condition) == ("first flight", "aft limit")
     assert (optimum.percent_of_root_chord, rear.percent_of_root_chord) == (31.4, 34.6)
+    assert optimum.note is not None
+    assert rear.note is not None
     assert "104.4 / 334.5 = 31.2 %" in optimum.note
     assert "115.1 / 334.5 = 34.4 %" in rear.note
     assert mark.x_forward_m is not None
@@ -656,11 +665,11 @@ def test_albatros_4_export_nose_is_1_4_mm_ahead_of_the_plans() -> None:
     mark = PLAN_CG_MARKS[FleetMember.ALBATROS_4]
     plan_nose_mm = 425.1
     export_nose_mm = root_nose_x(FleetMember.ALBATROS_4) * 1000.0
-    assert export_nose_mm == pytest.approx(423.7, abs=0.05)
-    assert mark.x_m * 1000.0 - plan_nose_mm == pytest.approx(126.8, abs=0.1)
-    assert mark.x_m * 1000.0 - export_nose_mm == pytest.approx(128.2, abs=0.05)
-    assert plan_nose_mm - export_nose_mm == pytest.approx(1.4, abs=0.05)
-    assert pytest.approx(0.354, abs=0.001) == 126.8 / 358.2
+    assert export_nose_mm == approx(423.7, abs=0.05)
+    assert mark.x_m * 1000.0 - plan_nose_mm == approx(126.8, abs=0.1)
+    assert mark.x_m * 1000.0 - export_nose_mm == approx(128.2, abs=0.05)
+    assert plan_nose_mm - export_nose_mm == approx(1.4, abs=0.05)
+    assert approx(0.354, abs=0.001) == 126.8 / 358.2
 
 
 def test_the_main_marks_are_the_teams_numbers() -> None:
