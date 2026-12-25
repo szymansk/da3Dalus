@@ -236,3 +236,33 @@ class TestRetrimJobTracking:
 class TestModuleLevelSingleton:
     def test_job_tracker_is_instance(self):
         assert isinstance(job_tracker, JobTracker)
+
+
+class TestRecomputeSerialisation:
+    """gh-1552: overlapping recomputes of one aeroplane run one after the other."""
+
+    def test_second_recompute_waits_for_the_running_one(self):
+        async def _test():
+            tracker = JobTracker(debounce_seconds=0.01)
+            running = 0
+            peak = 0
+            order: list[int] = []
+
+            async def _recompute(aeroplane_id: int) -> None:
+                nonlocal running, peak
+                running += 1
+                peak = max(peak, running)
+                order.append(aeroplane_id)
+                await asyncio.sleep(0.15)
+                running -= 1
+
+            tracker.set_recompute_function(_recompute)
+            tracker.schedule_recompute_assumptions(7)
+            await asyncio.sleep(0.05)  # first run is now computing
+            tracker.schedule_recompute_assumptions(7)
+            await asyncio.sleep(0.5)
+            return peak, order
+
+        peak, order = _run(_test())
+        assert peak == 1
+        assert order == [7, 7]

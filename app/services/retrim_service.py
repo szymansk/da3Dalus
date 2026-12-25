@@ -6,6 +6,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from pydantic import ValidationError as PydanticValidationError
+from sqlalchemy import update
 
 from app.core.exceptions import ValidationDomainError
 from app.db.session import SessionLocal
@@ -50,6 +51,28 @@ def _find_pitch_control_name(db: Session, aeroplane_id: int) -> str | None:
     return row[0] if row else None
 
 
+def _reset_in_flight_ops(op_ids: set[int]) -> None:
+    """Put OPs this job marked COMPUTING back to DIRTY, in a transaction of its own.
+
+    Reached when the job ends on anything but a normal per-OP result
+    (unexpected exception, cancellation). An OP left COMPUTING would never
+    be retrimmed again: ``mark_ops_dirty`` and the retrim query skip it.
+    """
+    reset_db = SessionLocal()
+    try:
+        reset_db.execute(
+            update(OperatingPointModel)
+            .where(OperatingPointModel.id.in_(op_ids), OperatingPointModel.status == "COMPUTING")
+            .values(status="DIRTY")
+        )
+        reset_db.commit()
+    except Exception:
+        reset_db.rollback()
+        logger.exception("Retrim: could not reset OPs %s from COMPUTING to DIRTY", sorted(op_ids))
+    finally:
+        reset_db.close()
+
+
 async def retrim_dirty_ops(aeroplane_id: int) -> None:
     """Re-trim all DIRTY operating points for an aeroplane.
 
@@ -57,6 +80,7 @@ async def retrim_dirty_ops(aeroplane_id: int) -> None:
     solver. After all OPs are processed, recomputes stability.
     """
     db = SessionLocal()
+    in_flight_op_ids: set[int] = set()
     try:
         aeroplane = db.query(AeroplaneModel).filter_by(id=aeroplane_id).first()
         if aeroplane is None:
@@ -84,7 +108,10 @@ async def retrim_dirty_ops(aeroplane_id: int) -> None:
 
         for op in dirty_ops:
             op.status = "COMPUTING"
-            db.flush()
+            # Commit, not flush (gh-1552): a flush would keep SQLite's write
+            # lock for the whole trim and block every other writer.
+            db.commit()
+            in_flight_op_ids.add(op.id)
 
             try:
                 op_schema = operating_point_model_to_schema(op)
@@ -132,7 +159,8 @@ async def retrim_dirty_ops(aeroplane_id: int) -> None:
                 )
                 op.status = "NOT_TRIMMED"
 
-            db.flush()
+            db.commit()  # releases the write lock before the next solver run
+            in_flight_op_ids.discard(op.id)
 
         if any_trimmed:
             first_trimmed = next((op for op in dirty_ops if op.status == "TRIMMED"), None)
@@ -156,3 +184,5 @@ async def retrim_dirty_ops(aeroplane_id: int) -> None:
         raise
     finally:
         db.close()
+        if in_flight_op_ids:
+            _reset_in_flight_ops(in_flight_op_ids)
