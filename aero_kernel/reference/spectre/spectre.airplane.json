@@ -24,28 +24,13 @@
     },
     {
      "xyz_le": [
-      0.272047,
-      0.016942,
-      0.003612
+      0.272079,
+      0.016996,
+      0.00362
      ],
-     "chord": 0.344396,
+     "chord": 0.344626,
      "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "flap",
-      "role": "flap",
-      "rel_chord_root": 0.9604,
-      "rel_chord_tip": 0.8587,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 0.0
-     },
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.9604,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
     },
     {
      "xyz_le": [
@@ -55,55 +40,15 @@
      ],
      "chord": 0.383633,
      "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "flap",
-      "role": "flap",
-      "rel_chord_root": 0.8587,
-      "rel_chord_tip": 0.903,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 0.0
-     },
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.8587,
-      "symmetric": true,
-      "deflection": 0.0
-     }
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
     },
     {
      "xyz_le": [
       0.392363,
       0.219163,
-      0.03508
+      0.035079
      ],
      "chord": 0.335292,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
-     "trailing_edge_device": {
-      "name": "flap",
-      "role": "flap",
-      "rel_chord_root": 0.903,
-      "rel_chord_tip": 0.9277,
-      "symmetric": true,
-      "deflection_deg": 0.0,
-      "positive_deflection_deg": 0.0
-     },
-     "control_surface": {
-      "name": "flap",
-      "hinge_point": 0.903,
-      "symmetric": true,
-      "deflection": 0.0
-     }
-    },
-    {
-     "xyz_le": [
-      0.397548,
-      0.227877,
-      0.036437
-     ],
-     "chord": 0.32506,
      "twist": -0.213,
      "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
     },
@@ -113,7 +58,7 @@
       0.237245,
       0.037896
      ],
-     "chord": 0.314635,
+     "chord": 0.314634,
      "twist": -0.213,
      "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
     },
@@ -133,13 +78,13 @@
       0.903712,
       0.154687
      ],
-     "chord": 0.222642,
+     "chord": 0.222648,
      "twist": -0.213,
      "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
     },
     {
      "xyz_le": [
-      0.801953,
+      0.801954,
       0.904156,
       0.15479
      ],
@@ -149,9 +94,73 @@
     },
     {
      "xyz_le": [
+      0.864165,
+      1.00637,
+      0.17968
+     ],
+     "chord": 0.245292,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.864519,
+      1.006953,
+      0.179819
+     ],
+     "chord": 0.260215,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.865189,
+      1.008053,
+      0.180087
+     ],
+     "chord": 0.260026,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
+     "trailing_edge_device": {
+      "name": "elev",
+      "role": "elevon",
+      "rel_chord_root": 0.8626,
+      "rel_chord_tip": 0.8853,
+      "symmetric": false,
+      "deflection_deg": 0.0
+     },
+     "control_surface": {
+      "name": "elev",
+      "hinge_point": 0.8626,
+      "symmetric": false,
+      "deflection": 0.0
+     }
+    },
+    {
+     "xyz_le": [
+      0.936783,
+      1.125684,
+      0.208732
+     ],
+     "chord": 0.239871,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.93702,
+      1.126073,
+      0.208828
+     ],
+     "chord": 0.227786,
+     "twist": -0.213,
+     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    },
+    {
+     "xyz_le": [
       0.938293,
       1.128165,
-      0.209338
+      0.209337
      ],
      "chord": 0.22748,
      "twist": -0.213,
@@ -216,6 +225,253 @@
      "chord": 0.0001,
      "twist": -0.213,
      "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+    }
+   ]
+  },
+  "tip_fin": {
+   "name": "tip_fin",
+   "surface_type": "vertical_tail",
+   "symmetric": true,
+   "x_secs": [
+    {
+     "xyz_le": [
+      1.14946,
+      1.125684,
+      0.014701
+     ],
+     "chord": 0.0001,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.130062,
+      1.125684,
+      0.016145
+     ],
+     "chord": 0.03654,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.116337,
+      1.125684,
+      0.020336
+     ],
+     "chord": 0.073916,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.108003,
+      1.125684,
+      0.026001
+     ],
+     "chord": 0.102275,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.102048,
+      1.125684,
+      0.035401
+     ],
+     "chord": 0.133128,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.0926,
+      1.125684,
+      0.051201
+     ],
+     "chord": 0.135565,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.078376,
+      1.125684,
+      0.073601
+     ],
+     "chord": 0.14037,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.04794,
+      1.125684,
+      0.117242
+     ],
+     "chord": 0.154216,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.033358,
+      1.125684,
+      0.136801
+     ],
+     "chord": 0.161889,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.032388,
+      1.125684,
+      0.137901
+     ],
+     "chord": 0.161816,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.028788,
+      1.125684,
+      0.142312
+     ],
+     "chord": 0.164679,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.008758,
+      1.125684,
+      0.165335
+     ],
+     "chord": 0.177603,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.990612,
+      1.125684,
+      0.182801
+     ],
+     "chord": 0.190834,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.976642,
+      1.125684,
+      0.192801
+     ],
+     "chord": 0.202106,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.964147,
+      1.125684,
+      0.198631
+     ],
+     "chord": 0.213178,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.982542,
+      1.125684,
+      0.199201
+     ],
+     "chord": 0.194713,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.980275,
+      1.125684,
+      0.217801
+     ],
+     "chord": 0.193071,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      0.986072,
+      1.125684,
+      0.219928
+     ],
+     "chord": 0.186802,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.013477,
+      1.125684,
+      0.228634
+     ],
+     "chord": 0.158029,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.044387,
+      1.125684,
+      0.241918
+     ],
+     "chord": 0.125337,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.071496,
+      1.125684,
+      0.257201
+     ],
+     "chord": 0.097038,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.112968,
+      1.125684,
+      0.283701
+     ],
+     "chord": 0.055233,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.150395,
+      1.125684,
+      0.310501
+     ],
+     "chord": 0.020503,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
+    },
+    {
+     "xyz_le": [
+      1.175584,
+      1.125684,
+      0.330082
+     ],
+     "chord": 0.0001,
+     "twist": 0.0,
+     "airfoil": "./components/airfoils/spectre_tip_fin_kulfan.dat"
     }
    ]
   }

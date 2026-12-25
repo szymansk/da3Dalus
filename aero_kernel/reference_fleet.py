@@ -215,7 +215,7 @@ class FleetMember(Enum):
         (0.7832835122050638, 1.9305440837919214, 0.4057319999999999),
     )
 
-    # The three plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
+    # The four plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
     # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered, with the designer's CG mark in ``xyz_ref``
     # (``PLAN_CG_MARKS``); they are computed through the MVP chain like the plan batch (2026-12-25).
     # Each mass and its source are in the README.
@@ -226,13 +226,23 @@ class FleetMember(Enum):
     )
     SPECTRE = (
         "spectre/spectre.airplane.json",
-        1.40,  # estimate, not from the plan: 21.5 g/dm2 x S (README, ESTIMATED_MASS_SOURCE)
-        (0.6519621003417307, 2.3334304505402708, 0.28820079946585286),
+        1.41,  # estimate, not from the plan: 21.5 g/dm2 x S (README, ESTIMATED_MASS_SOURCE)
+        (0.6552897179635295, 2.333430867691835, 0.2892140603289751),
     )
     STING_RAY = (
         "sting_ray/sting_ray.airplane.json",
         2.948,  # plan, 6-1/2 lb
         (0.4910887102509615, 1.7228315437755268, 0.29422672794769544),
+    )
+    RCM_FLYING_WING = (
+        "rcm_flying_wing/rcm_flying_wing.airplane.json",
+        1.20,  # estimate, not from the plan (README, ESTIMATED_MASS_SOURCE)
+        (0.3004167793662365, 1.1089865180307203, 0.2764295798957913),
+    )
+    ME_163B = (
+        "me_163b/me_163b.airplane.json",
+        2.90,  # estimate, not from the plan: STING_RAY's flying weight, same engine class (README, ESTIMATED_MASS_SOURCE)
+        (0.47896988898927295, 1.5513259498399012, 0.3284756244298975),
     )
 
     def __init__(
@@ -339,6 +349,17 @@ ESTIMATED_MASS_SOURCE: dict[FleetMember, str] = {
     FleetMember.VOODOO: "median 21.5 g/dm2 of the unpowered flying wings of the RC-Network comparison table",
     FleetMember.WINDFREAK: "median 28.8 g/dm2 of the plank flying wings of the RC-Network table x 90.7 dm2",
     FleetMember.SPECTRE: "estimate, not from the plan",
+    FleetMember.ME_163B: (
+        "estimate, not from the plan: the plan names the engine class .40 to .60 glow "
+        "(szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet "
+        "member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded"
+    ),
+    FleetMember.RCM_FLYING_WING: (
+        "estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell "
+        "1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; "
+        "szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg "
+        "airframe for 30.1 dm2; component masses are not plan values"
+    ),
 }
 
 
@@ -441,7 +462,7 @@ class PlanCgMark(BaseModel):
         return self
 
 
-# The designers' marks of the plan models, 24 of the 28 plan-batch models and the three comparison
+# The designers' marks of the plan models, 24 of the 28 plan-batch models and the four comparison
 # models (szymansk/da3Dalus-plugins#15). Left out on purpose:
 # - EXTRA_300_EP (28 % of the mean chord), F3A_COMPETICION (30 %), ULTRA_MINI_STICK (28 %) and P39
 #   (25 %, "will be flown out"): the plan has no mark; the plugin assumed one. An assumption is not a
@@ -600,5 +621,18 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
         x_m=0.417204,
         behind_root_nose_mm=100.2,
         source="CG symbol (32 % of the root chord); no range in the plan",
+    ),
+    FleetMember.ME_163B: PlanCgMark(
+        x_m=0.388651,
+        behind_root_nose_mm=215.4,
+        x_forward_m=0.380821,
+        x_aft_m=0.396521,
+        range_behind_root_nose_mm=(207.6, 223.3),
+        source='plan text "C.G. RANGE", two symbols; the document\'s mark is the mid point',
+    ),
+    FleetMember.RCM_FLYING_WING: PlanCgMark(
+        x_m=0.280271,
+        behind_root_nose_mm=57.15,
+        source='plan text "2-1/4 in IMPORTANT!" from the wing leading edge; no range in the plan',
     ),
 }

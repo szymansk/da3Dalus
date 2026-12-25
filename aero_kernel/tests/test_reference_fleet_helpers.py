@@ -29,8 +29,8 @@ ROOT_ERROR_ISSUES: dict[tuple[FleetMember, str], str] = {
     (FleetMember.AERONCA_CHAMP, "not_converged"): "#1423",
 }
 # Not a defect: the fleet gives these flapped aircraft no flap deflection (FLAP_DEFLECTIONS_DEG),
-# so the landing configuration lacks its input. SPECTRE (a flying wing with three `flap` devices and
-# no roll device) is the fifth.
+# so the landing configuration lacks its input. (SPECTRE was the fifth until the re-export of 9d80058,
+# which took its flap device out.)
 FLAPS_WITHOUT_A_DEFLECTION = {
     (member, "missing_input")
     for member in (
@@ -38,9 +38,13 @@ FLAPS_WITHOUT_A_DEFLECTION = {
         FleetMember.GEE_BEE_R3,
         FleetMember.P39,
         FleetMember.SPIRIT_100,
-        FleetMember.SPECTRE,
     )
 }
+# Not a defect either, and not owned by an issue: the vertical-tail arm needs exactly one vertical
+# tail (`tail_arm.tail_key`: "a tailless wing, a canard, a tandem wing and a twin tail are not covered
+# yet"). RCM_FLYING_WING has two surfaces typed `vertical_tail` (twin fin and ventral fin), so its
+# vertical-tail volume and the spiral parameters are `upstream_failed` on that cause.
+LAYOUT_NOT_COVERED = {(FleetMember.RCM_FLYING_WING, "unsupported_layout")}
 
 
 @pytest.mark.parametrize("member", list(FleetMember))
@@ -67,6 +71,8 @@ def test_the_fleet_is_the_first_six_the_plan_batch_the_comparison_and_the_valida
         FleetMember.LITTLE_PLANK_III,
         FleetMember.SPECTRE,
         FleetMember.STING_RAY,
+        FleetMember.RCM_FLYING_WING,
+        FleetMember.ME_163B,
     )
     assert VALIDATION == (FleetMember.AVISTAR_ELITE, FleetMember.ULTRA_STICK_120)
     groups = (MVP_FLEET, PLAN_BATCH, PLAN_COMPARISON, VALIDATION)
@@ -128,7 +134,7 @@ def test_the_aircraft_input_overlays_the_callers_values_on_the_fleet_values() ->
 
 def test_every_member_of_the_batch_has_its_golden() -> None:
     """Moved here from the aero-marked test_plan_batch_fleet.py: data only, so the PR run sees it.
-    The 28 plan models and, since 2026-12-25 (gh-1448), the three comparison models."""
+    The 28 plan models and, since 2026-12-25 (gh-1448), the five comparison models."""
     assert set(GOLDEN) == set(PLAN_GOLDEN) == set(PLAN_BATCH) | set(PLAN_COMPARISON)
     assert all(tuple(golden) == SLUGS for golden in GOLDEN.values())
 
@@ -154,7 +160,7 @@ def root_errors_of_the_plan_batch() -> set[tuple[FleetMember, str]]:
 def test_every_error_pinned_as_a_golden_is_registered() -> None:
     """A golden may pin an error (the kernel's answer is recorded, never repaired), but only a known
     one: `internal` for a new aircraft cannot be recorded without a line in the register."""
-    registered = set(ROOT_ERROR_ISSUES) | FLAPS_WITHOUT_A_DEFLECTION
+    registered = set(ROOT_ERROR_ISSUES) | FLAPS_WITHOUT_A_DEFLECTION | LAYOUT_NOT_COVERED
     assert root_errors_of_the_plan_batch() == registered
 
 

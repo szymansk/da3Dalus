@@ -72,6 +72,25 @@ ULTRA_MINI_STICK, WINDFREAK, WRISTOCRAT); STING_RAY's file did not change but it
 copy now). Airfoil `.dat` files are equal. **Re-recorded on 2026-12-24**: every
 golden of the fleet that moved with the documents (old/new tables in the PR of gh-1448).
 
+**Third source line (2026-12-25, gh-1448): the plugin's re-exports and the profile side.** Three further commits of
+the same branch, fetched read-only and verified blob by blob against the commits' trees (`git/blobs/<sha>`, the
+blob hash of every copied file equals the commit's). `37ce7fd` (bauplan-digitalisierung **2.8.3**, szymansk/da3Dalus-plugins#56; the
+method is in `data/plan-models/REEXPORT_2026-12-24.md`, section "profile side corrected") mirrors six airfoil files
+back to their drawn side (z to -z, exact mirrors, deviation < 1e-6 c, thickness unchanged): the main wing of
+SONAS_40, F3A_COMPETICION, EXTRA_300_EP, GEE_BEE_R3 and MINI_FUNTANA, and the fin of LITTLE_PLANK_III. `9d80058`
+(on top of `37ce7fd`) delivers `flugzeug.json` and `components/airfoils/` of SPECTRE and LITTLE_PLANK_III (re-export
+of szymansk/da3Dalus-plugins#53 with **bpd 2.6.4**: elevons, SPECTRE's tip fins, SPECTRE's flap device removed) and the
+new model RCM_FLYING_WING (plugins#15). `d84b84f` (on top of `9d80058`) adds the new model ME_163B (Me 163B 1A,
+plugins#15), three files. The whole tree `data/plan-models` was diffed between `dc83662` and `d84b84f`:
+besides the files named here only the note `REEXPORT_2026-12-24.md` and the folder objects changed; no other
+model changed. **STING_RAY's re-export of `9d80058` (camber sign of the horizontal tail and the wing) is not taken
+over:** its document has the stub section at y = 0.063 mm (x 0.318419 m, chord 0.31005 m) back in front of the root rib
+that `dc83662` had removed on request (plugins#23), which puts the first section 1.4 mm from the root rib the plan's
+100.2 mm is measured from; the copy stays the export of `dc83662` until the team delivers it without the stub. The airfoil `.dat` files of the six models are taken from `37ce7fd`/`9d80058` (they are equal in both),
+`spectre_main_wing_kulfan.dat` changed with the re-export, `spectre_tip_fin_kulfan.dat` is new. The copies are named as
+before (`<model>/<model>.airplane.json`, the folder of the plugin's `rcm_flying_wing_1259` is `rcm_flying_wing`, of
+`geebee_r3` is `gee_bee_r3`, of `extra_300` is `extra_300_ep`).
+
 Each copy **is** its export, byte for byte (`xyz_ref` is the designer's CG mark, `total_mass_kg` the mass
 below; the airfoil `.dat` files are the export's, so nine of them differ from the former copies in their name
 line and number format only, not in a coordinate). The copies carry **no** addition. The export serves the
@@ -148,7 +167,7 @@ Since 2026-12-24 the 28 documents of the plan batch **are** the plugin's current
 the documents come from one source (see the plan batch above for what the export changed against the
 fleet's former copies).
 
-Marks (`PLAN_CG_MARKS`, 27 entries: 24 of the plan batch and the three comparison models):
+Marks (`PLAN_CG_MARKS`, 29 entries: 24 of the plan batch and the five comparison models):
 
 | model | x_m (document frame) | behind root nose [mm] | range stated by the plan | source |
 |---|---|---|---|---|
@@ -179,6 +198,8 @@ Marks (`PLAN_CG_MARKS`, 27 entries: 24 of the plan batch and the three compariso
 | LITTLE_PLANK_III | 0.331174 | 76.2 | - | plan text "start with the C.G. 3 in from the wing leading edge": a starting position, no range (the Italian leaflet says 75 mm) |
 | SPECTRE | 0.582787 | 320.8 | - | symbol "C.G." on the root section; no number and no range in the plan |
 | STING_RAY | 0.417204 | 100.2 | - | CG symbol (32 % of the root chord); no range in the plan |
+| RCM_FLYING_WING | 0.280271 | 57.15 | - | plan text "2-1/4 in IMPORTANT!" from the wing leading edge (57.15 mm); no range in the plan |
+| ME_163B | 0.388651 | 215.4 | 207.6 to 223.3 mm | plan, "C.G. RANGE" (two symbols); the document's mark is the mid point |
 
 Left out on purpose:
 
@@ -202,29 +223,53 @@ artefact of tracing at the centre line; the copy left it out and the test put it
 of `dc83662` has no stub, so the copy **is** the export again, and the first section is the root rib the plan's
 100.2 mm is measured from.
 
-The three comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
+The five comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
 not in `PLAN_BATCH` (the 28 of #1372); `PLAN_COMPARISON` is their own group, the one with a CG-mark comparison.
 Since 2026-12-25 (maintainer decision, gh-1448) they are also computed through the MVP chain and have golden
 rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARISON`).
 
 | model | copy | SHA-256 of the source as canonical JSON | mass | source of the mass |
 |---|---|---|---|---|
-| LITTLE_PLANK_III | `little_plank_iii/little_plank_iii.airplane.json` | `ba287866471988643e8f680c9145484a5f4693a745143ad64c26c553a6c71e69` | 0.92 kg | plan text (920 g) |
-| SPECTRE | `spectre/spectre.airplane.json` | `e55d5eb98905284aeb3fae498b1aff5f190b84e8f2cea5a909c0f209cf4e8713` | 1.40 kg | **estimate, not from the plan** (`total_mass_kg` is `null`): 21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (as VOODOO), times S = 65.2 dm2; to be confirmed by the maintainer |
+| LITTLE_PLANK_III | `little_plank_iii/little_plank_iii.airplane.json` | `50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c` | 0.92 kg | plan text (920 g) |
+| SPECTRE | `spectre/spectre.airplane.json` | `a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b` | 1.41 kg | **estimate, not from the plan** (`total_mass_kg` is `null`): 21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (as VOODOO), times S = 65.5 dm2 (the document of 9d80058; 65.2 dm2 and 1.40 kg before the re-export); to be confirmed by the maintainer |
 | STING_RAY | `sting_ray/sting_ray.airplane.json` | `4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703` | 2.948 kg | plan, 6-1/2 lb |
+| ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 2.90 kg | estimate, not from the plan: the plan names the engine class .40 to .60 glow (szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded; the plan gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. Until 2026-12-25 the estimate was 1.03 kg (21.5 g/dm2 x S, the rule for unpowered flying wings), made before the plan's engine was read |
+| RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values |
 
-- LITTLE_PLANK_III: a plank (Brett, 1524 mm) with a fin, no pitch surface; elevons as a symmetric `elevator`;
+- LITTLE_PLANK_III: a plank (Brett, 1524 mm) with a fin, no pitch surface; since `9d80058` the elevons are
+  `elevon` devices, not symmetric (`elevator` before), and the fin's profile is on its drawn side;
   airfoil EH 1.5/9.0; mark 3 in behind the wing's leading edge, a *starting* position.
-- SPECTRE: a swept flying wing, 2333 mm, no fin. The plugin's export lacks
-  the reflex at the tip, the wing-tip rudders and a small control surface behind the trailing edge, and the
-  dihedral is ambiguous in the plan, so its zero-moment and trim values are not meaningful; its golden row
-  (2026-12-25) records what the kernel computes for the export as delivered, not for the aircraft. It has no
-  mass in the plan.
+- SPECTRE: a swept flying wing, 2333 mm. The export of `dc83662` lacked the reflex at the tip, the wing-tip
+  rudders and a small control surface behind the trailing edge, and the dihedral is ambiguous in the plan, so its
+  zero-moment and trim values were not meaningful. The re-export of `9d80058` (bpd 2.6.4, plugins#53) carries elevons
+  on the wing and tip fins (`tip_fin`, a vertical tail), and the three `flap` devices are gone; the dihedral
+  ambiguity was not restated by the team and is not re-checked here. A golden row records what the kernel computes
+  for the export as delivered, not for the aircraft. It has no mass in the plan.
 - STING_RAY: a low wing, 1.76 m, horizontal and vertical tail; the plan gives no control deflections
   (marked missing, not guessed); the span is drawn 67.8 in against 69-1/4 in in the text, exported as drawn.
+- RCM_FLYING_WING (RCM plan 1259, plugins#15; `9d80058`): a rectangular flying wing, span 1108 mm, chord 284.3 mm,
+  30.1 dm2 (measured on the plan's scale bar; the plan gives neither span nor area), no dihedral, no washout, a pod
+  fuselage, `main_wing` with an `elevon` (155 to 469 mm per side, stops 6.9 deg down / 17.4 deg up), a `twin_fin` of
+  two plates at y = +-126.8 mm with rudders and a `ventral_fin`. The plan gives no weight, so `total_mass_kg` is `null`
+  and the fleet's 1.20 kg is an estimate (mass cell above). **Neutral reflex:** the plan text "set elevons with 1/8 in
+  up at neutral" means a reflex of -3.4 deg in the kernel's sign convention (trailing edge down positive); the export
+  keeps `deflection_deg` 0 and the reflex is a caller parameter (source: plan text, szymansk/da3Dalus-plugins#15),
+  **not applied in the goldens** of this member. The mark is the plan's "2-1/4 in IMPORTANT!" = 57.15 mm behind the
+  leading edge, `xyz_ref` x 0.280271 m.
+- ME_163B (Me 163B 1A, MAN, John Moss; plugins#15, `d84b84f`): a swept flying wing (leading edge about 27.5 deg), span
+  1550.7 mm, root chord 439.4 mm, 47.8 dm2, with one fin (`fin`, a vertical tail with a rudder), `elevon` devices
+  (473.4 to 740.8 mm of the half span), a fuselage with spinner and canopy as bodies of their own. The mark is a **range**
+  (plan text "C.G. RANGE", two symbols): 207.6 to 223.3 mm behind the root leading edge; the document's `xyz_ref`
+  x 0.388651 m is its mid point (215.4 mm). The export's own statements of its limits: one airfoil per surface (the
+  cambered tip rib R11, about 3.4 % camber, is not in the export); washout -4.0 deg at rib R11 (s 738.5 mm), read from
+  the building jig and assumed linear from the root, constant outboard (the document's twist is -2.75 deg outboard of
+  R11, because the root incidence is +1.25 deg); incidence +1.25 deg at the root, read from the root airfoil drawn in the
+  side view; control deflections and weight are not in the plan; the two sheets disagree by about 1.5 % in bulkhead
+  spacing. The export notes that the elevon mixer control name may exceed AVL's 15 characters; the kernel computes the
+  AVL world without error for it (see the recorded results).
 
-The kernel validates all three documents without an error (`validate_aircraft`); the notices are
-`fuselage_axis_straightened` (all) and `spinner_merged_into_body` (STING_RAY).
+The kernel validates all five documents without an error (`validate_aircraft`); the notice is
+`fuselage_axis_straightened` (all; `spinner_merged_into_body` for STING_RAY).
 
 ### The validation aircraft (#1388, #1392)
 
@@ -378,8 +423,10 @@ are AeroSandbox's `include_centerline_distance` values of the main wing (`FleetM
 | WINDFREAK | 2.493 m | 90.7 dm2 | 0.365 m | 28 N/m2 | 2.5e5 |
 | WRISTOCRAT | 1.456 m | 21.3 dm2 | 0.148 m | 16 N/m2 | 1.0e5 |
 | LITTLE_PLANK_III | 1.524 m | 51.7 dm2 | 0.339 m | 17 N/m2 | 2.3e5 |
-| SPECTRE | 2.333 m | 65.2 dm2 | 0.288 m | 21 N/m2 | 2.0e5 |
+| SPECTRE | 2.333 m | 65.5 dm2 | 0.289 m | 21 N/m2 | 2.0e5 |
 | STING_RAY | 1.723 m | 49.1 dm2 | 0.294 m | 59 N/m2 | 2.0e5 |
+| RCM_FLYING_WING | 1.109 m | 30.0 dm2 | 0.276 m | 39 N/m2 | 1.9e5 |
+| ME_163B | 1.551 m | 47.9 dm2 | 0.328 m | 59 N/m2 | 2.2e5 |
 | AVISTAR_ELITE | 1.588 m | 37.6 dm2 | 0.237 m | 96 N/m2 | 1.6e5 |
 | ULTRA_STICK_120 | 1.931 m | 78.3 dm2 | 0.406 m | 112 N/m2 | 2.8e5 |
 
@@ -480,10 +527,10 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `estrela/estrela_main_wing_kulfan.dat` | `354876e2c46083b09268fcd837a1d429dd40d91ecaec3a62515970c4fff4a125` |
 | `estrela/estrela_horizontal_tail_kulfan.dat` | `6c2eb133fb1255cc00eff99c179888d564b8e282a469bc48e3aba541cda7a86a` |
 | `estrela/estrela_vertical_tail_kulfan.dat` | `7a34c2eb2f6bf9a47f438009f2da843110ae2f155f390cc9589fe700243139ac` |
-| `extra_300_ep/extra_300_ep_main_wing_kulfan.dat` | `414a36af9620cfc9fa081fd0f07c5384cfaaafbfe7a578c65231de7d59efb88b` |
+| `extra_300_ep/extra_300_ep_main_wing_kulfan.dat` | `e804e18d15bcb6251727d74799edc05b872e4ecb4a8a1d7b6eee9ffbdecfdcae` |
 | `extra_300_ep/extra_300_ep_horizontal_tail_kulfan.dat` | `a2d03425322374516e901410ee7ff833eea3f399cd93c6dc399bdaba85435fba` |
 | `extra_300_ep/extra_300_ep_vertical_tail_kulfan.dat` | `88031b4d388269ea9a114a58a268c99d2995334f961a95fe35fb840a00455c4f` |
-| `f3a_competicion/f3a_competicion_main_wing_kulfan.dat` | `a3e6a0e0ed3a36743d037731439bfb37f87f13ca23027e3fedafed91d852a1d2` |
+| `f3a_competicion/f3a_competicion_main_wing_kulfan.dat` | `5d0b76bef647c172e730a089c3eb35f3a4d2675ffb114910cffe142224feece7` |
 | `f3a_competicion/f3a_competicion_horizontal_tail_kulfan.dat` | `11560244f92b1b77ede210d9030c17a8ee29f957408595973678f63d83e3a8cf` |
 | `f3a_competicion/f3a_competicion_vertical_tail_kulfan.dat` | `4cfcbbd58657e5c6d3215c3aa51bb8d650326221b7f72db03698ed4b5dc458fe` |
 | `force_5/force_5_main_wing_kulfan.dat` | `9c4641c18aae7022ef8e3b3958d84b6732184825564cb43456f12bae8f9a3729` |
@@ -495,7 +542,7 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `fw190_a8/fw190_a8_main_wing_kulfan.dat` | `80a570b28d44422200b18855c77033a3a0d018091f6fc217ec24dceb0a96cb18` |
 | `fw190_a8/fw190_a8_horizontal_tail_kulfan.dat` | `1a684258caeac32caa56ef8c27fdff231349ab958f52ce8e5a9abbd8bc719476` |
 | `fw190_a8/fw190_a8_vertical_tail_kulfan.dat` | `6dbe0ff203b1b540e4b70dadff1b95f020eba3017a3193b4ea6c59e51a81f6e6` |
-| `gee_bee_r3/gee_bee_r3_main_wing_kulfan.dat` | `737ea33e71f217056f6d38db2e5e0872f3463bd9c7848c0eac671e9b12a5b84f` |
+| `gee_bee_r3/gee_bee_r3_main_wing_kulfan.dat` | `0d2f7ce1c0e1a9dab5db71ed6440061c2d2ce5a2eafde642b9b01267caa8da74` |
 | `gee_bee_r3/gee_bee_r3_horizontal_tail_kulfan.dat` | `547def8bcc18fb3e1f80eff92efd25f47d0d21ac61c0a5a435c0b2a843cb4409` |
 | `gee_bee_r3/gee_bee_r3_vertical_tail_kulfan.dat` | `52b984b883089760a823ffac2c37a26665ecf9af86d3d4066a6d11f7ea92038b` |
 | `kastaway/kastaway_main_wing_kulfan.dat` | `016c8743003ea2fefce2f831b4071de53d79b576588f956928b2c21093549ccc` |
@@ -504,7 +551,7 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `miles_magister/miles_magister_main_wing_kulfan.dat` | `bbe7f91f9e0b6929ff7d27a2cd5f24c615e9d77bfc7087a9753a3642f34f4eef` |
 | `miles_magister/bryan_platte.dat` | `209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65` |
 | `miles_magister/miles_magister_vertical_tail_kulfan.dat` | `f19a080a6a946da400db3bfc088c6f913e033d071af071fd71b15aa517788d67` |
-| `mini_funtana/mini_funtana_main_wing_kulfan.dat` | `5bcf54cb7549ee6521ecf9121d8804fbb73508dae6e60a409a13fe8d6ce19794` |
+| `mini_funtana/mini_funtana_main_wing_kulfan.dat` | `c62a9b84780ec1aff2dcb9c82df36af87aa5075207ee7f37d17ad7c9707e871a` |
 | `mini_funtana/mini_funtana_horizontal_tail_kulfan.dat` | `c23a38823b551ac620ae10375974daec2f504cdf61963fe4be563c03c495f51f` |
 | `mini_funtana/bryan_platte.dat` | `209c4d06a9752e9d1d2d9c8eef03caee3cb645f183c32cf447a5d8cd14142a65` |
 | `p36_hawk/p36_hawk_main_wing_kulfan.dat` | `9dff6c273fddb0adb104ec7954c3a2a3f993549e7ca731ded8dfa48d52fce483` |
@@ -515,7 +562,7 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `snoopy/snoopy_main_wing_kulfan.dat` | `55d83bcc143f19334c8cd57eee403d2c818f5caf149ee0dd499ebf6d6f5e1cb9` |
 | `snoopy/naca0008.dat` | `25045bbf2748e89088d3dd3d4fed50821ef943122780acc0a880e6dc676cb460` |
 | `snoopy/snoopy_vertical_tail_kulfan.dat` | `0d230f5b0e6a376b521452708398557ed700d4348266c964582e50bfc444b9f7` |
-| `sonas_40/sonas_40_main_wing_kulfan.dat` | `9c4084c87f2b7df9a5062287701069329e6bcbe4f72f2d259ebbd547faa30a2a` |
+| `sonas_40/sonas_40_main_wing_kulfan.dat` | `2efc1531d2b22658bc55f9c394459ff81b6fe96358ed9551ec6b3fe1f50cfe2d` |
 | `sonas_40/sonas_40_horizontal_tail_kulfan.dat` | `1c5b71c917763b81a078746f9328cc6cbb61c79f93140e9ffbf397eb9c8b065c` |
 | `sonas_40/sonas_40_vertical_tail_kulfan.dat` | `4c824abf832f736bd9d53108f3739f95ab60674eeb291af16a0395f750a15142` |
 | `spirit_100/spirit_100_main_wing_kulfan.dat` | `39a88d985a692acfe9b84cce5470ed8521bb737e6ecaee7fe5c4185f6c4301aa` |
@@ -539,11 +586,17 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `wristocrat/wristocrat_horizontal_tail_kulfan.dat` | `7e1ed736e3cb914e6af2079157a3b1202260d47e600c570a3652a378b44a88d2` |
 | `wristocrat/wristocrat_vertical_tail_kulfan.dat` | `285c7673e2e8e19fad721c09abb99a26ae47ac2f9388c23bdc72ad56cca9993f` |
 | `little_plank_iii/eh1590.dat` | `90c72858c4a7ebec64c49a44e2c38305c093b38b90f9cb73c65f9303be51769a` |
-| `little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat` | `e4375c8405787de22e4205d34bcf103a9d1d477d2fa2bcc96aea3143fc5c01fe` |
-| `spectre/spectre_main_wing_kulfan.dat` | `ed3a5242d7a96894991c61cb8e9564bdf991fb7b4a373bbe6387d6f758309864` |
+| `little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat` | `454638f94fd8825a1d5648b32b8109f6fed43c15f2b26b41757e90c580008a3e` |
+| `spectre/spectre_main_wing_kulfan.dat` | `ecf83b499759387e0dbcbdf88053c8b18a548d78c1b0d64c37d7379a0a7a8c5f` |
+| `spectre/spectre_tip_fin_kulfan.dat` | `9a903f938978a5166415582b90719599afe217bba504448ec100b6270fd7de10` |
 | `sting_ray/sting_ray_horizontal_tail_kulfan.dat` | `78da30ea94b5e9c9f2199d7fbf60a7f48894f901aaf2b88f188bf283c5879b78` |
 | `sting_ray/sting_ray_main_wing_kulfan.dat` | `ebb9e6e526ccd2ba94eeedc386c30de492d0f50d9df7da9b40af919013508b45` |
 | `sting_ray/sting_ray_vertical_tail_kulfan.dat` | `873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851` |
+| `rcm_flying_wing/rcm_flying_wing_main_wing_kulfan.dat` | `be64ca0c8523956e2cf9161bce69d75f3836eaad907b222364d29033ad2fc51b` |
+| `rcm_flying_wing/rcm_flying_wing_twin_fin_kulfan.dat` | `e9a2ac14f2bb4dec53631e589eb3878a26bd41833c9b2a8a0a067e3a8380610a` |
+| `rcm_flying_wing/rcm_flying_wing_ventral_fin_kulfan.dat` | `6b116b180141eb3f3dfd18045de991686193e21eb42a8adc7b92ae81e2bd2116` |
+| `me_163b/me_163b_main_wing_kulfan.dat` | `d3e365f909039649e6246463aef3017f35d8afea419429c7c6fac992e5125c7e` |
+| `me_163b/me_163b_fin_kulfan.dat` | `2e7db468b4fa4ea8a2ad98d5d69fa045d25e8bf10ecac1803447242756c691a8` |
 | `avistar_elite/avistar.dat` | `b71d63826ada136382d26bb4df7954cefce0b2f49ca5910c16c13d6ddb48dce5` |
 | `avistar_elite/naca0006.dat` | `b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d` |
 | `ultra_stick_120/ultra_stick_120_main_wing_kulfan.dat` | `37a644fc0248bcddcb4ee4ad0fec76c2837c6fca6ddcd10e7edc926fbee26c47` |
@@ -581,6 +634,19 @@ expected result:
 | CHEKKER | 37 of the 48 fuselage sections of `Rumpf` have `n_lower != n`; the kernel takes each as the equivalent symmetric section of equal cross-section area (#1307) and declares it per section (`fuselage_section_equivalent`). Stall, glide, sink, stall-break, the neutral point and the tail arms compute (regression values in the test files). The AVL neutral-point mesh is declared not converged (`avl_mesh_not_converged`, 0.55 % MAC against the 0.5 % tolerance). The roll rate is `not_applicable` (no aileron) |
 | WIESEL | 46 of the 61 fuselage sections of `fuselage` have `n_lower != n`; as CHEKKER, with the same quantities computed and the AVL mesh converged. The inverted stall `inverted-max-lift-coefficient` is `not_converged` (the sweep has no trough, as for BRYAN). The roll rate is computed in the AeroBuildup world only (AVL's `p'b/2V` = 0.258 is beyond its range); NeuralFoil's lowest analysis confidence at the deflected strips is 0.028 (Re of the main wing from 170 to 1.1e5) |
 | plan batch (28, #1372) | one compute per aircraft in `test_plan_batch_fleet.py` (stall, glide, sink, neutral point, design CG, roll rate on approach and the lateral chain of `test_mvp_chain_fleet.py`, at SM_target 0.10 and an aileron deflection of 20 deg); the golden is the value, or `not_applicable`, or the error with its causes. Every aircraft gives V_S, V_md, (L/D)max and V_mp except AERONCA_CHAMP, whose stall is `not_converged` (the optimum lies on the alpha bound, 5 deg), so its approach quantities are `upstream_failed`. VOODOO and WINDFREAK (flying wings) have the tailless neutral point (worlds textbook, AeroBuildup and AVL, ADR 0031, #1206; until #1206 `unsupported_layout`), and the design CG and the lateral chain compute in those three worlds. VOODOO's wing devices are `elevon` in the current export (`elevator` until gh-1448): an elevon is a roll device, so VOODOO has a roll rate (AeroBuildup world) and its turn sideslip and rudder roll authority are `not_applicable`, as for every aircraft with a roll device. The goldens were re-recorded on 2026-12-24 for the documents of gh-1448 (a member with a moved cell whole); no other status changed. ALBATROS_4, GEE_BEE_R3, P39 and SPIRIT_100 have flaps without a deflection, so the approach (landing configuration) is `upstream_failed` (`airplane-landing` `missing_input`). MINI_FUNTANA's AVL lateral runs give no derivatives and come back `internal` (bug #1373). The aircraft without an aileron have no roll rate (`not_applicable`); five declare the AVL neutral-point mesh as not converged (BARRACUDA, DARDO, FORCE_FOUR, SNOOPY, SPIRIT_100) |
+
+**Re-recording of 2026-12-25 (gh-1448, plugin commits `37ce7fd`, `9d80058`, `d84b84f`).** Re-recorded whole, one member at a
+time: SONAS_40, F3A_COMPETICION, EXTRA_300_EP, GEE_BEE_R3, MINI_FUNTANA (profile side), LITTLE_PLANK_III and SPECTRE
+(re-export) and the new RCM_FLYING_WING and ME_163B; no other golden moved. SPECTRE's mass moved from 1.40 to 1.41 kg with
+its area (21.5 g/dm2 x 65.5 dm2). SPECTRE's `weathercock-stability` is positive now (its tip fins are in the document) and
+its flap device is gone, so its approach chain computes. RCM_FLYING_WING is recorded as delivered: the neutral reflex of
+-3.4 deg (plan text "set elevons with 1/8 in up at neutral", plugins#15) is a caller parameter and **not applied** in the
+goldens. Its twin fin and ventral fin are two surfaces typed `vertical_tail`; the vertical-tail arm needs exactly one, so
+its vertical-tail volume and spiral parameters are `upstream_failed` (`unsupported_layout`, a twin tail is "not covered
+yet" in the kernel). The AVL world computes for RCM_FLYING_WING and ME_163B (the elevon mixer names did not make AVL fail).
+The old/new tables are in the PR of gh-1448.
+
+ME_163B's mass was changed from 1.03 to 2.90 kg the same day, after the plan's engine (.40 to .60 glow, sheet 2) was read (mass cell above); its golden row was re-recorded whole: stall, minimum-drag and minimum-sink speed, roll rate, the lateral cells, the AeroBuildup and AVL neutral points and the design CG moved, the textbook neutral point did not.
 
 **Re-recording of 2026-12-24 (gh-1448).** The 28 plan documents became the digitising team's current exports (see
 the plan batch above), and every golden that held a value of them moved with them: `GOLDEN` of

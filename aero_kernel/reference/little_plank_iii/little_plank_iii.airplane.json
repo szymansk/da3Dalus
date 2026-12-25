@@ -33,10 +33,10 @@
      "airfoil": "./components/airfoils/eh1590.dat",
      "trailing_edge_device": {
       "name": "elev",
-      "role": "elevator",
+      "role": "elevon",
       "rel_chord_root": 0.7953,
       "rel_chord_tip": 0.7953,
-      "symmetric": true,
+      "symmetric": false,
       "deflection_deg": 0.0,
       "positive_deflection_deg": 20.0,
       "negative_deflection_deg": 40.0
@@ -44,7 +44,7 @@
      "control_surface": {
       "name": "elev",
       "hinge_point": 0.7953,
-      "symmetric": true,
+      "symmetric": false,
       "deflection": 0.0
      }
     },
