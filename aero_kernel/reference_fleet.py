@@ -435,6 +435,8 @@ class PlanMassSource(BaseModel):
         return self
 
 
+_FULL_WEIGHT_360_G = "Full Weight 360 g"
+_SCALE_WARBIRD = "scale warbird"
 _RC_NETWORK_MEDIAN = "median wing loading of comparable models of the RC-Network table x S"
 _WARBIRD_ASSESSMENT = (
     "the digitising team's assessment (szymansk/da3Dalus-plugins#51): the same weight, motor and "
@@ -449,7 +451,7 @@ _WARBIRD_ASSESSMENT = (
 PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
     FleetMember.A6M2_ZERO: PlanMassSource(
         kind=MassKind.SERIES_TEMPLATE,
-        plan_quote="Full Weight 360 g",
+        plan_quote=_FULL_WEIGHT_360_G,
         location="A6m_Plans.pdf, sheet 1, table",
         plan_kg=(0.36, 0.36),
         assessment=_WARBIRD_ASSESSMENT,
@@ -464,14 +466,14 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
     FleetMember.BARRACUDA: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
     FleetMember.BF109_E: PlanMassSource(
         kind=MassKind.SERIES_TEMPLATE,
-        plan_quote="Full Weight 360 g",
+        plan_quote=_FULL_WEIGHT_360_G,
         location="BF109_Plans.pdf, sheet 1",
         plan_kg=(0.36, 0.36),
         assessment=_WARBIRD_ASSESSMENT,
     ),
     FleetMember.D520_DEWOITINE: PlanMassSource(
         kind=MassKind.SERIES_TEMPLATE,
-        plan_quote="Full Weight 360 g",
+        plan_quote=_FULL_WEIGHT_360_G,
         location='D520_Plans.pdf, sheet 1 (the table is headed "Dewoitine 551")',
         plan_kg=(0.36, 0.36),
         assessment=_WARBIRD_ASSESSMENT,
@@ -484,7 +486,7 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
     ),
     FleetMember.ESTRELA: PlanMassSource(
         kind=MassKind.PLAN,
-        plan_quote="POIDS : 1600 – 1800 GR",  # noqa: RUF001 (the plan's en dash, verbatim)
+        plan_quote="POIDS : 1600 \u2013 1800 GR",  # the plan's en dash, verbatim
         location="ESTRELA.pdf, page 1, title block",
         plan_kg=(1.6, 1.8),
     ),
@@ -527,7 +529,7 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
     FleetMember.KASTAWAY: PlanMassSource(kind=MassKind.ESTIMATE, basis=_RC_NETWORK_MEDIAN),
     FleetMember.MILES_MAGISTER: PlanMassSource(
         kind=MassKind.SERIES_TEMPLATE,
-        plan_quote="Full Weight 360 g",
+        plan_quote=_FULL_WEIGHT_360_G,
         location="Miles_Magister_Plans.pdf, sheet 1",
         plan_kg=(0.36, 0.36),
         assessment=_WARBIRD_ASSESSMENT,
@@ -540,7 +542,7 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
     ),
     FleetMember.P36_HAWK: PlanMassSource(
         kind=MassKind.SERIES_TEMPLATE,
-        plan_quote="Full Weight 360 g",
+        plan_quote=_FULL_WEIGHT_360_G,
         location="P36_Plans.pdf, sheet 1",
         plan_kg=(0.36, 0.36),
         assessment=_WARBIRD_ASSESSMENT,
@@ -734,7 +736,7 @@ class NamedCgMark(BaseModel):
     @model_validator(mode="after")
     def _a_conversion_needs_the_distance_and_a_gap_needs_its_note(self) -> Self:
         """A document x follows from a distance; a mark with no x says why; a foreign one has none."""
-        if (self.measured_from is None) != (self.reference_offset_mm == 0.0):
+        if (self.measured_from is None) != (not self.reference_offset_mm):
             raise ValueError("a reference nose and its offset behind the root nose come together")
         if not self.applies_to_exported_geometry and self.x_m is not None:
             raise ValueError("a mark of another geometry is never converted to the document's x")
@@ -1251,8 +1253,8 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         note='page 2 has "TOW SYSTEM ... (Remolcador ...)"',
     ),
     FleetMember.BARRACUDA: PlanMission(assessment="sailplane, V-tail"),
-    FleetMember.BF109_E: PlanMission(assessment="scale warbird"),
-    FleetMember.D520_DEWOITINE: PlanMission(assessment="scale warbird"),
+    FleetMember.BF109_E: PlanMission(assessment=_SCALE_WARBIRD),
+    FleetMember.D520_DEWOITINE: PlanMission(assessment=_SCALE_WARBIRD),
     FleetMember.DARDO: PlanMission(
         plan_text="F3F-ACROBATICO",
         location="Plano-Dardo-Modelhob.pdf, title block",
@@ -1304,7 +1306,7 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
             "slope soarer'"
         ),
     ),
-    FleetMember.FW190_A8: PlanMission(assessment="scale warbird"),
+    FleetMember.FW190_A8: PlanMission(assessment=_SCALE_WARBIRD),
     FleetMember.GEE_BEE_R3: PlanMission(
         assessment="large scale/sport model", note='the plan has "Engine range: 80 - 110cc"'
     ),
@@ -1326,7 +1328,7 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         location="Mini_Funtana_Plans_R3.pdf, side view",
         note="names two missions (precision aerobatics and 3D) with a balance point each; not one class",
     ),
-    FleetMember.P36_HAWK: PlanMission(assessment="scale warbird"),
+    FleetMember.P36_HAWK: PlanMission(assessment=_SCALE_WARBIRD),
     FleetMember.P39: PlanMission(
         assessment="scale warbird P-39",
         note='the plan has only "Wingspan : 2320mm (91")" (full_size_pdf_plans.pdf)',
