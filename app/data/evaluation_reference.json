@@ -1,0 +1,438 @@
+{
+  "generated_by": "scripts/build_evaluation_reference.py",
+  "sources": {
+    "mission": "aero_kernel/reference_fleet.py PLAN_MISSIONS (mission_class, class_basis)",
+    "marks": "aero_kernel/reference_fleet.py PLAN_CG_MARKS (model_specific marks only)",
+    "neutral_point_m": "aero_kernel/tests/test_plan_batch_fleet.py GOLDEN['neutral-point']: regression pins of this build at the masses of the reference README, not validated",
+    "mean_aerodynamic_chord_m": "aero_kernel/reference_fleet.py FleetMember.asb_reference[2]: AeroSandbox's mean_aerodynamic_chord() of the main wing, frozen",
+    "static_margin": "canon formula static-margin (aero_kernel/formulas/static_margin.py), (x_NP - x_mark) / c_MAC per neutral-point world"
+  },
+  "examples": {
+    "aerobatic": [
+      {
+        "member": "SPRITE",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "BASIC R/C AEROBATIC MODEL FOR 1·5cc DIESEL ENGINES",
+          "where": "SPRITE.pdf, page 2"
+        },
+        "mean_aerodynamic_chord_m": 0.1932739094141681,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.2641482570045175,
+          "neutral-point=pappas": 0.26809136033731945,
+          "neutral-point=avl": 0.265268
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.260858,
+            "condition": null,
+            "source": "symbol \"Balance point\" in the plan view",
+            "static_margin": {
+              "neutral-point=textbook": 0.017023803235990842,
+              "neutral-point=pappas": 0.0374254360521008,
+              "neutral-point=avl": 0.022817358087116678
+            }
+          }
+        ]
+      }
+    ],
+    "glider_trainer": [
+      {
+        "member": "WRISTOCRAT",
+        "mission": {
+          "class_basis": "published",
+          "wording": "recommends the Wristocrat as a first R/C aircraft",
+          "where": "Top Flite manual of the Wristocrat (RC-35; the manual spells it Wristcrat), page 2, https://www.manualsdir.com/manuals/714660/top-flite-wristcrat.html?page=2"
+        },
+        "mean_aerodynamic_chord_m": 0.14754900416659267,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.23785454793893585,
+          "neutral-point=pappas": 0.24872662015474406,
+          "neutral-point=avl": 0.24841
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.228318,
+            "condition": null,
+            "source": "symbol \"CG\" in the side view",
+            "static_margin": {
+              "neutral-point=textbook": 0.06463308914080133,
+              "neutral-point=pappas": 0.13831757299901104,
+              "neutral-point=avl": 0.1361717086027554
+            }
+          }
+        ]
+      }
+    ],
+    "launch_glider": [
+      {
+        "member": "KASTAWAY",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "GRENADE LAUNCH GLIDER",
+          "where": "Kastaway.pdf, title block"
+        },
+        "mean_aerodynamic_chord_m": 0.16709797334211204,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.271027631998723,
+          "neutral-point=pappas": 0.2823534117052573,
+          "neutral-point=avl": 0.279787
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.257641,
+            "condition": null,
+            "source": "symbol in the side view",
+            "static_margin": {
+              "neutral-point=textbook": 0.08011247372411594,
+              "neutral-point=pappas": 0.14789175003733732,
+              "neutral-point=avl": 0.13253302572771997
+            }
+          }
+        ]
+      }
+    ],
+    "racer": [
+      {
+        "member": "ESTRELA",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "TYPE : RACER",
+          "where": "ESTRELA.pdf, page 1, title block"
+        },
+        "mean_aerodynamic_chord_m": 0.22732999999999998,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.36560578438393637,
+          "neutral-point=pappas": 0.3679511346645267,
+          "neutral-point=avl": 0.377691
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.36284,
+            "condition": null,
+            "source": "symbol in the side view",
+            "static_margin": {
+              "neutral-point=textbook": 0.012166385360209283,
+              "neutral-point=pappas": 0.022483326725582762,
+              "neutral-point=avl": 0.06532793735978536
+            }
+          }
+        ]
+      }
+    ],
+    "scale": [
+      {
+        "member": "ME_163B",
+        "mission": {
+          "class_basis": "published",
+          "wording": "Scale IC R/C Military Fighter",
+          "where": "Outerzone plan page ID=7303: Model Airplane News, Nov 1976, 60 in, 'For .40 - .60 power', https://outerzone.co.uk/plan_details.asp?ID=7303"
+        },
+        "mean_aerodynamic_chord_m": 0.3284756244298975,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.4288194024735479,
+          "neutral-point=aerobuildup": 0.45369436052449374,
+          "neutral-point=avl": 0.422032
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.388651,
+            "condition": null,
+            "source": "plan text \"C.G. RANGE\", two symbols; the document's mark is the mid point",
+            "static_margin": {
+              "neutral-point=textbook": 0.1222873159713576,
+              "neutral-point=aerobuildup": 0.19801579078320658,
+              "neutral-point=avl": 0.10162397912458826
+            }
+          },
+          {
+            "name": "forward end of the stated range",
+            "x_m": 0.380821,
+            "condition": null,
+            "source": "plan text \"C.G. RANGE\", two symbols; the document's mark is the mid point",
+            "static_margin": {
+              "neutral-point=textbook": 0.14612470120683665,
+              "neutral-point=aerobuildup": 0.22185317601868565,
+              "neutral-point=avl": 0.12546136436006733
+            }
+          },
+          {
+            "name": "aft end of the stated range",
+            "x_m": 0.396521,
+            "condition": null,
+            "source": "plan text \"C.G. RANGE\", two symbols; the document's mark is the mid point",
+            "static_margin": {
+              "neutral-point=textbook": 0.09832815609866029,
+              "neutral-point=aerobuildup": 0.1740566309105093,
+              "neutral-point=avl": 0.07766481925189096
+            }
+          }
+        ]
+      }
+    ],
+    "slope": [
+      {
+        "member": "FORCE_FOUR",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "A 61\" SPAN SLOPE SOARER FOR 2 FUNCTION R/C",
+          "where": "force_four.pdf"
+        },
+        "mean_aerodynamic_chord_m": 0.11761377164746496,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.2507272288643489,
+          "neutral-point=pappas": 0.26662007590717535,
+          "neutral-point=avl": 0.266398
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.227627,
+            "condition": null,
+            "source": "plan, \"c.g. range 27% 36%\": 27 % (37.4 mm = 27 % of the root chord) is the mark for \"10-25 m.p.h. wind 27% with elevators neutral\"",
+            "static_margin": {
+              "neutral-point=textbook": 0.19640751708557933,
+              "neutral-point=pappas": 0.33153495004014527,
+              "neutral-point=avl": 0.32964677058577857
+            }
+          }
+        ]
+      },
+      {
+        "member": "VOODOO",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "tailless slope soarer for 2 function rc gear",
+          "where": "voodoo.pdf, page 1"
+        },
+        "mean_aerodynamic_chord_m": 0.3212452748241717,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.4149605701717664,
+          "neutral-point=aerobuildup": 0.42867436820735777,
+          "neutral-point=avl": 0.407149
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.319281,
+            "condition": null,
+            "source": "filled C.G. symbol 133.0 mm; \"Dead safe C.G.\" 115.4 mm to \"Max aft C.G. position\" 173.7 mm",
+            "static_margin": {
+              "neutral-point=textbook": 0.29783961872788656,
+              "neutral-point=aerobuildup": 0.34052911211606907,
+              "neutral-point=avl": 0.27352308932199265
+            }
+          },
+          {
+            "name": "Dead safe C.G.",
+            "x_m": 0.301717,
+            "condition": null,
+            "source": "filled C.G. symbol 133.0 mm; \"Dead safe C.G.\" 115.4 mm to \"Max aft C.G. position\" 173.7 mm",
+            "static_margin": {
+              "neutral-point=textbook": 0.3525143528842514,
+              "neutral-point=aerobuildup": 0.395203846272434,
+              "neutral-point=avl": 0.3281978234783576
+            }
+          },
+          {
+            "name": "Max aft C.G. position",
+            "x_m": 0.360017,
+            "condition": null,
+            "source": "filled C.G. symbol 133.0 mm; \"Dead safe C.G.\" 115.4 mm to \"Max aft C.G. position\" 173.7 mm",
+            "static_margin": {
+              "neutral-point=textbook": 0.17103308430556335,
+              "neutral-point=aerobuildup": 0.21372257769374592,
+              "neutral-point=avl": 0.1467165548996695
+            }
+          }
+        ]
+      },
+      {
+        "member": "LITTLE_PLANK_III",
+        "mission": {
+          "class_basis": "published",
+          "wording": "Radio control slope soarer, for electric power",
+          "where": "Outerzone plan page ID=12697: Chuck Clemans, RC Soaring Digest Apr 2013, 60 in, 812 sq in, type 'Electric Glider R/C', https://outerzone.co.uk/plan_details.asp?ID=12697"
+        },
+        "mean_aerodynamic_chord_m": 0.33932562901208835,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.3399927782409335,
+          "neutral-point=aerobuildup": 0.32015596421788917,
+          "neutral-point=avl": 0.334978
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.331174,
+            "condition": null,
+            "source": "plan text \"start with the C.G. 3 in from the wing leading edge\": a starting position, no range (the Italian leaflet says 75 mm)",
+            "static_margin": {
+              "neutral-point=textbook": 0.025989131049748385,
+              "neutral-point=aerobuildup": -0.03247039079891706,
+              "neutral-point=avl": 0.011210470635757542
+            }
+          }
+        ]
+      }
+    ],
+    "sport": [
+      {
+        "member": "AERONCA_CHAMP",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "PROFILE SINGLE CHANNEL R/C SPORT",
+          "where": "Aeronca_scaled_for_print_.pdf, lower right"
+        },
+        "mean_aerodynamic_chord_m": 0.14573613857950724,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.15279815198459995,
+          "neutral-point=pappas": 0.1596476642966776,
+          "neutral-point=avl": 0.179001
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.147152,
+            "condition": null,
+            "source": "plan text \"Balance 1-7/8 in\", symbol in the side view",
+            "static_margin": {
+              "neutral-point=textbook": 0.038742291648681586,
+              "neutral-point=pappas": 0.08574170016080468,
+              "neutral-point=avl": 0.21853879422381273
+            }
+          }
+        ]
+      },
+      {
+        "member": "SONAS_40",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "A 56\" span sports model for 0.36 to 0.46 two stroke engine and 4 function R/C",
+          "where": "sonas_40.pdf, sheet 2"
+        },
+        "mean_aerodynamic_chord_m": 0.2593836576159867,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.37326483386892706,
+          "neutral-point=pappas": 0.38514532950110025,
+          "neutral-point=avl": 0.376071
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.344741,
+            "condition": null,
+            "source": "plan text \"CG 2.7 in to 3 in\"",
+            "static_margin": {
+              "neutral-point=textbook": 0.10996773710067777,
+              "neutral-point=pappas": 0.15577052876985098,
+              "neutral-point=avl": 0.12078632974781907
+            }
+          },
+          {
+            "name": "forward end of the stated range",
+            "x_m": 0.340951,
+            "condition": null,
+            "source": "plan text \"CG 2.7 in to 3 in\"",
+            "static_margin": {
+              "neutral-point=textbook": 0.12457929757767223,
+              "neutral-point=pappas": 0.17038208924684545,
+              "neutral-point=avl": 0.13539789022481352
+            }
+          },
+          {
+            "name": "aft end of the stated range",
+            "x_m": 0.348551,
+            "condition": null,
+            "source": "plan text \"CG 2.7 in to 3 in\"",
+            "static_margin": {
+              "neutral-point=textbook": 0.09527907076364653,
+              "neutral-point=pappas": 0.14108186243281975,
+              "neutral-point=avl": 0.10609766341078783
+            }
+          }
+        ]
+      },
+      {
+        "member": "RCM_FLYING_WING",
+        "mission": {
+          "class_basis": "plan",
+          "wording": "AN ELECTRIC POWERED SPORT DESIGN",
+          "where": "rcm_flying_wing_1259 plan, title block (szymansk/da3Dalus-plugins#15)"
+        },
+        "mean_aerodynamic_chord_m": 0.2764295798957913,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.295649189403612,
+          "neutral-point=aerobuildup": 0.31477112047347305,
+          "neutral-point=avl": 0.28461
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.280271,
+            "condition": null,
+            "source": "plan text \"2-1/4 in IMPORTANT!\" from the wing leading edge, with the arrow \"C G\" in the side view (the arrow itself stands at 59.1 mm); no range in the plan",
+            "static_margin": {
+              "neutral-point=textbook": 0.05563148997805989,
+              "neutral-point=aerobuildup": 0.12480618205359553,
+              "neutral-point=avl": 0.015696583562568457
+            }
+          }
+        ]
+      },
+      {
+        "member": "CLOUD_NINER",
+        "mission": {
+          "class_basis": "published",
+          "wording": ".60 - .65 powered sport flier with old-timer appeal",
+          "where": "Outerzone plan page ID=6543: Bill Winter, RCMplans ref 1102, Oct 1991, 71 in, type 'IC R/C Cabin', K&B Sportster .65, https://outerzone.co.uk/plan_details.asp?ID=6543"
+        },
+        "mean_aerodynamic_chord_m": 0.32623545303144963,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.40777864267897584,
+          "neutral-point=pappas": 0.42179840222604037,
+          "neutral-point=avl": 0.428536
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.385546,
+            "condition": null,
+            "source": "the plan's two marks in the fuselage side view, behind the wing root leading edge: \"OPTIMUM BALANCE POINT\" = first flight, 104.4 mm (the team: 31.4 % c; exported, = xyz_ref) and \"REAR BALANCE LIMIT\" = aft limit, 115.1 mm (the team: 34.6 %; not in the document). The first is the plan's optimum for the first flight, not a forward limit: the plan states no forward limit, so the range is optimum to rear limit (szymansk/da3Dalus-plugins#15, 2026-12-25)",
+            "static_margin": {
+              "neutral-point=textbook": 0.06814906985854963,
+              "neutral-point=pappas": 0.11112342907300629,
+              "neutral-point=avl": 0.1317759906243411
+            }
+          },
+          {
+            "name": "OPTIMUM BALANCE POINT",
+            "x_m": 0.385498,
+            "condition": null,
+            "source": "the plan's two marks in the fuselage side view, behind the wing root leading edge: \"OPTIMUM BALANCE POINT\" = first flight, 104.4 mm (the team: 31.4 % c; exported, = xyz_ref) and \"REAR BALANCE LIMIT\" = aft limit, 115.1 mm (the team: 34.6 %; not in the document). The first is the plan's optimum for the first flight, not a forward limit: the plan states no forward limit, so the range is optimum to rear limit (szymansk/da3Dalus-plugins#15, 2026-12-25)",
+            "static_margin": {
+              "neutral-point=textbook": 0.06829620285575752,
+              "neutral-point=pappas": 0.11127056207021419,
+              "neutral-point=avl": 0.13192312362154898
+            }
+          },
+          {
+            "name": "REAR BALANCE LIMIT",
+            "x_m": 0.396198,
+            "condition": null,
+            "source": "the plan's two marks in the fuselage side view, behind the wing root leading edge: \"OPTIMUM BALANCE POINT\" = first flight, 104.4 mm (the team: 31.4 % c; exported, = xyz_ref) and \"REAR BALANCE LIMIT\" = aft limit, 115.1 mm (the team: 34.6 %; not in the document). The first is the plan's optimum for the first flight, not a forward limit: the plan states no forward limit, so the range is optimum to rear limit (szymansk/da3Dalus-plugins#15, 2026-12-25)",
+            "static_margin": {
+              "neutral-point=textbook": 0.035497805561492596,
+              "neutral-point=pappas": 0.07847216477594927,
+              "neutral-point=avl": 0.09912472632728406
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
