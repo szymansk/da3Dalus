@@ -67,9 +67,13 @@ SOURCE_CANONICAL_SHA256 = {
     # commit 9d80058), `xyz_ref` = the designer's CG mark.
     FleetMember.LITTLE_PLANK_III: "50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c",
     FleetMember.SPECTRE: "a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b",
-    FleetMember.STING_RAY: "4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703",
+    FleetMember.STING_RAY: "c3517e2cc7c4e02832567bdabbe533bae84fbc6760b018bbc0e3d7d24129bb6e",
     FleetMember.RCM_FLYING_WING: "d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814",
     FleetMember.ME_163B: "0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a",
+    # MAGNUM_60: commit 9040e51 of the same branch (gh-1448, plugins#15); CLOUD_NINER: commit a9e24e0
+    # (the same document without the optional split flap).
+    FleetMember.MAGNUM_60: "6401090d8a7682093a7bc5712f63844ca565f588a178f0cb79ceccb311a82ed5",
+    FleetMember.CLOUD_NINER: "66592e35b0ca11811dc4382b969c394aa74f8f54afda8fde61a853fb64b114c5",
     # The validation aircraft of #1388 has no source file: its source is the generator
     # scripts/canon_checks/reference_fleet/avistar_elite/build_document.py (README).
     FleetMember.AVISTAR_ELITE: "14bbbf2fef893b850f31fc67041ea76df3b5a898c34f6acf8fc014b5ad118593",
@@ -185,14 +189,20 @@ AIRFOIL_SHA256 = {
     "little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat": "454638f94fd8825a1d5648b32b8109f6fed43c15f2b26b41757e90c580008a3e",
     "spectre/spectre_main_wing_kulfan.dat": "ecf83b499759387e0dbcbdf88053c8b18a548d78c1b0d64c37d7379a0a7a8c5f",
     "spectre/spectre_tip_fin_kulfan.dat": "9a903f938978a5166415582b90719599afe217bba504448ec100b6270fd7de10",
-    "sting_ray/sting_ray_horizontal_tail_kulfan.dat": "78da30ea94b5e9c9f2199d7fbf60a7f48894f901aaf2b88f188bf283c5879b78",
-    "sting_ray/sting_ray_main_wing_kulfan.dat": "ebb9e6e526ccd2ba94eeedc386c30de492d0f50d9df7da9b40af919013508b45",
+    "sting_ray/sting_ray_horizontal_tail_kulfan.dat": "8dde5f08826df6c2cee81fb1bdf2c0d24b4872c9cd8e0da29e12a5ab7cd0ce73",
+    "sting_ray/sting_ray_main_wing_kulfan.dat": "3d6586d5c54fbe8d10714c7189f1a390fd36f21bf806b05e1245923843e1f461",
     "sting_ray/sting_ray_vertical_tail_kulfan.dat": "873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851",
     "rcm_flying_wing/rcm_flying_wing_main_wing_kulfan.dat": "be64ca0c8523956e2cf9161bce69d75f3836eaad907b222364d29033ad2fc51b",
     "rcm_flying_wing/rcm_flying_wing_twin_fin_kulfan.dat": "e9a2ac14f2bb4dec53631e589eb3878a26bd41833c9b2a8a0a067e3a8380610a",
     "me_163b/me_163b_main_wing_kulfan.dat": "d3e365f909039649e6246463aef3017f35d8afea419429c7c6fac992e5125c7e",
     "me_163b/me_163b_fin_kulfan.dat": "2e7db468b4fa4ea8a2ad98d5d69fa045d25e8bf10ecac1803447242756c691a8",
     "rcm_flying_wing/rcm_flying_wing_ventral_fin_kulfan.dat": "6b116b180141eb3f3dfd18045de991686193e21eb42a8adc7b92ae81e2bd2116",
+    "magnum_60/magnum_60_main_wing_kulfan.dat": "475de1ca7309f1a003c8614fb15839b6e1b551346427b6ed4368ca7e96047c95",
+    "magnum_60/magnum_60_horizontal_tail_kulfan.dat": "d6d97159cdc6d5b6b77821e946c62de8920583b595e191c111e8e9d4a223e2b8",
+    "magnum_60/magnum_60_vertical_tail_kulfan.dat": "8e7c24d3ee6622eec856fb6d3c0842802d15fb056f3620ebd0ad8ad838a27854",
+    "cloud_niner/cloud_niner_main_wing_kulfan.dat": "7277962ce6cefcbb13eeb28904642ab432be63bd881cd8e2500160d973f78a04",
+    "cloud_niner/cloud_niner_horizontal_tail_kulfan.dat": "80cb4183660f29c353b8bdfcf164a03e69ab72ed7c4d284a6d9d14098dc339d7",
+    "cloud_niner/cloud_niner_fin_kulfan.dat": "1be080b912f28f2df328870da8cb495c8d84b33256d32364153fff5ee3c92139",
     # AVISTAR of the UIUC Airfoil Database and the repository's NACA 0006 (README, #1388).
     "avistar_elite/avistar.dat": "b71d63826ada136382d26bb4df7954cefce0b2f49ca5910c16c13d6ddb48dce5",
     "avistar_elite/naca0006.dat": "b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d",
@@ -378,19 +388,24 @@ PLAN_BATCH_MASS_KG = {
 
 # The comparison models' masses: the plan's for LITTLE_PLANK_III (920 g) and STING_RAY (6-1/2 lb); the
 # document carries them, so there is nothing to conflict with. The plans of SPECTRE,
-# RCM_FLYING_WING and ME_163B have none: their documents say null and the fleet's 1.41 kg, 1.20 kg
-# and 2.90 kg are estimates (README).
+# RCM_FLYING_WING, ME_163B, MAGNUM_60 and CLOUD_NINER have none: their documents say null and the fleet's
+# 1.41 kg, 1.20 kg, 2.95 kg and 2.95 kg are estimates; ME_163B's 3.18 kg is the article's published
+# dry weight, not an estimate (README).
 PLAN_COMPARISON_MASS_KG = {
     FleetMember.LITTLE_PLANK_III: 0.92,
     FleetMember.SPECTRE: 1.41,
     FleetMember.STING_RAY: 2.948,
     FleetMember.RCM_FLYING_WING: 1.20,
-    FleetMember.ME_163B: 2.90,
+    FleetMember.ME_163B: 3.18,
+    FleetMember.MAGNUM_60: 2.95,
+    FleetMember.CLOUD_NINER: 2.95,
 }
 PLAN_COMPARISON_WITHOUT_PLAN_MASS = (
     FleetMember.SPECTRE,
     FleetMember.RCM_FLYING_WING,
     FleetMember.ME_163B,
+    FleetMember.MAGNUM_60,
+    FleetMember.CLOUD_NINER,
 )
 
 

@@ -859,7 +859,7 @@ no reader invents a value for it (ADR 0020).
   {"name": "battery", "kind": "battery", "part": "LiPo 3S 2200", "quantity": 1,
    "mass_kg": 0.185, "size_m": [0.105, 0.034, 0.024], "source": "da3dalus",
    "specs": {"capacity_mah": 2200, "cells": 3, "c_rate": 30, "chemistry": "lipo", "lead_exit": "rear"}},
-  {"name": "motor", "kind": "motor", "part": "A20-34 S EVO", "mass_kg": 0.052,
+  {"name": "motor", "kind": "motor", "part": "Example Motor 2826", "mass_kg": 0.052,
    "position_m": [0.020, 0.0, 0.0], "rotation_deg": [0, -2.0, -1.5],
    "placement": {"status": "fixed", "source": "plan"}, "source": "plan", "attached_to": "fuselage",
    "specs": {"kv_rpm_per_volt": 1500, "max_power_w": 180, "io_no_load_a": 0.9, "rm_ohm": 0.12}},
@@ -871,6 +871,8 @@ no reader invents a value for it (ADR 0020).
    "source": "plan", "attached_to": "fuselage", "drives": {"wing": "vertical_tail", "role": "rudder"}}
 ]
 ```
+
+The parts and values in this example are invented for illustration; they are not data of a real product.
 
 | field | meaning |
 |---|---|

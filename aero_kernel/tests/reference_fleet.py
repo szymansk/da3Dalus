@@ -58,7 +58,7 @@ MVP_FLEET = (
 # Aircraft with published measurements (#1388, #1392): geometry from published sources, not from
 # the app.
 VALIDATION = (FleetMember.AVISTAR_ELITE, FleetMember.ULTRA_STICK_120)
-# Five more plan-derived models (gh-1448, szymansk/da3Dalus-plugins#15): the neutral point is
+# Seven more plan-derived models (gh-1448, szymansk/da3Dalus-plugins#15): the neutral point is
 # compared with the designer's CG mark (test_plan_comparison_fleet.py). They are their own group, not
 # in PLAN_BATCH (the 28 models of #1372), but since 2026-12-25 they are computed through the same MVP
 # chain and have golden cells like the batch (PLAN_GOLDEN).
@@ -68,6 +68,8 @@ PLAN_COMPARISON = (
     FleetMember.STING_RAY,
     FleetMember.RCM_FLYING_WING,
     FleetMember.ME_163B,
+    FleetMember.MAGNUM_60,
+    FleetMember.CLOUD_NINER,
 )
 PLAN_BATCH = tuple(
     member

@@ -1,6 +1,6 @@
-"""The neutral point of the five plan comparison models against the designer's CG mark (gh-1448).
+"""The neutral point of the seven plan comparison models against the designer's CG mark (gh-1448).
 
-Aero tier, real AVL and real AeroSandbox. LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING and ME_163B are plan-derived
+Aero tier, real AVL and real AeroSandbox. LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B, MAGNUM_60 and CLOUD_NINER are plan-derived
 documents (README) whose ``xyz_ref`` is the CG mark of the plan. Through the public ``compute()``
 this computes the neutral point per world, the static margin at the mark and the design CG
 (``static-margin-target`` 0.10), and asserts the one relation that matters: the kernel must not call
