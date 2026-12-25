@@ -219,6 +219,23 @@ def test_discontinuous_hinge_of_a_driven_device_is_unsupported() -> None:
     assert raised.value.detail["wing"] == "Main"
 
 
+def test_the_hinge_line_refusal_states_the_jump_and_the_tolerance() -> None:
+    """gh-1582: the jump in hinge x at the shared rib (|0.78 - 0.70| of the 0.2 m chord) and the
+    join tolerance it was compared with, in the detail and in the message."""
+    from aero_kernel.solvers.avl_mesh import mesh_surfaces as raw_mesh_surfaces
+
+    airplane = AirplaneGeometry.model_validate(two_segment_document(0.70))
+    with pytest.raises(FormulaError) as raised:
+        raw_mesh_surfaces(airplane, 12, lambda _a: 0, drive_roll=True, join_tolerance_m=1e-8)
+    detail = {k: v for k, v in raised.value.detail.items() if isinstance(v, float)}
+    assert set(detail) == {"y_m", "jump_m", "join_tolerance_m"}
+    assert math.isclose(detail["y_m"], 0.4, abs_tol=1e-12)
+    assert math.isclose(detail["jump_m"], 0.08 * 0.2, rel_tol=1e-9)
+    assert math.isclose(detail["join_tolerance_m"], 1e-8, rel_tol=1e-12)
+    assert "jump of 0.016 m" in raised.value.message
+    assert "join tolerance 1e-08 m" in raised.value.message
+
+
 def test_continuous_hinge_of_a_driven_device_is_accepted() -> None:
     airplane = AirplaneGeometry.model_validate(two_segment_document(0.78))
     main = mesh_surfaces(airplane, 12, lambda _a: 0, drive_roll=True)[0]

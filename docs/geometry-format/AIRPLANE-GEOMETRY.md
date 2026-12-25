@@ -430,6 +430,14 @@ Die Scharnierlinie darf wandern: `rel_chord_root` und `rel_chord_tip` dürfen si
 unterscheiden, dann ist sie gegenüber der Sehnenlinie gepfeilt. Fehlt der Spitzenwert, gilt
 der Wurzelwert.
 
+**One hinge position per shared rib (gh-1582).** Where two segments of one control surface meet
+at a rib, the tip value of the inner segment and the root value of the outer segment must give
+the **same** hinge position there (canon rule `hinge-line-continuity`: equal within 1e-8 m, i.e.
+the same number, not a reading tolerance). An exporter that reads the hinge per segment writes
+one of the two values on both sides. A document with a jump is refused for the roll rate and the
+hinge moments (`hinge_line_discontinuous`; the error states the jump and its position), because
+the calculation core does not pick one of two values silently.
+
 **Hinge ahead of the leading edge (format version 6, gh-1544).** `rel_chord_*` is
 (x_hinge − x_le) / chord at the rib and may be negative: the whole section is control surface and
 turns about an axis |value| chords ahead of its leading edge (a rudder above the fin, a
