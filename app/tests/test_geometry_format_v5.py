@@ -99,7 +99,7 @@ def v5_parts() -> dict:
             {
                 "name": "motor",
                 "kind": "motor",
-                "part": "A20-34 S EVO",
+                "part": "Example Motor 2826",
                 "quantity": 1,
                 "mass_kg": 0.052,
                 "size_m": [0.035, 0.028, 0.028],

@@ -199,7 +199,7 @@ def test_a_motor_without_kv_is_not_pushed_and_the_field_is_named(airfoils_dir, f
     assert stored.aircraft.components.motor is None
     (warning,) = stored.warnings
     assert warning.code == "powertrain_part_incomplete"
-    assert "kv_rpm_per_volt" in warning.message and "'A20-34 S EVO'" in warning.message
+    assert "kv_rpm_per_volt" in warning.message and "'Example Motor 2826'" in warning.message
 
 
 # --- the propeller table from the library --------------------------------------------------------
