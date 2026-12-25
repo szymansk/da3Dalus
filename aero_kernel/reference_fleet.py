@@ -232,7 +232,7 @@ class FleetMember(Enum):
     STING_RAY = (
         "sting_ray/sting_ray.airplane.json",
         2.948,  # plan, 6-1/2 lb
-        (0.4910887102509615, 1.7228315437755268, 0.29422672794769544),
+        (0.49121198558509305, 1.722835143153746, 0.29427885161244216),
     )
     RCM_FLYING_WING = (
         "rcm_flying_wing/rcm_flying_wing.airplane.json",

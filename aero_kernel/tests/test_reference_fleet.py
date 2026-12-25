@@ -67,7 +67,7 @@ SOURCE_CANONICAL_SHA256 = {
     # commit 9d80058), `xyz_ref` = the designer's CG mark.
     FleetMember.LITTLE_PLANK_III: "50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c",
     FleetMember.SPECTRE: "a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b",
-    FleetMember.STING_RAY: "4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703",
+    FleetMember.STING_RAY: "c3517e2cc7c4e02832567bdabbe533bae84fbc6760b018bbc0e3d7d24129bb6e",
     FleetMember.RCM_FLYING_WING: "d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814",
     FleetMember.ME_163B: "0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a",
     # MAGNUM_60: commit 9040e51 of the same branch (gh-1448, plugins#15); CLOUD_NINER: commit a9e24e0
@@ -189,8 +189,8 @@ AIRFOIL_SHA256 = {
     "little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat": "454638f94fd8825a1d5648b32b8109f6fed43c15f2b26b41757e90c580008a3e",
     "spectre/spectre_main_wing_kulfan.dat": "ecf83b499759387e0dbcbdf88053c8b18a548d78c1b0d64c37d7379a0a7a8c5f",
     "spectre/spectre_tip_fin_kulfan.dat": "9a903f938978a5166415582b90719599afe217bba504448ec100b6270fd7de10",
-    "sting_ray/sting_ray_horizontal_tail_kulfan.dat": "78da30ea94b5e9c9f2199d7fbf60a7f48894f901aaf2b88f188bf283c5879b78",
-    "sting_ray/sting_ray_main_wing_kulfan.dat": "ebb9e6e526ccd2ba94eeedc386c30de492d0f50d9df7da9b40af919013508b45",
+    "sting_ray/sting_ray_horizontal_tail_kulfan.dat": "8dde5f08826df6c2cee81fb1bdf2c0d24b4872c9cd8e0da29e12a5ab7cd0ce73",
+    "sting_ray/sting_ray_main_wing_kulfan.dat": "3d6586d5c54fbe8d10714c7189f1a390fd36f21bf806b05e1245923843e1f461",
     "sting_ray/sting_ray_vertical_tail_kulfan.dat": "873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851",
     "rcm_flying_wing/rcm_flying_wing_main_wing_kulfan.dat": "be64ca0c8523956e2cf9161bce69d75f3836eaad907b222364d29033ad2fc51b",
     "rcm_flying_wing/rcm_flying_wing_twin_fin_kulfan.dat": "e9a2ac14f2bb4dec53631e589eb3878a26bd41833c9b2a8a0a067e3a8380610a",
