@@ -8,7 +8,7 @@ on them: the status of every quantity, the error of a layout and what fails upst
 worlds, the tool and the application, and the arithmetic of the nodes that only combine inputs.
 
 Five layouts are named: BRYAN (conventional, ailerons), CHEKKER (rudder only), BELEMNITOS (V-tail),
-RV-7 (flaps) and VOODOO (tailless, with WINDFREAK: the worlds textbook / AeroBuildup / AVL, #1206). The 28 plan models and the five plan comparison models are compared with what the aero tier
+RV-7 (flaps) and VOODOO (tailless, with WINDFREAK: the worlds textbook / AeroBuildup / AVL, #1206). The 28 plan models and the six plan comparison models are compared with what the aero tier
 recorded for them, cell by cell.
 """
 

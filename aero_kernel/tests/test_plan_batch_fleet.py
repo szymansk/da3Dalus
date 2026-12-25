@@ -2,8 +2,8 @@
 
 Aero tier, real AVL and real AeroSandbox. The goldens are **regression, not validated**
 (aero_kernel/CLAUDE.md): they pin what this build computes (NeuralFoil xlarge, AVL 3.40) for the 28 plan
-models of the reference fleet and, since 2026-12-25 (maintainer decision, gh-1448), for the five plan
-comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING and ME_163B (``PLAN_GOLDEN``), written by running the
+models of the reference fleet and, since 2026-12-25 (maintainer decision, gh-1448), for the seven plan
+comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B, MAGNUM_60 and CLOUD_NINER (``PLAN_GOLDEN``), written by running the
 kernel at SM_target = 0.10, an aileron deflection of 20 deg, sea level and the masses of the README.
 
 Mass-dependent cells: the mass is a caller value, and for the members of ``ESTIMATED_MASS_SOURCE``
@@ -83,7 +83,7 @@ Golden = float | tuple[float, float, float] | dict[str, float] | str | Failed
 # The export of 2026-12-24 with the hinge positions unclipped (commit dc83662, bauplan-digitalisierung 2.8.1)
 # changed only rudder, elevator and stabilator devices of tails, which no mesh of this chain deflects: all
 # 812 cells came out equal to the value, so no golden was re-recorded for it.
-# The comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING and ME_163B (last five entries,
+# The comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B, MAGNUM_60 and CLOUD_NINER (last seven entries,
 # recorded on 2026-12-25 by running the kernel, each member whole, sequentially). Re-recorded on
 # 2026-12-25 for the plugin's commits 37ce7fd and 9d80058 (README, third source line): the profiles of
 # SONAS_40, F3A_COMPETICION, EXTRA_300_EP, GEE_BEE_R3 and MINI_FUNTANA (main wing) and of
@@ -1345,47 +1345,141 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "spiral-doubling-time-mp": (4.604666273146869, 4.814379033584312, 4.506784960837364),
     },
     FleetMember.ME_163B: {
-        "stall-speed": 9.833463770351718,
-        "max-lift-coefficient": 1.0025167180743222,
-        "minimum-drag-speed": 15.448963585176257,
-        "max-lift-to-drag-ratio": 14.910272585499488,
-        "minimum-sink-speed": 12.231970964108182,
-        "neutral-point": (0.4288194024735479, 0.4548059734066142, 0.421966),
-        "centre-of-gravity-design": (0.39597184003055813, 0.42195841096362446, 0.38911843755701025),
-        "roll-rate-approach": {"roll-rate=aerobuildup": 256.5738357229935},
+        "stall-speed": 10.273311252533048,
+        "max-lift-coefficient": 1.0071934608824342,
+        "minimum-drag-speed": 16.29260935690775,
+        "max-lift-to-drag-ratio": 15.016426477817715,
+        "minimum-sink-speed": 12.79866978622973,
+        "neutral-point": (0.4288194024735479, 0.45369436052449374, 0.422032),
+        "centre-of-gravity-design": (0.39597184003055813, 0.420846798081504, 0.38918443755701027),
+        "roll-rate-approach": {"roll-rate=aerobuildup": 267.9473484572548},
         "horizontal-tail-volume": NOT_APPLICABLE,
         "turn-sideslip": NOT_APPLICABLE,
         "turn-sideslip-gain": NOT_APPLICABLE,
         "rudder-roll-authority-md": NOT_APPLICABLE,
         "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": (0.02348744544481342, 0.021990933255821368, 0.023882118538241164),
+        "vertical-tail-volume": (0.02348744544481342, 0.022054948713336665, 0.023878317736483676),
         "spiral-parameter-md": (
-            -0.00017886392514896408,
-            -0.00016746753703237154,
-            -0.00018186947885241115,
+            -0.00018141626663454596,
+            -0.00017035170835376918,
+            -0.00018443535153470336,
         ),
         "spiral-parameter-mp": (
-            -0.00011212873975973338,
-            -0.00010498441126385543,
-            -0.00011401290365005975,
+            -0.00011195013052213395,
+            -0.00010512230429308926,
+            -0.00011381317706641591,
         ),
-        "dihedral-effect-md": (-0.089876, -0.090161, -0.089801),
-        "weathercock-stability-md": (0.013492, 0.010031, 0.014405),
-        "spiral-criterion-md": (0.001955703352, 0.0022064211560000008, 0.0018895821120000003),
-        "spiral-doubling-time-md": (-5.012952853075267, -3.674340254600049, -5.425231012314186),
-        "dihedral-effect-app": (-0.121084, -0.121484, -0.120978),
-        "weathercock-stability-app": (0.020231, 0.016806, 0.021135),
-        "spiral-criterion-app": (0.0018353324030000004, 0.002231722496, 0.0017306093759999995),
-        "spiral-doubling-time-app": (-7.487585779723004, -5.456718407920961, -8.179211662774803),
-        "dihedral-effect-mp": (-0.130139, -0.130573, -0.130025),
-        "roll-due-to-yaw-rate-mp": (0.13072, 0.126398, 0.131855),
-        "weathercock-stability-mp": (0.02261, 0.019197, 0.02351),
+        "dihedral-effect-md": (-0.088917, -0.089187, -0.088844),
+        "weathercock-stability-md": (0.01332, 0.010006, 0.014224),
+        "spiral-criterion-md": (0.0019501782509999995, 0.002186153553, 0.001885871232),
+        "spiral-doubling-time-md": (-5.207927261200351, -3.8645644923617257, -5.632530615294877),
+        "dihedral-effect-app": (-0.121543, -0.121927, -0.121438),
+        "weathercock-stability-app": (0.020347, 0.017069, 0.021242),
+        "spiral-criterion-app": (
+            0.0018285286020000005,
+            0.0022102467010000006,
+            0.0017242854740000002,
+        ),
+        "spiral-doubling-time-app": (-7.906920277881033, -5.832361279463211, -8.633076277527424),
+        "dihedral-effect-mp": (-0.13031, -0.130726, -0.130197),
+        "roll-due-to-yaw-rate-mp": (0.130933, 0.126791, 0.132058),
+        "weathercock-stability-mp": (0.022657, 0.01939, 0.023548),
         "spiral-criterion-mp": (
-            0.0016715129450000006,
-            0.0021143442419999997,
-            0.0015548539249999995,
+            0.0016677958590000006,
+            0.0020924867480000002,
+            0.0015520018009999993,
         ),
-        "spiral-doubling-time-mp": (-9.003920199423206, -6.384522956839188, -9.942499286892815),
+        "spiral-doubling-time-mp": (-9.465484163427169, -6.801469297071929, -10.445009400663965),
+    },
+    FleetMember.MAGNUM_60: {
+        "stall-speed": 8.545377567157239,
+        "max-lift-coefficient": 1.224744381803775,
+        "minimum-drag-speed": 12.17834029120742,
+        "max-lift-to-drag-ratio": 13.473753268071757,
+        "minimum-sink-speed": 11.639833383926305,
+        "neutral-point": (0.4750376822209442, 0.48806829531516044, 0.475078),
+        "centre-of-gravity-design": (0.4451748471745976, 0.4582054602688138, 0.4452151649536534),
+        "roll-rate-approach": {"roll-rate=aerobuildup": 151.09271863120858},
+        "horizontal-tail-volume": (0.4773690544378816, 0.46889979075636645, 0.47734284984571024),
+        "turn-sideslip": NOT_APPLICABLE,
+        "turn-sideslip-gain": NOT_APPLICABLE,
+        "rudder-roll-authority-md": NOT_APPLICABLE,
+        "rudder-roll-authority-mp": NOT_APPLICABLE,
+        "vertical-tail-volume": (0.03501272297668662, 0.03442180878403305, 0.03501089464000836),
+        "spiral-parameter-md": (
+            0.0002657141702294319,
+            0.00026122967827825493,
+            0.0002657002948457981,
+        ),
+        "spiral-parameter-mp": (
+            0.00024273479370745903,
+            0.00023863812762558694,
+            0.00024272211828867712,
+        ),
+        "dihedral-effect-md": (-0.06198, -0.062124, -0.06198),
+        "weathercock-stability-md": (0.057018, 0.055723, 0.057014),
+        "spiral-criterion-md": (
+            -0.0029822140319999994,
+            -0.0028569569160000014,
+            -0.0029818341539999994,
+        ),
+        "spiral-doubling-time-md": (8.511475936225128, 8.686741992861338, 8.5119677659906),
+        "dihedral-effect-app": (-0.071759, -0.07193, -0.07176),
+        "weathercock-stability-app": (0.059074, 0.057794, 0.05907),
+        "spiral-criterion-app": (
+            -0.0039011217070000007,
+            -0.0037495298940000005,
+            -0.003900543509999999,
+        ),
+        "spiral-doubling-time-app": (6.309520610692886, 6.425336987350545, 6.310035933925452),
+        "dihedral-effect-mp": (-0.066573, -0.06673, -0.066574),
+        "roll-due-to-yaw-rate-mp": (0.141061, 0.140186, 0.141058),
+        "weathercock-stability-mp": (0.057928, 0.056639, 0.057924),
+        "spiral-criterion-mp": (-0.003398297227, -0.0032606870639999997, -0.0033978203839999995),
+        "spiral-doubling-time-mp": (7.3401306026324376, 7.48314811617534, 7.340673946116616),
+    },
+    FleetMember.CLOUD_NINER: {
+        "stall-speed": 7.2230040783664125,
+        "max-lift-coefficient": 1.5515805557419624,
+        "minimum-drag-speed": 13.952130925210277,
+        "max-lift-to-drag-ratio": 15.345069295242837,
+        "minimum-sink-speed": 10.375111875688237,
+        "neutral-point": (0.40777864267897584, 0.42179840222604037, 0.428536),
+        "centre-of-gravity-design": (0.37515509737583086, 0.3891748569228954, 0.395912454696855),
+        "roll-rate-approach": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "horizontal-tail-volume": (0.5007597520714309, 0.490785143992088, 0.48599155983924347),
+        "turn-sideslip": NOT_APPLICABLE,
+        "turn-sideslip-gain": NOT_APPLICABLE,
+        "rudder-roll-authority-md": NOT_APPLICABLE,
+        "rudder-roll-authority-mp": NOT_APPLICABLE,
+        "vertical-tail-volume": (0.03347204997019328, 0.03283119534546724, 0.03252321426501498),
+        "spiral-parameter-md": (2.151145269190389, 2.109959521814719, 2.0901665290101255),
+        "spiral-parameter-mp": (1.1895267988075486, 1.1667521629268596, 1.155807158092979),
+        "dihedral-effect-md": (-0.074622, -0.074661, -0.074681),
+        "weathercock-stability-md": (0.063212, 0.061437, 0.060585),
+        "spiral-criterion-md": (
+            -0.0011733581520000013,
+            -0.0010720633079999995,
+            -0.0010233536240000004,
+        ),
+        "spiral-doubling-time-md": (25.581584203770845, 27.2455460747105, 28.163643157587153),
+        "dihedral-effect-app": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "weathercock-stability-app": Failed(
+            "upstream_failed", (("airplane-landing", "missing_input"),)
+        ),
+        "spiral-criterion-app": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "spiral-doubling-time-app": Failed(
+            "upstream_failed", (("airplane-landing", "missing_input"),)
+        ),
+        "dihedral-effect-mp": (-0.107594, -0.107751, -0.107827),
+        "roll-due-to-yaw-rate-mp": (0.179097, 0.177535, 0.176782),
+        "weathercock-stability-mp": (0.067841, 0.066067, 0.065215),
+        "spiral-criterion-mp": (
+            -0.0030990971090000003,
+            -0.0029102164989999995,
+            -0.0028194356859999985,
+        ),
+        "spiral-doubling-time-mp": (8.34600223338817, 8.668720144049013, 8.839281274099484),
     },
 }
 

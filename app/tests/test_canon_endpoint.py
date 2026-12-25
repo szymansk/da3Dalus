@@ -139,6 +139,8 @@ FLEET_IDS = {
     "sting_ray",
     "rcm_flying_wing",
     "me_163b",
+    "magnum_60",
+    "cloud_niner",
     "avistar_elite",
     "ultra_stick_120",
 }

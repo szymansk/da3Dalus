@@ -40,6 +40,7 @@ RANGE_MEMBERS = (
     FleetMember.SPIRIT_100,
     FleetMember.VOODOO,
     FleetMember.ME_163B,
+    FleetMember.CLOUD_NINER,
 )
 
 
@@ -67,9 +68,9 @@ def leading_edge_x_at(member: FleetMember, y_m: float) -> float:
 
 def test_the_table_is_the_plan_batch_less_the_unmarked_plus_the_comparison_models() -> None:
     """24 of the 28 plan models have a mark (all but the four whose mark the plugin assumed), and the
-    five comparison models each have one."""
+    seven comparison models each have one."""
     assert set(PLAN_CG_MARKS) == ((set(PLAN_BATCH) - set(ASSUMED_MARKS)) | set(PLAN_COMPARISON))
-    assert len(PLAN_CG_MARKS) == 29
+    assert len(PLAN_CG_MARKS) == 31
 
 
 @pytest.mark.parametrize("member", ASSUMED_MARKS, ids=lambda m: m.name)
@@ -185,4 +186,4 @@ def test_the_comparison_models_are_their_own_group_next_to_the_plan_batch() -> N
     assert set(PLAN_COMPARISON).isdisjoint(PLAN_BATCH)
     assert len(PLAN_BATCH) == 28
     assert set(PLAN_GOLDEN) == set(PLAN_BATCH) | set(PLAN_COMPARISON)
-    assert len(PLAN_GOLDEN) == 33
+    assert len(PLAN_GOLDEN) == 35
