@@ -806,6 +806,15 @@ roll rate on approach (AeroBuildup) 256.6 -> 267.9 deg/s, the AeroBuildup neutra
 neutral point 0.421966 -> 0.422032 m, the design CG in those two worlds, the vertical-tail volume in the AeroBuildup and
 AVL worlds, and every lateral cell. Unchanged: the textbook neutral point and design CG (0.4288194 m, 0.3959718 m).
 
+**Re-recording of 2026-12-25 (gh-1559, ADR 0032): the tailless neutral point has two worlds.** AeroBuildup is no
+neutral-point world any more, for any layout (its `x_np` moved with `xyz_ref` and with the mass). The rows of the six
+tailless members (VOODOO, WINDFREAK, LITTLE_PLANK_III, SPECTRE, RCM_FLYING_WING, ME_163B) in `GOLDEN` of
+`test_plan_batch_fleet.py` and `GOLDEN_TAILLESS_NP` of `test_neutral_point_fleet.py` were re-recorded whole by running
+the kernel: every interval cell lost its AeroBuildup entry and keeps textbook and AVL, which came out equal to the
+recorded values (relative difference below 1e-9); no scalar cell moved. The LITTLE_PLANK_III exception of
+`test_plan_comparison_fleet.py` (the AeroBuildup world ahead of the plan's mark) went with the world. The old/new
+tables are in the PR of gh-1559.
+
 **Re-recording of 2026-12-24 (gh-1448).** The 28 plan documents became the digitising team's current exports (see
 the plan batch above), and every golden that held a value of them moved with them: `GOLDEN` of
 `test_plan_batch_fleet.py` (all 28 members, each re-recorded whole), `GOLDEN_TAILLESS_NP` of

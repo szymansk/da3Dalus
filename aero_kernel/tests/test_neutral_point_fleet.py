@@ -332,20 +332,19 @@ async def test_the_v_tail_aircraft_has_the_three_worlds_and_declares_its_unconve
     assert 0.012 < float(not_converged.detail["delta_mac"]) < 0.013  # pyright: ignore[reportArgumentType]
 
 
-# --- tailless (#1206, ADR 0031): the worlds textbook, AeroBuildup and AVL -----------------------------
+# --- tailless (#1206, ADR 0031; ADR 0032, #1559): the worlds textbook and AVL -----------------------
 
-TAILLESS_WORLDS = ("textbook", "aerobuildup", "avl")
+TAILLESS_WORLDS = ("textbook", "avl")
 # Regression goldens (m), recorded from the kernel on #1206. The issue's measurements, made outside
-# the kernel: VOODOO quarter point 0.4149, AeroBuildup 0.429-0.431 (15 m/s, alpha 3 deg), AVL 0.4074 at
-# C_L 0.3; WINDFREAK quarter point 0.3414, AeroBuildup about 0.334, AVL 0.3357.
+# the kernel: VOODOO quarter point 0.4149, AVL 0.4074 at C_L 0.3; WINDFREAK quarter point 0.3414,
+# AVL 0.3357.
 GOLDEN_TAILLESS_NP = {
-    FleetMember.VOODOO: (0.4149605701717664, 0.42867436820735777, 0.407149),
-    FleetMember.WINDFREAK: (0.34137803486126683, 0.3341935684505339, 0.336052),
+    FleetMember.VOODOO: (0.4149605701717664, 0.407149),
+    FleetMember.WINDFREAK: (0.34137803486126683, 0.336052),
 }
-# Re-recorded on 2026-12-24 (gh-1448) for the current plan exports, which carry the plan's CG mark as
-# `xyz_ref`: only the AeroBuildup world moved (VOODOO 0.42819484584747597 -> 0.42867436820735777 m,
-# +0.48 mm; WINDFREAK 0.3346744933447393 -> 0.3341935684505339 m, -0.48 mm); textbook and AVL are equal.
-# Cause (checked): with `xyz_ref` set back to (0, 0, 0) the AeroBuildup world returns the old value.
+# The AeroBuildup world (VOODOO 0.42867436820735777 m, WINDFREAK 0.3341935684505339 m) was dropped on
+# 2026-12-25 (ADR 0032, #1559): it moved with `xyz_ref` (0.48 mm on both on the re-export of gh-1448)
+# and with the mass. The textbook and AVL values are unchanged.
 # The CG marks of the plans (#1206, gh-1448): the designers' marks of PLAN_CG_MARKS. VOODOO has the plan's
 # range "Dead safe" to "Max aft", of which the aft limit is the extreme case; WINDFREAK has one mark.
 # Every world puts the neutral point behind them, so no mark falsifies a world.

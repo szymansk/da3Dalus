@@ -676,8 +676,9 @@ quantity.
       yet; ADR 0021 applies to mechanisms, not to the domain vocabulary.
     - **Layout check of `neutral-point`** (#1203, #1206): decided from `surface_type`, never from the planform, in
       every world, before a solver is started. Supported: exactly one `main_wing` with exactly one `horizontal_tail`
-      or `v_tail` (tailed; worlds textbook, Pappas, AVL), or with none of them (tailless, #1206; worlds textbook,
-      AeroBuildup, AVL, chosen by `has_horizontal_tail`, ADR 0031), plus any `vertical_tail` and `winglet` in both.
+      or `v_tail` (tailed; worlds textbook, Pappas, AVL), or with none of them (tailless, #1206; worlds textbook
+      and AVL, chosen by `has_horizontal_tail`, ADR 0031; the AeroBuildup world of #1206 was dropped by ADR 0032,
+      #1559), plus any `vertical_tail` and `winglet` in both.
       Canard and tandem layouts, and more than one pitch surface, are `unsupported_configuration` /
       `unsupported_layout` (open: #1207). A tail-shaped surface typed `main_wing` is the main wing: the type decides.
     - **V-tail as the horizontal tail** (maintainer decision 2026-10-27, #1208): in the textbook and Pappas
@@ -890,12 +891,8 @@ caller's responsibility.
     adapter, which owns every AeroBuildup call (ADR 0022; `context._ADAPTER_CODE`): `aerobuildup-evaluation`
     is `opti.evaluate` (#1334), one numeric run at the caller's `(V, α)` through
     `solvers.aerobuildup.evaluate_forces`, next to `sweep_polar`, the alpha sweep of the published polars.
-    The `aerobuildup` world of the tailless `neutral-point` (#1206, ADR 0031) is `opti.neutral_point`: the
-    level-flight angle at `V_md` by the kernel's one lift-equals-weight solve (`_lift_point`, as
-    `level_flight_point`), then one numeric run of `solvers.aerobuildup.evaluate_neutral_point` at that angle,
-    `run_with_stability_derivatives(alpha=True, beta=False, p=False, q=False, r=False)` → `x_np`, every flag
-    passed. The airplane is the clean one, as in the AVL world: a deflected device, a flap included, is
-    refused; it adds no warning of its own (the regime comes with `V_md`).
+    The kernel reads no neutral point from AeroBuildup: the tailless `aerobuildup` world of #1206
+    (`opti.neutral_point`, `solvers.aerobuildup.evaluate_neutral_point`) was deleted with ADR 0032 (#1559).
   - **The model function of the Opti problems** (#1336, `solvers/aero_model.py`). Building AeroBuildup
     symbolically costs more than solving through it (BRYAN, 8 m/s, sea level, NeuralFoil `xlarge`: 3.3 s to
     build, CHEKKER 3.9 s; the zero-lift angle through the built function 0.9–1.8 s, a stall-like
@@ -1895,7 +1892,8 @@ sampled grid and no `-static` chain.
   every such node's `worlds` replaced by the chosen set; the engine computes on the chosen subtree only. Asking
   an unchosen subtree for world assignments, or choosing by a fact that has no implementation yet, is a
   `GraphModelError`: the union is never a run's world set (no silent default). First user: `neutral-point`
-  (`has_horizontal_tail` true: textbook, Pappas, AVL; false: textbook, AeroBuildup, AVL).
+  (`has_horizontal_tail` true: textbook, Pappas, AVL; false: textbook, AVL — ADR 0032, #1559; the false set is
+  a subset of the true one, so the union is the tailed set).
 - A **world assignment** fixes one world per uncertain formula in the subtree, written
   `neutral-point=avl,roll-rate=aerobuildup`, formulas sorted by slug, so JSON and cache keys are
   deterministic. **This format is binding** wherever a world appears (`Interval.worlds` keys, the `world`
