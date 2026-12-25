@@ -14,9 +14,10 @@ from typing import Protocol, cast
 from aero_kernel.components import Components
 from aero_kernel.config import config
 from aero_kernel.context import Context, Inputs
-from aero_kernel.errors import FormulaError
+from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.formulas.values import air_state, airplane_of, number
 from aero_kernel.solvers.opti import LevelFlightPoint
+from pydantic import JsonValue
 
 LEVEL_FLIGHT = 1.0  # the load factor of level flight: L = W (definition of n = L / W)
 
@@ -25,14 +26,18 @@ __all__ = [
     "RPM_PER_HZ",
     "Balance",
     "Coefficients",
+    "Drive",
     "GridPoint",
     "PartLoad",
+    "PowerLimitRoute",
+    "WindingResistanceRoute",
     "advance_ratio_of",
     "balance_tolerance",
     "bisect_root",
     "covered_pairs",
     "current_at_speed",
     "current_for_torque",
+    "drive_of",
     "equilibrium_of",
     "full_throttle_thrust",
     "level_flight_at",
@@ -65,6 +70,108 @@ class Coefficients:
 
     c_t: float
     c_p: float
+
+
+# Where the motor values a route needs are in the input (the catalogue fields of the pushed motor).
+RM_DATUM = "components.motor.rm_ohm"
+I0_DATUM = "components.motor.io_no_load_a"
+POWER_DATUM = "components.motor.max_power_w"
+
+
+@dataclass(frozen=True)
+class WindingResistanceRoute:
+    """Route B of the drive train: the torque balance with the published ``R_m`` (Q-PT-6).
+
+    Attributes:
+        k_v: Voltage constant in rpm/V.
+        u_bat: Nominal pack voltage in V.
+        i_0: No-load current in A.
+        r_m: Winding resistance in ohm (the manufacturer's, winding only).
+    """
+
+    k_v: float
+    u_bat: float
+    i_0: float
+    r_m: float
+
+
+@dataclass(frozen=True)
+class PowerLimitRoute:
+    """Route A of the drive train: the free-run speed, limited by the motor's power (Q-PT-6, O11).
+
+    Attributes:
+        k_v: Voltage constant in rpm/V.
+        u_bat: Nominal pack voltage in V.
+        p_mot_max: The published power limit ``max_power_w`` in W.
+        eta_mot: Motor efficiency (1): the published one or the canon default.
+    """
+
+    k_v: float
+    u_bat: float
+    p_mot_max: float
+    eta_mot: float
+
+
+# The drive train as the data select it: route B where R_m is published, route A otherwise.
+Drive = PowerLimitRoute | WindingResistanceRoute
+
+
+def _missing_motor_value(parameter: str, data: list[str], why: str) -> FormulaError:
+    """``missing_input`` for motor values a route needs and the components do not carry."""
+    names = " and ".join(f"`{datum}`" for datum in data)
+    return FormulaError(
+        ErrorCategory.INVALID_INPUT,
+        "missing_input",
+        f"The drive train needs {names}: {why}",
+        "Push the manufacturer's value with the components; the kernel does not estimate it.",
+        detail={"inputs": list[JsonValue](data)},
+        parameter=parameter,
+    )
+
+
+def drive_of(x: Inputs, ctx: Context) -> Drive:
+    """The route the published motor data select, in the fixed order of Q-PT-6 (gh-1575).
+
+    Route B where the manufacturer publishes ``R_m`` (it also needs ``I_0``; its default is a later
+    step). Otherwise route A, which needs the published power limit ``max_power_w``; its efficiency
+    is the published one or, absent, the canon default of ``motor-efficiency``, taken here through
+    ``ctx.default`` (declared with a notice) and only on this route. Routes are not method worlds:
+    the data make them exclusive.
+
+    Args:
+        x: The formula inputs: ``k_v``, ``u_bat``, ``r_m``, ``i_0``, ``p_mot_max``, ``eta_mot``.
+        ctx: The formula context (for the default of the efficiency).
+
+    Returns:
+        The selected route with the values it uses.
+
+    Raises:
+        FormulaError: ``missing_input`` naming ``max_power_w`` and ``rm_ohm`` when neither is
+            published, or ``io_no_load_a`` when route B lacks it.
+    """
+    k_v, u_bat, r_m = number(x, "k_v"), number(x, "u_bat"), optional(x, "r_m")
+    if r_m is not None:
+        i_0 = optional(x, "i_0")
+        if i_0 is None:
+            raise _missing_motor_value(
+                "i_0",
+                [I0_DATUM],
+                "route B (the published winding resistance) also needs the no-load current, and "
+                "its default is not built yet.",
+            )
+        return WindingResistanceRoute(k_v=k_v, u_bat=u_bat, i_0=i_0, r_m=r_m)
+    p_mot_max = optional(x, "p_mot_max")
+    if p_mot_max is None:
+        raise _missing_motor_value(
+            "p_mot_max",
+            [POWER_DATUM, RM_DATUM],
+            "route A needs the published power limit, route B the published winding resistance, "
+            "and the motor publishes neither.",
+        )
+    eta_mot = optional(x, "eta_mot")
+    if eta_mot is None:
+        eta_mot = ctx.default("eta_mot")
+    return PowerLimitRoute(k_v=k_v, u_bat=u_bat, p_mot_max=p_mot_max, eta_mot=eta_mot)
 
 
 @dataclass(frozen=True)
@@ -106,10 +213,7 @@ class PartLoadRelation(Protocol):
         components: Components,
         v: float,
         rho: float,
-        k_v: float,
-        i_0: float,
-        r_m: float,
-        u_bat: float,
+        drive: Drive,
         d_prop: float,
         drag: float,
     ) -> PartLoad:
@@ -126,10 +230,7 @@ class EquilibriumRelation(Protocol):
         components: Components,
         v: float,
         rho: float,
-        k_v: float,
-        i_0: float | None,
-        r_m: float | None,
-        u_bat: float,
+        drive: Drive,
         d_prop: float,
     ) -> Balance:
         """Solve the balance at the airspeed ``v``."""
@@ -164,10 +265,7 @@ def full_throttle_thrust(
     components: Components,
     v: float,
     rho: float,
-    k_v: float,
-    i_0: float | None,
-    r_m: float | None,
-    u_bat: float,
+    drive: Drive,
     d_prop: float,
 ) -> float:
     """The thrust in N the drive train gives at full throttle at the airspeed ``v``.
@@ -178,10 +276,10 @@ def full_throttle_thrust(
     ``motor-propeller-part-load`` and the powered-performance formulas call it (ADR 0022).
 
     Raises:
-        FormulaError: The failures of the relations, unchanged (``missing_input`` for an absent
-            ``r_m`` or ``i_0``; ``outside_propeller_table``; ``propeller_windmilling``).
+        FormulaError: The failures of the relations, unchanged (``outside_propeller_table``;
+            ``propeller_windmilling``).
     """
-    balance = equilibrium_of(ctx)(ctx, components, v, rho, k_v, i_0, r_m, u_bat, d_prop)
+    balance = equilibrium_of(ctx)(ctx, components, v, rho, drive, d_prop)
     j = advance_ratio_of(ctx)(v, balance.n_prop, d_prop)
     c_t = table_lookup_of(ctx)(components, j, balance.n_prop).c_t
     return thrust_of(ctx)(c_t, rho, balance.n_prop, d_prop)

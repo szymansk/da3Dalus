@@ -25,6 +25,7 @@ from aero_kernel.formulas.motor_propeller_equilibrium import (
     motor_propeller_equilibrium,
 )
 from aero_kernel.formulas.propeller_table_lookup import propeller_table_lookup, table_lookup
+from aero_kernel.formulas.propulsion import PowerLimitRoute, WindingResistanceRoute, drive_of
 from aero_kernel.formulas.static_thrust_to_weight import static_thrust_to_weight
 from aero_kernel.formulas.thrust_at_airspeed_from_coefficient import (
     thrust,
@@ -45,6 +46,13 @@ from aero_kernel.tests.wing_builders import airplane_document
 RHO = 1.225
 D_PROP = 13 * 0.0254
 U_BAT = 14.8
+
+
+def route_b(k_v: float, i_0: float, r_m: float) -> WindingResistanceRoute:
+    """Route B of the drive train on the 14.8 V pack (the motor publishes R_m)."""
+    return WindingResistanceRoute(k_v=k_v, u_bat=U_BAT, i_0=i_0, r_m=r_m)
+
+
 G = 9.80665
 
 
@@ -296,26 +304,23 @@ async def test_the_hand_values_of_the_two_operating_points() -> None:
         assert close(got["q_m"], torque, 1e-4)
 
 
-@pytest.mark.parametrize(("name", "path"), [("r_m", "rm_ohm"), ("i_0", "io_no_load_a")])
-def test_route_a_and_a_default_current_are_not_built_an_absent_value_fails(
-    name: str, path: str
-) -> None:
-    arguments: dict[str, Any] = {
-        "components": complete_components_with_table(),
-        "v": 0.0,
-        "rho": RHO,
+def test_an_absent_winding_resistance_selects_route_a_an_absent_no_load_current_fails() -> None:
+    """gh-1575: route A is built (the published limit), the I_0 default of route B is not yet."""
+    x: dict[str, Any] = {
         "k_v": 900.0,
         "i_0": 1.2,
-        "r_m": 0.082,
+        "r_m": None,
         "u_bat": U_BAT,
-        "d_prop": D_PROP,
+        "p_mot_max": 650.0,
+        "eta_mot": 0.8,
     }
-    arguments[name] = None
+    ctx = context_for("motor-propeller-equilibrium")
+    assert drive_of(x, ctx) == PowerLimitRoute(k_v=900.0, u_bat=U_BAT, p_mot_max=650.0, eta_mot=0.8)
     with pytest.raises(FormulaError) as caught:
-        equilibrium(context_for("motor-propeller-equilibrium"), **arguments)
+        drive_of(x | {"r_m": 0.082, "i_0": None}, ctx)
     assert caught.value.code == "missing_input"
-    assert caught.value.parameter == name
-    assert caught.value.detail["inputs"] == [f"components.motor.{path}"]
+    assert caught.value.parameter == "i_0"
+    assert caught.value.detail["inputs"] == ["components.motor.io_no_load_a"]
 
 
 def test_a_free_run_speed_below_the_first_block_has_no_balance() -> None:
@@ -325,10 +330,7 @@ def test_a_free_run_speed_below_the_first_block_has_no_balance() -> None:
             complete_components_with_table(),
             0.0,
             RHO,
-            40.0,
-            1.2,
-            0.082,
-            U_BAT,
+            route_b(40.0, 1.2, 0.082),
             D_PROP,
         )
     assert caught.value.code == "outside_propeller_table"
@@ -342,10 +344,7 @@ def test_a_motor_that_pulls_the_propeller_beyond_the_last_block_has_no_balance()
             complete_components_with_table(),
             0.0,
             RHO,
-            1500.0,
-            1.2,
-            1e-4,
-            U_BAT,
+            route_b(1500.0, 1.2, 1e-4),
             D_PROP,
         )
     assert caught.value.code == "outside_propeller_table"

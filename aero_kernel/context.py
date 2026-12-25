@@ -7,6 +7,7 @@ cache, no request, no global.
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+from aero_kernel.canon.model import Default
 from aero_kernel.components import Components
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.rules import Rules
@@ -15,9 +16,9 @@ from aero_kernel.solvers.atmosphere import AtmosphereAdapter
 from aero_kernel.solvers.avl import AvlAdapter
 from aero_kernel.solvers.geometry import GeometryAdapter
 from aero_kernel.solvers.opti import OptiAdapter
-from pydantic import JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-__all__ = ["Context", "Inputs", "Solvers", "Value"]
+__all__ = ["Absent", "Context", "Inputs", "OfferedDefault", "Solvers", "Value"]
 
 # The values that flow between nodes: a scalar in the canon unit of its quantity, the geometry, a
 # polar or the fitted components.
@@ -26,6 +27,38 @@ Value = float | AirplaneGeometry | Polar | Components
 
 # ``x`` of a formula: value per canon parameter name; ``None`` only for an absent ``optional`` input.
 Inputs = Mapping[str, Value | None]
+
+
+class Absent(BaseModel):
+    """The absent outcome of a catalogue read (ch. 8.5, 8.11; gh-1575).
+
+    A world-free catalogue read returns it for an output its canon entry lists in ``optional:``
+    when the pushed components do not carry the field: not zero, not an error, never estimated. The
+    engine turns it into ``not_applicable`` / ``not_given`` for a direct request, ``None`` for a
+    reader that lists the parameter in ``optional:`` and ``missing_input`` for any other reader.
+
+    Attributes:
+        datum: Where the value would be in the input, ``components.<part>.<field>``.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    datum: str = Field(min_length=1)
+
+
+@dataclass(frozen=True)
+class OfferedDefault:
+    """The canon default a formula may take for an absent optional parameter (ch. 8.11, 8.12).
+
+    Attributes:
+        slug: The qualified slug of the bound quantity.
+        default: Its entry in the canon's ``defaults.yaml``.
+        datum: Where the absent value would be in the input.
+    """
+
+    slug: str
+    default: Default
+    datum: str
 
 
 # Canon tool codes of formulas that call no adapter: pure relations and plain input reads (ch. 8.8).
@@ -109,6 +142,8 @@ class Context:
         solvers: Solvers,
         world: str | None = None,
         relations: Mapping[str, Callable[..., object]] | None = None,
+        defaults: Mapping[str, OfferedDefault] | None = None,
+        taken: list[str] | None = None,
     ) -> None:
         """Create the context of one node.
 
@@ -118,6 +153,10 @@ class Context:
             world: The method world this formula runs in, for a formula with worlds (ch. 8.13).
             relations: The relations of the formula's ``embeds``, by the embed item
                 (``<namespace>:<slug>.<application-id>``); the engine builds it from the canon.
+            defaults: The canon defaults the formula may take, by parameter name: those of its
+                absent optional parameters whose quantity has one (ch. 8.11).
+            taken: The list the parameters whose default was taken are recorded in; a scratch
+                context shares its parent's, so that a default taken there counts as taken.
         """
         self._origin = origin
         self.solvers = solvers
@@ -125,6 +164,55 @@ class Context:
         self._relations = dict(relations or {})
         self._embedded: list[str] = []
         self._warnings: list[KernelWarning] = []
+        self._defaults = dict(defaults or {})
+        self._taken = [] if taken is None else taken
+        self._declared: set[str] = set()  # the parameters whose take this context declared
+
+    def default(self, parameter: str) -> float:
+        """Take the canon default of an absent optional parameter (ch. 8.11, 8.12; ADR 0020).
+
+        Called by the formula only where its route uses the value, so that a default is claimed only
+        when it is used. The take is recorded (the engine puts it in ``provenance.defaults_used`` and
+        logs it) and declared once per context by the ``notice`` ``catalogue_default_used``, which
+        names the datum, the value and its source.
+
+        Args:
+            parameter: The formula's parameter name.
+
+        Returns:
+            The default value, in the canon unit of the quantity.
+
+        Raises:
+            KeyError: If no default is offered for the parameter: it is present, not optional, or
+                its quantity has no default (a defect of the formula, never a user error).
+        """
+        if parameter not in self._defaults:
+            msg = f"no canon default is offered for the parameter {parameter!r}"
+            raise KeyError(msg)
+        offered = self._defaults[parameter]
+        if parameter not in self._taken:
+            self._taken.append(parameter)
+        default, quantity = offered.default, offered.slug.partition(":")[2]
+        if parameter not in self._declared:
+            self._declared.add(parameter)
+            self.warn(
+                "catalogue_default_used",
+                f"`{offered.datum}` is not given; the canon default {default.value} {default.unit} "
+                f"of `{quantity}` is used ({default.source}).",
+                {
+                    "datum": offered.datum,
+                    "quantity": quantity,
+                    "value": default.value,
+                    "unit": default.unit,
+                    "source": default.source,
+                },
+            )
+        return default.value
+
+    @property
+    def defaults_taken(self) -> tuple[str, ...]:
+        """The parameters whose canon default was taken, in order of first take."""
+        return tuple(self._taken)
 
     def embedded(self, item: str) -> Callable[..., object]:
         """Return the relation of an embedded application and record the request (ch. 8.12).
@@ -172,7 +260,12 @@ class Context:
         relations are recorded on the scratch context, not on this one.
         """
         return Context(
-            origin=self._origin, solvers=self.solvers, world=self.world, relations=self._relations
+            origin=self._origin,
+            solvers=self.solvers,
+            world=self.world,
+            relations=self._relations,
+            defaults=self._defaults,
+            taken=self._taken,
         )
 
     @property

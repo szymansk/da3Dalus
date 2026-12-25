@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:845286926341060f354f217083f167aa88cdc987654a7e56e52e719b4c5525d6",
+  "content_hash": "sha256:fefb71de9424273dd9b97fdece0368bdb23e336f9ddb53b37694d0de2243e338",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -629,7 +629,18 @@
             "components": "calc:components"
           },
           "kind": "procedure",
-          "optional": [],
+          "optional": [
+            "m_bat",
+            "e_bat",
+            "c_rate",
+            "i_bat_max",
+            "u_cell",
+            "i_0",
+            "r_m",
+            "eta_mot",
+            "u_bat",
+            "p_mot_max"
+          ],
           "outputs": {
             "c_rate": "calc:battery-c-rate",
             "d_prop": "calc:propeller-diameter",
@@ -871,7 +882,9 @@
           "kind": "optimization",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "gamma_max": "calc:max-climb-angle",
@@ -956,7 +969,9 @@
           "kind": "optimization",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "roc_max": "calc:max-rate-of-climb",
@@ -1392,7 +1407,9 @@
           "kind": "procedure",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "r_cruise": "calc:range-at-cruise-target",
@@ -1469,7 +1486,9 @@
           "kind": "procedure",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "v_d": "calc:dive-speed"
@@ -1627,7 +1646,9 @@
           "kind": "procedure",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "r_est": "calc:range-estimate",
@@ -1705,7 +1726,9 @@
           "kind": "optimization",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "r_max": "calc:max-range",
@@ -2204,7 +2227,9 @@
           "kind": "optimization",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "m_max_level": "calc:max-mass-level-flight",
@@ -2297,7 +2322,9 @@
           "kind": "optimization",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "v_max": "calc:max-level-speed"
@@ -2462,7 +2489,9 @@
           "kind": "optimization",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "omega_max": "calc:max-sustained-turn-rate",
@@ -2590,7 +2619,9 @@
           "kind": "optimization",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "r_min": "calc:min-sustained-turn-radius",
@@ -2819,7 +2850,9 @@
           "kind": "procedure",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "n_prop": "calc:propeller-speed",
@@ -2899,7 +2932,9 @@
           "kind": "procedure",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "i_bat": "calc:battery-current",
@@ -3822,7 +3857,9 @@
           "kind": "law",
           "optional": [
             "r_m",
-            "i_0"
+            "i_0",
+            "p_mot_max",
+            "eta_mot"
           ],
           "outputs": {
             "t0_w": "calc:static-thrust-to-weight"

@@ -189,12 +189,18 @@ def test_a_demand_within_the_full_throttle_thrust_holds() -> None:
 
 
 @pytest.mark.asyncio
-async def test_an_absent_winding_resistance_is_missing_input_not_route_a() -> None:
+async def test_neither_r_m_nor_a_published_limit_is_missing_input_naming_both() -> None:
+    """gh-1575: route A needs the published limit, route B the winding resistance."""
     x = bound_inputs()
     x["r_m"] = None
+    x["p_mot_max"] = None
     with pytest.raises(FormulaError) as caught:
         await motor_propeller_part_load(x, context(LinearOpti()))
-    assert (caught.value.code, caught.value.parameter) == ("missing_input", "r_m")
+    assert (caught.value.code, caught.value.parameter) == ("missing_input", "p_mot_max")
+    assert caught.value.detail["inputs"] == [
+        "components.motor.max_power_w",
+        "components.motor.rm_ohm",
+    ]
 
 
 @pytest.mark.asyncio

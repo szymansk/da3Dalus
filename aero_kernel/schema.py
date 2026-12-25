@@ -76,6 +76,7 @@ FiniteFloat = Annotated[float, Field(strict=True, allow_inf_nan=False)]
 WARNING_CATALOGUE: Mapping[str, WarningSeverity] = {
     "conflicting_mass": WarningSeverity.NOTICE,
     "default_target_used": WarningSeverity.NOTICE,
+    "catalogue_default_used": WarningSeverity.NOTICE,
     "deflection_without_flap": WarningSeverity.NOTICE,
     "geometry_deflection_ignored": WarningSeverity.NOTICE,
     "hinge_line_averaged": WarningSeverity.NOTICE,
@@ -113,6 +114,7 @@ WARNING_CATALOGUE: Mapping[str, WarningSeverity] = {
     "induced_drag_viscous_factor_removed": WarningSeverity.NOTICE,
     "spanwise_loads_scope": WarningSeverity.NOTICE,
     "powertrain_route_winding_resistance": WarningSeverity.NOTICE,
+    "powertrain_route_power_limit": WarningSeverity.NOTICE,
     "small_glide_angle": WarningSeverity.WARNING,
     "polar_fit_residual": WarningSeverity.NOTICE,
     "polar_fit_nonphysical": WarningSeverity.ERROR,

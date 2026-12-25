@@ -1,39 +1,44 @@
 """Canon formula ``motor-propeller-part-load``: battery power and current in level flight at ``V``.
 
-Route B only (the manufacturer publishes ``R_m`` and ``I_0``; route A and the default ``I_0 = 0`` are
-not built, gh-1411). The steps, with ``K_v' = 2 pi K_v / 60`` (rad/(V s)):
+Two routes, selected by the published motor data (Q-PT-6, :func:`propulsion.drive_of`): route B where
+the manufacturer publishes ``R_m`` (and ``I_0``; the default ``I_0 = 0`` is a later step), route A
+otherwise (gh-1575). The steps, with ``K_v' = 2 pi K_v / 60`` (rad/(V s)):
 
 1. the angle of attack ``alpha`` where AeroBuildup's lift equals the weight at ``V`` (secant search on
    the rising part of the lift curve), and the drag ``D`` there;
 2. the propeller speed ``n_pl`` where ``C_T(J, n) rho n^2 D_prop^4 = D``, ``J = V / (n D_prop)``
    (the propeller table alone fixes it; bisection between neighbouring covered points: the rpm blocks
    and the coverage edges between a covered and an uncovered block, gh-1417);
-3. ``Q = C_P rho n_pl^2 D_prop^5 / (2 pi)``, ``I = I_0 + Q K_v'``, ``U_m = I R_m + 2 pi n_pl / K_v'``,
-   ``P_bat = U_m I``, ``I_bat = P_bat / U_bat``;
+3. ``Q = C_P rho n_pl^2 D_prop^5 / (2 pi)``; route B: ``I = I_0 + Q K_v'``,
+   ``U_m = I R_m + 2 pi n_pl / K_v'``, ``P_bat = U_m I``; route A: ``P_bat = 2 pi n_pl Q / eta_mot``;
+   both: ``I_bat = P_bat / U_bat``;
 4. ``r_T = D / T_full(V)`` with ``T_full`` the thrust at the full-throttle speed of
    ``motor-propeller-equilibrium``: a value, not a verdict (canon A10); above 1 the postcondition
    ``demand_within_full_throttle`` gives a ``warning``.
 """
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from aero_kernel.components import Components
 from aero_kernel.context import Context, Inputs
 from aero_kernel.errors import ErrorCategory, FormulaError
-from aero_kernel.formulas.motor_propeller_equilibrium import declare_route, require_motor_values
+from aero_kernel.formulas.motor_propeller_equilibrium import declare_route
 from aero_kernel.formulas.propeller_table_lookup import components_of, table_of
 from aero_kernel.formulas.propulsion import (
     RPM_PER_HZ,
+    Drive,
     PartLoad,
+    PowerLimitRoute,
     advance_ratio_of,
     balance_tolerance,
     bisect_root,
     covered_pairs,
     current_for_torque,
+    drive_of,
     full_throttle_thrust,
     level_flight_at,
-    optional,
     part_load_of,
     propeller_torque,
     scan_grid,
@@ -113,10 +118,7 @@ def part_load(
     components: Components,
     v: float,
     rho: float,
-    k_v: float,
-    i_0: float,
-    r_m: float,
-    u_bat: float,
+    drive: Drive,
     d_prop: float,
     drag: float,
 ) -> PartLoad:
@@ -131,10 +133,7 @@ def part_load(
         components: The pushed components (motor, battery, propeller with its table).
         v: Airspeed in m/s.
         rho: Air density in kg/m^3.
-        k_v: Voltage constant in rpm/V.
-        i_0: No-load current in A.
-        r_m: Winding resistance in ohm.
-        u_bat: Pack voltage in V.
+        drive: The route the motor data selected (:func:`propulsion.drive_of`).
         d_prop: Propeller diameter in m.
         drag: The drag of the level-flight point at ``v`` in N.
 
@@ -148,9 +147,13 @@ def part_load(
     advance, lookup = advance_ratio_of(ctx), table_lookup_of(ctx)
     n_pl = solve_part_load_speed(ctx, components, v, rho, d_prop, drag)
     c_p = lookup(components, advance(v, n_pl, d_prop), n_pl).c_p
-    current = current_for_torque(propeller_torque(c_p, rho, n_pl, d_prop), i_0, k_v)
-    p_bat = terminal_voltage(current, r_m, n_pl, k_v) * current
-    t_full = full_throttle_thrust(ctx, components, v, rho, k_v, i_0, r_m, u_bat, d_prop)
+    torque = propeller_torque(c_p, rho, n_pl, d_prop)
+    if isinstance(drive, PowerLimitRoute):
+        p_bat = 2.0 * math.pi * n_pl * torque / drive.eta_mot
+    else:
+        current = current_for_torque(torque, drive.i_0, drive.k_v)
+        p_bat = terminal_voltage(current, drive.r_m, n_pl, drive.k_v) * current
+    t_full = full_throttle_thrust(ctx, components, v, rho, drive, d_prop)
     if not t_full > 0.0:
         raise FormulaError(
             ErrorCategory.UNSUPPORTED_CONFIGURATION,
@@ -160,18 +163,18 @@ def part_load(
             "Use a propeller and motor that give thrust at this speed.",
             detail={"v_ms": v, "t_full_n": t_full},
         )
-    return PartLoad(n_pl=n_pl, i_bat=p_bat / u_bat, p_bat=p_bat, r_t=drag / t_full)
+    return PartLoad(n_pl=n_pl, i_bat=p_bat / drive.u_bat, p_bat=p_bat, r_t=drag / t_full)
 
 
 @formula("motor-propeller-part-load")
 async def motor_propeller_part_load(x: Inputs, ctx: Context) -> dict[str, float]:
-    """Battery power and current of level flight at the flight speed, route B.
+    """Battery power and current of level flight at the flight speed, by the route of the data.
 
     Args:
         x: ``airplane``, ``m`` in kg, ``g`` in m/s^2, ``rho`` in kg/m^3, ``mu`` in Pa s, ``a`` in
             m/s, ``components``, ``v`` in m/s, ``k_v`` in rpm/V, ``i_0`` in A, ``r_m`` in ohm,
-            ``u_bat`` in V, ``d_prop`` in m; ``p_mot_max`` and ``eta_mot`` are bound for route A
-            and not read on route B.
+            ``u_bat`` in V, ``d_prop`` in m, ``p_mot_max`` in W, ``eta_mot``; ``r_m``, ``i_0``,
+            ``p_mot_max`` and ``eta_mot`` are optional and select the route.
         ctx: The formula context; it runs AeroBuildup, hands out the embedded relations and
             declares the route.
 
@@ -180,11 +183,11 @@ async def motor_propeller_part_load(x: Inputs, ctx: Context) -> dict[str, float]
 
     Raises:
         TypeError: If ``airplane`` or ``components`` is not the document.
-        FormulaError: ``missing_input`` for an absent ``r_m`` or ``i_0``;
+        FormulaError: ``missing_input`` from :func:`propulsion.drive_of`;
             ``outside_propeller_table``; ``no_thrust_at_full_throttle``; the adapter's failures (``not_converged``).
     """
     components = components_of(x)
-    i_0, r_m = require_motor_values(optional(x, "i_0"), optional(x, "r_m"))
+    drive = drive_of(x, ctx)
     v = number(x, "v")
     found = await level_flight_at(x, ctx, v)
     forward_warnings(ctx, found.warnings)
@@ -193,14 +196,11 @@ async def motor_propeller_part_load(x: Inputs, ctx: Context) -> dict[str, float]
         components,
         v,
         number(x, "rho"),
-        number(x, "k_v"),
-        i_0,
-        r_m,
-        number(x, "u_bat"),
+        drive,
         number(x, "d_prop"),
         found.point.drag_n,
     )
-    declare_route(ctx)
+    declare_route(ctx, drive)
     return {"n_pl": point.n_pl, "i_bat": point.i_bat, "p_bat": point.p_bat, "r_t": point.r_t}
 
 
@@ -212,11 +212,13 @@ class SpeedPoint:
         v: The speed in m/s.
         point: The part-load point.
         warnings: The caveats of the level-flight solve at ``v``.
+        drive: The route the motor data selected.
     """
 
     v: float
     point: PartLoad
     warnings: tuple[KernelWarning, ...]
+    drive: Drive
 
 
 async def part_load_at(x: Inputs, ctx: Context, v: float) -> SpeedPoint:
@@ -228,7 +230,7 @@ async def part_load_at(x: Inputs, ctx: Context, v: float) -> SpeedPoint:
 
     Args:
         x: The embedder's inputs: ``airplane``, ``m``, ``g``, ``rho``, ``mu``, ``a``, ``components``,
-            ``k_v``, ``i_0``, ``r_m``, ``u_bat``, ``d_prop``.
+            ``k_v``, ``i_0``, ``r_m``, ``u_bat``, ``d_prop``, ``p_mot_max``, ``eta_mot``.
         ctx: The embedder's context.
         v: The speed in m/s.
 
@@ -237,25 +239,16 @@ async def part_load_at(x: Inputs, ctx: Context, v: float) -> SpeedPoint:
 
     Raises:
         TypeError: If ``airplane`` or ``components`` is not the document.
-        FormulaError: ``missing_input`` for an absent ``r_m`` or ``i_0``; the failures of the
+        FormulaError: ``missing_input`` from :func:`propulsion.drive_of`; the failures of the
             level-flight solve and of the embedded relation, unchanged.
     """
     components = components_of(x)
-    i_0, r_m = require_motor_values(optional(x, "i_0"), optional(x, "r_m"))
+    drive = drive_of(x, ctx)
     found = await level_flight_at(x, ctx, v)
     point = part_load_of(ctx)(
-        ctx,
-        components,
-        v,
-        number(x, "rho"),
-        number(x, "k_v"),
-        i_0,
-        r_m,
-        number(x, "u_bat"),
-        number(x, "d_prop"),
-        found.point.drag_n,
+        ctx, components, v, number(x, "rho"), drive, number(x, "d_prop"), found.point.drag_n
     )
-    return SpeedPoint(v=v, point=point, warnings=found.warnings)
+    return SpeedPoint(v=v, point=point, warnings=found.warnings, drive=drive)
 
 
 def forward_part_load_caveats(
@@ -287,7 +280,7 @@ def forward_part_load_caveats(
                 f"violated at {speed.v:.4g} m/s: {verdict.message}",
                 {"postcondition": "demand_within_full_throttle", "v_ms": speed.v},
             )
-    declare_route(ctx, e_bat_wh)
+    declare_route(ctx, answered[0].drive, e_bat_wh)
 
 
 def energy_over_power(e_bat_wh: float, p_bat_w: float, v: float) -> float:

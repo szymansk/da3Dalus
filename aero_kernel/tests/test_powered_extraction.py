@@ -70,12 +70,14 @@ async def test_the_failure_codes_of_the_two_formulas_are_those_recorded_before_t
 
 
 @pytest.mark.parametrize("slug", ["max-level-speed", "best-rate-of-climb"])
-async def test_an_absent_winding_resistance_is_missing_input_in_both_formulas(slug: str) -> None:
+async def test_neither_r_m_nor_a_published_limit_is_missing_input_in_both_formulas(
+    slug: str,
+) -> None:
     formula = max_level_speed if slug == "max-level-speed" else best_rate_of_climb
-    absent: dict[str, Any] = {"motor-circuit-resistance": None}
+    absent: dict[str, Any] = {"motor-circuit-resistance": None, "motor-max-power": None}
     with pytest.raises(FormulaError) as caught:
         await formula(pb.bound_inputs(slug, **absent), pb.context(slug))
-    assert caught.value.code == "missing_input"
+    assert (caught.value.code, caught.value.parameter) == ("missing_input", "p_mot_max")
 
 
 async def test_the_search_functions_alone_forward_and_declare_nothing_and_give_the_formulas_values() -> (

@@ -353,7 +353,8 @@ Sources:
   C_L,max is not raised; `detail.flaps`: wing, device, `deflection_deg`), and `avl_flap_linearised`
   (`notice`) from AVL, whose flap rotates the panel normals linearly in the deflection, without separation
 - a design target taken from its canon default (`default_target_used`, ch. 8.11)
-- the route an `optional:` parameter selected (ch. 8.5); route B of the drive train, `powertrain_route_winding_resistance` (`notice`, `detail.route`, gh-1411): the manufacturer's winding resistance balances the torque, ESC and cable resistance are not in it, the nominal pack voltage is used
+- the route an `optional:` parameter selected (ch. 8.5); route B of the drive train, `powertrain_route_winding_resistance` (`notice`, `detail.route`, gh-1411): the manufacturer's winding resistance balances the torque, ESC and cable resistance are not in it, the nominal pack voltage is used; route A, `powertrain_route_power_limit` (`notice`, gh-1575; `detail`: `route` `A`, `limit` `max_power_w`, `p_mot_max_w`, `eta_mot`): no published `R_m`, the free-run speed limited by `eta_mot · P_mot,max`, the rpm drop below the limit not modelled (upper estimate), part-load battery power as shaft power over one efficiency
+- a canon default taken for an absent catalogue value (`catalogue_default_used`, `notice`, gh-1575, ch. 8.11): datum, value and source
 - tool validity conditions, raised in the adapters (ch. 8.8), and reference points an entry cites
 - active bounds in the optimiser: `optimum_at_domain_bound` (`warning`, gh-1415): the greatest endurance or range lies on a bound of the speed domain — the stall speed, the lowest speed the level-flight solve converges at, the Mach limit of the regime, or the last speed the drive train holds (`full_throttle`) or the propeller table covers (`propeller_table`); `detail`: `objective`, `bound`, `edge_v_ms`, `v_ms`
 
@@ -747,11 +748,12 @@ quantity.
     (ch. 8.4). Approval of the embedder follows approval of its closure. Evaluating one embedded
     formula several times at different variable values (`spar-break-load-factor`: `spanwise-loads` at
     `n = +1` and `n = −1`) is specified with this embed engine.
-- **Optional parameters** (`optional:`, a list of input parameter names). The formula receives `None`
-  when the bound quantity has neither a value nor a default, and selects its route by data. Unlike
-  `given`, the application exists either way. The entry states, per route, which of three outcomes holds:
+- **Optional parameters** (`optional:`, a list of parameter names). For an **input** parameter the formula
+  receives `None` when the bound quantity has neither a value nor a default, **or when its producer, a
+  catalogue read, returned it absent** (below), and selects its route by data. Unlike `given`, the
+  application exists either way. The entry states, per route, which of three outcomes holds:
   - **a declared method limitation** → a `notice` warning naming the route (ADR 0020). Example: `r_m`
-    of `motor-propeller-equilibrium`, route A without it (Q-PT-6).
+    of `motor-propeller-equilibrium`, route A without it (Q-PT-6, `powertrain_route_power_limit`).
   - **the canon's own definition for that data** → no warning. Example: `flap_deflection` of
     `airplane-configuration` on an aircraft without flaps: there is no configuration, the aircraft is
     unchanged (stall-speed, 2026-10-02); this is not a substitute.
@@ -760,6 +762,25 @@ quantity.
     the formula never sees a slug (ch. 8.12). Example: `flap_deflection` absent on an aircraft that has
     flaps.
   Every absent optional parameter is logged at `INFO` with the route (ch. 8.14).
+- **Absent outputs of a catalogue read** (maintainer 2026-12-25, gh-1575). A world-free catalogue read
+  (tool `KAT`, no `uncertainty`; the importer refuses any other formula) may list **output** parameters in
+  `optional:`. For such an output it returns the typed outcome `Absent(datum=…)` when the caller left the
+  field out of the pushed components: not zero, not an error, never estimated; `datum` is where the value
+  would be, `components.<part>.<field>`. The outcome belongs to the one output, not to the node: the read
+  is `ok` and its other outputs carry their values. The engine turns it into
+  - **requested directly** → the quantity is `not_applicable`, reason `not_given`, the message naming the
+    datum (no new status, no warnings);
+  - **read by a formula that lists the parameter in `optional:`** → `None`, as for an absent supplied
+    input; the formula chooses its route by the data present (Q-PT-6). A default it may take for that
+    value is offered through `ctx.default` (ch. 8.11, 8.12), never bound by the engine, so that a default
+    is claimed only by the route that uses it;
+  - **read by any other formula** → `missing_input` (row 5 of ch. 8.13), `input_path` = the datum,
+    `detail.data` listing the data.
+  A failure the formula then raises for such a parameter (`parameter=<name>`) also gets the datum as its
+  `input_path`. Routes chosen this way are neither method worlds (ADR 0027) nor `worlds_by_fact`
+  (ADR 0031): they are exclusive by data, not an uncertainty interval, and the result names the route in
+  its notice. Not introduced: a new status, facts drawn from components, estimation of missing data. The
+  cache stores the outcome as `{"absent": <datum>}`.
 - An entry without `applications:` has exactly one application: every parameter bound to its default
   quantity from `inputs:` / `outputs:`, condition "always".
 - **Keys are always parameter names** (snake_case), in the canon fields, in `x` and in the return value of
@@ -1562,11 +1583,14 @@ material has a strength, is decided only here (`spar_material_missing`, `spar_ma
 that does not need it. `validate.py` checks the section (`invalid_spar_section`, rule `spar-section-admissible`)
 and the extent fields it now reads (`invalid_spar_extent`, rule `spar-extent-admissible`).
 
-**An absent catalogue value fails the formula that needs it.** Until the maintainer decides how an *absent
-output* is carried (gh-1397: `optional:` naming outputs, status `not_applicable` / `not_given`), a value the
-formula needs and the components do not carry is a `missing_input` raised by the formula, naming every absent
-`components.<part>.<field>` in the message and in `detail.inputs`; the formula returns none of its quantities
-and substitutes nothing (no chemistry table, no default cell voltage, no default efficiency).
+**An absent catalogue value is returned as absent** (maintainer 2026-12-25, gh-1575, superseding the
+complete-data rule of gh-1397). `airplane-components` reads each optional field on its own: an output read
+from a field the part does not carry is `Absent` naming `components.<part>.<field>` (`e_bat` and `u_bat` name
+the cell voltage, `i_bat_max` the C-rate), the other outputs keep their values (ch. 8.5, absent outputs). A
+missing **part** (motor, battery or propeller), whose required fields are then absent too, still fails the
+formula with `missing_input` naming the part. The read substitutes nothing: a default is taken only by the
+formula that uses the value, through `ctx.default` (below). In slice 1 the only such default is the motor
+efficiency of route A; the chemistry table of the cell voltage and the default `I_0` are later slices.
 
 **Binding of canon input quantities to the input:**
 - **Units.** A value is given, and a result returned, in the unit the canon model declares for the
@@ -1618,6 +1642,14 @@ and substitutes nothing (no chemistry table, no default cell voltage, no default
     the default, not `None`). A node that stops at rows 1–7 of ch. 8.13 — not applicable, an error, or
     skipped — takes none: provenance never claims a default for a result whose formula was not called. A
     called formula that then fails still took it (it may be the cause of the failure, ADR 0020).
+  - **Defaults of catalogue reads** (gh-1575). A derived quantity read from a catalogue field
+    (`data: component:…`) may have a default as well (`motor-efficiency` 0.75, #1290). The read returns
+    the value absent; the engine **offers** the default to a reader that lists the parameter in
+    `optional:`, and the reader takes it with `ctx.default(<parameter>)` only on the route that uses the
+    value (route A of the drive train; route B does not read the efficiency and claims nothing). A take is
+    in `provenance.defaults_used`, logged like every default, stored with the node's cache entry so that a
+    hit declares it again, and declared by the `notice` `catalogue_default_used` (`detail`: `datum`,
+    `quantity`, `value`, `unit`, `source`; ADR 0020, ADR 0028).
   - **Reporting.** Every default taken is in `provenance.defaults_used` (`{slug, value, unit, source}`,
     sorted by display slug) and
     logged once per call at `INFO` (ch. 8.14). A **target** default additionally gives the `notice`
@@ -1632,7 +1664,8 @@ and substitutes nothing (no chemistry table, no default cell voltage, no default
   `input_path = values.<slug>`; the rest of the request is computed. **Exception:** an application whose
   `given` names the missing slug does not exist, so its outputs are `not_applicable`, code `not_given`
   (ch. 8.5); an application that reads the same slug without `given` still gets `missing_input`. A
-  parameter listed in `optional:` receives `None` instead (ch. 8.5).
+  parameter listed in `optional:` receives `None` instead (ch. 8.5). The same holds for the absent output
+  of a catalogue read, with the datum as `input_path` (ch. 8.5).
 - **The passed mass always wins** (maintainer, 2026-10-14). Mass comes only from
   `values["aircraft-mass"]`; the geometry's `total_mass_kg` is not used. Otherwise no "what if?"
   calculation at a different mass would be possible. If both are set and differ, the call is **not**
@@ -1776,7 +1809,11 @@ async def stall_speed(x: Inputs, ctx: Context) -> dict[str, Value]:
   type is a canon decision first, then a type here.
 - **`ctx`** carries: `solvers` (the adapters), `world` (the active world of this formula, if it has
   worlds), `warn(code, message, detail=None)` — the severity follows from the closed warning table, as an
-  error's flags follow from its category — and `embedded(item)` (built with the first embedder, `static-thrust-to-weight`, gh-1411: `@relation` and `Context.embedded`). Nothing
+  error's flags follow from its category —, `embedded(item)` (built with the first embedder, `static-thrust-to-weight`, gh-1411: `@relation` and `Context.embedded`) and
+  `default(parameter)` (gh-1575): the canon default the engine offers for an absent optional parameter
+  read from a catalogue read; the formula calls it only where its route uses the value, the take is
+  recorded and declared (`catalogue_default_used`, ch. 8.11), and a parameter without an offer is a
+  `KeyError` (a defect of the formula). A scratch context shares its parent's offers and takes. Nothing
   else: no cache, no request, no global.
 - **Formula code is cheap.** It runs on the event loop. Anything heavy goes through an adapter; adapters
   run CPU work in the process pool and AVL as an async subprocess (ch. 8.10).
@@ -1953,7 +1990,7 @@ sampled grid and no `-static` chain.
 | 2 | a read predecessor is `not_applicable` | `not_applicable` | `depends_on_not_applicable` |
 | 3 | in this order: its `when` term has no fact yet; it reads a value whose type v1 cannot carry; it has no implementation | `error` | `not_implemented` (`unsupported_value_type` for the read) |
 | 4 | a read predecessor is `error` | `error` | `upstream_failed` (ch. 8.1 for retryable/escalate) |
-| 5 | a read input has no value and no default | `error` | `missing_input` |
+| 5 | a read input has no value and no default, or a read predecessor returned the value absent (ch. 8.5) and the parameter is not `optional:` | `error` | `missing_input` (`input_path` = the datum for an absent value) |
 | 6 | it is a `minutes` formula and `include_long_runs` is off | `skipped` | `long_run_not_included` |
 | 7 | a read predecessor is `skipped` | `skipped` | `depends_on_skipped` |
 
@@ -1961,6 +1998,11 @@ The principle: report first what **no change by the caller would alter**. A quan
 for this aircraft (1, 2) is not applicable whatever else fails; a kernel gap (3) remains even if the
 caller supplies more; a failure (4, 5) is what the caller can fix; a skip (6, 7) is only the caller's
 choice, and reporting it first would promise a value that turning long runs on would not deliver.
+
+**An absent output is not a status** (gh-1575). The catalogue read that returns it is `ok`, so its readers
+inherit nothing from it (rows 2 and 4 do not apply): an `optional:` reader receives `None`, any other reader
+stops at row 5. Requested directly, the output is `not_applicable` / `not_given` — an outcome of that one
+output, decided where the result is built, not a row of this table.
 
 Every error propagates the same way, `missing_input` included: the quantity that reads the missing value
 directly gets `missing_input`, its dependents `upstream_failed` with the cause in `detail.causes`. A
@@ -2060,7 +2102,7 @@ They are the first thing a developer or an agent reads to check a change and to 
 | Q27 | Cache key | inputs differing in the last bit of a float give different keys; a changed source file changes every key |
 | Q28 | Mass differs from the geometry's `total_mass_kg` | computed with the passed mass; `conflicting_mass` warning on every quantity that depends on the mass, none on the others |
 | Q29 | Target not set | `roll-rate-cruise` (`given: [cruise-speed-target]`) is `not_applicable`, code `not_given`; a quantity reading `cruise-speed-target` without `given` gets `missing_input` |
-| Q30 | Embedded relation and optional parameter | with `flight-speed` = 0, `thrust-at-airspeed` equals the thrust inside `static-thrust-to-weight` bit for bit (one relation function); without `motor-circuit-resistance` both run route A with a `notice` warning naming the route, no `missing_input` (gh-1411 implements the first half only: route A is not built, an absent `r_m` or `i_0` is `missing_input`, see the entries' Implementations) |
+| Q30 | Embedded relation and optional parameter | with `flight-speed` = 0, `thrust-at-airspeed` equals the thrust inside `static-thrust-to-weight` bit for bit (one relation function); without `motor-circuit-resistance` both run route A with a `notice` warning naming the route, no `missing_input`, where the motor publishes `max_power_w` (built by gh-1575); without `R_m` and without that limit both are `missing_input` naming both data; route B without `I_0` is still `missing_input` until its default (gh-1575 slice 2) |
 | Q31 | Defaults taken | without `gravity` and without `approach-speed-margin-target`: `approach-speed` computes; `provenance.defaults_used` lists both with value and source; `caplog` has one `INFO` line for `gravity` and one `INFO` line for the target, each with `call_id`, also on a second, cached call; the result carries `default_target_used` (`notice`) on `approach-speed` and its dependents, and no warning for `gravity` |
 | Q32 | Embedding (engine half built with the first embedder) | `importer --check` rejects an embedding cycle, an embedded formula with worlds, and an embedded input that is neither bound, produced in the closure nor generic; the traceability test fails when an embedder does not call the embedded relation function; `cg-envelope` (split off `mass-envelope`, #1420; not implemented) with `neutral-point` in three worlds runs three times and returns `cg-envelope-over-mass` as a pointwise interval |
 | Q33 | Flap deflection: beyond the stop, flapless, missing | `flap-deflection-landing` larger than the flap's `positive_deflection_deg`: `airplane-landing` carries exactly the given deflection, `stall-speed-landing` computes, no error, no clamp and no warning about the stop. Flapless, no deflection given: `airplane-landing` is the unchanged aircraft, `stall-speed-landing` equals `stall-speed`, no warning, one `INFO` line. Flapless with a deflection: same values plus `deflection_without_flap`. Flaps, no deflection: `stall-speed-landing` is `missing_input` (`values.flap-deflection-landing`), `approach-speed` `upstream_failed`; `stall-speed` still computes |

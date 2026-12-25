@@ -9,7 +9,7 @@ by the canon (``aircraft-mass`` and ``gravity`` are ``positive: true``).
 from aero_kernel.context import Context, Inputs
 from aero_kernel.formulas.motor_propeller_equilibrium import declare_route
 from aero_kernel.formulas.propeller_table_lookup import components_of
-from aero_kernel.formulas.propulsion import full_throttle_thrust, optional
+from aero_kernel.formulas.propulsion import drive_of, full_throttle_thrust
 from aero_kernel.formulas.values import number
 from aero_kernel.registry import formula
 
@@ -24,8 +24,8 @@ async def static_thrust_to_weight(x: Inputs, ctx: Context) -> dict[str, float]:
 
     Args:
         x: ``w`` the weight in N, ``components``, ``rho`` in kg/m^3, ``k_v`` in rpm/V, ``i_0`` in A,
-            ``r_m`` in ohm, ``u_bat`` in V, ``d_prop`` in m; ``p_mot_max`` and ``eta_mot`` are
-            bound for route A and not read on route B.
+            ``r_m`` in ohm, ``u_bat`` in V, ``d_prop`` in m, ``p_mot_max`` in W, ``eta_mot``;
+            ``r_m``, ``i_0``, ``p_mot_max`` and ``eta_mot`` are optional and select the route.
         ctx: The formula context; it hands out the embedded relations.
 
     Returns:
@@ -35,16 +35,9 @@ async def static_thrust_to_weight(x: Inputs, ctx: Context) -> dict[str, float]:
         TypeError: If ``components`` is not the components document.
         FormulaError: The failures of the embedded relations, unchanged.
     """
+    drive = drive_of(x, ctx)
     t_static = full_throttle_thrust(
-        ctx,
-        components_of(x),
-        _STATIC_SPEED_MS,
-        number(x, "rho"),
-        number(x, "k_v"),
-        optional(x, "i_0"),
-        optional(x, "r_m"),
-        number(x, "u_bat"),
-        number(x, "d_prop"),
+        ctx, components_of(x), _STATIC_SPEED_MS, number(x, "rho"), drive, number(x, "d_prop")
     )
-    declare_route(ctx)
+    declare_route(ctx, drive)
     return {"t0_w": t_static / number(x, "w")}

@@ -80,7 +80,15 @@ __all__ = ["current_mass_positive", "mass_envelope", "takeoff_speed_above_stall_
 Root = tuple[float, float]  # a mass in kg and the function value there in N
 LEVEL_NOT_HELD = frozenset({"no_feasible_speed"})  # the level problem has no speed inside the table
 TAKEOFF_NOT_HELD = frozenset({"outside_propeller_table"})  # the lift-off speed is beyond the table
-ROUTE_NOTICE = "powertrain_route_winding_resistance"  # declared once by the answers, not per sample
+# The route notices, declared once by the answers, not per sample: either route and the default of
+# route A's efficiency (gh-1575).
+ROUTE_NOTICES = frozenset(
+    {
+        "powertrain_route_winding_resistance",
+        "powertrain_route_power_limit",
+        "catalogue_default_used",
+    }
+)
 
 
 @precondition("mass-envelope", "takeoff_speed_above_stall_speed")
@@ -438,7 +446,7 @@ class Envelope:
         groups: dict[tuple[str, str], list[tuple[float, KernelWarning]]] = {}
         for mass, warnings in zip(masses, found, strict=True):
             for warning in warnings:
-                if warning.code == ROUTE_NOTICE:
+                if warning.code in ROUTE_NOTICES:
                     continue
                 hits = groups.setdefault((warning.code, str(warning.detail.get("limit", ""))), [])
                 if not any(
