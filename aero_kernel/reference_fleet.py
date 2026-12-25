@@ -217,7 +217,8 @@ class FleetMember(Enum):
 
     # The three plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
     # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered, with the designer's CG mark in ``xyz_ref``
-    # (``PLAN_CG_MARKS``). Each mass and its source are in the README.
+    # (``PLAN_CG_MARKS``); they are computed through the MVP chain like the plan batch (2026-12-25).
+    # Each mass and its source are in the README.
     LITTLE_PLANK_III = (
         "little_plank_iii/little_plank_iii.airplane.json",
         0.92,  # plan text
@@ -225,7 +226,7 @@ class FleetMember(Enum):
     )
     SPECTRE = (
         "spectre/spectre.airplane.json",
-        1.40,  # estimate, not from the plan: 21.5 g/dm2 x S; for the neutral point only (README)
+        1.40,  # estimate, not from the plan: 21.5 g/dm2 x S (README, ESTIMATED_MASS_SOURCE)
         (0.6519621003417307, 2.3334304505402708, 0.28820079946585286),
     )
     STING_RAY = (
@@ -316,6 +317,29 @@ def reference_document(member: FleetMember) -> dict[str, Any]:
                 "coordinates": read_selig_coordinates(member.json_path.parent / name)
             }
     return document
+
+
+# Members whose mass is an estimate, not a figure of the plan, a measurement or a DB total (gh-1448).
+# A golden that depends on the mass (stall speed, minimum-drag speed, minimum-sink speed and every
+# speed-based cell; see the header of test_plan_batch_fleet.py) is only as good as this number.
+# The source text is the README's; test_estimated_masses checks the table against it. DB values
+# the README calls "unverified" are not estimates and are not listed here.
+ESTIMATED_MASS_SOURCE: dict[FleetMember, str] = {
+    FleetMember.JAGUAR: "approx., maintainer 2026-10-14",
+    FleetMember.BELEMNITOS: "estimated total mass, maintainer 2026-10-26, exact value after the build",
+    FleetMember.RV7: "approx., maintainer 2026-10-25",
+    FleetMember.AERONCA_CHAMP: "median wing loading of comparable models of the RC-Network table x S",
+    FleetMember.BARRACUDA: "median wing loading of comparable models of the RC-Network table x S",
+    FleetMember.GEE_BEE_R3: "plan: estimated dry weight 26-27 lb (maintainer); fuel not added",
+    FleetMember.KASTAWAY: "median wing loading of comparable models of the RC-Network table x S",
+    FleetMember.P39: "median wing loading of comparable models of the RC-Network table x S",
+    FleetMember.SONAS_40: "median wing loading of comparable models of the RC-Network table x S",
+    FleetMember.SPIRIT_100: "median wing loading of comparable models of the RC-Network table x S",
+    FleetMember.SPRITE: "median 53 g/dm2 of the 1.5 cc models of about 1 m of the RC-Network table",
+    FleetMember.VOODOO: "median 21.5 g/dm2 of the unpowered flying wings of the RC-Network comparison table",
+    FleetMember.WINDFREAK: "median 28.8 g/dm2 of the plank flying wings of the RC-Network table x 90.7 dm2",
+    FleetMember.SPECTRE: "estimate, not from the plan",
+}
 
 
 # RV-7 has flaps and the DB gives no deflection: the take-off and landing configurations are the

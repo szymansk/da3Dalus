@@ -2,8 +2,18 @@
 
 Aero tier, real AVL and real AeroSandbox. The goldens are **regression, not validated**
 (aero_kernel/CLAUDE.md): they pin what this build computes (NeuralFoil xlarge, AVL 3.40) for the 28 plan
-models of the reference fleet, written by running the kernel at SM_target = 0.10, an aileron
-deflection of 20 deg, sea level and the masses of the README. Per quantity the golden is a value, the
+models of the reference fleet and, since 2026-12-25 (maintainer decision, gh-1448), for the three plan
+comparison models LITTLE_PLANK_III, SPECTRE and STING_RAY (``PLAN_GOLDEN``), written by running the
+kernel at SM_target = 0.10, an aileron deflection of 20 deg, sea level and the masses of the README.
+
+Mass-dependent cells: the mass is a caller value, and for the members of ``ESTIMATED_MASS_SOURCE``
+(reference_fleet.py) it is an estimate. Everything speed-based moves with it: ``stall-speed``,
+``minimum-drag-speed``, ``minimum-sink-speed``, ``roll-rate-approach`` (the approach speed), and with
+them every ``-md`` / ``-mp`` / ``-app`` lateral cell (flight state at those speeds), ``turn-sideslip``
+and its gain and the rudder roll authority. Independent of the mass: ``neutral-point``,
+``horizontal-tail-volume``, ``vertical-tail-volume``, ``max-lift-coefficient``,
+``max-lift-to-drag-ratio``; ``centre-of-gravity-design`` follows the neutral point only. A golden of an estimated-mass member is a regression pin
+of what the estimate gives, not a prediction of the aircraft. Per quantity the golden is a value, the
 three neutral-point worlds textbook / Pappas / AVL (textbook / AeroBuildup / AVL for the two tailless
 members, ADR 0031, #1206), the worlds by name, or what the kernel answers
 instead of a value: ``not_applicable`` or the error with the causes upstream. A quantity that does not
@@ -17,7 +27,7 @@ import pytest
 from aero_kernel import compute
 from aero_kernel.schema import ComputeResult, QuantityResult, QuantityStatus
 from aero_kernel.tests.engine_builders import request
-from aero_kernel.tests.reference_fleet import PLAN_BATCH, FleetMember, aircraft_input
+from aero_kernel.tests.reference_fleet import PLAN_GOLDEN, FleetMember, aircraft_input
 from aero_kernel.tests.test_mvp_chain_fleet import SLUGS as LATERAL_SLUGS
 
 pytestmark = [pytest.mark.aero]
@@ -28,7 +38,14 @@ REL = 2e-3  # the regression tolerance of the fleet tests
 WORLDS = ("textbook", "pappas", "avl")
 # The neutral-point worlds of an aircraft without a horizontal tail or V-tail (ADR 0031, #1206).
 TAILLESS_WORLDS = ("textbook", "aerobuildup", "avl")
-TAILLESS_MEMBERS = frozenset({FleetMember.VOODOO, FleetMember.WINDFREAK})
+TAILLESS_MEMBERS = frozenset(
+    {
+        FleetMember.VOODOO,
+        FleetMember.WINDFREAK,
+        FleetMember.LITTLE_PLANK_III,
+        FleetMember.SPECTRE,
+    }
+)
 CORE_SLUGS = (
     "stall-speed",
     "max-lift-coefficient",
@@ -64,6 +81,10 @@ Golden = float | tuple[float, float, float] | dict[str, float] | str | Failed
 # The export of 2026-12-24 with the hinge positions unclipped (commit dc83662, bauplan-digitalisierung 2.8.1)
 # changed only rudder, elevator and stabilator devices of tails, which no mesh of this chain deflects: all
 # 812 cells came out equal to the value, so no golden was re-recorded for it.
+# The three comparison models LITTLE_PLANK_III, SPECTRE and STING_RAY (last three entries, recorded on
+# 2026-12-25 by running the kernel, each member whole, sequentially, documents unchanged). SPECTRE's mass
+# is an estimate (README); its flaps get no deflection from the fleet, as for the four flapped plan
+# models, so its approach chain is `upstream_failed` on the missing landing configuration.
 GOLDEN: dict[FleetMember, dict[str, Golden]] = {
     FleetMember.A6M2_ZERO: {
         "stall-speed": 6.821096461921171,
@@ -1153,6 +1174,119 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "spiral-criterion-mp": (0.0062250629220000015, 0.006224453124, 0.006224456099999999),
         "spiral-doubling-time-mp": (-1.8821026261564198, -1.8390223606505784, -1.8403137968522145),
     },
+    FleetMember.LITTLE_PLANK_III: {
+        "stall-speed": 5.504371294503599,
+        "max-lift-coefficient": 0.9401417850997015,
+        "minimum-drag-speed": 9.29705186364105,
+        "max-lift-to-drag-ratio": 17.119128296847634,
+        "minimum-sink-speed": 6.9726404697392885,
+        "neutral-point": (0.3399927782409335, 0.3201559563410757, 0.334978),
+        "centre-of-gravity-design": (0.30606021533972466, 0.28622339343986686, 0.30104543709879117),
+        "roll-rate-approach": NOT_APPLICABLE,
+        "horizontal-tail-volume": NOT_APPLICABLE,
+        "turn-sideslip": (4.812304960314323, 4.929660656088739, 4.841950889769472),
+        "turn-sideslip-gain": (1.0928965656224199, 1.119548583299145, 1.099629292403746),
+        "rudder-roll-authority-md": (
+            0.057265250417679436,
+            0.06333313356182199,
+            0.058770367170326146,
+        ),
+        "rudder-roll-authority-mp": (
+            0.032210332009796165,
+            0.03562337096874459,
+            0.033056924139624515,
+        ),
+        "vertical-tail-volume": (0.016703047664678616, 0.01756570668305504, 0.016921129154573434),
+        "spiral-parameter-md": (3.4284312400530577, 3.6054987541672334, 3.473194172413826),
+        "spiral-parameter-mp": (1.9284104707376422, 2.0280067071317482, 1.9535885482376278),
+        "dihedral-effect-md": (-0.112284, -0.112137, -0.112247),
+        "weathercock-stability-md": (0.033283, 0.035233, 0.033776),
+        "spiral-criterion-md": (-0.0005973970380000002, -0.000664342328, -0.0006143248539999999),
+        "spiral-doubling-time-md": (17.396139427225048, 16.409956460389395, 17.126476112833725),
+        "dihedral-effect-app": (-0.149046, -0.148793, -0.148982),
+        "weathercock-stability-app": (0.039437, 0.041333, 0.039917),
+        "spiral-criterion-app": (
+            -0.001882255642999999,
+            -0.0020204274470000004,
+            -0.0019172544609999996,
+        ),
+        "spiral-doubling-time-app": (5.87459635113676, 5.700992278038165, 5.828193999519783),
+        "dihedral-effect-mp": (-0.153827, -0.153561, -0.15376),
+        "roll-due-to-yaw-rate-mp": (0.168117, 0.171919, 0.169079),
+        "weathercock-stability-mp": (0.040559, 0.042447, 0.041036),
+        "spiral-criterion-mp": (-0.002108782317, -0.0022575737729999988, -0.0021463954439999997),
+        "spiral-doubling-time-mp": (5.3458361671442844, 5.1975188149756795, 5.3063753223886865),
+    },
+    FleetMember.SPECTRE: {
+        "stall-speed": 5.704061434900512,
+        "max-lift-coefficient": 1.0567011462337386,
+        "minimum-drag-speed": 9.187943804084217,
+        "max-lift-to-drag-ratio": 22.9512966146158,
+        "minimum-sink-speed": 6.52860063190985,
+        "neutral-point": (0.6452802834581689, 0.6789131392174034, 0.643272),
+        "centre-of-gravity-design": (0.6164602035115836, 0.6500930592708181, 0.6144519200534146),
+        "roll-rate-approach": NOT_APPLICABLE,
+        "horizontal-tail-volume": NOT_APPLICABLE,
+        "turn-sideslip": (6.408920329267306, 6.189439881971877, 6.422025164271237),
+        "turn-sideslip-gain": (0.833387343478599, 0.8048470874729602, 0.8350914376269968),
+        "rudder-roll-authority-md": NOT_APPLICABLE,
+        "rudder-roll-authority-mp": NOT_APPLICABLE,
+        "vertical-tail-volume": NOT_APPLICABLE,
+        "spiral-parameter-md": NOT_APPLICABLE,
+        "spiral-parameter-mp": NOT_APPLICABLE,
+        "dihedral-effect-md": (-0.239196, -0.239279, -0.239191),
+        "weathercock-stability-md": (-0.004526, -0.006292, -0.00442),
+        "spiral-criterion-md": (0.003230067134, 0.003239767068, 0.0032295518509999994),
+        "spiral-doubling-time-md": (-0.7336039171132627, -0.6818359331554074, -0.7367476354948338),
+        "dihedral-effect-app": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "weathercock-stability-app": Failed(
+            "upstream_failed", (("airplane-landing", "missing_input"),)
+        ),
+        "spiral-criterion-app": Failed("upstream_failed", (("airplane-landing", "missing_input"),)),
+        "spiral-doubling-time-app": Failed(
+            "upstream_failed", (("airplane-landing", "missing_input"),)
+        ),
+        "dihedral-effect-mp": (-0.308584, -0.308804, -0.308571),
+        "roll-due-to-yaw-rate-mp": (0.25717, 0.24854, 0.257685),
+        "weathercock-stability-mp": (-0.001751, -0.003376, -0.001654),
+        "spiral-criterion-mp": (0.00626711307, 0.0062511699440000006, 0.006268077162),
+        "spiral-doubling-time-mp": (-1.6353049165545368, -1.58597771190216, -1.6382451878607762),
+    },
+    FleetMember.STING_RAY: {
+        "stall-speed": 8.886319845907648,
+        "max-lift-coefficient": 1.2171343780635344,
+        "minimum-drag-speed": 14.341147529322486,
+        "max-lift-to-drag-ratio": 14.605918139509686,
+        "minimum-sink-speed": 10.41727001155958,
+        "neutral-point": (0.4522133535177107, 0.4694315577587336, 0.452435),
+        "centre-of-gravity-design": (0.4227906807229411, 0.440008884963964, 0.4230123272052304),
+        "roll-rate-approach": {"roll-rate=aerobuildup": 147.83882741207037},
+        "horizontal-tail-volume": (0.5425139537680453, 0.5293171595642439, 0.542344074088851),
+        "turn-sideslip": NOT_APPLICABLE,
+        "turn-sideslip-gain": NOT_APPLICABLE,
+        "rudder-roll-authority-md": NOT_APPLICABLE,
+        "rudder-roll-authority-mp": NOT_APPLICABLE,
+        "vertical-tail-volume": (0.036979527223586994, 0.03620414516955228, 0.03696954588625929),
+        "spiral-parameter-md": (2.3637003925949407, 2.3141386214437967, 2.3630623938769615),
+        "spiral-parameter-mp": (1.24718954762559, 1.22103863478775, 1.2468529121810323),
+        "dihedral-effect-md": (-0.067445, -0.067593, -0.067447),
+        "weathercock-stability-md": (0.063782, 0.062067, 0.06376),
+        "spiral-criterion-md": (
+            -0.0010162747499999998,
+            -0.0009204976349999989,
+            -0.0010150320129999994,
+        ),
+        "spiral-doubling-time-md": (31.79248273772334, 34.232190955039464, 31.82129547757527),
+        "dihedral-effect-app": (-0.08335, -0.083578, -0.083353),
+        "weathercock-stability-app": (0.067476, 0.065772, 0.067454),
+        "spiral-criterion-app": (-0.0030476351019999995, -0.00288842262, -0.003045659341),
+        "spiral-doubling-time-app": (9.427870583891853, 9.72249317701034, 9.431253893714322),
+        "dihedral-effect-mp": (-0.093673, -0.093955, -0.093677),
+        "roll-due-to-yaw-rate-mp": (0.190563, 0.188943, 0.190542),
+        "weathercock-stability-mp": (0.070749, 0.069056, 0.070727),
+        "spiral-criterion-mp": (-0.004622455674000001, -0.004420699708000001, -0.004619772069),
+        "spiral-doubling-time-mp": (6.047437330944411, 6.189764493011477, 6.049292809248638),
+    },
 }
 
 
@@ -1203,7 +1337,7 @@ async def run(member: FleetMember) -> ComputeResult:
     return await compute(aircraft_input(member, values), request(*SLUGS))
 
 
-@pytest.mark.parametrize("member", PLAN_BATCH, ids=lambda m: m.name)
+@pytest.mark.parametrize("member", PLAN_GOLDEN, ids=lambda m: m.name)
 @pytest.mark.asyncio
 async def test_the_chain_of_the_plan_batch_is_the_regression_golden(member: FleetMember) -> None:
     by_slug = {q.slug: q for q in (await run(member)).quantities}

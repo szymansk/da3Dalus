@@ -202,8 +202,10 @@ artefact of tracing at the centre line; the copy left it out and the test put it
 of `dc83662` has no stub, so the copy **is** the export again, and the first section is the root rib the plan's
 100.2 mm is measured from.
 
-The three comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They have
-no golden cell and are not in `PLAN_BATCH`; `PLAN_COMPARISON` is their own group.
+The three comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
+not in `PLAN_BATCH` (the 28 of #1372); `PLAN_COMPARISON` is their own group, the one with a CG-mark comparison.
+Since 2026-12-25 (maintainer decision, gh-1448) they are also computed through the MVP chain and have golden
+rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARISON`).
 
 | model | copy | SHA-256 of the source as canonical JSON | mass | source of the mass |
 |---|---|---|---|---|
@@ -213,9 +215,10 @@ no golden cell and are not in `PLAN_BATCH`; `PLAN_COMPARISON` is their own group
 
 - LITTLE_PLANK_III: a plank (Brett, 1524 mm) with a fin, no pitch surface; elevons as a symmetric `elevator`;
   airfoil EH 1.5/9.0; mark 3 in behind the wing's leading edge, a *starting* position.
-- SPECTRE: a swept flying wing, 2333 mm, no fin. **For the neutral point only**: the plugin's export lacks
+- SPECTRE: a swept flying wing, 2333 mm, no fin. The plugin's export lacks
   the reflex at the tip, the wing-tip rudders and a small control surface behind the trailing edge, and the
-  dihedral is ambiguous in the plan, so its zero-moment and trim values are not meaningful. It has no
+  dihedral is ambiguous in the plan, so its zero-moment and trim values are not meaningful; its golden row
+  (2026-12-25) records what the kernel computes for the export as delivered, not for the aircraft. It has no
   mass in the plan.
 - STING_RAY: a low wing, 1.76 m, horizontal and vertical tail; the plan gives no control deflections
   (marked missing, not guessed); the span is drawn 67.8 in against 69-1/4 in in the text, exported as drawn.

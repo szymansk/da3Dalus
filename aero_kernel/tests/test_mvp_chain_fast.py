@@ -8,7 +8,7 @@ on them: the status of every quantity, the error of a layout and what fails upst
 worlds, the tool and the application, and the arithmetic of the nodes that only combine inputs.
 
 Five layouts are named: BRYAN (conventional, ailerons), CHEKKER (rudder only), BELEMNITOS (V-tail),
-RV-7 (flaps) and VOODOO (tailless, with WINDFREAK: the worlds textbook / AeroBuildup / AVL, #1206). The 28 plan models are compared with what the aero tier
+RV-7 (flaps) and VOODOO (tailless, with WINDFREAK: the worlds textbook / AeroBuildup / AVL, #1206). The 28 plan models and the three plan comparison models are compared with what the aero tier
 recorded for them, cell by cell.
 """
 
@@ -37,7 +37,7 @@ from aero_kernel.tests.fleet_chain_fakes import (
     run_fleet_chain,
 )
 from aero_kernel.tests.formula_builders import close
-from aero_kernel.tests.reference_fleet import PLAN_BATCH, FleetMember, reference_document
+from aero_kernel.tests.reference_fleet import PLAN_GOLDEN, FleetMember, reference_document
 from aero_kernel.tests.stall_stubs import UPRIGHT_PEAK
 from aero_kernel.tests.test_plan_batch_fleet import (
     GOLDEN,
@@ -118,7 +118,7 @@ def has_the_shape_of(run: FleetChainRun, slug: str, golden: Golden, member: Flee
     return isinstance(golden, dict) and set(golden) <= set(run.worlds(slug)) <= ROLL_RATE_WORLDS
 
 
-@pytest.mark.parametrize("member", PLAN_BATCH, ids=lambda m: m.name)
+@pytest.mark.parametrize("member", PLAN_GOLDEN, ids=lambda m: m.name)
 async def test_the_fast_chain_answers_each_cell_of_the_plan_batch_as_the_aero_tier_recorded(
     member: FleetMember,
 ) -> None:

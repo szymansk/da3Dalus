@@ -17,6 +17,7 @@ from aero_kernel.tests.reference_fleet import (
     PLAN_BATCH,
     PLAN_CG_MARKS,
     PLAN_COMPARISON,
+    PLAN_GOLDEN,
     FleetMember,
     reference_document,
 )
@@ -177,7 +178,10 @@ def test_a_tailless_comparison_model_has_no_pitch_trimming_tail(member: FleetMem
         _ = member.tail_name
 
 
-def test_the_comparison_models_are_not_in_the_plan_batch() -> None:
-    """They have no golden cell: ``test_plan_batch_fleet.GOLDEN`` is the plan batch only."""
+def test_the_comparison_models_are_their_own_group_next_to_the_plan_batch() -> None:
+    """They are not in ``PLAN_BATCH`` (still the 28 of #1372, and the group with a CG mark of its
+    own), but since 2026-12-25 they have golden cells like it: ``PLAN_GOLDEN`` is both groups."""
     assert set(PLAN_COMPARISON).isdisjoint(PLAN_BATCH)
     assert len(PLAN_BATCH) == 28
+    assert set(PLAN_GOLDEN) == set(PLAN_BATCH) | set(PLAN_COMPARISON)
+    assert len(PLAN_GOLDEN) == 31

@@ -4,9 +4,11 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 from pathlib import Path
 
 import pytest
+from aero_kernel.reference_fleet import ESTIMATED_MASS_SOURCE
 from aero_kernel.schema import AircraftInput
 from aero_kernel.tests.reference_fleet import (
     FLAP_DEFLECTIONS_DEG,
@@ -407,3 +409,56 @@ def test_a_reference_aircraft_parses_and_is_admissible(member: FleetMember) -> N
         {"airplane": reference_document(member), "values": {"aircraft-mass": member.mass_kg}}
     )
     assert validate_aircraft(aircraft).errors == ()
+
+
+# A mass cell of the README names its basis. These words mark an estimate: a median wing loading
+# of comparable models, an "estimated" or "approx." figure of the maintainer, an "estimate, not from
+# the plan". "DB, unverified" and the plans' own figures are not estimates.
+ESTIMATE_WORDS = re.compile(r"median|estimat|approx\.")
+
+
+def readme_mass_cells() -> dict[FleetMember, str]:
+    """The README's statement of each member's mass: the plan-batch and comparison tables (last cell
+    of the row, first cell the model) and the ``| mass |`` rows of the first six (two members per row,
+    named by the header row above)."""
+    cells: dict[FleetMember, str] = {}
+    by_name = {member.display_name.replace("-", ""): member for member in FleetMember}
+    header: list[str] = []
+    for line in (REFERENCE_DIR / "README.md").read_text().splitlines():
+        parts = [part.strip() for part in line.strip().strip("|").split("|")]
+        if line.startswith("| | "):
+            header = [part.replace("-", "") for part in parts[1:]]
+        elif line.startswith("| mass |") and header:
+            for name, text in zip(header, parts[1:], strict=False):
+                cells[by_name[name]] = text
+        elif (
+            len(parts) >= 5
+            and parts[0] in by_name
+            and any(part.startswith("`") and part.endswith(".json`") for part in parts[1:3])
+        ):
+            cells[by_name[parts[0]]] = parts[-1]
+    return cells
+
+
+def test_the_estimated_masses_are_the_ones_the_readme_calls_estimates() -> None:
+    """``ESTIMATED_MASS_SOURCE`` (the table the golden file's header points at) lists exactly the
+    members whose README mass text is an estimate, and carries that text."""
+    cells = readme_mass_cells()
+    assert set(cells) == set(FleetMember)
+    assert {m for m, text in cells.items() if ESTIMATE_WORDS.search(text)} == set(
+        ESTIMATED_MASS_SOURCE
+    )
+    for member, source in ESTIMATED_MASS_SOURCE.items():
+        assert source in cells[member], member.name
+
+
+def test_a_member_with_a_plan_or_measured_mass_is_not_an_estimate() -> None:
+    for member in (
+        FleetMember.BRYAN,
+        FleetMember.CHEKKER,
+        FleetMember.LITTLE_PLANK_III,
+        FleetMember.STING_RAY,
+        FleetMember.AVISTAR_ELITE,
+        FleetMember.ULTRA_STICK_120,
+    ):
+        assert member not in ESTIMATED_MASS_SOURCE
