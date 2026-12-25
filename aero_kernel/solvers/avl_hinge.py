@@ -443,13 +443,21 @@ def _check_joints(wing: Wing, runs: Sequence[_Run], join_tolerance_m: float) -> 
     for run in runs:
         for before, after in pairwise(run.spans):
             if not math.isclose(before.x_end, after.x_start, abs_tol=join_tolerance_m):
+                jump = abs(after.x_start - before.x_end)
                 raise FormulaError(
                     ErrorCategory.UNSUPPORTED_CONFIGURATION,
                     "hinge_line_discontinuous",
                     f"the device {run.name!r} of the wing {wing.name!r} has a hinge line with a "
-                    f"jump at {before.end:.6g} m",
+                    f"jump of {jump:.3g} m at {before.end:.6g} m, above the join tolerance "
+                    f"{join_tolerance_m:g} m (rule hinge-line-continuity)",
                     "AVL holds one hinge position per section: make the hinge line continuous",
-                    detail={"wing": wing.name, "device": run.name, "at_m": before.end},
+                    detail={
+                        "wing": wing.name,
+                        "device": run.name,
+                        "at_m": before.end,
+                        "jump_m": jump,
+                        "join_tolerance_m": join_tolerance_m,
+                    },
                     parameter="airplane",
                 )
 

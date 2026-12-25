@@ -258,7 +258,8 @@ nothing failed. The category enum holds only the eight rows above.
   (`invalid_input`) — a driven roll device or a deflected flap without `rel_chord_root`, the tool's default hinge is never used;
   `flap_deflections_differ` — deflected flaps at different angles reach AVL, which holds them as one control variable;
   `hinge_line_discontinuous` — two driven segments meet at a rib with different hinge lines (AVL holds one
-  value per section; `detail`: wing key, y); `hinge_device_on_unmirrored_surface` — a control surface sits on
+  value per section; `detail`: wing key, y (`at_m` and device in the hinge-moment mesh), the jump in hinge x
+  `jump_m` and the `join_tolerance_m` it exceeds, both also in the message, gh-1582); `hinge_device_on_unmirrored_surface` — a control surface sits on
   a wing that spreads sideways and is not mirrored (the hinge-moment procedure, #1399); `duplicate_surface_key`
   (`invalid_input`) — two control surfaces have the same key `<wing>.<device>[_left|_right]`;
   `no_control_in_role` — the role's condition holds but no segment carries a device acting in it (a device on

@@ -301,13 +301,20 @@ def _driven_spans(
     for before, after in pairwise(spans):
         joined = math.isclose(before.y_end, after.y_start, abs_tol=join_tolerance_m)
         if joined and not math.isclose(before.x_end, after.x_start, abs_tol=join_tolerance_m):
+            jump = abs(after.x_start - before.x_end)
             raise FormulaError(
                 ErrorCategory.UNSUPPORTED_CONFIGURATION,
                 "hinge_line_discontinuous",
-                f"the driven device of the wing {wing_key!r} has a hinge line with a jump at "
-                f"y = {before.y_end:.6g} m",
+                f"the driven device of the wing {wing_key!r} has a hinge line with a jump of "
+                f"{jump:.3g} m at y = {before.y_end:.6g} m, above the join tolerance "
+                f"{join_tolerance_m:g} m (rule hinge-line-continuity)",
                 "AVL holds one hinge position per section: make the hinge line continuous",
-                detail={"wing": wing_key, "y_m": before.y_end},
+                detail={
+                    "wing": wing_key,
+                    "y_m": before.y_end,
+                    "jump_m": jump,
+                    "join_tolerance_m": join_tolerance_m,
+                },
                 parameter="airplane",
             )
     return spans

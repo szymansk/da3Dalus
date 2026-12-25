@@ -296,6 +296,14 @@ def test_a_hinge_line_with_a_jump_is_refused() -> None:
     with pytest.raises(FormulaError) as raised:
         mesh_of(plane, "aileron")
     assert raised.value.code == "hinge_line_discontinuous"
+    # gh-1582: the jump in hinge x (|0.75 - 0.6| of the 0.2 m chord) and the canon's join tolerance
+    detail = {k: v for k, v in raised.value.detail.items() if isinstance(v, float)}
+    assert set(detail) == {"at_m", "jump_m", "join_tolerance_m"}
+    assert near(detail["jump_m"], 0.15 * 0.2)
+    join = Rules(shipped_build().model).value("hinge-line-continuity", "join_tolerance")
+    assert near(detail["join_tolerance_m"], join)
+    assert "jump of 0.03 m" in raised.value.message
+    assert f"join tolerance {join:g} m" in raised.value.message
 
 
 def test_a_mirrored_fin_has_a_mirrored_hinge_vector_on_its_image() -> None:
