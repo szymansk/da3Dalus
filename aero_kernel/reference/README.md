@@ -173,7 +173,7 @@ Marks (`PLAN_CG_MARKS`, 29 entries: 24 of the plan batch and the five comparison
 |---|---|---|---|---|
 | AERONCA_CHAMP | 0.147152 | 47.6 | - | plan text "Balance 1-7/8 in", symbol in the side view |
 | BARRACUDA | 0.310203 | 51.1 | - | symbol "C.G." |
-| DARDO | 0.430515 | 143.2 | - | symbols MIN. and MAX. in the side view; the stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README) |
+| DARDO | 0.430515 | 143.2 | - | symbols MIN. and MAX. in the side view, 130.8 / 143.8 mm behind the ROOT-RIB nose (the digitising team's 400 dpi re-measurement; the 143.2 mm is the mid point measured from the wing nose extended to the centre line: 137.5 + 5.70 mm sweep); the stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README) |
 | ESTRELA | 0.362840 | 75.8 | - | symbol in the side view |
 | FORCE_5 | 0.374787 | 85.7 | 85.7 to 98.4 mm | plan, "C.G. Range" |
 | FORCE_FOUR | 0.227627 | 37.4 | - | plan; a second mark at 36 % chord applies with 5 deg elevator trim at 5 to 10 mph |
@@ -188,7 +188,7 @@ Marks (`PLAN_CG_MARKS`, 29 entries: 24 of the plan batch and the five comparison
 | VOODOO | 0.319281 | 133 | 115.4 to 173.7 mm | filled C.G. symbol; "Dead safe" to "Max aft" |
 | WINDFREAK | 0.331214 | 81.2 | - | symbol "C.G." |
 | WRISTOCRAT | 0.228318 | 53.8 | - | symbol "CG" in the side view |
-| ALBATROS_4 | 0.551862 | 128.2 | - | sheet 2, "Balance range" symbol; only one point was read |
+| ALBATROS_4 | 0.551862 | 128.2 | - | sheet 2, one mark (ellipse with a cross, no limits, no numbers); 126.8 mm behind the plan's root nose (the team's re-measurement), 128.2 in the export because its wing nose lies 1.4 mm further forward (423.7 instead of 425.1 mm) |
 | MILES_MAGISTER | 0.156548 | 40.5 | - | mark "CG" on the wing plan view |
 | A6M2_ZERO | 0.145580 | 30 | - | mark "CG" on the wing plan view (about 10.6 % MAC, far forward as on the plan); a second mark in the section view of sheet 2 lies 3.6 to 5.5 mm further aft |
 | BF109_E | 0.173181 | 30 | - | mark "CG" on the wing plan view (about 10 % MAC) |
@@ -208,8 +208,9 @@ Left out on purpose:
 - DARDO's range: the plan symbols MIN. and MAX. are stated as 36.5 and 41.6 % MAC (about x 0.427 and
   0.437 m), but the document's mark is 38.5 % of the kernel's MAC, not the stated 38 %, so the percentages
   do not turn into document x within 0.2 mm with certainty; only the mark is taken.
-- ALBATROS_4 states a "Balance range" of which the plugin read one point; FORCE_FOUR and A6M2_ZERO
-  have a second mark (the source column) that is not a range.
+- ALBATROS_4: the plan draws one mark under the heading "Balance range" (no limits, no numbers); the
+  width of its ellipse (115.8 to 137.8 mm) is not stored as a range, at the team's explicit request.
+  FORCE_FOUR and A6M2_ZERO have a second mark (the source column) that is not a range.
 
 MINI_FUNTANA's two numbers describe one point with two noses (the plugin, 2026-12-24): the plan's 79.2 mm
 is behind the nose at the fuselage side (the fuselage is 44.147 mm wide per side at the wing, section
@@ -298,13 +299,27 @@ mission (#1565); no mass and no golden changed.
   P36_HAWK: the identical 30.0 mm symbol at the identical sheet position on all five plans, the team's
   measurement, their assessment: template stock) with `second_sheet_behind_root_nose_mm` (the marks of
   the second sheets), `range_labels` (VOODOO's "Dead safe C.G." / "Max aft C.G. position"), `named_marks`
-  (DARDO's "MIN." 131.0 mm and "MAX." 144.1 mm; FORCE_FOUR's 36 % mark for 5 to 10 mph with 5 deg elevator
-  down, in per cent only; MINI_FUNTANA's "3.44 Balance Point for 3D", 87.4 mm at another wing position,
-  deliberately not converted, a question to the team is open) and
-  `disputed_alternative_behind_root_nose_mm` (ALBATROS_4: 128.2 mm of the main export against 110.4 mm of a
-  reviewer variant, another wing nose position; open question to the team). No `x_m` and no range changed.
-  The team's 143.2 mm for DARDO is called the mid point of 131.0 and 144.1 mm, which is 137.55 mm; `x_m`
-  stays, the inconsistency is recorded in the source text.
+  (DARDO's "MIN." 130.8 mm and "MAX." 143.8 mm behind the root-rib nose, with the reference and its offset
+  of 5.70 mm behind the document's root nose stated in the fields `measured_from` and `reference_offset_mm`;
+  FORCE_FOUR's 36 % mark for 5 to 10 mph with 5 deg elevator down, in per cent only; MINI_FUNTANA's
+  "3.44 Balance Point for 3D", 87.4 mm, flagged `applies_to_exported_geometry=False`, never converted:
+  see below). No `x_m` and no range changed. The field `disputed_alternative_behind_root_nose_mm` is gone
+  (ALBATROS_4's 110.4 mm was an earlier mis-reading, withdrawn by the team).
+- **Answers of the team of 2026-12-25 10:54 UTC (szymansk/da3Dalus-plugins#51).** DARDO: MIN./MAX. are
+  130.8 / 143.8 mm behind the nose of the root rib (re-measured at 400 dpi; the earlier evaluation said
+  131.0 / 144.1); the exported 143.22 mm is the same mid point measured from the wing nose extended to the
+  fuselage centre line (root rib at s = 35.4 mm, nose swept 5.70 mm there: 137.52 + 5.70 = 143.22); `xyz_ref`
+  is right, only the team's assumption text had not named the reference. The test (`test_plan_facts.py`)
+  shows mid(130.8, 143.8) + 5.70 = 143.0 mm against the mark's 143.2 within 0.3 mm, the accuracy of a plan
+  reading (the team's two readings differ by 0.2 and 0.3 mm). Two residuals are recorded as questions to
+  the team, not resolved: the arithmetic mid point of 130.8 and 143.8 is 137.3 mm, not 137.5 (0.2 mm), and
+  the document's own leading edge is swept 5.43 mm to its second section (y = 35.4 mm), not 5.70 mm
+  (0.27 mm). ALBATROS_4: one mark; re-measured 126.8 mm behind the root nose (35.4 % of 358.2 mm); the
+  export's 128.2 mm is 1.4 mm more because its wing nose sits at 423.7 instead of 425.1 mm; `xyz_ref`
+  (551.86 mm) is right and `x_m` is unchanged. MINI_FUNTANA: the "for 3D" mark applies to the "Extreme 3D
+  Wing & Tube Location", another wing position, and is not valid for the exported one (the lever arm to
+  the tail, and with it the neutral point, change; reasoning of the team, not of the plan); it is
+  recorded only so that nobody evaluates it.
 
 ### The validation aircraft (#1388, #1392)
 

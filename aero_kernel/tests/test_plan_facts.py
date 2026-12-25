@@ -299,9 +299,8 @@ def test_a_named_mark_agrees_with_the_document_and_lies_on_the_wing_chord(
         assert named.note  # not converted, and why
         return
     assert named.behind_root_nose_mm is not None
-    assert (
-        abs(named.x_m - (root_nose_x(member) + named.behind_root_nose_mm / 1000.0)) <= AGREEMENT_M
-    )
+    nose = root_nose_x(member) + named.reference_offset_mm / 1000.0
+    assert abs(named.x_m - (nose + named.behind_root_nose_mm / 1000.0)) <= AGREEMENT_M
 
 
 def test_dardos_symbols_are_ordered_forward_to_aft_around_the_main_mark() -> None:
@@ -312,6 +311,46 @@ def test_dardos_symbols_are_ordered_forward_to_aft_around_the_main_mark() -> Non
     assert aft.x_m is not None
     assert forward.x_m < mark.x_m <= aft.x_m
     assert mark.x_aft_m is None  # no range of the table: the golden relations are unchanged
+
+
+def test_dardos_symbols_and_mark_have_different_noses() -> None:
+    """The team's 400 dpi values 130.8 / 143.8 mm are behind the nose of the root rib (s = 35.4 mm),
+    the document's 143.2 mm behind the wing nose extended to the centre line; the nose is swept back
+    5.70 mm in between (szymansk/da3Dalus-plugins#51).
+
+    Tolerance of the mid-point check, 0.3 mm: the symbols are read to 0.1 mm, the team's own sweep
+    figure to 0.01 mm, and the team's two readings of the same symbols (131.0 / 144.1 before, 130.8 /
+    143.8 now) differ by 0.2 and 0.3 mm, so a plan reading is not better than about 0.3 mm. The
+    arithmetic mid point of 130.8 and 143.8 is 137.3 mm; the team writes 137.5 (137.52 + 5.70 =
+    143.22): 0.2 mm of the team's own rounding, inside the tolerance and stated here, not hidden."""
+    mark = PLAN_CG_MARKS[FleetMember.DARDO]
+    forward, aft = mark.named_marks
+    for named, mm in ((forward, 130.8), (aft, 143.8)):
+        assert named.behind_root_nose_mm == mm
+        assert named.measured_from == "root-rib nose (s = 35.4 mm)"
+        assert named.reference_offset_mm == 5.70
+    assert forward.behind_root_nose_mm is not None
+    assert aft.behind_root_nose_mm is not None
+    mid_mm = (forward.behind_root_nose_mm + aft.behind_root_nose_mm) / 2.0
+    assert mid_mm == pytest.approx(137.3)
+    assert mid_mm + forward.reference_offset_mm == pytest.approx(mark.behind_root_nose_mm, abs=0.3)
+    assert abs(mid_mm + forward.reference_offset_mm - mark.behind_root_nose_mm) == pytest.approx(
+        0.20, abs=0.01
+    )  # the residual, pinned so it is not lost
+
+
+def test_dardos_stated_sweep_to_the_root_rib_is_checked_against_the_document() -> None:
+    """The team's 5.70 mm against the document's own leading edge at the root rib (its second
+    section, y = 35.4 mm): the document sweeps 5.43 mm there, 0.27 mm less than the team's figure.
+    Recorded as it is: the figure is the team's, the difference is a question to them."""
+    from aero_kernel.tests.test_plan_cg_marks import main_wing_sections
+
+    sections = main_wing_sections(FleetMember.DARDO)
+    assert sections[1]["xyz_le"][1] == pytest.approx(0.0354, abs=1e-4)
+    sweep_mm = (sections[1]["xyz_le"][0] - sections[0]["xyz_le"][0]) * 1000.0
+    assert sweep_mm == pytest.approx(5.43, abs=0.01)
+    assert abs(sweep_mm - 5.70) == pytest.approx(0.27, abs=0.01)
+    assert abs(sweep_mm - 5.70) < 0.3
 
 
 def test_force_fours_two_marks_are_27_and_36_percent_of_the_root_chord() -> None:
@@ -327,16 +366,22 @@ def test_force_fours_two_marks_are_27_and_36_percent_of_the_root_chord() -> None
     assert aft.behind_root_nose_mm is None  # per cent only; not converted
 
 
-def test_mini_funtanas_3d_balance_point_is_recorded_unconverted_and_aft_of_the_precision_one() -> (
-    None
-):
+def test_mini_funtanas_3d_mark_is_recorded_as_not_applicable_to_the_exported_geometry() -> None:
     mark = PLAN_CG_MARKS[FleetMember.MINI_FUNTANA]
     (three_d,) = mark.named_marks
     assert three_d.name == "3.44 Balance Point for 3D"
     assert three_d.behind_root_nose_mm == 87.4
-    assert three_d.x_m is None
-    assert "another wing position" in (three_d.note or "")
+    assert three_d.applies_to_exported_geometry is False
+    assert three_d.x_m is None  # never converted, so nobody evaluates it
+    assert "another place of the wing" in (three_d.note or "")
+    assert "digitising team's, not the plan's" in (three_d.note or "")
     assert three_d.behind_root_nose_mm > (mark.stated_behind_nose_at_fuselage_side_mm or 0.0)
+
+
+def test_only_the_mini_funtana_3d_mark_is_foreign_to_its_geometry() -> None:
+    assert {(m, n.name) for m, n in NAMED if not n.applies_to_exported_geometry} == {
+        (FleetMember.MINI_FUNTANA, "3.44 Balance Point for 3D")
+    }
 
 
 def test_voodoos_range_has_the_plans_labels_and_the_ranges_are_unchanged() -> None:
@@ -350,20 +395,35 @@ def test_voodoos_range_has_the_plans_labels_and_the_ranges_are_unchanged() -> No
     )
 
 
-def test_only_albatros_4_is_disputed() -> None:
-    assert {
-        m
-        for m, mark in PLAN_CG_MARKS.items()
-        if mark.disputed_alternative_behind_root_nose_mm is not None
-    } == {FleetMember.ALBATROS_4}
+def test_albatros_4_has_one_mark_and_no_disputed_alternative_and_no_range() -> None:
+    """The 110.4 mm was an earlier mis-reading, withdrawn; the ellipse width is not a range."""
     albatros = PLAN_CG_MARKS[FleetMember.ALBATROS_4]
+    assert "disputed_alternative_behind_root_nose_mm" not in type(albatros).model_fields
     assert albatros.behind_root_nose_mm == 128.2
-    assert albatros.disputed_alternative_behind_root_nose_mm == 110.4
+    assert albatros.range_behind_root_nose_mm is None
+    assert albatros.x_forward_m is None
+    assert albatros.x_aft_m is None
+    assert not albatros.named_marks
+    assert "126.8" in albatros.source
+    assert "not a range" in albatros.source
+
+
+def test_albatros_4_export_nose_is_1_4_mm_ahead_of_the_plans() -> None:
+    """The team's re-measurement: cross at 551.9 mm, plan nose at 425.1 mm -> 126.8 mm. The export has
+    the nose at 423.7 mm, so its distance is 1.4 mm longer (128.2); xyz_ref is the same absolute x."""
+    mark = PLAN_CG_MARKS[FleetMember.ALBATROS_4]
+    plan_nose_mm = 425.1
+    export_nose_mm = root_nose_x(FleetMember.ALBATROS_4) * 1000.0
+    assert export_nose_mm == pytest.approx(423.7, abs=0.05)
+    assert mark.x_m * 1000.0 - plan_nose_mm == pytest.approx(126.8, abs=0.1)
+    assert mark.x_m * 1000.0 - export_nose_mm == pytest.approx(128.2, abs=0.05)
+    assert plan_nose_mm - export_nose_mm == pytest.approx(1.4, abs=0.05)
+    assert pytest.approx(0.354, abs=0.001) == 126.8 / 358.2
 
 
 def test_the_main_marks_are_the_teams_numbers() -> None:
     """The mm column of the team's table (#51) against the table of the fleet: every main mark
-    equals it (DARDO's 143.2 mm is the table's own value, its mid-point claim is not true)."""
+    equals it (DARDO's 143.2 mm is measured from the extended wing nose, its symbols from the root rib)."""
     team_mm = {
         FleetMember.AERONCA_CHAMP: 47.6, FleetMember.ALBATROS_4: 128.2, FleetMember.BARRACUDA: 51.1,
         FleetMember.BF109_E: 30.0, FleetMember.D520_DEWOITINE: 30.0, FleetMember.DARDO: 143.2,

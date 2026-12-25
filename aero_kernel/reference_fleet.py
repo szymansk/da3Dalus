@@ -644,9 +644,17 @@ class NamedCgMark(BaseModel):
     Attributes:
         name: The plan's label of the mark, verbatim.
         condition: The flight condition or purpose the plan ties it to, if any.
-        behind_root_nose_mm: The distance the plan states, in millimetres, measured as the main mark's.
-        x_m: The mark in the frame of the document, in metres; None where it is not converted.
+        behind_root_nose_mm: The distance the plan states, in millimetres, behind the nose named in
+            ``measured_from`` (the document's root nose where that is ``None``).
+        measured_from: The nose the distance is measured from, where it is not the document's root
+            nose (the nose of the main wing's first section at y = 0).
+        reference_offset_mm: How far behind the document's root nose that other nose lies, in
+            millimetres; 0 with no ``measured_from``.
+        x_m: The mark in the frame of the document, in metres: root nose + offset + distance; None
+            where it is not converted.
         percent_of_root_chord: The mark in per cent of the root chord, where the plan states it so.
+        applies_to_exported_geometry: False where the mark belongs to another geometry than the
+            exported one (another wing position); such a mark is recorded and never evaluated.
         note: Why the mark is not converted, or any caveat.
     """
 
@@ -655,13 +663,20 @@ class NamedCgMark(BaseModel):
     name: str
     condition: str | None = None
     behind_root_nose_mm: float | None = None
+    measured_from: str | None = None
+    reference_offset_mm: float = 0.0
     x_m: float | None = None
     percent_of_root_chord: float | None = None
+    applies_to_exported_geometry: bool = True
     note: str | None = None
 
     @model_validator(mode="after")
     def _a_conversion_needs_the_distance_and_a_gap_needs_its_note(self) -> Self:
-        """A document x follows from a distance; a mark with no x says why."""
+        """A document x follows from a distance; a mark with no x says why; a foreign one has none."""
+        if (self.measured_from is None) != (self.reference_offset_mm == 0.0):
+            raise ValueError("a reference nose and its offset behind the root nose come together")
+        if not self.applies_to_exported_geometry and self.x_m is not None:
+            raise ValueError("a mark of another geometry is never converted to the document's x")
         if self.x_m is not None and self.behind_root_nose_mm is None:
             raise ValueError("a document x needs the distance it follows from")
         if self.x_m is None and self.note is None:
@@ -700,8 +715,6 @@ class PlanCgMark(BaseModel):
             the sheet has no such mark.
         range_labels: The plan's labels of the forward and the aft end of the stated range.
         named_marks: Further marks the plan names (other conditions, other missions).
-        disputed_alternative_behind_root_nose_mm: A second reading of the mark that is an open
-            question to the digitising team; the mark is then disputed.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -718,7 +731,6 @@ class PlanCgMark(BaseModel):
     second_sheet_behind_root_nose_mm: tuple[float, float] | None = None
     range_labels: tuple[str, str] | None = None
     named_marks: tuple[NamedCgMark, ...] = ()
-    disputed_alternative_behind_root_nose_mm: float | None = None
 
     @model_validator(mode="after")
     def _fuselage_side_is_both_or_none(self) -> Self:
@@ -771,19 +783,33 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.DARDO: PlanCgMark(
         x_m=0.430515,
         behind_root_nose_mm=143.2,
-        source='symbols "MIN." and "MAX." in the side view; the stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README); the digitising team measured the symbols at 131.0 and 144.1 mm (named_marks) and called 143.2 mm their mid point, which is 137.55 mm: an open inconsistency, x_m is kept',
+        source=(
+            'symbols "MIN." and "MAX." in the side view, re-measured by the digitising team at 400 dpi '
+            "(szymansk/da3Dalus-plugins#51, 2026-12-25): 130.8 and 143.8 mm behind the nose of the ROOT "
+            "RIB (earlier evaluation 131.0 / 144.1), mid point 137.3 mm. The document's 143.2 mm is "
+            "measured behind the wing nose extended to the fuselage centre line (the document's root "
+            "nose): the root rib stands at s = 35.4 mm and the nose is swept back 5.70 mm there "
+            "(the team's figure; the document's own sweep to its second section is 5.43 mm), so "
+            "mid point + 5.70 mm = 143.0 mm, the team's 137.52 + 5.70 = 143.22 mm. The stated range "
+            "(36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty "
+            "(see the README); x_m is the team's own, kept"
+        ),
         named_marks=(
             NamedCgMark(
                 name="MIN.",
-                behind_root_nose_mm=131.0,
-                x_m=0.418295,
-                note="forward symbol, measured by the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
+                behind_root_nose_mm=130.8,
+                measured_from="root-rib nose (s = 35.4 mm)",
+                reference_offset_mm=5.70,
+                x_m=0.423795,
+                note="forward symbol, 400 dpi re-measurement of the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
             ),
             NamedCgMark(
                 name="MAX.",
-                behind_root_nose_mm=144.1,
-                x_m=0.431395,
-                note="aft symbol, measured by the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
+                behind_root_nose_mm=143.8,
+                measured_from="root-rib nose (s = 35.4 mm)",
+                reference_offset_mm=5.70,
+                x_m=0.436795,
+                note="aft symbol, 400 dpi re-measurement of the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
             ),
         ),
     ),
@@ -834,7 +860,15 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
                 name="3.44 Balance Point for 3D",
                 condition="3D, with the plan's Extreme 3D Wing & Tube Location",
                 behind_root_nose_mm=87.4,
-                note="measured at another wing position than the main mark; a question to the digitising team is open, so it is not converted to document x",
+                applies_to_exported_geometry=False,
+                note=(
+                    "NOT VALID for the exported wing position, never to be evaluated: the 3.44 in apply "
+                    'to the "Extreme 3D Wing & Tube Location", another place of the wing in the fuselage. '
+                    "They are measured from the wing nose too, but another wing position changes the lever "
+                    "arm to the tail and with it the neutral point. The reasoning is the digitising "
+                    "team's, not the plan's (szymansk/da3Dalus-plugins#51, 2026-12-25); not converted to "
+                    "document x"
+                ),
             ),
         ),
     ),
@@ -891,8 +925,15 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
     FleetMember.ALBATROS_4: PlanCgMark(
         x_m=0.551862,
         behind_root_nose_mm=128.2,
-        source='sheet 2, "Balance range" symbol; only one point was read',
-        disputed_alternative_behind_root_nose_mm=110.4,
+        source=(
+            'sheet 2, one mark only (ellipse with a cross under "BALANCE RANGE (Centro de gravedad)", '
+            "no limits, no numbers); the digitising team re-measured it at 126.8 mm behind the root "
+            "nose of the plan (35.4 % of 358.2 mm; cross at x 551.9 mm, plan nose at 425.1 mm, "
+            "twice evidenced: side view sheet 2 and plan view sheet 1; szymansk/da3Dalus-plugins#51, "
+            "2026-12-25). The export's 128.2 mm is 1.4 mm more because the export's wing nose lies at "
+            "423.7 instead of 425.1 mm; xyz_ref (551.86 mm absolute) is right. The width of the ellipse "
+            "(115.8 to 137.8 mm) is not a range: the team asked that it not be taken as limits"
+        ),
     ),
     FleetMember.MILES_MAGISTER: PlanCgMark(
         x_m=0.156548,
