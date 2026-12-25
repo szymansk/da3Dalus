@@ -73,14 +73,46 @@ def recompute_assumptions_in_own_session(
             return
         recompute_assumptions(db, str(aeroplane.uuid), release_write_lock=True)
         db.commit()
-    except Exception:
+    except Exception as exc:
         db.rollback()
+        if db.info.get(_PARTIAL_COMMIT_KEY):
+            _mark_recompute_incomplete(db, aeroplane_id, exc)
         raise
     finally:
         db.close()
 
 
-def _release_write_lock(db: Session, enabled: bool) -> None:
+_PARTIAL_COMMIT_KEY = "recompute_partial_commit"
+RECOMPUTE_INCOMPLETE_KEY = "recompute_incomplete"
+
+
+def _mark_recompute_incomplete(db: Session, aeroplane_id: int, exc: Exception) -> None:
+    """Record that a failed recompute left calculated values from a newer run.
+
+    The values committed before the failure (cl_max, cd0, cg_x) are newer
+    than the cached context. The marker sits in the context, which the next
+    successful recompute replaces wholesale, so a later run clears it.
+    Without a cached context there is nothing mixed to flag: readers already
+    treat a missing context as "not computed".
+    """
+    try:
+        aeroplane = db.query(AeroplaneModel).filter(AeroplaneModel.id == aeroplane_id).first()
+        if aeroplane is None or not aeroplane.assumption_computation_context:
+            return
+        aeroplane.assumption_computation_context = {
+            **aeroplane.assumption_computation_context,
+            RECOMPUTE_INCOMPLETE_KEY: {
+                "failed_at": datetime.now(timezone.utc).isoformat(),
+                "error": f"{type(exc).__name__}: {exc}"[:300],
+            },
+        }
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("Could not mark the recompute of aeroplane %s as incomplete", aeroplane_id)
+
+
+def _release_write_lock(db: Session, enabled: bool, *, results_written: bool = False) -> None:
     """Commit so the SQLite write lock is not held while a solver runs (gh-1552).
 
     The first INSERT/UPDATE of a transaction takes SQLite's single write
@@ -91,6 +123,8 @@ def _release_write_lock(db: Session, enabled: bool) -> None:
     """
     if enabled:
         db.commit()
+        if results_written:
+            db.info[_PARTIAL_COMMIT_KEY] = True
 
 
 def recompute_assumptions(db: Session, aeroplane_uuid, *, release_write_lock: bool = False) -> None:
@@ -197,6 +231,7 @@ def recompute_assumptions(db: Session, aeroplane_uuid, *, release_write_lock: bo
                 # MINOR 4/5: use shared helper instead of duplicated section-
                 # building block (endpoint has the canonical copy).
                 from app.services.turbulator_optimizer_service import build_wing_section_data
+
                 _wing_sections = build_wing_section_data(
                     asb_airplane=asb_airplane,
                     section_entries=_section_entries,
@@ -215,13 +250,18 @@ def recompute_assumptions(db: Session, aeroplane_uuid, *, release_write_lock: bo
                 logger.info(
                     "gh-935: turbulator ΔCD0 applied for aircraft %s; "
                     "cd0=%.5f after adjustment (xtr_root=%.3f, xtr_tip=%.3f)",
-                    aeroplane_uuid, cd0, _xtr_root, _xtr_tip,
+                    aeroplane_uuid,
+                    cd0,
+                    _xtr_root,
+                    _xtr_tip,
                 )
         except Exception:
             logger.warning(
                 "gh-935: turbulator ΔCD0 injection failed for aircraft %s — "
                 "using raw AeroBuildup cd0=%.5f",
-                aeroplane_uuid, cd0, exc_info=True,
+                aeroplane_uuid,
+                cd0,
+                exc_info=True,
             )
 
     update_calculated_value(
@@ -250,7 +290,7 @@ def recompute_assumptions(db: Session, aeroplane_uuid, *, release_write_lock: bo
     )
     # Next come the polar fit and the flap-configuration sweeps (more
     # AeroBuildup runs): do not hold the lock taken by the writes above.
-    _release_write_lock(db, release_write_lock)
+    _release_write_lock(db, release_write_lock, results_written=True)
 
     # --- Parabolic polar fit (gh-486) -----------------------------------
     # Fit C_D = C_D0 + C_L² / (π·e·AR) to the raw sweep data; cache the
@@ -1138,9 +1178,7 @@ def _stability_run_at_cruise(asb_airplane, v_cruise: float) -> tuple[float, floa
     return float(x_np), mac, cd0, s_ref
 
 
-def _parasite_cd0(
-    cd_total: float, cl: float | None, ar: float | None, e: float | None
-) -> float:
+def _parasite_cd0(cd_total: float, cl: float | None, ar: float | None, e: float | None) -> float:
     """Zero-lift (parasite) drag = total CD − induced CD (gh-924).
 
     CD_induced = CL² / (π·AR·e). Subtracts the induced component so the
@@ -2191,9 +2229,7 @@ def apply_turbulator_delta_to_cd0(
         for w in warnings:
             logger.warning("gh-935 turbulator ΔCD0 warning: %s", w)
     except Exception:
-        logger.exception(
-            "gh-935: turbulator ΔCD0 computation failed — using raw cd0=%.5f", raw_cd0
-        )
+        logger.exception("gh-935: turbulator ΔCD0 computation failed — using raw cd0=%.5f", raw_cd0)
         return raw_cd0
 
     adjusted = raw_cd0 + delta_cd0
