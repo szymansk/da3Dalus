@@ -83,10 +83,9 @@ of szymansk/da3Dalus-plugins#53 with **bpd 2.6.4**: elevons, SPECTRE's tip fins,
 new model RCM_FLYING_WING (plugins#15). `d84b84f` (on top of `9d80058`) adds the new model ME_163B (Me 163B 1A,
 plugins#15), three files. The whole tree `data/plan-models` was diffed between `dc83662` and `d84b84f`:
 besides the files named here only the note `REEXPORT_2026-12-24.md` and the folder objects changed; no other
-model changed. **STING_RAY's re-export of `9d80058` (camber sign of the horizontal tail and the wing) is not taken
-over:** its document has the stub section at y = 0.063 mm (x 0.318419 m, chord 0.31005 m) back in front of the root rib
-that `dc83662` had removed on request (plugins#23), which puts the first section 1.4 mm from the root rib the plan's
-100.2 mm is measured from; the copy stays the export of `dc83662` until the team delivers it without the stub. The airfoil `.dat` files of the six models are taken from `37ce7fd`/`9d80058` (they are equal in both),
+model changed. **STING_RAY's re-export of `9d80058` (camber sign of the horizontal tail and the wing) was not taken over at this point:** its document had the stub section at y = 0.063 mm (x 0.318419 m, chord 0.31005 m) back in front of the root rib
+that `dc83662` had removed on request (plugins#23), which put the first section 2.2 mm from the root rib the plan's
+100.2 mm is measured from; STING_RAY was taken over later (sixth source line). The airfoil `.dat` files of the six models are taken from `37ce7fd`/`9d80058` (they are equal in both),
 `spectre_main_wing_kulfan.dat` changed with the re-export, `spectre_tip_fin_kulfan.dat` is new. The copies are named as
 before (`<model>/<model>.airplane.json`, the folder of the plugin's `rcm_flying_wing_1259` is `rcm_flying_wing`, of
 `geebee_r3` is `gee_bee_r3`, of `extra_300` is `extra_300_ep`).
@@ -99,7 +98,7 @@ other model): `import/modelle/magnum_60/flugzeug.json` with its three airfoil fi
 with `flugzeug.json` and its three airfoil files. **Only MAGNUM_60 is taken over at this point.** CLOUD_NINER (RCM 10/91) was not: the kernel rejected its document as
 a whole (`invalid_input`, `flaperon_with_flap_or_aileron`: the main wing had a flaperon device `ail` and, one section
 before it, a split `flap` device that the plan marks as optional; the kernel does not allow the two together). STING_RAY's
-corrected export was still pending and was not taken.
+corrected export was still pending and was not taken at this point.
 
 **Fifth source line (2026-12-25, gh-1448): CLOUD_NINER without the optional split flap.** Commit `a9e24e0` of the same
 branch (szymansk/da3Dalus-plugins#15, "CLOUD_NINER without the optional split flap as control surface"), the document
@@ -114,9 +113,31 @@ hinge 0.6964 / 0.696, deflection 0 with a positive stop of 60 deg) at `main_wing
 allow flaperons plus flaps on one wing). The tree `data/plan-models` was diffed between `d65931a` (the commit before
 `d657dba`) and `a9e24e0`: three files changed, the note above, CLOUD_NINER's `flugzeug.json` (+1 -17 lines) and STING_RAY's
 `flugzeug.json` (`d657dba`: root section x_le 0.317024 -> 0.317008 m, chord 0.31284 -> 0.313055 m, no stub section;
-**not taken over**, its takeover waits for a kernel fix). No other model and no airfoil file changed. Because the plan's
+taken over later, sixth source line). No other model and no airfoil file changed. Because the plan's
 split flap is not a device in the document, **the kernel's rule "flaperons XOR ailerons + flaps" is not met by the plan
 model as the plan draws it; the document carries the flaperon only.** Taken over: CLOUD_NINER only.
+
+**Sixth source line (2026-12-25, gh-1448): STING_RAY, the final corrected export.** Commit `d657dba` of the same branch
+(szymansk/da3Dalus-plugins, "data: STING_RAY root from the final PR 60 rule", parent `d65931a`), the document
+`import/modelle/sting_ray_rcm_363/flugzeug.json` (blob `4511dffb3d7b30038b2b8b307144a4eb72fa511e`) with its three airfoil
+files, fetched read-only and verified blob by blob (`git hash-object` of every file equals the blob sha of the commit's
+tree; the commit changes only `flugzeug.json`). The exporter is bauplan-digitalisierung **2.8.5**
+(szymansk/da3Dalus-plugins#60, "no stub section at a broken root corner of a symmetric surface"; the commit message of
+`d657dba` itself does not name the version). What changed against the copy of `dc83662`: the **camber sign** of the main
+wing and the horizontal tail (the airfoil files of plugins#56, `37ce7fd`/`9d80058`; the vertical tail's file is unchanged,
+the copy's main-wing and horizontal-tail `.dat` files changed); the **root section** of the main wing, now at the centre
+line (y 0.002262 -> 0.000063 m, x_le 0.317024 -> 0.317008 m, chord 0.31274 -> 0.313055 m, z_le -0.079142 -> -0.079231 m;
+30 sections as before, the second section at y = 52.321 mm; the `dc83662` copy's root rib sat at y = 2.262 mm); the
+`z_le` of the horizontal tail's 19 sections by up to 0.182 mm (a consequence of the camber sign), and 1 micrometre at the
+main wing's third section. Nothing else differs (a structural diff of the two documents: 24 values). History: `9d80058`
+delivered the camber-sign correction but with the stub section back (y = 0.063 mm, 31 sections, 2.2 mm in front of the
+root rib) and was not taken over; `d65931a` removed the stub (root chord 0.31284 m) but its best-glide computation did not
+converge, a kernel defect fixed in gh-1570 (`test_minimum_drag_speed_start.py`, documents in
+`tests/fixtures/sting_ray_gh1570/`); `d657dba` replaces `d65931a` with the final root of the plugin's rule (root chord
+0.313055 m instead of 0.31284 m). The tree of the commit was not diffed beyond STING_RAY's folder. The frozen
+`asb_reference` of STING_RAY moved to (0.4912120, 1.7228351, 0.2942789) (S, b, MAC; `d65931a` gave 0.4912007, 1.7228351,
+0.2942714 in a previous run), the CG mark (`xyz_ref` x 0.417204 m, 100.2 mm behind the root nose: 100.196 mm now) did not
+move. The golden row was re-recorded whole (old/new table in the PR of gh-1448).
 
 Each copy **is** its export, byte for byte (`xyz_ref` is the designer's CG mark, `total_mass_kg` the mass
 below; the airfoil `.dat` files are the export's, so nine of them differ from the former copies in their name
@@ -248,10 +269,10 @@ section at y = 0, `xyz_ref` x 0.24371 m. `PlanCgMark` records both (`behind_root
 `stated_behind_nose_at_fuselage_side_mm` 79.2 with `fuselage_side_y_m`), and the test checks each against the
 leading edge of the document at its own y within 0.2 mm; the check is not loosened for the others.
 
-STING_RAY: the export of `5effb44` began its main wing with a stub section of 0.06 mm span (y = 0.063 mm), an
-artefact of tracing at the centre line; the copy left it out and the test put it back before hashing. The export
-of `dc83662` has no stub, so the copy **is** the export again, and the first section is the root rib the plan's
-100.2 mm is measured from.
+STING_RAY: the exports of `5effb44` and `9d80058` began the main wing with a stub section at y = 0.063 mm, an
+artefact of tracing the chamfered root corner at the centre line. The copy is the export `d657dba`
+(sixth source line): no stub, 30 sections, the first section at y = 0.063 mm **is** the root rib the plan's
+100.2 mm is measured from, and the second section is 52.26 mm further out.
 
 The seven comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
 not in `PLAN_BATCH` (the 28 of #1372); `PLAN_COMPARISON` is their own group, the one with a CG-mark comparison.
@@ -262,7 +283,7 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
 |---|---|---|---|---|
 | LITTLE_PLANK_III | `little_plank_iii/little_plank_iii.airplane.json` | `50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c` | 0.92 kg | plan: "Peso in o.d.v.: 920 g" (Little_Plank_III_Plan.pdf, page 1) |
 | SPECTRE | `spectre/spectre.airplane.json` | `a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b` | 1.41 kg | **estimate, not from the plan** (`total_mass_kg` is `null`): 21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (as VOODOO), times S = 65.5 dm2 (the document of 9d80058; 65.2 dm2 and 1.40 kg before the re-export); to be confirmed by the maintainer |
-| STING_RAY | `sting_ray/sting_ray.airplane.json` | `4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703` | 2.948 kg | plan: "WEIGHT 6-1/2 LBS." (sting_ray_rcm-363.pdf, sheet 1) |
+| STING_RAY | `sting_ray/sting_ray.airplane.json` | `c3517e2cc7c4e02832567bdabbe533bae84fbc6760b018bbc0e3d7d24129bb6e` | 2.948 kg | plan: "WEIGHT 6-1/2 LBS." (sting_ray_rcm-363.pdf, sheet 1) |
 | ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 3.18 kg | published, not on the plan: "7 lbs dry less take-off dolly" (Outerzone plan page ID=7303, Me 163B, Model Airplane News, Nov 1976, "For .40 - .60 power", https://outerzone.co.uk/plan_details.asp?ID=7303), 7 lb = 3.175 kg, rounded to 3.18 kg; dry (no fuel), without the take-off dolly; quoted by Outerzone from the article; page read through a summarising fetch tool, wording not checked against a scan; the plan itself gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. History of the fleet figure: 1.03 kg until 2026-12-25 (21.5 g/dm2 x S, the rule for unpowered flying wings, made before the plan's engine was read), then 2.90 kg the same day (the flying weight of STING_RAY, same engine class), 3.18 kg since the article's figure was found |
 | RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values. Supporting evidence, not the basis: Outerzone plan page ID=10583 (https://outerzone.co.uk/plan_details.asp?ID=10583, Dennis Tapsfield, 44 in, 540 buggy motor) gives a wing loading of about 13 oz per sq ft = 39.7 g/dm2, x 30.1 dm2 = 1.19 kg; page read through a summarising fetch tool, wording not checked against a scan. Open question: the page gives the plan as RCMplans ref 1258, this export says 1259 |
 | MAGNUM_60 | `magnum_60/magnum_60.airplane.json` | `6401090d8a7682093a7bc5712f63844ca565f588a178f0cb79ceccb311a82ed5` | 2.95 kg | estimate, not from the plan: no engine named on the plan; the '60' of the name read as the .60 engine class (an inference); taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
@@ -721,8 +742,8 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat` | `454638f94fd8825a1d5648b32b8109f6fed43c15f2b26b41757e90c580008a3e` |
 | `spectre/spectre_main_wing_kulfan.dat` | `ecf83b499759387e0dbcbdf88053c8b18a548d78c1b0d64c37d7379a0a7a8c5f` |
 | `spectre/spectre_tip_fin_kulfan.dat` | `9a903f938978a5166415582b90719599afe217bba504448ec100b6270fd7de10` |
-| `sting_ray/sting_ray_horizontal_tail_kulfan.dat` | `78da30ea94b5e9c9f2199d7fbf60a7f48894f901aaf2b88f188bf283c5879b78` |
-| `sting_ray/sting_ray_main_wing_kulfan.dat` | `ebb9e6e526ccd2ba94eeedc386c30de492d0f50d9df7da9b40af919013508b45` |
+| `sting_ray/sting_ray_horizontal_tail_kulfan.dat` | `8dde5f08826df6c2cee81fb1bdf2c0d24b4872c9cd8e0da29e12a5ab7cd0ce73` |
+| `sting_ray/sting_ray_main_wing_kulfan.dat` | `3d6586d5c54fbe8d10714c7189f1a390fd36f21bf806b05e1245923843e1f461` |
 | `sting_ray/sting_ray_vertical_tail_kulfan.dat` | `873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851` |
 | `rcm_flying_wing/rcm_flying_wing_main_wing_kulfan.dat` | `be64ca0c8523956e2cf9161bce69d75f3836eaad907b222364d29033ad2fc51b` |
 | `rcm_flying_wing/rcm_flying_wing_twin_fin_kulfan.dat` | `e9a2ac14f2bb4dec53631e589eb3878a26bd41833c9b2a8a0a067e3a8380610a` |

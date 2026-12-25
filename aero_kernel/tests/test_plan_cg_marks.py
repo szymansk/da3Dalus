@@ -154,12 +154,16 @@ def test_only_the_plan_that_states_the_distance_at_the_fuselage_side_has_that_fi
 
 
 def test_sting_rays_main_wing_has_no_stub_first_section() -> None:
-    """The plugin's export began the wing with a section of 0.06 mm span, 1.4 mm behind the root rib's
-    nose, an artefact of tracing at the centre line (the plugin, 2026-12-24); the fleet's copy leaves
-    it out, so the first section is the root rib the plan's 100.2 mm is measured from."""
+    """The wing has 30 sections and no stub section in front of the root rib: the first two sections
+    are at least 3 mm apart in span. The export of ``9d80058`` began the wing with a section at
+    y = 0.063 mm and the root rib 2.2 mm behind it (31 sections), an artefact of tracing the
+    chamfered root corner of the outline. 3 mm is the digitising tool's own stub rule
+    (bpd 2.8.5, szymansk/da3Dalus-plugins#60); the exports of ``dc83662``
+    (50.06 mm) and ``d657dba`` (52.26 mm) pass, the rejected ``9d80058`` (2.20 mm) does not."""
     sections = main_wing_sections(FleetMember.STING_RAY)
-    assert sections[0]["xyz_le"][1] > 1e-3
     assert len(sections) == 30
+    spanwise_gap_m = sections[1]["xyz_le"][1] - sections[0]["xyz_le"][1]
+    assert spanwise_gap_m >= 3e-3
 
 
 @pytest.mark.parametrize("member", PLAN_CG_MARKS, ids=lambda m: m.name)
