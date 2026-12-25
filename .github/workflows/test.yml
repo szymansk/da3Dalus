@@ -150,6 +150,11 @@ jobs:
         # (implementation status, MVP). A change to any of them regenerates it in the same change.
         run: poetry run python scripts/build_canon_navigator.py --check
 
+      - name: Evaluation reference is current (build_evaluation_reference --check)
+        # The fleet examples of the evaluate tool (gh-1565) are generated from the reference
+        # fleet's tables and the plan-batch goldens; a change to either regenerates the file.
+        run: poetry run python scripts/build_evaluation_reference.py --check
+
       - name: Canon authoring checks (prose, links, README examples)
         # The structural rules are the importer's; this keeps what it never reads (#1174).
         run: poetry run python scripts/check_canon.py

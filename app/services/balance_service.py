@@ -55,6 +55,8 @@ _ZERO_LEVER_M = 1e-6
 
 Vector = tuple[float, float, float]
 
+_NEAREST_BOUND = "the nearest bound"
+
 
 @dataclass(frozen=True)
 class MassPoint:
@@ -358,7 +360,9 @@ def _battery(document: dict[str, Any]) -> tuple[dict[str, Any] | None, str | Non
     return battery, None
 
 
-def _ballast(x_stop: float, total: float, x_target: float, x_ballast: float) -> AgentBallast:
+def _ballast(
+    x_stop: float, total: float, x_target: float, x_ballast: float, goal: str
+) -> AgentBallast:
     mass, reason = ballast_mass(x_stop, total, x_target, x_ballast)
     if reason == "zero_lever":
         message = (
@@ -371,7 +375,9 @@ def _ballast(x_stop: float, total: float, x_target: float, x_ballast: float) -> 
             "centre of gravity away from the bound. Place it beyond the bound."
         )
     else:
-        message = f"{mass:.4g} kg of ballast at x = {x_ballast} m brings the centre of gravity to the bound."
+        message = (
+            f"{mass:.4g} kg of ballast at x = {x_ballast} m brings the centre of gravity to {goal}."
+        )
     return AgentBallast(x_m=x_ballast, reachable=mass is not None, mass_kg=mass, message=message)
 
 
@@ -382,6 +388,7 @@ def _stroke_outcome(
     x_target: float,
     stroke: tuple[float, float],
     ballast_x: float | None,
+    goal: str,
 ) -> None:
     """Fill in what the stroke allows and, when it falls short, the CG at the stop and ballast."""
     required = shift.required_shift_m or 0.0
@@ -400,22 +407,22 @@ def _stroke_outcome(
         f"gravity is at x = {x_stop:.4g} m."
     )
     if ballast_x is not None:
-        shift.ballast = _ballast(x_stop, total, x_target, ballast_x)
+        shift.ballast = _ballast(x_stop, total, x_target, ballast_x, goal)
 
 
 def _battery_shift(
     document: dict[str, Any],
     cg: Vector,
     total: float,
-    judgement: AgentCgJudgement,
+    x_target: float,
     stroke: tuple[float, float] | None,
     ballast_x: float | None,
+    goal: str = _NEAREST_BOUND,
 ) -> AgentBatteryShift:
     battery, reason = _battery(document)
     if battery is None:
         return AgentBatteryShift(proposed=False, message=reason or "")
     battery_mass = float(battery["mass_kg"]) * int(battery.get("quantity", 1))
-    x_target = judgement.nearest_bound_m or 0.0
     required = battery_shift(x_target - cg[0], total, battery_mass)
     shift = AgentBatteryShift(
         proposed=True,
@@ -423,10 +430,10 @@ def _battery_shift(
         battery_mass_kg=battery_mass,
         required_shift_m=required,
         message=f"Moving the battery {battery['name']!r} by {required:+.4g} m along x "
-        "(positive aft) brings the centre of gravity to the nearest bound.",
+        f"(positive aft) brings the centre of gravity to {goal}.",
     )
     if stroke is not None:
-        _stroke_outcome(shift, cg, total, x_target, stroke, ballast_x)
+        _stroke_outcome(shift, cg, total, x_target, stroke, ballast_x, goal)
     return shift
 
 
@@ -462,7 +469,8 @@ def evaluate(
     judgement = _judgement(document, cg, mac, notices)
     shift = None
     if cg is not None and is_outside_target(document, cg):
-        shift = _battery_shift(document, cg, total, judgement, pair, ballast_x)
+        x_target = judgement.nearest_bound_m or 0.0
+        shift = _battery_shift(document, cg, total, x_target, pair, ballast_x)
     if (notice := _unused_ballast_notice(ballast_x, shift)) is not None:
         notices.append(notice)
     return AgentBalanceResult(
@@ -482,6 +490,27 @@ def evaluate(
         battery_shift=shift,
         notices=notices,
     )
+
+
+def battery_delivery(
+    document: dict[str, Any],
+    x_target: float,
+    stroke: Sequence[float] | None,
+    ballast_x: float | None,
+) -> AgentBatteryShift | None:
+    """What the one proposed battery (and ballast) can deliver of a CG shift to ``x_target``.
+
+    The same arithmetic as the target shift of :func:`evaluate`, aimed at a given x instead of the
+    nearest bound of ``cg_target`` (the ``evaluate`` tool's measures, gh-1565). ``None`` when the
+    document has no placed mass. The caller decides whether the sum is the aircraft's.
+    """
+    points, _unplaced, _without_mass = mass_points(document)
+    total, cg = centre_of_gravity(points)
+    if cg is None:
+        return None
+    goal = f"x = {x_target:.4g} m"
+    pair = checked_stroke(stroke)
+    return _battery_shift(document, cg, total, x_target, pair, checked_ballast_x(ballast_x), goal)
 
 
 async def main_wing_mac(db: Session, aircraft_id: UUID) -> MacValue:

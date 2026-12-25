@@ -130,7 +130,7 @@ def computable(limit: int = 3) -> list[str]:
     return [q.slug for q in svc.list_quantities(None)][:limit]
 
 
-def test_exactly_six_tools_and_two_resources():
+def test_exactly_seven_tools_and_two_resources():
     async def go():
         async with Client(mcp_agent_server.mcp) as client:
             return await client.list_tools(), await client.list_resources()
@@ -144,6 +144,7 @@ def test_exactly_six_tools_and_two_resources():
         "list_quantities",
         "compute",
         "balance",  # gh-1535 step 3
+        "evaluate",  # gh-1565
     }
     assert all(t.description for t in tools.values())
     assert len(resources) == 2
