@@ -91,6 +91,17 @@ that `dc83662` had removed on request (plugins#23), which puts the first section
 before (`<model>/<model>.airplane.json`, the folder of the plugin's `rcm_flying_wing_1259` is `rcm_flying_wing`, of
 `geebee_r3` is `gee_bee_r3`, of `extra_300` is `extra_300_ep`).
 
+**Fourth source line (2026-12-25, gh-1448): MAGNUM_60.** Commit `9040e51` of the same branch (one commit on top of
+`d84b84f`, "MAGNUM_60 and CLOUD_NINER quick export without mass", szymansk/da3Dalus-plugins#15), fetched read-only and
+verified blob by blob (`git hash-object` of every copied file equals the blob sha of the commit's tree). The whole tree
+`data/plan-models` was diffed between `d84b84f` and `9040e51`: eight files were added, nothing else changed (no note, no
+other model): `import/modelle/magnum_60/flugzeug.json` with its three airfoil files and `import/modelle/cloud_niner/`
+with `flugzeug.json` and its three airfoil files. **Only MAGNUM_60 is taken over.** CLOUD_NINER (RCM 10/91) is not in the
+fleet: the kernel rejects its document as a whole (`invalid_input`, `flaperon_with_flap_or_aileron`: the main wing has a
+flaperon device `ail` and, one section before it, a split `flap` device that the plan marks as optional; the kernel does
+not allow the two together), so no golden row can be recorded for it; the decision is open (gh-1565). STING_RAY's
+corrected export is still pending and is not taken.
+
 Each copy **is** its export, byte for byte (`xyz_ref` is the designer's CG mark, `total_mass_kg` the mass
 below; the airfoil `.dat` files are the export's, so nine of them differ from the former copies in their name
 line and number format only, not in a coordinate). The copies carry **no** addition. The export serves the
@@ -167,7 +178,7 @@ Since 2026-12-24 the 28 documents of the plan batch **are** the plugin's current
 the documents come from one source (see the plan batch above for what the export changed against the
 fleet's former copies).
 
-Marks (`PLAN_CG_MARKS`, 29 entries: 24 of the plan batch and the five comparison models):
+Marks (`PLAN_CG_MARKS`, 30 entries: 24 of the plan batch and the six comparison models):
 
 | model | x_m (document frame) | behind root nose [mm] | range stated by the plan | source |
 |---|---|---|---|---|
@@ -200,6 +211,7 @@ Marks (`PLAN_CG_MARKS`, 29 entries: 24 of the plan batch and the five comparison
 | STING_RAY | 0.417204 | 100.2 | - | CG symbol (32 % of the root chord); no range in the plan |
 | RCM_FLYING_WING | 0.280271 | 57.15 | - | plan text "2-1/4 in IMPORTANT!" from the wing leading edge (57.15 mm); no range in the plan |
 | ME_163B | 0.388651 | 215.4 | 207.6 to 223.3 mm | plan, "C.G. RANGE" (two symbols); the document's mark is the mid point |
+| MAGNUM_60 | 0.461010 | 94.2 | - | C.G. symbol (31.3 % of the root chord of 301.4 mm, the team's measurement); no number printed, no range in the plan |
 
 Left out on purpose:
 
@@ -224,7 +236,7 @@ artefact of tracing at the centre line; the copy left it out and the test put it
 of `dc83662` has no stub, so the copy **is** the export again, and the first section is the root rib the plan's
 100.2 mm is measured from.
 
-The five comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
+The six comparison models are copied as delivered (the copy is the source; SHA-256 below, of the export). They are
 not in `PLAN_BATCH` (the 28 of #1372); `PLAN_COMPARISON` is their own group, the one with a CG-mark comparison.
 Since 2026-12-25 (maintainer decision, gh-1448) they are also computed through the MVP chain and have golden
 rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARISON`).
@@ -236,6 +248,7 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
 | STING_RAY | `sting_ray/sting_ray.airplane.json` | `4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703` | 2.948 kg | plan: "WEIGHT 6-1/2 LBS." (sting_ray_rcm-363.pdf, sheet 1) |
 | ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 2.90 kg | estimate, not from the plan: the plan names the engine class .40 to .60 glow (szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded; the plan gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. Until 2026-12-25 the estimate was 1.03 kg (21.5 g/dm2 x S, the rule for unpowered flying wings), made before the plan's engine was read |
 | RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values |
+| MAGNUM_60 | `magnum_60/magnum_60.airplane.json` | `6401090d8a7682093a7bc5712f63844ca565f588a178f0cb79ceccb311a82ed5` | 2.95 kg | estimate, not from the plan: no engine named on the plan; the '60' of the name read as the .60 engine class (an inference); taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
 
 - LITTLE_PLANK_III: a plank (Brett, 1524 mm) with a fin, no pitch surface; since `9d80058` the elevons are
   `elevon` devices, not symmetric (`elevator` before), and the fin's profile is on its drawn side;
@@ -269,7 +282,18 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
   spacing. The export notes that the elevon mixer control name may exceed AVL's 15 characters; the kernel computes the
   AVL world without error for it (see the recorded results).
 
-The kernel validates all five documents without an error (`validate_aircraft`); the notice is
+- MAGNUM_60 (plan 990, plugins#15; `9040e51`): a conventional model, span 1784.6 mm, rectangular wing of 301.4 mm
+  chord, horizontal and vertical tail, a spinner body and a fuselage. The mark is the plan's C.G. symbol, 94.2 mm
+  behind the root leading edge (31.3 % of 301.4 mm), `xyz_ref` x 0.46101 m; the plan prints no number. The export's
+  own statements: **dihedral 0, an assumption** (the centre brace W-1 is flat); incidence 0.0 deg; the plan gives its
+  control throws in inches ("AILERONS 3/8 in UP & DOWN, ELEVATOR 1/2 in UP & DOWN, RUDDER 1 in LEFT & RIGHT"), which the
+  export converted with atan(throw / largest control chord) because the plan does not say where the throw is
+  measured (an assumption): aileron +-14.3 deg, elevator +-11.6 deg, rudder +-15.7 deg; 3 deg right thrust and 0 deg
+  down thrust ("3 deg" at the spinner in the top view), a 2-1/2 in spinner, no engine named; the wing's Kulfan fit has
+  an rms of 0.39 mm (sharp taper behind the maximum thickness at 34 % of the chord). The plan gives no weight, so the
+  fleet's 2.95 kg is an estimate (mass cell above).
+
+The kernel validates all six documents without an error (`validate_aircraft`); the notice is
 `fuselage_axis_straightened` (all; `spinner_merged_into_body` for STING_RAY).
 
 ### What the plans themselves state (gh-1565)
@@ -281,7 +305,7 @@ ME_163B and RCM_FLYING_WING). The facts are typed data in `aero_kernel/reference
 reading and have not been re-read from the plans here. They are the data basis of the evaluation per
 mission (#1565); no mass and no golden changed.
 
-- **`PLAN_MASS_SOURCES`** (33 rows, the plan batch and the five comparison models) is the one table of
+- **`PLAN_MASS_SOURCES`** (34 rows, the plan batch and the six comparison models) is the one table of
   mass sources of the plan models; `ESTIMATED_MASS_SOURCE` is derived from it. Kinds: `plan` (a flying
   weight is stated: ALBATROS_4, DARDO, ESTRELA, EXTRA_300_EP, FORCE_5, FORCE_FOUR, MINI_FUNTANA, SNOOPY,
   WRISTOCRAT, LITTLE_PLANK_III, STING_RAY), `plan_dry_estimate` (GEE_BEE_R3: "Estimated weight dry: 26 - 28
@@ -291,7 +315,7 @@ mission (#1565); no mass and no golden changed.
   `estimate` (no weight in the plan, a stated estimating rule) and `unverified_db` (no weight in the plan and
   no rule on record: F3A_COMPETICION, ULTRA_MINI_STICK). The fleet's `mass_kg` lies inside every stated
   weight (0.5 % rounding tolerance); the mass column above quotes the plan where it states one.
-- **`PLAN_MISSIONS`** (33 rows): the plan's words about its type or mission with their place, the team's
+- **`PLAN_MISSIONS`** (34 rows): the plan's words about its type or mission with their place, the team's
   assessment where the plan says nothing, and a `mission_class` only where the plan's words give it
   unambiguously. `MissionClass` takes the missions of the selection graph's bands
   (`_reversa_sdd/calculations/auswahl/BAENDER.md`) and, without a band, `RACER` and `LAUNCH_GLIDER`.
@@ -477,6 +501,7 @@ are AeroSandbox's `include_centerline_distance` values of the main wing (`FleetM
 | STING_RAY | 1.723 m | 49.1 dm2 | 0.294 m | 59 N/m2 | 2.0e5 |
 | RCM_FLYING_WING | 1.109 m | 30.0 dm2 | 0.276 m | 39 N/m2 | 1.9e5 |
 | ME_163B | 1.551 m | 47.9 dm2 | 0.328 m | 59 N/m2 | 2.2e5 |
+| MAGNUM_60 | 1.785 m | 52.8 dm2 | 0.299 m | 55 N/m2 | 2.0e5 |
 | AVISTAR_ELITE | 1.588 m | 37.6 dm2 | 0.237 m | 96 N/m2 | 1.6e5 |
 | ULTRA_STICK_120 | 1.931 m | 78.3 dm2 | 0.406 m | 112 N/m2 | 2.8e5 |
 
@@ -647,6 +672,9 @@ ribs the path `./components/airfoils/naca23013.5.dat`. The copy gives the root r
 | `rcm_flying_wing/rcm_flying_wing_ventral_fin_kulfan.dat` | `6b116b180141eb3f3dfd18045de991686193e21eb42a8adc7b92ae81e2bd2116` |
 | `me_163b/me_163b_main_wing_kulfan.dat` | `d3e365f909039649e6246463aef3017f35d8afea419429c7c6fac992e5125c7e` |
 | `me_163b/me_163b_fin_kulfan.dat` | `2e7db468b4fa4ea8a2ad98d5d69fa045d25e8bf10ecac1803447242756c691a8` |
+| `magnum_60/magnum_60_main_wing_kulfan.dat` | `475de1ca7309f1a003c8614fb15839b6e1b551346427b6ed4368ca7e96047c95` |
+| `magnum_60/magnum_60_horizontal_tail_kulfan.dat` | `d6d97159cdc6d5b6b77821e946c62de8920583b595e191c111e8e9d4a223e2b8` |
+| `magnum_60/magnum_60_vertical_tail_kulfan.dat` | `8e7c24d3ee6622eec856fb6d3c0842802d15fb056f3620ebd0ad8ad838a27854` |
 | `avistar_elite/avistar.dat` | `b71d63826ada136382d26bb4df7954cefce0b2f49ca5910c16c13d6ddb48dce5` |
 | `avistar_elite/naca0006.dat` | `b4393d8fc137a5915778896ba5111c7672afd12c84058d62361f79e4a645cd4d` |
 | `ultra_stick_120/ultra_stick_120_main_wing_kulfan.dat` | `37a644fc0248bcddcb4ee4ad0fec76c2837c6fca6ddcd10e7edc926fbee26c47` |
@@ -695,6 +723,12 @@ goldens. Its twin fin and ventral fin are two surfaces typed `vertical_tail`; th
 its vertical-tail volume and spiral parameters are `upstream_failed` (`unsupported_layout`, a twin tail is "not covered
 yet" in the kernel). The AVL world computes for RCM_FLYING_WING and ME_163B (the elevon mixer names did not make AVL fail).
 The old/new tables are in the PR of gh-1448.
+
+**Recording of 2026-12-25 (gh-1448, plugin commit `9040e51`).** MAGNUM_60 is recorded whole through the real kernel (the
+same run as the other members: SM_target 0.10, aileron deflection 20 deg, sea level, 2.95 kg). Every quantity of the chain
+computes except `turn-sideslip`, `turn-sideslip-gain` and the two `rudder-roll-authority` quantities (`not_applicable`:
+the model has an aileron, a roll device). The roll rate on approach (AeroBuildup world only) carries the kernel's
+`avl_roll_rate_beyond_range` warning; the stall speed, C_L,max and the approach cells carry `reynolds_outside_band_at_device`.
 
 ME_163B's mass was changed from 1.03 to 2.90 kg the same day, after the plan's engine (.40 to .60 glow, sheet 2) was read (mass cell above); its golden row was re-recorded whole: stall, minimum-drag and minimum-sink speed, roll rate, the lateral cells, the AeroBuildup and AVL neutral points and the design CG moved, the textbook neutral point did not.
 

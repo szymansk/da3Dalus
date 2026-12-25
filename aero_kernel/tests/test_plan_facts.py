@@ -52,24 +52,28 @@ STATES_A_WEIGHT = tuple(
 def test_every_plan_model_has_a_mass_source_and_a_mission_entry() -> None:
     assert set(PLAN_MASS_SOURCES) == set(PLAN_MODELS)
     assert set(PLAN_MISSIONS) == set(PLAN_MODELS)
-    assert len(PLAN_MODELS) == 33
+    assert len(PLAN_MODELS) == 34
 
 
 def test_the_kinds_are_counted_as_the_digitising_team_counted() -> None:
     """19 of the 31 plans of the first table state a weight (Gee Bee only an estimate, Super Trident
-    without R/C); the two comparison models of the second table state none."""
+    without R/C); the three comparison models of the second table state none."""
     assert Counter(s.kind for s in PLAN_MASS_SOURCES.values()) == {
         MassKind.PLAN: 11,
         MassKind.PLAN_DRY_ESTIMATE: 1,
         MassKind.PLAN_WITHOUT_RC: 1,
         MassKind.SERIES_TEMPLATE: 6,
-        MassKind.ESTIMATE: 12,
+        MassKind.ESTIMATE: 13,
         MassKind.UNVERIFIED_DB: 2,
     }
     assert len(STATES_A_WEIGHT) == 19
     unstated = set(PLAN_MODELS) - set(STATES_A_WEIGHT)
-    assert len(unstated) == 14
-    assert {FleetMember.RCM_FLYING_WING, FleetMember.ME_163B} <= unstated
+    assert len(unstated) == 15
+    assert {
+        FleetMember.RCM_FLYING_WING,
+        FleetMember.ME_163B,
+        FleetMember.MAGNUM_60,
+    } <= unstated
 
 
 def test_the_series_template_set_is_the_five_warbirds_and_the_magister() -> None:
@@ -434,7 +438,7 @@ def test_the_main_marks_are_the_teams_numbers() -> None:
         FleetMember.SPRITE: 82.5, FleetMember.SUPER_TRIDENT: 55.5, FleetMember.VOODOO: 133.0,
         FleetMember.WINDFREAK: 81.2, FleetMember.WRISTOCRAT: 53.8, FleetMember.LITTLE_PLANK_III: 76.2,
         FleetMember.SPECTRE: 320.8, FleetMember.STING_RAY: 100.2, FleetMember.RCM_FLYING_WING: 57.15,
-        FleetMember.ME_163B: 215.4,
+        FleetMember.ME_163B: 215.4, FleetMember.MAGNUM_60: 94.2,
     }  # fmt: skip
     for member, mm in team_mm.items():
         assert PLAN_CG_MARKS[member].behind_root_nose_mm == mm, member.name

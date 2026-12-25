@@ -73,6 +73,7 @@ def test_the_fleet_is_the_first_six_the_plan_batch_the_comparison_and_the_valida
         FleetMember.STING_RAY,
         FleetMember.RCM_FLYING_WING,
         FleetMember.ME_163B,
+        FleetMember.MAGNUM_60,
     )
     assert VALIDATION == (FleetMember.AVISTAR_ELITE, FleetMember.ULTRA_STICK_120)
     groups = (MVP_FLEET, PLAN_BATCH, PLAN_COMPARISON, VALIDATION)
@@ -134,7 +135,7 @@ def test_the_aircraft_input_overlays_the_callers_values_on_the_fleet_values() ->
 
 def test_every_member_of_the_batch_has_its_golden() -> None:
     """Moved here from the aero-marked test_plan_batch_fleet.py: data only, so the PR run sees it.
-    The 28 plan models and, since 2026-12-25 (gh-1448), the five comparison models."""
+    The 28 plan models and, since 2026-12-25 (gh-1448), the six comparison models."""
     assert set(GOLDEN) == set(PLAN_GOLDEN) == set(PLAN_BATCH) | set(PLAN_COMPARISON)
     assert all(tuple(golden) == SLUGS for golden in GOLDEN.values())
 

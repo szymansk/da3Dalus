@@ -215,7 +215,7 @@ class FleetMember(Enum):
         (0.7832835122050638, 1.9305440837919214, 0.4057319999999999),
     )
 
-    # The four plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
+    # The five plan comparison models (``PLAN_COMPARISON``, gh-1448): plan-derived documents of the
     # maintainer's plugin (szymansk/da3Dalus-plugins#15), copied as delivered, with the designer's CG mark in ``xyz_ref``
     # (``PLAN_CG_MARKS``); they are computed through the MVP chain like the plan batch (2026-12-25).
     # Each mass and its source are in the README.
@@ -243,6 +243,11 @@ class FleetMember(Enum):
         "me_163b/me_163b.airplane.json",
         2.90,  # estimate, not from the plan: STING_RAY's flying weight, same engine class (README, ESTIMATED_MASS_SOURCE)
         (0.47896988898927295, 1.5513259498399012, 0.3284756244298975),
+    )
+    MAGNUM_60 = (
+        "magnum_60/magnum_60.airplane.json",
+        2.95,  # estimate, not from the plan: STING_RAY's flying weight, rounded (README, ESTIMATED_MASS_SOURCE)
+        (0.5281155185850749, 1.7846040114762087, 0.29862835046346625),
     )
 
     def __init__(
@@ -580,6 +585,14 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
             "estimate, not from the plan: the plan names the engine class .40 to .60 glow "
             "(szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet "
             "member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded"
+        ),
+    ),
+    FleetMember.MAGNUM_60: PlanMassSource(
+        kind=MassKind.ESTIMATE,
+        basis=(
+            "estimate, not from the plan: no engine named on the plan; the '60' of the name read as the "
+            ".60 engine class (an inference); taken as the flying weight of STING_RAY (engine class "
+            ".49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15"
         ),
     ),
 }
@@ -1002,6 +1015,14 @@ PLAN_CG_MARKS: dict[FleetMember, PlanCgMark] = {
         behind_root_nose_mm=57.15,
         source='plan text "2-1/4 in IMPORTANT!" from the wing leading edge, with the arrow "C G" in the side view (the arrow itself stands at 59.1 mm); no range in the plan',
     ),
+    FleetMember.MAGNUM_60: PlanCgMark(
+        x_m=0.46101,
+        behind_root_nose_mm=94.2,
+        source=(
+            "C.G. symbol; 94.2 mm behind the root leading edge (31.3 % of 301.4 mm, the team's "
+            "measurement, szymansk/da3Dalus-plugins#15, 2026-12-25); no number printed, no range in the plan"
+        ),
+    ),
 }
 
 
@@ -1203,5 +1224,8 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
             'the plan states no type; its engine statement is ".40 TO .60" (szymansk/da3Dalus-'
             "plugins#15, sheet 2, fuselage side view)"
         ),
+    ),
+    FleetMember.MAGNUM_60: PlanMission(
+        note="the team's comment gives no plan wording about type or mission (szymansk/da3Dalus-plugins#15)",
     ),
 }

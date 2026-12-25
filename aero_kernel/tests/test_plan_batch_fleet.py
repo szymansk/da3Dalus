@@ -2,8 +2,8 @@
 
 Aero tier, real AVL and real AeroSandbox. The goldens are **regression, not validated**
 (aero_kernel/CLAUDE.md): they pin what this build computes (NeuralFoil xlarge, AVL 3.40) for the 28 plan
-models of the reference fleet and, since 2026-12-25 (maintainer decision, gh-1448), for the five plan
-comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING and ME_163B (``PLAN_GOLDEN``), written by running the
+models of the reference fleet and, since 2026-12-25 (maintainer decision, gh-1448), for the six plan
+comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B and MAGNUM_60 (``PLAN_GOLDEN``), written by running the
 kernel at SM_target = 0.10, an aileron deflection of 20 deg, sea level and the masses of the README.
 
 Mass-dependent cells: the mass is a caller value, and for the members of ``ESTIMATED_MASS_SOURCE``
@@ -83,7 +83,7 @@ Golden = float | tuple[float, float, float] | dict[str, float] | str | Failed
 # The export of 2026-12-24 with the hinge positions unclipped (commit dc83662, bauplan-digitalisierung 2.8.1)
 # changed only rudder, elevator and stabilator devices of tails, which no mesh of this chain deflects: all
 # 812 cells came out equal to the value, so no golden was re-recorded for it.
-# The comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING and ME_163B (last five entries,
+# The comparison models LITTLE_PLANK_III, SPECTRE, STING_RAY, RCM_FLYING_WING, ME_163B and MAGNUM_60 (last six entries,
 # recorded on 2026-12-25 by running the kernel, each member whole, sequentially). Re-recorded on
 # 2026-12-25 for the plugin's commits 37ce7fd and 9d80058 (README, third source line): the profiles of
 # SONAS_40, F3A_COMPETICION, EXTRA_300_EP, GEE_BEE_R3 and MINI_FUNTANA (main wing) and of
@@ -1386,6 +1386,53 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
             0.0015548539249999995,
         ),
         "spiral-doubling-time-mp": (-9.003920199423206, -6.384522956839188, -9.942499286892815),
+    },
+    FleetMember.MAGNUM_60: {
+        "stall-speed": 8.545377567157239,
+        "max-lift-coefficient": 1.224744381803775,
+        "minimum-drag-speed": 12.17834029120742,
+        "max-lift-to-drag-ratio": 13.473753268071757,
+        "minimum-sink-speed": 11.639833383926305,
+        "neutral-point": (0.4750376822209442, 0.48806829531516044, 0.475078),
+        "centre-of-gravity-design": (0.4451748471745976, 0.4582054602688138, 0.4452151649536534),
+        "roll-rate-approach": {"roll-rate=aerobuildup": 151.09271863120858},
+        "horizontal-tail-volume": (0.4773690544378816, 0.46889979075636645, 0.47734284984571024),
+        "turn-sideslip": NOT_APPLICABLE,
+        "turn-sideslip-gain": NOT_APPLICABLE,
+        "rudder-roll-authority-md": NOT_APPLICABLE,
+        "rudder-roll-authority-mp": NOT_APPLICABLE,
+        "vertical-tail-volume": (0.03501272297668662, 0.03442180878403305, 0.03501089464000836),
+        "spiral-parameter-md": (
+            0.0002657141702294319,
+            0.00026122967827825493,
+            0.0002657002948457981,
+        ),
+        "spiral-parameter-mp": (
+            0.00024273479370745903,
+            0.00023863812762558694,
+            0.00024272211828867712,
+        ),
+        "dihedral-effect-md": (-0.06198, -0.062124, -0.06198),
+        "weathercock-stability-md": (0.057018, 0.055723, 0.057014),
+        "spiral-criterion-md": (
+            -0.0029822140319999994,
+            -0.0028569569160000014,
+            -0.0029818341539999994,
+        ),
+        "spiral-doubling-time-md": (8.511475936225128, 8.686741992861338, 8.5119677659906),
+        "dihedral-effect-app": (-0.071759, -0.07193, -0.07176),
+        "weathercock-stability-app": (0.059074, 0.057794, 0.05907),
+        "spiral-criterion-app": (
+            -0.0039011217070000007,
+            -0.0037495298940000005,
+            -0.003900543509999999,
+        ),
+        "spiral-doubling-time-app": (6.309520610692886, 6.425336987350545, 6.310035933925452),
+        "dihedral-effect-mp": (-0.066573, -0.06673, -0.066574),
+        "roll-due-to-yaw-rate-mp": (0.141061, 0.140186, 0.141058),
+        "weathercock-stability-mp": (0.057928, 0.056639, 0.057924),
+        "spiral-criterion-mp": (-0.003398297227, -0.0032606870639999997, -0.0033978203839999995),
+        "spiral-doubling-time-mp": (7.3401306026324376, 7.48314811617534, 7.340673946116616),
     },
 }
 
