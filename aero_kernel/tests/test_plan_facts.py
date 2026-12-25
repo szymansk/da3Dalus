@@ -45,7 +45,7 @@ TEMPLATE_MASSES = (*WARBIRDS, FleetMember.MILES_MAGISTER)
 STATES_A_WEIGHT = tuple(
     m
     for m, s in PLAN_MASS_SOURCES.items()
-    if s.kind not in (MassKind.ESTIMATE, MassKind.UNVERIFIED_DB)
+    if s.kind not in (MassKind.ESTIMATE, MassKind.PUBLISHED_DRY, MassKind.UNVERIFIED_DB)
 )
 
 
@@ -63,7 +63,8 @@ def test_the_kinds_are_counted_as_the_digitising_team_counted() -> None:
         MassKind.PLAN_DRY_ESTIMATE: 1,
         MassKind.PLAN_WITHOUT_RC: 1,
         MassKind.SERIES_TEMPLATE: 6,
-        MassKind.ESTIMATE: 14,
+        MassKind.ESTIMATE: 13,
+        MassKind.PUBLISHED_DRY: 1,
         MassKind.UNVERIFIED_DB: 2,
     }
     assert len(STATES_A_WEIGHT) == 19
@@ -133,6 +134,37 @@ def test_the_gee_bee_estimate_is_the_plans_dry_weight_not_a_flying_weight() -> N
     assert source.plan_quote == "Estimated weight dry: 26 - 28 pounds"
     assert source.plan_kg == pytest.approx((11.79, 12.70), abs=0.01)
     assert FleetMember.GEE_BEE_R3 in ESTIMATED_MASS_SOURCE
+
+
+def test_me_163bs_mass_is_the_articles_published_dry_weight_not_an_estimate() -> None:
+    """The plan states no weight; the article it belongs to does ("7 lbs dry less take-off dolly",
+    quoted by Outerzone). The kind is its own, so the mass is neither a plan weight nor an estimate."""
+    source = PLAN_MASS_SOURCES[FleetMember.ME_163B]
+    assert source.kind is MassKind.PUBLISHED_DRY
+    assert source.plan_quote is None
+    assert source.plan_kg is None
+    assert source.published_quote == "7 lbs dry less take-off dolly"
+    assert source.published_url == "https://outerzone.co.uk/plan_details.asp?ID=7303"
+    assert source.published_kg == pytest.approx(3.175, abs=1e-3)
+    assert FleetMember.ME_163B.mass_kg == 3.18
+    assert FleetMember.ME_163B.mass_kg == pytest.approx(source.published_kg, rel=ROUNDING)
+    assert FleetMember.ME_163B not in ESTIMATED_MASS_SOURCE
+    assert source.basis is not None
+    assert "dry (no fuel), without the take-off dolly" in source.basis
+    assert "summarising fetch tool, wording not checked against a scan" in source.basis
+    cell = readme_mass_cells()[FleetMember.ME_163B]
+    assert source.published_quote in cell
+    assert source.published_url in cell
+    assert not ESTIMATE_WORDS.search(cell)
+
+
+def test_a_published_weight_belongs_to_its_kind_only() -> None:
+    from aero_kernel.reference_fleet import PlanMassSource
+
+    with pytest.raises(ValueError, match="published"):
+        PlanMassSource(kind=MassKind.ESTIMATE, basis="x", published_kg=1.0)
+    with pytest.raises(ValueError, match="published"):
+        PlanMassSource(kind=MassKind.PUBLISHED_DRY, basis="x", published_quote="q")
 
 
 def test_the_estimated_mass_table_is_derived_from_the_one_table() -> None:

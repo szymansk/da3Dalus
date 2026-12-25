@@ -241,7 +241,7 @@ class FleetMember(Enum):
     )
     ME_163B = (
         "me_163b/me_163b.airplane.json",
-        2.90,  # estimate, not from the plan: STING_RAY's flying weight, same engine class (README, ESTIMATED_MASS_SOURCE)
+        3.18,  # published dry weight, not on the plan: "7 lbs dry less take-off dolly" (README, PLAN_MASS_SOURCES)
         (0.47896988898927295, 1.5513259498399012, 0.3284756244298975),
     )
     MAGNUM_60 = (
@@ -350,6 +350,10 @@ class MassKind(Enum):
             the plan series (the same figure, engine and battery on every plan of the series); their
             assessment, not a fact of the plan.
         ESTIMATE: The plan states no weight; the fleet's mass is an estimate (``basis`` says how).
+        PUBLISHED_DRY: The plan states no weight, but a published source (the magazine article the
+            plan belongs to, quoted by a plan archive) states the dry weight; the fleet's mass is
+            that figure, rounded. Not an estimate: the figure is quoted, with its URL, in
+            ``published_quote`` / ``published_url`` / ``published_kg``.
         UNVERIFIED_DB: The plan states no weight; the fleet's mass is a DB figure nobody has
             confirmed and no estimating rule is on record.
     """
@@ -359,6 +363,7 @@ class MassKind(Enum):
     PLAN_WITHOUT_RC = "plan_without_rc"
     SERIES_TEMPLATE = "series_template"
     ESTIMATE = "estimate"
+    PUBLISHED_DRY = "published_dry"
     UNVERIFIED_DB = "unverified_db"
 
 
@@ -380,6 +385,11 @@ class PlanMassSource(BaseModel):
         plan_kg: The stated weight as (lower, upper) in kilograms, converted from the plan's unit;
             equal ends for a single value.
         basis: Where the fleet's mass comes from where the plan does not give it.
+        published_quote: The published source's words about the weight, verbatim (``PUBLISHED_DRY``
+            only).
+        published_url: Where the published words were read (``PUBLISHED_DRY`` only).
+        published_kg: The published weight in kilograms, converted from the source's unit
+            (``PUBLISHED_DRY`` only).
         assessment: The digitising team's judgement ("Einschaetzung"), where it differs from the
             plain reading of the plan.
     """
@@ -391,12 +401,27 @@ class PlanMassSource(BaseModel):
     location: str | None = None
     plan_kg: tuple[float, float] | None = None
     basis: str | None = None
+    published_quote: str | None = None
+    published_url: str | None = None
+    published_kg: float | None = None
     assessment: str | None = None
 
     @model_validator(mode="after")
     def _the_fields_follow_the_kind(self) -> Self:
-        """A stated weight has quote, location and kilograms; no stated weight has none of them."""
-        stated = self.kind not in (MassKind.ESTIMATE, MassKind.UNVERIFIED_DB)
+        """A stated weight has quote, location and kilograms; no stated weight has none of them.
+
+        A published weight has its own quote, URL and kilograms and none of the plan's.
+        """
+        published = (self.published_quote, self.published_url, self.published_kg)
+        if (self.kind is MassKind.PUBLISHED_DRY) != all(p is not None for p in published):
+            raise ValueError("quote, URL and kilograms of a published weight belong to its kind")
+        if self.kind is not MassKind.PUBLISHED_DRY and any(p is not None for p in published):
+            raise ValueError("only a published weight has a published quote, URL or kilograms")
+        stated = self.kind not in (
+            MassKind.ESTIMATE,
+            MassKind.PUBLISHED_DRY,
+            MassKind.UNVERIFIED_DB,
+        )
         if stated != (
             self.plan_quote is not None and self.location is not None and self.plan_kg is not None
         ):
@@ -585,11 +610,16 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
         ),
     ),
     FleetMember.ME_163B: PlanMassSource(
-        kind=MassKind.ESTIMATE,
+        kind=MassKind.PUBLISHED_DRY,
+        published_quote="7 lbs dry less take-off dolly",
+        published_url="https://outerzone.co.uk/plan_details.asp?ID=7303",
+        published_kg=7 * _LB_KG,
         basis=(
-            "estimate, not from the plan: the plan names the engine class .40 to .60 glow "
-            "(szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet "
-            "member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded"
+            'published, not on the plan: "7 lbs dry less take-off dolly" (Outerzone plan page ID=7303, '
+            'Me 163B, Model Airplane News, Nov 1976, "For .40 - .60 power", https://outerzone.co.uk/'
+            "plan_details.asp?ID=7303), 7 lb = 3.175 kg, rounded to 3.18 kg; dry (no fuel), without the "
+            "take-off dolly; quoted by Outerzone from the article; page read through a summarising "
+            "fetch tool, wording not checked against a scan; szymansk/da3Dalus-plugins#15"
         ),
     ),
     FleetMember.MAGNUM_60: PlanMassSource(

@@ -263,7 +263,7 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
 | LITTLE_PLANK_III | `little_plank_iii/little_plank_iii.airplane.json` | `50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c` | 0.92 kg | plan: "Peso in o.d.v.: 920 g" (Little_Plank_III_Plan.pdf, page 1) |
 | SPECTRE | `spectre/spectre.airplane.json` | `a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b` | 1.41 kg | **estimate, not from the plan** (`total_mass_kg` is `null`): 21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (as VOODOO), times S = 65.5 dm2 (the document of 9d80058; 65.2 dm2 and 1.40 kg before the re-export); to be confirmed by the maintainer |
 | STING_RAY | `sting_ray/sting_ray.airplane.json` | `4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703` | 2.948 kg | plan: "WEIGHT 6-1/2 LBS." (sting_ray_rcm-363.pdf, sheet 1) |
-| ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 2.90 kg | estimate, not from the plan: the plan names the engine class .40 to .60 glow (szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded; the plan gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. Until 2026-12-25 the estimate was 1.03 kg (21.5 g/dm2 x S, the rule for unpowered flying wings), made before the plan's engine was read |
+| ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 3.18 kg | published, not on the plan: "7 lbs dry less take-off dolly" (Outerzone plan page ID=7303, Me 163B, Model Airplane News, Nov 1976, "For .40 - .60 power", https://outerzone.co.uk/plan_details.asp?ID=7303), 7 lb = 3.175 kg, rounded to 3.18 kg; dry (no fuel), without the take-off dolly; quoted by Outerzone from the article; page read through a summarising fetch tool, wording not checked against a scan; the plan itself gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. History of the fleet figure: 1.03 kg until 2026-12-25 (21.5 g/dm2 x S, the rule for unpowered flying wings, made before the plan's engine was read), then 2.90 kg the same day (the flying weight of STING_RAY, same engine class), 3.18 kg since the article's figure was found |
 | RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values |
 | MAGNUM_60 | `magnum_60/magnum_60.airplane.json` | `6401090d8a7682093a7bc5712f63844ca565f588a178f0cb79ceccb311a82ed5` | 2.95 kg | estimate, not from the plan: no engine named on the plan; the '60' of the name read as the .60 engine class (an inference); taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
 | CLOUD_NINER | `cloud_niner/cloud_niner.airplane.json` | `66592e35b0ca11811dc4382b969c394aa74f8f54afda8fde61a853fb64b114c5` | 2.95 kg | estimate, not from the plan: the plan names a K&B .65 Sportster; taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
@@ -347,7 +347,9 @@ mission (#1565); no mass and no golden changed.
   pounds"), `plan_without_rc` (SUPER_TRIDENT: 0.85 kg without R/C equipment, no flying weight, so the fleet's
   1.05 kg is an assumption), `series_template` (the five warbirds and MILES_MAGISTER state 360 g, FW190_A8
   350 g; the team assesses it as stock text of the plan series, their assessment, not a fact of the plans),
-  `estimate` (no weight in the plan, a stated estimating rule) and `unverified_db` (no weight in the plan and
+  `estimate` (no weight in the plan, a stated estimating rule), `published_dry` (no weight in the plan, but the
+  article it belongs to states the dry weight, quoted with its URL: ME_163B, "7 lbs dry less take-off dolly"; not an
+  estimate and not a plan weight) and `unverified_db` (no weight in the plan and
   no rule on record: F3A_COMPETICION, ULTRA_MINI_STICK). The fleet's `mass_kg` lies inside every stated
   weight (0.5 % rounding tolerance); the mass column above quotes the plan where it states one.
 - **`PLAN_MISSIONS`** (35 rows): the plan's words about its type or mission with their place, the team's
@@ -776,6 +778,14 @@ landing configuration needs a flap deflection and the batch gives none (as for t
 `turn-sideslip` and `rudder-roll-authority` quantities are `not_applicable`. Every other quantity computes in all worlds.
 
 ME_163B's mass was changed from 1.03 to 2.90 kg the same day, after the plan's engine (.40 to .60 glow, sheet 2) was read (mass cell above); its golden row was re-recorded whole: stall, minimum-drag and minimum-sink speed, roll rate, the lateral cells, the AeroBuildup and AVL neutral points and the design CG moved, the textbook neutral point did not.
+
+**Re-recording of 2026-12-25 (gh-1448), ME_163B's mass from the published article.** The mass changed from 2.90 to
+3.18 kg (7 lb dry, the article's own figure, mass cell above; the new mass kind `published_dry`, which is not an
+estimate). The golden row was re-recorded whole. Moved: stall speed 9.833 -> 10.273 m/s, minimum-drag speed
+15.449 -> 16.293 m/s, minimum-sink speed 12.232 -> 12.799 m/s, C_L,max 1.0025 -> 1.0072, (L/D)max 14.91 -> 15.02,
+roll rate on approach (AeroBuildup) 256.6 -> 267.9 deg/s, the AeroBuildup neutral point 0.45481 -> 0.45369 m, the AVL
+neutral point 0.421966 -> 0.422032 m, the design CG in those two worlds, the vertical-tail volume in the AeroBuildup and
+AVL worlds, and every lateral cell. Unchanged: the textbook neutral point and design CG (0.4288194 m, 0.3959718 m).
 
 **Re-recording of 2026-12-24 (gh-1448).** The 28 plan documents became the digitising team's current exports (see
 the plan batch above), and every golden that held a value of them moved with them: `GOLDEN` of

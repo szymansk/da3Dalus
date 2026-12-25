@@ -389,13 +389,14 @@ PLAN_BATCH_MASS_KG = {
 # The comparison models' masses: the plan's for LITTLE_PLANK_III (920 g) and STING_RAY (6-1/2 lb); the
 # document carries them, so there is nothing to conflict with. The plans of SPECTRE,
 # RCM_FLYING_WING, ME_163B, MAGNUM_60 and CLOUD_NINER have none: their documents say null and the fleet's
-# 1.41 kg, 1.20 kg, 2.90 kg and 2.95 kg are estimates (README).
+# 1.41 kg, 1.20 kg, 2.95 kg and 2.95 kg are estimates; ME_163B's 3.18 kg is the article's published
+# dry weight, not an estimate (README).
 PLAN_COMPARISON_MASS_KG = {
     FleetMember.LITTLE_PLANK_III: 0.92,
     FleetMember.SPECTRE: 1.41,
     FleetMember.STING_RAY: 2.948,
     FleetMember.RCM_FLYING_WING: 1.20,
-    FleetMember.ME_163B: 2.90,
+    FleetMember.ME_163B: 3.18,
     FleetMember.MAGNUM_60: 2.95,
     FleetMember.CLOUD_NINER: 2.95,
 }
