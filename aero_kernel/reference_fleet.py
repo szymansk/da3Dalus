@@ -241,7 +241,7 @@ class FleetMember(Enum):
     )
     ME_163B = (
         "me_163b/me_163b.airplane.json",
-        1.03,  # estimate, not from the plan: 21.5 g/dm2 x S (README, ESTIMATED_MASS_SOURCE)
+        2.90,  # estimate, not from the plan: STING_RAY's flying weight, same engine class (README, ESTIMATED_MASS_SOURCE)
         (0.47896988898927295, 1.5513259498399012, 0.3284756244298975),
     )
 
@@ -350,8 +350,9 @@ ESTIMATED_MASS_SOURCE: dict[FleetMember, str] = {
     FleetMember.WINDFREAK: "median 28.8 g/dm2 of the plank flying wings of the RC-Network table x 90.7 dm2",
     FleetMember.SPECTRE: "estimate, not from the plan",
     FleetMember.ME_163B: (
-        "estimate, not from the plan: median 21.5 g/dm2 of the unpowered flying wings of the "
-        "RC-Network comparison table (as VOODOO and SPECTRE) x S"
+        "estimate, not from the plan: the plan names the engine class .40 to .60 glow "
+        "(szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet "
+        "member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded"
     ),
     FleetMember.RCM_FLYING_WING: (
         "estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell "

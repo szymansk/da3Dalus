@@ -233,7 +233,7 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
 | LITTLE_PLANK_III | `little_plank_iii/little_plank_iii.airplane.json` | `50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c` | 0.92 kg | plan text (920 g) |
 | SPECTRE | `spectre/spectre.airplane.json` | `a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b` | 1.41 kg | **estimate, not from the plan** (`total_mass_kg` is `null`): 21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (as VOODOO), times S = 65.5 dm2 (the document of 9d80058; 65.2 dm2 and 1.40 kg before the re-export); to be confirmed by the maintainer |
 | STING_RAY | `sting_ray/sting_ray.airplane.json` | `4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703` | 2.948 kg | plan, 6-1/2 lb |
-| ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 1.03 kg | estimate, not from the plan: median 21.5 g/dm2 of the unpowered flying wings of the RC-Network comparison table (as VOODOO and SPECTRE) x S; S = 47.9 dm2 (the document's main wing), 21.5 g/dm2 x 47.9 dm2 = 1.03 kg; whether the model is powered is not stated in the export |
+| ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 2.90 kg | estimate, not from the plan: the plan names the engine class .40 to .60 glow (szymansk/da3Dalus-plugins#15); taken as the flying weight of STING_RAY, the fleet member of the same engine class (.49-.61) whose plan states 6-1/2 lb (2.948 kg), rounded; the plan gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. Until 2026-12-25 the estimate was 1.03 kg (21.5 g/dm2 x S, the rule for unpowered flying wings), made before the plan's engine was read |
 | RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values |
 
 - LITTLE_PLANK_III: a plank (Brett, 1524 mm) with a fin, no pitch surface; since `9d80058` the elevons are
@@ -426,7 +426,7 @@ are AeroSandbox's `include_centerline_distance` values of the main wing (`FleetM
 | SPECTRE | 2.333 m | 65.5 dm2 | 0.289 m | 21 N/m2 | 2.0e5 |
 | STING_RAY | 1.723 m | 49.1 dm2 | 0.294 m | 59 N/m2 | 2.0e5 |
 | RCM_FLYING_WING | 1.109 m | 30.0 dm2 | 0.276 m | 39 N/m2 | 1.9e5 |
-| ME_163B | 1.551 m | 47.9 dm2 | 0.328 m | 21 N/m2 | 2.2e5 |
+| ME_163B | 1.551 m | 47.9 dm2 | 0.328 m | 59 N/m2 | 2.2e5 |
 | AVISTAR_ELITE | 1.588 m | 37.6 dm2 | 0.237 m | 96 N/m2 | 1.6e5 |
 | ULTRA_STICK_120 | 1.931 m | 78.3 dm2 | 0.406 m | 112 N/m2 | 2.8e5 |
 
@@ -645,6 +645,8 @@ goldens. Its twin fin and ventral fin are two surfaces typed `vertical_tail`; th
 its vertical-tail volume and spiral parameters are `upstream_failed` (`unsupported_layout`, a twin tail is "not covered
 yet" in the kernel). The AVL world computes for RCM_FLYING_WING and ME_163B (the elevon mixer names did not make AVL fail).
 The old/new tables are in the PR of gh-1448.
+
+ME_163B's mass was changed from 1.03 to 2.90 kg the same day, after the plan's engine (.40 to .60 glow, sheet 2) was read (mass cell above); its golden row was re-recorded whole: stall, minimum-drag and minimum-sink speed, roll rate, the lateral cells, the AeroBuildup and AVL neutral points and the design CG moved, the textbook neutral point did not.
 
 **Re-recording of 2026-12-24 (gh-1448).** The 28 plan documents became the digitising team's current exports (see
 the plan batch above), and every golden that held a value of them moved with them: `GOLDEN` of
