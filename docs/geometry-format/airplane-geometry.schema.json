@@ -640,7 +640,7 @@
           "description": "Plain product name, not a storage id. Absent: the part is not named; the instance then names its library entry after the installation and reports that name as `part` (AIRPLANE-GEOMETRY.md section 10.3).",
           "examples": [
             "LiPo 3S 2200",
-            "A20-34 S EVO"
+            "Example Motor 2826"
           ]
         },
         "quantity": {
