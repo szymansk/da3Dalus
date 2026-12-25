@@ -33,6 +33,7 @@ from typing import Any
 
 from aero_kernel.reference_fleet import read_selig_coordinates
 from aero_kernel.schema import AircraftInput
+from aero_kernel.solvers.asb_airplane import designation_contour
 from pydantic import ValidationError as PydanticValidationError
 from pydantic_core import ErrorDetails
 from sqlalchemy.orm import Session
@@ -132,16 +133,29 @@ def _spares_in_metres(plane: schemas.AeroplaneSchema) -> None:
                 x_sec.spare_list = [_convert_spare_to_meters(s) for s in x_sec.spare_list]
 
 
-def inline_airfoil(reference: str) -> str | dict[str, list[list[float]]]:
-    """The contour of an airfoil reference the application resolves to a file, else the reference."""
+def inline_airfoil(
+    reference: str, *, designations: bool = False
+) -> str | dict[str, list[list[float]]]:
+    """The contour of an airfoil reference, else the reference.
+
+    A reference the application resolves to a file gives that file's contour. With
+    ``designations``, a NACA 4-digit designation the kernel accepts gives the contour the kernel
+    itself flies for it (:func:`designation_contour`, the one producer, ADR 0022); without, it stays
+    the name, which the kernel resolves on its own.
+    """
     resolved = Path(_resolve_airfoil_reference(reference))
-    if not resolved.is_file():
-        return reference
-    return {"coordinates": read_selig_coordinates(resolved)}
+    if resolved.is_file():
+        return {"coordinates": read_selig_coordinates(resolved)}
+    contour = designation_contour(reference) if designations else None
+    return reference if contour is None else {"coordinates": contour}
 
 
 def geometry_document(
-    aeroplane: AeroplaneModel, db: Session, *, inline_airfoils: bool = True
+    aeroplane: AeroplaneModel,
+    db: Session,
+    *,
+    inline_airfoils: bool = True,
+    inline_designations: bool = False,
 ) -> dict[str, Any]:
     """The geometry document of a stored aeroplane, with inline airfoils and spars in metres.
 
@@ -150,6 +164,8 @@ def geometry_document(
         db: The session it was loaded in.
         inline_airfoils: Replace each airfoil reference by its contour (the kernel loads no
             files); ``False`` keeps the references, which the published format schema requires.
+        inline_designations: With ``inline_airfoils``, also replace a NACA designation by the
+            contour the kernel uses for it, so the document needs no generator (gh-1555).
 
     Returns:
         The document as JSON data; with inline airfoils ready for the kernel's input model.
@@ -168,7 +184,7 @@ def geometry_document(
         document["total_mass_kg"] = aeroplane.total_mass_kg
     for wing in document.get("wings", {}).values() if inline_airfoils else ():
         for x_sec in wing["x_secs"]:
-            x_sec["airfoil"] = inline_airfoil(x_sec["airfoil"])
+            x_sec["airfoil"] = inline_airfoil(x_sec["airfoil"], designations=inline_designations)
     return document
 
 

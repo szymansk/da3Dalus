@@ -113,7 +113,7 @@ _HIDDEN_BODY_FIELDS = ("step_path", "solid_step_path")
 def _document(db: Session, aeroplane, *, inline_airfoils: bool = True) -> dict[str, Any]:
     try:
         document = canon_aeroplane_input.geometry_document(
-            aeroplane, db, inline_airfoils=inline_airfoils
+            aeroplane, db, inline_airfoils=inline_airfoils, inline_designations=inline_airfoils
         )
         # format version 5 (gh-1535, gh-1543): installations, materials, design requirements
         document.update(installation_document_service.document_parts(db, aeroplane, document))
@@ -166,8 +166,9 @@ def get_geometry(db: Session, aircraft_id: str, airfoils: str = "inline") -> Age
     Args:
         db: The session.
         aircraft_id: The aeroplane's id.
-        airfoils: ``inline`` gives each airfoil the application resolves as its contour, so the
-            document is self-contained; ``reference`` keeps the stored references.
+        airfoils: ``inline`` gives each airfoil its contour (a file's, or the kernel's own for
+            a NACA designation, gh-1555), so the document is self-contained; ``reference`` keeps
+            the stored references.
     """
     if airfoils not in AIRFOIL_MODES:
         raise AgentInterfaceError(

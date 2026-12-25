@@ -38,8 +38,8 @@ def get_geometry(
     Args:
         aircraft_id: Id from list_aircraft.
         airfoils: "inline" (default) gives each airfoil as its contour {"coordinates": [[x, y], ...]}
-            (Selig order, chord 1), so the document is self-contained; "reference" keeps the stored
-            file references. The state hash is that of the inline document in both modes.
+            (Selig order, chord 1; a NACA 4-digit designation gets the kernel's own contour), so
+            the document is self-contained; "reference" keeps the stored references. The state hash is that of the inline document in both modes.
     """
     try:
         with SessionLocal() as db:

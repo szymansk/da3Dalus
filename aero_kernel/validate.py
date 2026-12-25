@@ -41,7 +41,13 @@ from pydantic import BaseModel, ConfigDict, JsonValue
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["Validation", "validate_aircraft", "validate_request", "validate_values"]
+__all__ = [
+    "Validation",
+    "is_naca_designation",
+    "validate_aircraft",
+    "validate_request",
+    "validate_values",
+]
 
 
 class Validation(BaseModel):
@@ -350,6 +356,16 @@ def _table_findings(table: PropellerTable, path: str) -> list[KernelError]:
 
 
 _NACA = re.compile(r"naca(?P<digits>[0-9]{4})", re.IGNORECASE)
+
+
+def is_naca_designation(airfoil: str) -> bool:
+    """Whether the kernel takes the string as a NACA 4-digit designation (thickness above 00).
+
+    The one recogniser: the airfoil check below and the contour of a designation
+    (:func:`aero_kernel.solvers.asb_airplane.designation_contour`) both use it.
+    """
+    match = _NACA.fullmatch(airfoil)
+    return match is not None and int(match["digits"][-2:]) != 0
 
 
 def _interpolate(curve: list[tuple[float, float]], x: float) -> float:
