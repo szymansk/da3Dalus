@@ -264,7 +264,7 @@ rows in `test_plan_batch_fleet.py` (`PLAN_GOLDEN` = `PLAN_BATCH` + `PLAN_COMPARI
 | SPECTRE | `spectre/spectre.airplane.json` | `a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b` | 1.41 kg | **estimate, not from the plan** (`total_mass_kg` is `null`): 21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (as VOODOO), times S = 65.5 dm2 (the document of 9d80058; 65.2 dm2 and 1.40 kg before the re-export); to be confirmed by the maintainer |
 | STING_RAY | `sting_ray/sting_ray.airplane.json` | `4e7b949d5cb8803100da7de78fa2071f5c8e1414315e3fc88b9f064ba3382703` | 2.948 kg | plan: "WEIGHT 6-1/2 LBS." (sting_ray_rcm-363.pdf, sheet 1) |
 | ME_163B | `me_163b/me_163b.airplane.json` | `0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a` | 3.18 kg | published, not on the plan: "7 lbs dry less take-off dolly" (Outerzone plan page ID=7303, Me 163B, Model Airplane News, Nov 1976, "For .40 - .60 power", https://outerzone.co.uk/plan_details.asp?ID=7303), 7 lb = 3.175 kg, rounded to 3.18 kg; dry (no fuel), without the take-off dolly; quoted by Outerzone from the article; page read through a summarising fetch tool, wording not checked against a scan; the plan itself gives no weight (sheet 2, fuselage side view: "ENGINE, .40 TO .60", "2 1/4 SPINNER", "TANK BAY (10 OZ. KAVAN SQ.)"); the document's `total_mass_kg` stays `null`. History of the fleet figure: 1.03 kg until 2026-12-25 (21.5 g/dm2 x S, the rule for unpowered flying wings, made before the plan's engine was read), then 2.90 kg the same day (the flying weight of STING_RAY, same engine class), 3.18 kg since the article's figure was found |
-| RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values |
+| RCM_FLYING_WING | `rcm_flying_wing/rcm_flying_wing.airplane.json` | `d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814` | 1.20 kg | estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell 1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg airframe for 30.1 dm2; component masses are not plan values. Supporting evidence, not the basis: Outerzone plan page ID=10583 (https://outerzone.co.uk/plan_details.asp?ID=10583, Dennis Tapsfield, 44 in, 540 buggy motor) gives a wing loading of about 13 oz per sq ft = 39.7 g/dm2, x 30.1 dm2 = 1.19 kg; page read through a summarising fetch tool, wording not checked against a scan. Open question: the page gives the plan as RCMplans ref 1258, this export says 1259 |
 | MAGNUM_60 | `magnum_60/magnum_60.airplane.json` | `6401090d8a7682093a7bc5712f63844ca565f588a178f0cb79ceccb311a82ed5` | 2.95 kg | estimate, not from the plan: no engine named on the plan; the '60' of the name read as the .60 engine class (an inference); taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
 | CLOUD_NINER | `cloud_niner/cloud_niner.airplane.json` | `66592e35b0ca11811dc4382b969c394aa74f8f54afda8fde61a853fb64b114c5` | 2.95 kg | estimate, not from the plan: the plan names a K&B .65 Sportster; taken as the flying weight of STING_RAY (engine class .49-.61, plan 6-1/2 lb = 2.948 kg), rounded; szymansk/da3Dalus-plugins#15; the document's `total_mass_kg` is `null` |
 
@@ -353,9 +353,28 @@ mission (#1565); no mass and no golden changed.
   no rule on record: F3A_COMPETICION, ULTRA_MINI_STICK). The fleet's `mass_kg` lies inside every stated
   weight (0.5 % rounding tolerance); the mass column above quotes the plan where it states one.
 - **`PLAN_MISSIONS`** (35 rows): the plan's words about its type or mission with their place, the team's
-  assessment where the plan says nothing, and a `mission_class` only where the plan's words give it
+  assessment where the plan says nothing, and a `mission_class` only where the words of one of two tiers give it
   unambiguously. `MissionClass` takes the missions of the selection graph's bands
   (`_reversa_sdd/calculations/auswahl/BAENDER.md`) and, without a band, `RACER` and `LAUNCH_GLIDER`.
+  **Two tiers of wording, kept apart (2026-12-25):** the plan's own words (`plan_text`, `location`) and **published
+  wording** from outside the plan (`published_text`, `published_source` with URL, publication and the reading note:
+  the magazine article, the kit maker, the designer's page, a plan archive's description). `class_basis` says which
+  tier a class rests on: `plan`, or `published` (only where the plan is silent). The validator is strict: a class
+  needs wording of one tier and names it; an assessment alone never gives a class. All published entries come from
+  two web-research reports of 2026-12-25 (Outerzone plan pages, one maker's manual); every page was **read through a
+  summarising fetch tool, the wording not checked against a scan**. Classes on published wording: CLOUD_NINER (SPORT,
+  ".60 - .65 powered sport flier with old-timer appeal"), ME_163B (SCALE, "Scale IC R/C Military Fighter"),
+  LITTLE_PLANK_III (SLOPE, "Radio control slope soarer, for electric power"; the page's span 60 in = 1524 mm is the
+  document's, its 812 sq in = 52.4 dm2 against the document's 51.7 dm2, 1.3 % less) and WRISTOCRAT (GLIDER_TRAINER, the
+  maker's manual "recommends the Wristocrat as a first R/C aircraft"). Published wording **without** a class, with the
+  reason in the row's note: STING_RAY ("sport aerobatic": two missions, no combined band, as DARDO), EXTRA_300_EP
+  ("scale aerobatic": the same), SPECTRE (a glow-powered glider: BAENDER's Elektrosegler is electric), WINDFREAK and
+  SNOOPY ("duration": BAENDER has no sentence tying duration events to Thermik; neither "thermal" nor "slope" is
+  stated), SPIRIT_100 (names no mission). KASTAWAY and FORCE_FOUR carry published wording that confirms the plan's
+  (basis stays `plan`). Open question: RCM_FLYING_WING's published page gives the plan as RCMplans 1258, the export
+  says 1259 (its wing loading of about 13 oz per sq ft supports the mass estimate, mass cell above).
+  Not entered: the Outerzone hits "Sprite" and "Voodoo" (different aircraft of the same name) and every model
+  for which nothing was found.
 - **`PlanCgMark`** gained: `model_specific` (false for A6M2_ZERO, BF109_E, D520_DEWOITINE, FW190_A8 and
   P36_HAWK: the identical 30.0 mm symbol at the identical sheet position on all five plans, the team's
   measurement, their assessment: template stock) with `second_sheet_behind_root_nose_mm` (the marks of

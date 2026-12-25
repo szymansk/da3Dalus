@@ -13,8 +13,11 @@ from aero_kernel.reference_fleet import (
     ESTIMATED_MASS_SOURCE,
     PLAN_MASS_SOURCES,
     PLAN_MISSIONS,
+    ClassBasis,
     MassKind,
     MissionClass,
+    PlanMission,
+    PublishedSource,
 )
 from aero_kernel.tests.reference_fleet import (
     PLAN_BATCH,
@@ -198,7 +201,9 @@ def test_the_readme_mass_cell_quotes_the_plan_where_it_states_a_weight(member: F
 
 # --- mission ---------------------------------------------------------------------------------------
 
-EXPECTED_CLASS = {
+# The classes the plan's own words give, and the classes published wording gives where the plan is
+# silent (two tiers, kept apart: ``class_basis``).
+EXPECTED_PLAN_CLASS = {
     FleetMember.AERONCA_CHAMP: MissionClass.SPORT,
     FleetMember.SONAS_40: MissionClass.SPORT,
     FleetMember.RCM_FLYING_WING: MissionClass.SPORT,
@@ -208,12 +213,170 @@ EXPECTED_CLASS = {
     FleetMember.ESTRELA: MissionClass.RACER,
     FleetMember.KASTAWAY: MissionClass.LAUNCH_GLIDER,
 }
+EXPECTED_PUBLISHED_CLASS = {
+    FleetMember.CLOUD_NINER: MissionClass.SPORT,
+    FleetMember.ME_163B: MissionClass.SCALE,
+    FleetMember.LITTLE_PLANK_III: MissionClass.SLOPE,
+    FleetMember.WRISTOCRAT: MissionClass.GLIDER_TRAINER,
+}
+EXPECTED_CLASS = {**EXPECTED_PLAN_CLASS, **EXPECTED_PUBLISHED_CLASS}
 
 
 def test_the_mission_classes_are_the_ones_the_plans_words_give() -> None:
     assert {
-        m: e.mission_class for m, e in PLAN_MISSIONS.items() if e.mission_class
-    } == EXPECTED_CLASS
+        m: e.mission_class
+        for m, e in PLAN_MISSIONS.items()
+        if e.mission_class and e.class_basis is ClassBasis.PLAN
+    } == EXPECTED_PLAN_CLASS
+
+
+def test_the_published_classes_are_the_ones_published_wording_gives_where_the_plan_is_silent() -> (
+    None
+):
+    published = {
+        m: e.mission_class
+        for m, e in PLAN_MISSIONS.items()
+        if e.mission_class and e.class_basis is ClassBasis.PUBLISHED
+    }
+    assert published == EXPECTED_PUBLISHED_CLASS
+    for member in published:
+        assert PLAN_MISSIONS[member].plan_text is None, member.name
+
+
+def test_every_class_names_its_tier_and_the_tier_has_its_words() -> None:
+    for member, entry in PLAN_MISSIONS.items():
+        if entry.mission_class is None:
+            assert entry.class_basis is None, member.name
+        elif entry.class_basis is ClassBasis.PLAN:
+            assert entry.plan_text, member.name
+        else:
+            assert entry.class_basis is ClassBasis.PUBLISHED, member.name
+            assert entry.published_text, member.name
+
+
+def test_the_classes_of_the_fleet_are_the_union_of_both_tiers() -> None:
+    assert {m for m, e in PLAN_MISSIONS.items() if e.mission_class} == set(EXPECTED_CLASS)
+    assert len(EXPECTED_CLASS) == 12
+
+
+PUBLISHED_ENTRIES = {
+    FleetMember.CLOUD_NINER: (".60 - .65 powered sport flier with old-timer appeal", "6543"),
+    FleetMember.STING_RAY: ("Radio control sport aerobatic model", "8082"),
+    FleetMember.ME_163B: ("Scale IC R/C Military Fighter", "7303"),
+    FleetMember.SPECTRE: (
+        "A 92in wingspan powered glider for lightweight single channel radio",
+        "7805",
+    ),
+    FleetMember.LITTLE_PLANK_III: ("Radio control slope soarer, for electric power", "12697"),
+    FleetMember.SNOOPY: (
+        "high performance sailplane designed for duration and precision events",
+        "7972",
+    ),
+    FleetMember.SPIRIT_100: ("Versatile Sailplane Performance made affordable", "10312"),
+    FleetMember.EXTRA_300_EP: ("Radio control scale aerobatic model.", "3606"),
+    FleetMember.KASTAWAY: ("Radio control grenade-launch glider model.", "10533"),
+    FleetMember.FORCE_FOUR: ("Radio control slope soarer model for 2 function RC.", "7538"),
+    FleetMember.WRISTOCRAT: ("recommends the Wristocrat as a first R/C aircraft", None),
+}
+
+
+@pytest.mark.parametrize("member", PUBLISHED_ENTRIES, ids=lambda m: m.name)
+def test_a_published_entry_has_its_quote_url_and_the_reading_note(member: FleetMember) -> None:
+    text, outerzone_id = PUBLISHED_ENTRIES[member]
+    entry = PLAN_MISSIONS[member]
+    assert entry.published_text is not None
+    assert text in entry.published_text
+    assert entry.published_source is not None
+    if outerzone_id is not None:
+        assert entry.published_source.url == (
+            f"https://outerzone.co.uk/plan_details.asp?ID={outerzone_id}"
+        )
+    assert entry.published_source.publication
+    assert "summarising fetch tool" in entry.published_source.read_through
+    assert "not checked against a scan" in entry.published_source.read_through
+
+
+def test_windfreak_has_both_published_quotes_and_no_class() -> None:
+    entry = PLAN_MISSIONS[FleetMember.WINDFREAK]
+    assert entry.published_text is not None
+    assert '"Glider R/C"' in entry.published_text
+    assert (
+        "an advanced flying wing sailplane design that will match the duration of the best "
+        "conventional designs" in entry.published_text
+    )
+    assert entry.mission_class is None
+    assert entry.note
+
+
+def test_only_the_entries_named_here_have_published_wording() -> None:
+    assert {m for m, e in PLAN_MISSIONS.items() if e.published_text} == {
+        *PUBLISHED_ENTRIES,
+        FleetMember.WINDFREAK,
+    }
+
+
+@pytest.mark.parametrize(
+    "member",
+    [
+        FleetMember.STING_RAY,  # sport and aerobatic in one phrase
+        FleetMember.EXTRA_300_EP,  # scale and aerobatic in one phrase
+        FleetMember.SPECTRE,  # glow-powered glider: no band
+        FleetMember.WINDFREAK,  # duration is not tied to a band in BAENDER
+        FleetMember.SNOOPY,
+        FleetMember.SPIRIT_100,  # names no mission
+    ],
+    ids=lambda m: m.name,
+)
+def test_published_wording_that_names_two_missions_or_none_gives_no_class_and_says_why(
+    member: FleetMember,
+) -> None:
+    entry = PLAN_MISSIONS[member]
+    assert entry.published_text
+    assert entry.mission_class is None
+    assert entry.note
+
+
+def test_the_plan_confirming_published_entries_keep_the_plans_basis() -> None:
+    for member in (FleetMember.KASTAWAY, FleetMember.FORCE_FOUR):
+        entry = PLAN_MISSIONS[member]
+        assert entry.published_text
+        assert entry.plan_text
+        assert entry.class_basis is ClassBasis.PLAN
+    assert "single channel slope soarer" in (PLAN_MISSIONS[FleetMember.FORCE_FOUR].note or "")
+
+
+def test_little_plank_iiis_published_page_is_the_fleet_documents_design() -> None:
+    """Span 60 in and 812 sq in of the page against the document's 1.524 m and its planform area."""
+    _, span_m, _ = FleetMember.LITTLE_PLANK_III.asb_reference
+    area_m2 = FleetMember.LITTLE_PLANK_III.asb_reference[0]
+    assert span_m / 0.0254 == pytest.approx(60.0, abs=0.01)
+    assert area_m2 / 0.00064516 == pytest.approx(812.0, rel=0.02)
+
+
+def test_a_published_class_needs_published_words_and_a_silent_plan() -> None:
+    with pytest.raises(ValueError, match="names the tier"):
+        PlanMission(
+            published_text="t",
+            published_source=PublishedSource(url="u", publication="p"),
+            mission_class=MissionClass.SPORT,
+        )
+    with pytest.raises(ValueError, match="published words"):
+        PlanMission(mission_class=MissionClass.SPORT, class_basis=ClassBasis.PUBLISHED)
+    with pytest.raises(ValueError, match="plan is silent"):
+        PlanMission(
+            plan_text="t",
+            location="l",
+            published_text="t",
+            published_source=PublishedSource(url="u", publication="p"),
+            mission_class=MissionClass.SPORT,
+            class_basis=ClassBasis.PUBLISHED,
+        )
+    with pytest.raises(ValueError, match="come together"):
+        PlanMission(published_text="t")
+    with pytest.raises(ValueError, match="class basis belongs"):
+        PlanMission(assessment="a", class_basis=ClassBasis.PLAN)
+    with pytest.raises(ValueError, match="plan's words"):
+        PlanMission(assessment="a", mission_class=MissionClass.SPORT, class_basis=ClassBasis.PLAN)
 
 
 def test_the_mission_vocabulary_is_the_selection_graphs_plus_two_without_a_band() -> None:
@@ -229,7 +392,11 @@ def test_a_mission_entry_is_the_plans_words_or_none(member: FleetMember) -> None
     entry = PLAN_MISSIONS[member]
     if entry.plan_text is None:
         assert entry.location is None
-        assert entry.mission_class is None  # an assessment alone gives no class
+        if (
+            entry.mission_class is not None
+        ):  # only published wording can give it, never an assessment
+            assert entry.class_basis is ClassBasis.PUBLISHED
+            assert entry.published_text
     else:
         assert entry.plan_text.strip() == entry.plan_text
         assert entry.location
@@ -238,7 +405,7 @@ def test_a_mission_entry_is_the_plans_words_or_none(member: FleetMember) -> None
 
 def test_an_assessment_only_member_has_no_class() -> None:
     for member, entry in PLAN_MISSIONS.items():
-        if entry.plan_text is None:
+        if entry.plan_text is None and entry.published_text is None:
             assert entry.mission_class is None, member.name
 
 
@@ -255,17 +422,32 @@ def test_the_hesitations_are_left_without_a_class_and_say_why() -> None:
         assert entry.note, member.name
 
 
-def test_every_model_with_a_plan_stated_mission_class_has_a_model_specific_mark() -> None:
-    """What feeds the evaluation ranges: per class the models whose plan names the mission and whose
-    mark is the designer's own. All eight have one; none is a template warbird."""
+def test_every_model_with_a_mission_class_has_a_model_specific_mark() -> None:
+    """What feeds the evaluation ranges: per class the models whose plan (or, where the plan is silent,
+    published wording) names the mission and whose mark is the designer's own. All twelve have one;
+    none is a template warbird."""
     for member in EXPECTED_CLASS:
         assert member in PLAN_CG_MARKS, member.name
         assert PLAN_CG_MARKS[member].model_specific
-    per_class = Counter(EXPECTED_CLASS.values())
-    assert per_class == {
+    assert Counter(EXPECTED_PLAN_CLASS.values()) == {
         MissionClass.SPORT: 3,
         MissionClass.AEROBATIC: 1,
         MissionClass.SLOPE: 2,
+        MissionClass.RACER: 1,
+        MissionClass.LAUNCH_GLIDER: 1,
+    }
+    assert Counter(EXPECTED_PUBLISHED_CLASS.values()) == {
+        MissionClass.SPORT: 1,
+        MissionClass.SCALE: 1,
+        MissionClass.SLOPE: 1,
+        MissionClass.GLIDER_TRAINER: 1,
+    }
+    assert Counter(EXPECTED_CLASS.values()) == {
+        MissionClass.SPORT: 4,
+        MissionClass.AEROBATIC: 1,
+        MissionClass.SLOPE: 3,
+        MissionClass.SCALE: 1,
+        MissionClass.GLIDER_TRAINER: 1,
         MissionClass.RACER: 1,
         MissionClass.LAUNCH_GLIDER: 1,
     }

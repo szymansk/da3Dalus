@@ -606,7 +606,12 @@ PLAN_MASS_SOURCES: dict[FleetMember, PlanMassSource] = {
             "estimate, not from the plan: equipment named on the plan (Graupner Speed 600, 7-cell "
             "1400/1700 mAh flight pack, 270 mAh receiver pack, speed controller, 7x5 propeller; "
             "szymansk/da3Dalus-plugins#15) about 0.8 kg by typical component masses plus about 0.4 kg "
-            "airframe for 30.1 dm2; component masses are not plan values"
+            "airframe for 30.1 dm2; component masses are not plan values. Supporting evidence, not "
+            "the basis: Outerzone plan page ID=10583 (https://outerzone.co.uk/plan_details.asp?ID=10583, "
+            "Dennis Tapsfield, 44 in, 540 buggy motor) gives a wing loading of about 13 oz per sq ft = "
+            "39.7 g/dm2, x 30.1 dm2 = 1.19 kg; page read through a summarising fetch tool, wording not "
+            "checked against a scan. Open question: the page gives the plan as RCMplans ref 1258, "
+            "this export says 1259"
         ),
     ),
     FleetMember.ME_163B: PlanMassSource(
@@ -1138,36 +1143,95 @@ class MissionClass(Enum):
         return self not in (MissionClass.RACER, MissionClass.LAUNCH_GLIDER)
 
 
-class PlanMission(BaseModel):
-    """What the plan of a plan model says about its mission or type (szymansk/da3Dalus-plugins#51).
+READ_THROUGH_A_SUMMARISING_TOOL = (
+    "page read through a summarising fetch tool, wording not checked against a scan"
+)
 
-    Evaluation is per mission (#1565); this is the data basis.
+
+class ClassBasis(Enum):
+    """Which tier of wording a ``mission_class`` rests on.
+
+    Attributes:
+        PLAN: The plan's own words (``PlanMission.plan_text``).
+        PUBLISHED: The plan is silent and published wording (``PlanMission.published_text``: the
+            magazine article, the kit maker, the designer's page, a plan archive's description) gives
+            the class.
+    """
+
+    PLAN = "plan"
+    PUBLISHED = "published"
+
+
+class PublishedSource(BaseModel):
+    """Where published wording about a plan model was read (gh-1565).
+
+    Attributes:
+        url: The page.
+        publication: The publication or maker the wording belongs to, as far as the page names it.
+        read_through: How the page was read; a published quote is only as good as that.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    url: str
+    publication: str
+    read_through: str = READ_THROUGH_A_SUMMARISING_TOOL
+
+
+class PlanMission(BaseModel):
+    """What a plan model's sources say about its mission or type (szymansk/da3Dalus-plugins#51, gh-1565).
+
+    Evaluation is per mission (#1565); this is the data basis. There are two tiers of wording, kept
+    apart: the **plan's own words** (``plan_text``) and **published wording** from outside the plan
+    (``published_text``: the article, the kit maker, the designer, a plan archive). A
+    ``mission_class`` needs wording from one of the two tiers and says which in ``class_basis``;
+    published wording gives a class only where the plan is silent. An assessment alone never does.
 
     Attributes:
         plan_text: The plan's words, verbatim in the plan's language; ``None`` where the plan says
             nothing about the type.
         location: Where the text stands; ``None`` with no text.
+        published_text: Published words about the type or mission, verbatim; ``None`` where none are
+            on record.
+        published_source: Where ``published_text`` was read; ``None`` with no published text.
         assessment: The digitising team's judgement ("Einschaetzung", English), where they gave
             one; it is not a statement of the plan.
-        mission_class: The mission, only where it follows unambiguously from ``plan_text``.
-        note: What else the plan has near the topic, or why ``mission_class`` is left ``None``.
+        mission_class: The mission, only where it follows unambiguously from the words of one tier.
+        class_basis: The tier ``mission_class`` rests on; ``None`` with no class.
+        note: What else the sources have near the topic, or why ``mission_class`` is left ``None``.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     plan_text: str | None = None
     location: str | None = None
+    published_text: str | None = None
+    published_source: PublishedSource | None = None
     assessment: str | None = None
     mission_class: MissionClass | None = None
+    class_basis: ClassBasis | None = None
     note: str | None = None
 
     @model_validator(mode="after")
-    def _a_class_needs_the_plans_words(self) -> Self:
-        """A mission class rests on the plan's text, never on an assessment alone."""
+    def _a_class_needs_words_of_one_tier(self) -> Self:
+        """A mission class rests on the plan's words or on published words, never on an assessment."""
         if (self.plan_text is None) != (self.location is None):
             raise ValueError("plan_text and location come together")
-        if self.mission_class is not None and self.plan_text is None:
-            raise ValueError("a mission class needs the plan's words")
+        if (self.published_text is None) != (self.published_source is None):
+            raise ValueError("published_text and published_source come together")
+        if self.mission_class is None:
+            if self.class_basis is not None:
+                raise ValueError("a class basis belongs to a mission class")
+            return self
+        if self.class_basis is None:
+            raise ValueError("a mission class names the tier of wording it rests on")
+        if self.class_basis is ClassBasis.PLAN and self.plan_text is None:
+            raise ValueError("a class on the plan's words needs the plan's words")
+        if self.class_basis is ClassBasis.PUBLISHED:
+            if self.published_text is None:
+                raise ValueError("a class on published words needs the published words")
+            if self.plan_text is not None:
+                raise ValueError("published words give a class only where the plan is silent")
         return self
 
 
@@ -1180,6 +1244,7 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         plan_text="PROFILE SINGLE CHANNEL R/C SPORT",
         location="Aeronca_scaled_for_print_.pdf, lower right",
         mission_class=MissionClass.SPORT,
+        class_basis=ClassBasis.PLAN,
     ),
     FleetMember.ALBATROS_4: PlanMission(
         assessment="sailplane with a tow coupling",
@@ -1200,10 +1265,20 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         plan_text="TYPE : RACER",
         location="ESTRELA.pdf, page 1, title block",
         mission_class=MissionClass.RACER,
+        class_basis=ClassBasis.PLAN,
     ),
     FleetMember.EXTRA_300_EP: PlanMission(
+        published_text="Radio control scale aerobatic model.",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=3606",
+            publication="Outerzone plan page ID=3606: Roger Hardie 2012, 40-1/2 in, AUW 750 g",
+        ),
         assessment="aerobatics",
-        note='the plan has only "Extra 300 EP" and "For Brushless outrunner..."',
+        note=(
+            'the plan has only "Extra 300 EP" and "For Brushless outrunner...". No class from the '
+            "published wording: it names two missions, scale and aerobatic, and BAENDER has Scale and "
+            "Kunstflug as separate missions without a scale-aerobatic one"
+        ),
     ),
     FleetMember.F3A_COMPETICION: PlanMission(
         assessment="F3A aerobatics",
@@ -1217,7 +1292,17 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
     FleetMember.FORCE_FOUR: PlanMission(
         plan_text='A 61" SPAN SLOPE SOARER FOR 2 FUNCTION R/C',
         location="force_four.pdf",
+        published_text="Radio control slope soarer model for 2 function RC.",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=7538",
+            publication="Outerzone plan page ID=7538: Chris Foss, Radio Modeller Oct 1968, 61 in, 281.5 sq in",
+        ),
         mission_class=MissionClass.SLOPE,
+        class_basis=ClassBasis.PLAN,
+        note=(
+            "the published wording confirms the plan's; the same page also calls it a 'single channel "
+            "slope soarer'"
+        ),
     ),
     FleetMember.FW190_A8: PlanMission(assessment="scale warbird"),
     FleetMember.GEE_BEE_R3: PlanMission(
@@ -1226,7 +1311,14 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
     FleetMember.KASTAWAY: PlanMission(
         plan_text="GRENADE LAUNCH GLIDER",
         location="Kastaway.pdf, title block",
+        published_text="Radio control grenade-launch glider model.",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=10533",
+            publication="Outerzone plan page ID=10533: Joe Bridi (Bridi Aircraft Design ref 285), 59 in, 380 sq in, 2 channel",
+        ),
         mission_class=MissionClass.LAUNCH_GLIDER,
+        class_basis=ClassBasis.PLAN,
+        note="the published wording confirms the plan's",
     ),
     FleetMember.MILES_MAGISTER: PlanMission(assessment="scale model of a trainer prototype"),
     FleetMember.MINI_FUNTANA: PlanMission(
@@ -1240,22 +1332,43 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         note='the plan has only "Wingspan : 2320mm (91")" (full_size_pdf_plans.pdf)',
     ),
     FleetMember.SNOOPY: PlanMission(
+        published_text=("high performance sailplane designed for duration and precision events"),
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=7972",
+            publication="Outerzone plan page ID=7972: Otto Heithecker, RCMplans ref 498, Nov 1972, 125 in, type 'Glider R/C'",
+        ),
         assessment="competition thermal sailplane",
-        note='no type word; "CONTEST PERFORMANCE 1971 NATIONALS ..." and the tow hook "TOWHOOK"',
+        note=(
+            'no type word on the plan; "CONTEST PERFORMANCE 1971 NATIONALS ..." and the tow hook '
+            '"TOWHOOK". No class from the published wording: "duration" (time aloft) is a task of '
+            "thermal and of slope contests alike, and BAENDER (auswahl/BAENDER.md) has no sentence "
+            "that ties duration events to its mission Thermik; the team's assessment stays an "
+            "assessment (the page also gives a wing loading of 8 oz per sq ft at most)"
+        ),
     ),
     FleetMember.SONAS_40: PlanMission(
         plan_text='A 56" span sports model for 0.36 to 0.46 two stroke engine and 4 function R/C',
         location="sonas_40.pdf, sheet 2",
         mission_class=MissionClass.SPORT,
+        class_basis=ClassBasis.PLAN,
     ),
     FleetMember.SPIRIT_100: PlanMission(
+        published_text="Versatile Sailplane Performance made affordable",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=10312",
+            publication="Outerzone plan page ID=10312: Great Planes, Paul Carlson 1991, 99-1/2 in, 946 sq in, type 'Radio control sailplane model'",
+        ),
         assessment="thermal sailplane",
-        note='the plan has only "SPIRIT 100", a tow hook and a ballast box',
+        note=(
+            'the plan has only "SPIRIT 100", a tow hook and a ballast box. No class from the '
+            "published wording: it names no mission"
+        ),
     ),
     FleetMember.SPRITE: PlanMission(
         plan_text="BASIC R/C AEROBATIC MODEL FOR 1·5cc DIESEL ENGINES",
         location="SPRITE.pdf, page 2",
         mission_class=MissionClass.AEROBATIC,
+        class_basis=ClassBasis.PLAN,
     ),
     FleetMember.SUPER_TRIDENT: PlanMission(
         plan_text="high performance R/C Sailplane kit",
@@ -1270,42 +1383,119 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         plan_text="tailless slope soarer for 2 function rc gear",
         location="voodoo.pdf, page 1",
         mission_class=MissionClass.SLOPE,
+        class_basis=ClassBasis.PLAN,
         note=(
             'page 2: "Aerobatic flying-wing soarer, for breeze-to-gale!"; the class is the slope '
             "soarer, the flying-wing configuration is the geometry's, not a second mission"
         ),
     ),
-    FleetMember.WINDFREAK: PlanMission(assessment="slope plank"),
+    FleetMember.WINDFREAK: PlanMission(
+        published_text=(
+            '"Glider R/C" (type line); "an advanced flying wing sailplane design that will match the '
+            'duration of the best conventional designs"'
+        ),
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=5725",
+            publication="Outerzone plan page ID=5725: Rodger Sanders, RCM 11-78 (ref 743), 100 in",
+        ),
+        assessment="slope plank",
+        note=(
+            "no class from the published wording: it says sailplane and duration, not slope and not "
+            "thermal (the page is not slope-specific), and BAENDER has no sentence that ties duration "
+            "to its mission Thermik; the team's assessment 'slope plank' stays an assessment"
+        ),
+    ),
     FleetMember.WRISTOCRAT: PlanMission(
+        published_text="recommends the Wristocrat as a first R/C aircraft",
+        published_source=PublishedSource(
+            url="https://www.manualsdir.com/manuals/714660/top-flite-wristcrat.html?page=2",
+            publication="Top Flite manual of the Wristocrat (RC-35; the manual spells it Wristcrat), page 2",
+        ),
+        mission_class=MissionClass.GLIDER_TRAINER,
+        class_basis=ClassBasis.PUBLISHED,
         assessment="small sailplane",
-        note='the plan has "RADIO REQUIRED - 2 OR 3 CHANNELS" and "OPTIONAL TOW HOOK"',
+        note=(
+            'the plan has "RADIO REQUIRED - 2 OR 3 CHANNELS" and "OPTIONAL TOW HOOK"; the class '
+            "rests on the maker's manual (page 2): a first R/C aircraft, and the same page calls the "
+            'model a flaps-optional "purely 2-channel sailplane"; BAENDER\'s Segelflug-Trainer is '
+            "the unpowered trainer"
+        ),
     ),
     FleetMember.LITTLE_PLANK_III: PlanMission(
+        published_text="Radio control slope soarer, for electric power",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=12697",
+            publication="Outerzone plan page ID=12697: Chuck Clemans, RC Soaring Digest Apr 2013, 60 in, 812 sq in, type 'Electric Glider R/C'",
+        ),
+        mission_class=MissionClass.SLOPE,
+        class_basis=ClassBasis.PUBLISHED,
         assessment="electric or winch-launched sailplane, plank flying wing",
-        note='no type word; the plan has "WINCH LAUNCHING", "sensitive to thermals" and "150W - 200W motor"',
+        note=(
+            'no type word on the plan; the plan has "WINCH LAUNCHING", "sensitive to thermals" and '
+            '"150W - 200W motor". The published page is the same design by its numbers: span 60 in = '
+            "1524 mm is the fleet document's span (1.524 m), 812 sq in = 52.4 dm2 against the document's "
+            "51.7 dm2 (1.3 % less). The sentence names slope soaring as the use and electric power as the drive; the "
+            "page's type line reads 'Electric Glider R/C' (an Elektrosegler candidate), the class "
+            "follows the sentence, not the type line"
+        ),
     ),
     FleetMember.SPECTRE: PlanMission(
+        published_text="A 92in wingspan powered glider for lightweight single channel radio",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=7805",
+            publication="Outerzone plan page ID=7805: Don McGovern, Flying Models June 1966, flying wing, elevons; the page continues '.074 to .15 mills' and its type line reads 'IC F/F'",
+        ),
         assessment="swept flying wing with a combustion engine",
-        note='the plan has only "FLAP ... to D/T" and a drawn engine',
+        note=(
+            'the plan has only "FLAP ... to D/T" and a drawn engine. No class from the published '
+            "wording: a powered glider with a .074 to .15 combustion engine has no mission of its own "
+            "in BAENDER (its Elektrosegler is electric, its other powered missions are aeroplanes)"
+        ),
     ),
     FleetMember.STING_RAY: PlanMission(
-        assessment="powered sport model", note='the plan has "POWER .49-.61"'
+        published_text="Radio control sport aerobatic model",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=8082",
+            publication="Outerzone plan page ID=8082: Dean Hawk, RCMplans ref 363, July 1968, 70 in, type 'IC R/C LowWing'",
+        ),
+        assessment="powered sport model",
+        note=(
+            'the plan has "POWER .49-.61". No class from the published wording: it names two missions '
+            "in one phrase, sport and aerobatic, and BAENDER has Sport and Kunstflug as separate "
+            "missions without a combined one (the same rule as DARDO's F3F-ACROBATICO)"
+        ),
     ),
     FleetMember.RCM_FLYING_WING: PlanMission(
         plan_text="AN ELECTRIC POWERED SPORT DESIGN",
         location="rcm_flying_wing_1259 plan, title block (szymansk/da3Dalus-plugins#15)",
         mission_class=MissionClass.SPORT,
+        class_basis=ClassBasis.PLAN,
     ),
     FleetMember.ME_163B: PlanMission(
+        published_text="Scale IC R/C Military Fighter",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=7303",
+            publication="Outerzone plan page ID=7303: Model Airplane News, Nov 1976, 60 in, 'For .40 - .60 power'",
+        ),
+        mission_class=MissionClass.SCALE,
+        class_basis=ClassBasis.PUBLISHED,
         note=(
             'the plan states no type; its engine statement is ".40 TO .60" (szymansk/da3Dalus-'
-            "plugins#15, sheet 2, fuselage side view)"
+            "plugins#15, sheet 2, fuselage side view). The page does not say whether the type line is "
+            "the article's own wording or the archive's cataloguing"
         ),
     ),
     FleetMember.MAGNUM_60: PlanMission(
         note="the team's comment gives no plan wording about type or mission (szymansk/da3Dalus-plugins#15)",
     ),
     FleetMember.CLOUD_NINER: PlanMission(
+        published_text=".60 - .65 powered sport flier with old-timer appeal",
+        published_source=PublishedSource(
+            url="https://outerzone.co.uk/plan_details.asp?ID=6543",
+            publication="Outerzone plan page ID=6543: Bill Winter, RCMplans ref 1102, Oct 1991, 71 in, type 'IC R/C Cabin', K&B Sportster .65",
+        ),
+        mission_class=MissionClass.SPORT,
+        class_basis=ClassBasis.PUBLISHED,
         note="the team's comment gives no plan wording about type or mission (szymansk/da3Dalus-plugins#15)",
     ),
 }
