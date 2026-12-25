@@ -11,6 +11,7 @@ from aero_kernel.tests.reference_fleet import (
     MVP_FLEET,
     PLAN_BATCH,
     PLAN_COMPARISON,
+    PLAN_GOLDEN,
     TAILLESS,
     VALIDATION,
     WITH_PITCH_TAIL,
@@ -28,7 +29,8 @@ ROOT_ERROR_ISSUES: dict[tuple[FleetMember, str], str] = {
     (FleetMember.AERONCA_CHAMP, "not_converged"): "#1423",
 }
 # Not a defect: the fleet gives these flapped aircraft no flap deflection (FLAP_DEFLECTIONS_DEG),
-# so the landing configuration lacks its input.
+# so the landing configuration lacks its input. SPECTRE (a flying wing with three `flap` devices and
+# no roll device) is the fifth.
 FLAPS_WITHOUT_A_DEFLECTION = {
     (member, "missing_input")
     for member in (
@@ -36,6 +38,7 @@ FLAPS_WITHOUT_A_DEFLECTION = {
         FleetMember.GEE_BEE_R3,
         FleetMember.P39,
         FleetMember.SPIRIT_100,
+        FleetMember.SPECTRE,
     )
 }
 
@@ -124,8 +127,9 @@ def test_the_aircraft_input_overlays_the_callers_values_on_the_fleet_values() ->
 
 
 def test_every_member_of_the_batch_has_its_golden() -> None:
-    """Moved here from the aero-marked test_plan_batch_fleet.py: data only, so the PR run sees it."""
-    assert set(GOLDEN) == set(PLAN_BATCH)
+    """Moved here from the aero-marked test_plan_batch_fleet.py: data only, so the PR run sees it.
+    The 28 plan models and, since 2026-12-25 (gh-1448), the three comparison models."""
+    assert set(GOLDEN) == set(PLAN_GOLDEN) == set(PLAN_BATCH) | set(PLAN_COMPARISON)
     assert all(tuple(golden) == SLUGS for golden in GOLDEN.values())
 
 

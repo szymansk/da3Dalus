@@ -15,14 +15,21 @@ from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.tests import test_mvp_chain_fleet as mvp_chain
 from aero_kernel.tests.asb_fakes import stand_in_quarter_chord_x
 from aero_kernel.tests.reference_fleet import (
-    PLAN_BATCH,
+    COMPARISON_TAILLESS,
     PLAN_CG_MARKS,
+    PLAN_GOLDEN,
     TAILLESS,
     WITH_PITCH_TAIL,
     FleetMember,
     reference_document,
 )
-from aero_kernel.tests.test_plan_batch_fleet import GOLDEN, TAILLESS_MEMBERS, Golden
+from aero_kernel.tests.test_plan_batch_fleet import (
+    GOLDEN,
+    TAILLESS_MEMBERS,
+    Golden,
+    neutral_point_worlds,
+)
+from aero_kernel.tests.test_plan_comparison_fleet import UNSTABLE_AT_THE_MARK
 
 STANDARD_GRAVITY = 9.80665  # m/s^2, the canon default
 SEA_LEVEL_DENSITY = 1.225  # kg/m^3, ISA at 0 m (the goldens were recorded at altitude 0)
@@ -40,7 +47,7 @@ def worlds(golden: Golden | None) -> tuple[float, float, float] | None:
     return golden if isinstance(golden, tuple) else None
 
 
-@pytest.mark.parametrize("member", PLAN_BATCH, ids=lambda m: m.name)
+@pytest.mark.parametrize("member", PLAN_GOLDEN, ids=lambda m: m.name)
 def test_the_recorded_speeds_are_ordered_stall_minimum_sink_minimum_drag(
     member: FleetMember,
 ) -> None:
@@ -58,7 +65,7 @@ def test_the_recorded_speeds_are_ordered_stall_minimum_sink_minimum_drag(
 
 
 @pytest.mark.parametrize(
-    "member", [m for m in PLAN_BATCH if m is not FleetMember.AERONCA_CHAMP], ids=lambda m: m.name
+    "member", [m for m in PLAN_GOLDEN if m is not FleetMember.AERONCA_CHAMP], ids=lambda m: m.name
 )
 def test_the_recorded_stall_speed_closes_the_lift_balance(member: FleetMember) -> None:
     """V_S = sqrt(2 m g / (rho S_ref C_L,max)) with the README's mass, g = 9.80665 m/s^2,
@@ -82,7 +89,7 @@ def spiral_signs_disagree(cells: dict[str, Golden], point: str) -> bool:
     return all(e * t < 0.0 for e, t in zip(criterion, time, strict=True))
 
 
-@pytest.mark.parametrize("member", PLAN_BATCH, ids=lambda m: m.name)
+@pytest.mark.parametrize("member", PLAN_GOLDEN, ids=lambda m: m.name)
 @pytest.mark.parametrize("point", POINTS)
 def test_the_recorded_spiral_time_has_the_sign_opposite_to_the_criterion(
     member: FleetMember, point: str
@@ -107,7 +114,7 @@ def test_the_spiral_signs_of_the_first_six_disagree_as_well(
 
 
 @pytest.mark.parametrize(
-    "member", [m for m in PLAN_BATCH if m in WITH_PITCH_TAIL], ids=lambda m: m.name
+    "member", [m for m in PLAN_GOLDEN if m in WITH_PITCH_TAIL], ids=lambda m: m.name
 )
 def test_the_recorded_neutral_points_lie_between_the_wing_and_the_tail(
     member: FleetMember,
@@ -125,7 +132,7 @@ def test_the_recorded_neutral_points_lie_between_the_wing_and_the_tail(
         assert x_wing < x_np < x_tail
 
 
-@pytest.mark.parametrize("member", TAILLESS, ids=lambda m: m.name)
+@pytest.mark.parametrize("member", TAILLESS + COMPARISON_TAILLESS, ids=lambda m: m.name)
 def test_the_recorded_tailless_textbook_world_is_the_quarter_point_of_the_main_wing(
     member: FleetMember,
 ) -> None:
@@ -144,7 +151,7 @@ def test_the_recorded_tailless_textbook_world_is_the_quarter_point_of_the_main_w
 
 
 @pytest.mark.parametrize(
-    "member", [m for m in PLAN_BATCH if m in PLAN_CG_MARKS], ids=lambda m: m.name
+    "member", [m for m in PLAN_GOLDEN if m in PLAN_CG_MARKS], ids=lambda m: m.name
 )
 def test_every_recorded_neutral_point_lies_behind_the_designers_cg_mark(
     member: FleetMember,
@@ -160,7 +167,13 @@ def test_every_recorded_neutral_point_lies_behind_the_designers_cg_mark(
     neutral_point = worlds(GOLDEN[member]["neutral-point"])
     assert neutral_point is not None
     c_mac = member.asb_reference[2]
-    for x_np in neutral_point:
+    worlds_of_np = neutral_point_worlds(member)
+    for world, x_np in zip(worlds_of_np, neutral_point, strict=True):
+        if f"neutral-point={world}" in UNSTABLE_AT_THE_MARK.get(member, frozenset()):
+            # the recorded finding of test_plan_comparison_fleet.py (LITTLE_PLANK_III, AeroBuildup
+            # world, 3.3 % MAC ahead of the plan's starting CG), pinned there, not bent here
+            assert (x_np - mark.x_m) / c_mac < 0.0, (member.name, world)
+            continue
         assert (x_np - mark.x_m) / c_mac > 0.0
         if mark.x_aft_m is not None:
             assert (x_np - mark.x_aft_m) / c_mac > 0.0

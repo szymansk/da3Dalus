@@ -28,6 +28,7 @@ __all__ = [
     "PLAN_BATCH",
     "PLAN_CG_MARKS",
     "PLAN_COMPARISON",
+    "PLAN_GOLDEN",
     "REFERENCE_DIR",
     "TAILLESS",
     "VALIDATION",
@@ -57,14 +58,18 @@ MVP_FLEET = (
 # Aircraft with published measurements (#1388, #1392): geometry from published sources, not from
 # the app.
 VALIDATION = (FleetMember.AVISTAR_ELITE, FleetMember.ULTRA_STICK_120)
-# Three more plan-derived models (gh-1448, szymansk/da3Dalus-plugins#15): they exist to compare the
-# neutral point with the designer's CG mark. They have no golden cell, so they are not in PLAN_BATCH.
+# Three more plan-derived models (gh-1448, szymansk/da3Dalus-plugins#15): the neutral point is
+# compared with the designer's CG mark (test_plan_comparison_fleet.py). They are their own group, not
+# in PLAN_BATCH (the 28 models of #1372), but since 2026-12-25 they are computed through the same MVP
+# chain and have golden cells like the batch (PLAN_GOLDEN).
 PLAN_COMPARISON = (FleetMember.LITTLE_PLANK_III, FleetMember.SPECTRE, FleetMember.STING_RAY)
 PLAN_BATCH = tuple(
     member
     for member in FleetMember
     if member not in MVP_FLEET and member not in VALIDATION and member not in PLAN_COMPARISON
 )
+# Every member with a golden row in test_plan_batch_fleet.py.
+PLAN_GOLDEN = PLAN_BATCH + PLAN_COMPARISON
 # The flying wings of the batch: a main wing and a fin, no surface that trims the pitch.
 TAILLESS = (FleetMember.VOODOO, FleetMember.WINDFREAK)
 # The two comparison models without a pitch surface: LITTLE_PLANK_III (a plank with a fin) and
