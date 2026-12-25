@@ -1,10 +1,11 @@
 """Agent-facing MCP server (gh-1536), mounted at ``/mcp-agent``.
 
-Six tools and two resources that hand an agent a stored aircraft and its canon values, let it
-create one from a geometry document (gh-1540) and sum its placed masses into a centre of gravity
-against the target (``balance``, gh-1535). A thin layer: every tool opens a session, calls
-:mod:`app.services.agent_interface_service` (or :mod:`app.services.balance_service`) and returns
-its answer. Failures are raised as ``ToolError`` with a message that says how to recover.
+Seven tools and two resources that hand an agent a stored aircraft and its canon values, let it
+create one from a geometry document (gh-1540), sum its placed masses into a centre of gravity
+against the target (``balance``, gh-1535) and set its static margin beside the published values and
+flown models of its mission (``evaluate``, gh-1565). A thin layer: every tool opens a session,
+calls :mod:`app.services.agent_interface_service` (or :mod:`app.services.balance_service`,
+:mod:`app.services.evaluation_service`) and returns its answer. Failures are raised as ``ToolError`` with a message that says how to recover.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from fastmcp.exceptions import ToolError
 
 from app.db.session import SessionLocal
 from app.services import agent_interface_service as service
-from app.services import balance_service
+from app.services import balance_service, evaluation_service
 from app.services.agent_interface_service import AgentInterfaceError
 
 mcp = FastMCP(name="da3dalus-agent")
@@ -177,6 +178,60 @@ async def balance(
     try:
         with SessionLocal() as db:
             result = await balance_service.balance(db, aircraft_id, battery_stroke_m, ballast_x_m)
+    except AgentInterfaceError as exc:
+        raise ToolError(str(exc)) from exc
+    return result.model_dump(mode="json")
+
+
+@mcp.tool
+async def evaluate(
+    aircraft_id: str,
+    mission: str | None = None,
+    static_margin_target: float | None = None,
+    values: dict[str, float] | None = None,
+    battery_stroke_m: list[float] | None = None,
+    ballast_x_m: float | None = None,
+) -> dict[str, Any]:
+    """Set a stored aircraft's static margin (fraction of the MAC, 0.10 = 10 %) beside what is known for its mission; read-only, no pass/fail verdict.
+
+    Evaluation is always per mission: without `mission` the answer gives the values only and says
+    that no position can be stated. Returned: the neutral point per neutral-point world and the
+    conservative world (most forward neutral point; first flight statements use it, no allowance
+    added); the static margin at the current CG per world (the CG: values
+    centre-of-gravity-measured, else the complete balance of the placed masses, else
+    design_requirements.cg_target, else none, each named in `current_cg.origin`); for the mission
+    its start value (the mission preset's, or static_margin_target), the published values that name
+    it split into first flight / trimmed / general with their sources (where sources disagree, all
+    are shown; a mission no source names says so), the general sources, and the flown plan models
+    of that mission with the designer's CG marks and their margins per world; measures: the CG for
+    the target and for each first flight value per world and in the conservative world (m and mm
+    behind the main wing root leading edge), the shift from the current CG and, when the current
+    CG is the complete balance, what the battery and ballast can deliver (balance). Notices name
+    what the worlds do not contain (fuselage, propeller). The final CG is found in flight.
+
+    Args:
+        aircraft_id: Id from list_aircraft.
+        mission: One of trainer, aileron_trainer, sport, aerobatic, 3d, speed, electric_glider,
+            scale, park, glider_trainer, thermal, slope, throw_glider, scale_glider, flying_wing,
+            racer, launch_glider. Required for a position.
+        static_margin_target: Optional target margin (fraction of the MAC); replaces the mission's
+            start value, and the answer says so.
+        values: Optional input values by slug as for compute (e.g. centre-of-gravity-measured in
+            m, aircraft-mass); not static-margin-target.
+        battery_stroke_m: Optional [forward, aft], both >= 0, metres, as for balance.
+        ballast_x_m: Optional x in metres of a ballast position, as for balance.
+    """
+    try:
+        with SessionLocal() as db:
+            result = await evaluation_service.evaluate(
+                db,
+                aircraft_id,
+                mission,
+                static_margin_target,
+                values,
+                battery_stroke_m,
+                ballast_x_m,
+            )
     except AgentInterfaceError as exc:
         raise ToolError(str(exc)) from exc
     return result.model_dump(mode="json")

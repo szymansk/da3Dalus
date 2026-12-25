@@ -1095,6 +1095,37 @@ answers, in metres and kilograms:
 
 `balance` writes nothing.
 
+### 10.9 The evaluate query of the agent interface (gh-1565, static margin / CG)
+
+`evaluate(aircraft_id, mission=None, static_margin_target=None, values=None, battery_stroke_m=None,
+ballast_x_m=None)` sets the aircraft's static margin (a fraction of the main wing's MAC,
+0.10 = 10 %) beside what is known for its mission. It writes nothing and gives **no pass/fail
+verdict**.
+
+- **A mission is required for a position.** Evaluation is per mission: an aerobatic model may be
+  neutrally stable, a trainer should not be. Without `mission` the answer gives the values and says
+  that no position can be stated. The missions are those of the selection graph plus `racer` and
+  `launch_glider`; an unknown one is refused with the list.
+- **Values.** The neutral point per neutral-point world (`compute`'s `neutral-point`), the
+  conservative world (the most forward neutral point; first-flight statements use it, nothing is
+  added on top) and the static margin at the current CG per world (`static-margin-measured`). The
+  current CG is `values["centre-of-gravity-measured"]`, else the CG of a **complete** `balance`,
+  else `design_requirements.cg_target` (a target, declared as such; a range gives both bounds), else
+  none, and the answer says which.
+- **Mission.** The start value of the mission's preset (the one author of mission default values),
+  or `static_margin_target` when given; the published values that name the mission, each with its
+  source and split into first flight / trimmed / general, and the general sources; where sources
+  disagree, all are shown, and a mission that no source names says so. The flown plan models of
+  that mission with the designer's CG marks and each mark's margin per world are **examples**, not
+  a range.
+- **Measures.** For the target and for each first-flight value: the CG per world and in the
+  conservative world, in m and in mm behind the main wing's root leading edge (first section,
+  y = 0), the shift from the current CG (positive aft) and, when the current CG is the complete
+  balance, what the battery and ballast can deliver (as in §10.8, aimed at that CG).
+- **Notices** pass on what the neutral-point worlds do not contain (the kernel's
+  `fuselage_not_modelled`; the propeller's effect). The final CG is found in flight; the answer
+  carries one sentence with its source.
+
 ---
 
 ## Herkunft

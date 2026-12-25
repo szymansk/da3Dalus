@@ -41,7 +41,7 @@ def pack(
     """Return (files per shard, seconds per shard, files missing from the table)."""
     weights = table["files"]
     default = float(table["default_seconds"])
-    missing = [n for n in names if n not in weights]
+    missing = sorted(n for n in names if n not in weights)
     ordered = sorted(names, key=lambda n: (-float(weights.get(n, default)), n))
     shards: list[list[str]] = [[] for _ in range(count)]
     loads = [0.0] * count
