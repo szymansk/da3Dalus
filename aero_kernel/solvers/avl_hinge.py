@@ -60,6 +60,7 @@ __all__ = [
     "HingeMesh",
     "HingeOmission",
     "HingeTransfer",
+    "at_trailing_edge",
     "axis_transfer",
     "hinge_class",
     "hinge_mesh",
@@ -248,6 +249,21 @@ def hinge_class(hinge: float) -> HingeClass:
     return "leading_edge"
 
 
+def at_trailing_edge(hinge: float) -> bool:
+    """Whether a hinge position is the trailing edge: the control has no chord there (gh-1561).
+
+    Values above 1 are refused before (:func:`_check_device`), so the ordered comparison holds
+    exactly the value 1.
+
+    Args:
+        hinge: The hinge position as a fraction of the chord.
+
+    Returns:
+        ``True`` for 1 (and above).
+    """
+    return hinge >= 1.0
+
+
 class _Span(BaseModel):
     """One segment of a run along the surface's spreading coordinate, with its hinge line.
 
@@ -293,6 +309,15 @@ class _Run(BaseModel):
     def axis_points(self) -> list[tuple[float, float, float]]:
         """The axis points of the ribs, in oriented order."""
         return [*(span.axis_start for span in self.spans), self.spans[-1].axis_end]
+
+    @property
+    def tapers(self) -> bool:
+        """Whether a rib of the run has its hinge at the trailing edge (zero control chord, gh-1561)."""
+        return any(at_trailing_edge(h) for span in self.spans for h in span.hinges)
+
+    def ribs(self) -> list[float]:
+        """The spreading coordinates of all ribs of the run, in oriented order."""
+        return [*(span.start for span in self.spans), self.spans[-1].end]
 
 
 def surface_key(wing_name: str, device_name: str, side: str | None) -> str:
@@ -351,14 +376,15 @@ def _check_device(wing: Wing, point: ChainPoint, axis: int) -> tuple[float, floa
             point,
         )
     hinges = (device.hinge_start, device.hinge_end)
-    if not all(h < 1.0 for h in hinges):
+    if any(h > 1.0 for h in hinges):
         raise _refusal(
             ErrorCategory.UNSUPPORTED_CONFIGURATION,
             "hinge_outside_chord",
-            f"the hinge of {label} is at {hinges[0]:g} / {hinges[1]:g} of the chord",
-            "a hinge moment needs a hinge below the trailing edge (1: nothing turns, a zero-chord "
-            "control has no hinge moment); 0 or a negative value turns the whole section about an "
-            "axis at or ahead of its leading edge",
+            f"the hinge of {label} is at {hinges[0]:g} / {hinges[1]:g} of the chord, beyond the "
+            "trailing edge",
+            "a hinge position is a fraction of the chord: at most 1 (the trailing edge, a control "
+            "that tapers to zero chord at the first or last rib of its device); 0 or a negative "
+            "value turns the whole section about an axis at or ahead of its leading edge",
             wing,
             point,
         )
@@ -379,8 +405,8 @@ def _runs(wing: Wing, chain: Sequence[ChainPoint], axis: int, roles: frozenset[s
 
     Raises:
         FormulaError: ``invalid_input`` (``missing_hinge``) for a device without a hinge position;
-            ``unsupported_configuration`` (``hinge_outside_chord``) for a hinge at or beyond an edge
-            of the chord, (``hinge_device_on_unmirrored_surface``) for a device on an unmirrored
+            ``unsupported_configuration`` (``hinge_outside_chord``) for a hinge beyond the trailing
+            edge, (``hinge_device_on_unmirrored_surface``) for a device on an unmirrored
             surface that spreads in y.
     """
     runs: list[_Run] = []
@@ -425,6 +451,51 @@ def _check_joints(wing: Wing, runs: Sequence[_Run], join_tolerance_m: float) -> 
                     "AVL holds one hinge position per section: make the hinge line continuous",
                     detail={"wing": wing.name, "device": run.name, "at_m": before.end},
                     parameter="airplane",
+                )
+
+
+def _zero_chord_refusal(wing: Wing, run: _Run, message: str, at_m: float | None) -> FormulaError:
+    """The refusal of a device whose control chord is zero where a device cannot have none."""
+    detail: dict[str, str | float] = {"wing": wing.name, "device": run.name}
+    if at_m is not None:
+        detail["at_m"] = at_m
+    return FormulaError(
+        ErrorCategory.UNSUPPORTED_CONFIGURATION,
+        "hinge_outside_chord",
+        f"the device {run.name!r} of the wing {wing.name!r} {message}",
+        "a hinge at 1 (the trailing edge, zero control chord) is allowed at the first or the last "
+        "rib of a device only, where the control tapers to a point: split a device that pinches "
+        "to zero chord inside into two devices of their own names",
+        detail=detail,
+        parameter="airplane",
+    )
+
+
+def _check_zero_chord(wing: Wing, runs: Sequence[_Run]) -> None:
+    """Refuse a run with zero control chord at every rib or at a rib inside it (gh-1561).
+
+    A hinge at 1 at the first or the last rib of a device is a control that tapers to a point
+    there; at an interior rib the control is two surfaces that touch at a point, and with zero
+    chord at every rib nothing turns.
+
+    Raises:
+        FormulaError: ``unsupported_configuration`` (``hinge_outside_chord``).
+    """
+    for run in runs:
+        if not run.tapers:
+            continue
+        hinges = [run.spans[0].hinges[0], *(span.hinges[1] for span in run.spans)]
+        if all(at_trailing_edge(h) for h in hinges):
+            raise _zero_chord_refusal(
+                wing, run, "has zero control chord at every rib (hinge 1, the trailing edge)", None
+            )
+        for before, after in pairwise(run.spans):
+            if at_trailing_edge(before.hinges[1]) or at_trailing_edge(after.hinges[0]):
+                raise _zero_chord_refusal(
+                    wing,
+                    run,
+                    f"has zero control chord (hinge 1) at the interior rib at {before.end:.6g} m",
+                    before.end,
                 )
 
 
@@ -491,8 +562,17 @@ def _check_axes(wing: Wing, runs: Sequence[_Run], axis_tolerance: float) -> None
 
 
 def _ends(runs: Sequence[_Run]) -> list[float]:
-    """The two ends of every run: the stations that must exist."""
-    return [end for run in runs for end in (run.spans[0].start, run.spans[-1].end)]
+    """The stations that must exist: the two ends of every run, every rib of a tapering one.
+
+    A run that tapers to zero control chord at an end declares its control on stations with a
+    chord only if its ribs are stations: between two ends at the trailing edge no station would
+    otherwise carry a control chord (gh-1561).
+    """
+    return [
+        end
+        for run in runs
+        for end in (run.ribs() if run.tapers else (run.spans[0].start, run.spans[-1].end))
+    ]
 
 
 def _with_breaks(stations: Sequence[float], breaks: Sequence[float], sliver: float) -> list[float]:
@@ -523,10 +603,13 @@ def _control_for(
             fraction = min(max((at - span.start) / (span.end - span.start), 0.0), 1.0)
             x_line = span.x_start + fraction * (span.x_end - span.x_start)
             ahead = max(section.x - x_line, 0.0)
+            # a hinge line closer to the trailing edge than the canon's join tolerance meets it
+            # (rule hinge-line-continuity): the station's rounding never leaves a sliver of chord
+            on_edge = section.x + section.chord - x_line <= join_tolerance_m
             return (
                 MeshControl(
                     gain=1.0,
-                    x_hinge=max((x_line - section.x) / section.chord, 0.0),
+                    x_hinge=1.0 if on_edge else max((x_line - section.x) / section.chord, 0.0),
                     name=name,
                     sgn_dup=1,
                     hinge_vector=hinge_vector,
@@ -747,8 +830,8 @@ def hinge_mesh(
         FormulaError: ``invalid_input`` (``missing_hinge``, ``duplicate_surface_key``);
             ``unsupported_configuration`` (``hinge_outside_chord``,
             ``hinge_device_on_unmirrored_surface``, ``hinge_line_discontinuous``,
-            ``hinge_axis_kinked``); see :func:`_runs`, :func:`_check_joints`, :func:`_check_axes`
-            and :func:`_halves`. The mesh of a role that no
+            ``hinge_axis_kinked``); see :func:`_runs`, :func:`_check_joints`,
+            :func:`_check_zero_chord`, :func:`_check_axes` and :func:`_halves`. The mesh of a role that no
             segment carries is empty; the adapter refuses it (``no_control_in_role``).
     """
     roles = ROLE_DEVICE_ROLES[role]
@@ -774,6 +857,7 @@ def hinge_mesh(
         chain = main_chain if wing is main else oriented_chain(wing, axis)
         runs = _runs(wing, chain, axis, roles)
         _check_joints(wing, runs, join_tolerance_m)
+        _check_zero_chord(wing, runs)
         _check_axes(wing, runs, axis_tolerance)
         at_leading_edge += [
             AxisAtLeadingEdge(wing=wing.name, device=run.name)

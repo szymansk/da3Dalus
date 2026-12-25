@@ -262,7 +262,7 @@ nothing failed. The category enum holds only the eight rows above.
   a wing that spreads sideways and is not mirrored (the hinge-moment procedure, #1399); `duplicate_surface_key`
   (`invalid_input`) — two control surfaces have the same key `<wing>.<device>[_left|_right]`;
   `no_control_in_role` — the role's condition holds but no segment carries a device acting in it (a device on
-  the last rib of a wing spans nothing); `hinge_outside_chord` — a hinge at the trailing edge or beyond it (hinge >= 1; at the trailing edge nothing turns, a zero-chord control has no hinge moment). A hinge at 0 is allowed since gh-1541: the section turns as a whole and the hinge moment is that of the whole section about its leading edge. A negative hinge is allowed since gh-1544 (format version 6): the section turns as a whole about an axis ahead of its leading edge; `hinge_axis_kinked` — such a device's axis points `x_le + h c` do not lie on one straight line (farther than the rule `hinge-moment-axis-straight`'s `axis_tolerance` times the device's largest chord; `detail`: wing, device, rib, deviation, tolerance): moments about different lines are not added.
+  the last rib of a wing spans nothing); `hinge_outside_chord` — a hinge beyond the trailing edge (hinge > 1), or at the trailing edge (exactly 1, zero control chord) on every rib of a device or on a rib inside it (two surfaces touching at a point); exactly 1 at the first or the last rib of a device is a control tapering to a point and is allowed since gh-1561. The message says which case. A hinge at 0 is allowed since gh-1541: the section turns as a whole and the hinge moment is that of the whole section about its leading edge. A negative hinge is allowed since gh-1544 (format version 6): the section turns as a whole about an axis ahead of its leading edge; `hinge_axis_kinked` — such a device's axis points `x_le + h c` do not lie on one straight line (farther than the rule `hinge-moment-axis-straight`'s `axis_tolerance` times the device's largest chord; `detail`: wing, device, rib, deviation, tolerance): moments about different lines are not added.
 - **The parabolic polar fit (#1401):** `empty_fit_window` and `invalid_fit_points` (`invalid_input`) — the window of `C_L` is empty, or the rule's `fit_points` is no integer of at least 3; `defective_solver_drag` (`not_converged`) — a level-flight point with a solver `C_D` at or below zero, refused before anything is divided by it.
 - **Violated precondition or postcondition:** the canon entry says per check `on_violation: warning | error`.
   `warning` → a `warning` warning and the value is returned. `error` → `unsupported_configuration`, code
@@ -644,9 +644,11 @@ quantity.
       `elevon`. Flaperons are ignored for it; a mixed set (flaps, ailerons and flaperons) is not admissible
       input: validation refuses it with `flaperon_with_flap_or_aileron` (a flaperon is the mix of flap and
       aileron, flaperons XOR ailerons + flaps; D10, maintainer 2026-11-21, #1439).
-    - `has_elevator`: some device has role `elevator`, `elevon` or `ruddervator`; `has_flap`: role `flap`
-      or `flaperon`; `has_rudder`: role `rudder` or `ruddervator` (the rudder role set is shared). A
-      `stabilator` counts for none of them.
+    - `has_elevator`: some device has role `elevator`, `elevon`, `ruddervator` or `stabilator`;
+      `has_flap`: role `flap` or `flaperon`; `has_rudder`: role `rudder` or `ruddervator` (the rudder role
+      set is shared). A `stabilator` (all-moving tail) acts as an elevator and counts for `has_elevator`
+      only, which the hinge moments alone read (decision: da3Dalus agent 2026-12-24, gh-1561, scope
+      delegated by the maintainer; before, it counted for none of them).
     - **Surface terms** (maintainer, 2026-10-17, D9 = C) read each wing's required **`surface_type`** —
       never a geometric inference (the provisional planform rule is dropped); the geometry-format change
       gets its own ticket. The type follows the **function**, not the position:
@@ -1075,7 +1077,26 @@ caller's responsibility.
     1e-5, a swept tapered all-moving fin to 2e-3; aero tier). Every other consumer of a hinge (roll,
     flap and lateral meshes, AeroBuildup's control surface and flap contour, the roll segments and
     `hinge_line_averaged`) takes a negative value as 0 (`surface_chain.on_chord`): the whole section
-    deflects, and only the hinge moment depends on where the axis lies. Declared: `hinge_moment_inviscid_estimate` and
+    deflects, and only the hinge moment depends on where the axis lies. **A stabilator** (role
+    `stabilator`) is a surface of the elevator role: the elevator applications drive it with the
+    elevator's sign convention and its key is that of any device (decision: da3Dalus agent 2026-12-24,
+    gh-1561, scope delegated by the maintainer); its axis is the one its document gives, so SNOOPY's
+    all-moving tail, ahead of its leading edges on seven ribs, gets the moment about its real axis. No
+    other kernel formula reads the elevator role. **A control tapering to zero chord** (gh-1561): a hinge
+    of exactly 1 at the first or the last rib of a device (the hinge line meets the trailing edge, the
+    wing chord is normal) is part of the control. AVL interpolates the strip's absolute hinge position
+    between the sections (`amake.f:418-419`), deflects the vortices straddling it by their fraction
+    (`amake.f:542-548`) and divides `HM` by nothing that vanishes (`aero.f:408-416`). The aft piece of
+    the split then has no chord at that station; it is written without an `AFIL` range there (`AFIL 1 1`
+    would normalise a camber line of zero length, `NRMLIZ`, `sgutil.f:222-224`; the station's camber and
+    `CLAF` enter its strips with weight 0, `amake.f:487-528`). Every rib of such a device is a station (so
+    the control is declared where it has a chord), off the device the aft piece takes the cut of the
+    nearest station with a control chord (no strip without chord at both ends), and a hinge line closer
+    to the trailing edge than the join tolerance of `hinge-line-continuity` meets it (station rounding
+    leaves no sliver of chord). Measured: a rectangular fin's rudder hinged 0.6 → 1 converges to the same
+    rudder cut off at 0.99 and 0.999 of the height within `Chinge`'s four digits (aero tier). The roll and
+    flap runs share the split: an aileron or flap ending at 1 raised `ZeroDivisionError` there before.
+    Declared: `hinge_moment_inviscid_estimate` and
     `hinge_moment_pitch_untrimmed` (`notice`), `hinge_front_strip_omitted` (`notice`, one per omitted front strip of a hinge at 0, with the omitted planform area in `detail.omitted_area_m2`, gh-1541), `hinge_axis_at_leading_edge_assumed` (`notice`, one per device with a hinge at exactly 0 and no negative one, gh-1544: a document before format version 6 cannot say whether the real axis lies ahead, then the moment is an underestimate), and the Reynolds and Mach warnings of ADR 0028 per surface and
     device (`regime_by_surface`). **No refinement run**: the approved canon entry asks for none; the mesh
     sensitivity was measured once (#1399, BRYAN, JAGUAR and RV7 with a NACA 0012 stand-in contour): doubling the

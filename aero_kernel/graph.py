@@ -857,8 +857,8 @@ class WhenFacts(BaseModel):
 
     Attributes:
         has_aileron: A device acts as aileron, flaperon or elevon.
-        has_elevator: A device acts as elevator, elevon or ruddervator; a stabilator (an all-moving
-            tail) has no hinge and counts for none of the hinge-moment terms.
+        has_elevator: A device acts as elevator, elevon, ruddervator or stabilator (an all-moving
+            tail, which turns about its axis: decision da3Dalus agent 2026-12-24, gh-1561).
         has_flap: A device acts as flap or flaperon.
         has_horizontal_tail: Some wing has ``surface_type`` ``horizontal_tail`` or ``v_tail`` (a
             V-tail counts as both a horizontal and a vertical tail, ontology D9).
@@ -916,8 +916,11 @@ PENDING_WHEN_TERMS: Mapping[str, str] = {}
 _HORIZONTAL_TAIL_TYPES = frozenset({"horizontal_tail", "v_tail"})
 _VERTICAL_TAIL_TYPES = frozenset({"vertical_tail", "v_tail"})
 AILERON_ROLES = frozenset({"aileron", "flaperon", "elevon"})
-# The hinge-moment terms: a device that has a hinge and acts in that role (a stabilator has none).
-ELEVATOR_ROLES = frozenset({"elevator", "elevon", "ruddervator"})
+# The hinge-moment terms: a device that has a hinge and acts in that role. A stabilator (an all-moving
+# tail) acts as an elevator and turns about its real axis, ahead of or at its leading edge (geometry
+# format version 6, gh-1544): decision da3Dalus agent 2026-12-24, gh-1561 (scope delegated by the
+# maintainer); the term is read by the hinge moments only.
+ELEVATOR_ROLES = frozenset({"elevator", "elevon", "ruddervator", "stabilator"})
 FLAP_ROLES = DEVICE_FLAP_ROLES
 # A butterfly layout (D10) needs a flap and a distinct aileron or elevon; a flaperon is neither.
 _BUTTERFLY_FLAP_ROLES = CROW_FLAP_ROLES
