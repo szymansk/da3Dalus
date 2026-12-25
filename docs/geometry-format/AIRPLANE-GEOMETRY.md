@@ -279,6 +279,23 @@ designation) or the contour itself:
   content: `airfoil-<first 12 hex digits of the SHA-256 of the compact JSON of the points as
   floats>.dat`. Equal contours share one file; an existing file is never overwritten. The
   stored aircraft refers to that file, and reads back with the same contour.
+- **NACA designations in inline mode** (gh-1555). In `get_geometry` inline mode a NACA 4-digit
+  designation (`naca` + four digits, case-insensitive, thickness above `00`; `naca0012`,
+  `NACA2412`) is replaced by the contour the kernel itself flies for it, so the document needs no
+  generator. The contour is AeroSandbox's NACA 4-digit generator (`asb.Airfoil(name="naca0012")`,
+  AeroSandbox 4.2.9): **399 points**, Selig order (upper surface from the trailing edge to the
+  leading edge, then the lower surface back), chord 1, an **open trailing edge** (for `naca0012`
+  the first point is (1.0, +0.00126) and the last (1.0, -0.00126); for a cambered designation
+  the two trailing-edge points differ slightly in x as well, e.g. `naca2412` starts at
+  (1.00008, +0.00126)). A reader that keeps the name instead of the inline contour must
+  reproduce exactly this generator and these conventions. `airfoils: "reference"` keeps the
+  designation string; any string that is neither a file the application resolves nor a
+  designation the kernel accepts stays as it is in both modes.
+- **Round trip.** `put_geometry` does not recognise a contour that equals a designation's: it
+  stores it as a content-named file like any other inline contour. The copy therefore reads back
+  the same inline document (and, renamed back, the same `geometry_sha256`), while its
+  `airfoils: "reference"` document names the file `./components/airfoils/airfoil-<12 hex>.dat`
+  where the original named `naca0012`; the designation is lost in the copy, the contour is not.
 
 ---
 

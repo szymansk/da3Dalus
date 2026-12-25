@@ -14,8 +14,10 @@ import math
 from pathlib import Path
 
 import jsonschema
+import numpy as np
 import pytest
-from aero_kernel.validate import validate_aircraft
+from aero_kernel.solvers.asb_airplane import designation_contour
+from aero_kernel.validate import is_naca_designation, validate_aircraft
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from sqlalchemy.orm import Session
@@ -650,3 +652,126 @@ def test_a_database_failure_is_answered_without_sql(airfoils_dir, factory, sessi
         for leak in ("INSERT", "SQL", "sqlite", "aeroplanes", "locked"):
             assert leak not in message
     assert _counts(session, airfoils_dir) == before
+
+
+# --- NACA designations in inline mode (gh-1555) ----------------------------------------------------
+
+TAIL = "V"  # v_tail_plane: the tail carries naca0009, the main wing a file
+
+
+def _airfoils(document: dict, wing: str) -> list:
+    return [x_sec["airfoil"] for x_sec in document["wings"][wing]["x_secs"]]
+
+
+def test_the_contour_of_a_designation_is_aerosandbox_own_open_trailing_edge_399_points():
+    contour = designation_contour("naca0012")
+    assert contour is not None
+    assert len(contour) == 399
+    assert contour[0] == [1.0, pytest.approx(0.00126)]
+    assert contour[-1][0] == 1.0 and contour[-1][1] == -contour[0][1]
+    assert contour[0][0] >= contour[1][0]  # Selig order: trailing edge first
+    assert min(x for x, _ in contour) == 0.0
+
+
+@pytest.mark.parametrize("name", ["naca0000", "naca12", "naca23012", "e168", "./a.dat", ""])
+def test_a_string_the_kernel_does_not_accept_has_no_contour(name):
+    assert designation_contour(name) is None
+    assert not is_naca_designation(name)
+
+
+def test_get_geometry_inline_gives_the_kernels_coordinates_for_a_designation(
+    airfoils_dir, factory, session
+):
+    plane = v_tail_plane(session)
+    out = call("get_geometry", {"aircraft_id": str(plane.uuid)})
+    tail = _airfoils(out["geometry"], TAIL)
+    expected = designation_contour("naca0009")
+    assert tail == [{"coordinates": expected}, {"coordinates": expected}]
+    assert len(tail[0]["coordinates"]) == 399
+    wing = _airfoils(out["geometry"], "Wing")
+    assert [a["coordinates"] for a in wing] == [wing[0]["coordinates"]] * 2
+    assert len(wing[0]["coordinates"]) == 25 * 2 - 1  # the file's contour, unchanged
+
+
+def test_reference_mode_keeps_the_designation_and_the_file_reference(
+    airfoils_dir, factory, session
+):
+    plane = v_tail_plane(session)
+    out = call("get_geometry", {"aircraft_id": str(plane.uuid), "airfoils": "reference"})
+    assert _airfoils(out["geometry"], TAIL) == ["naca0009", "naca0009"]
+    assert _airfoils(out["geometry"], "Wing") == ["./components/airfoils/testfoil.dat"] * 2
+
+
+def test_the_state_is_the_hash_of_the_inline_document_in_both_modes(airfoils_dir, factory, session):
+    args = {"aircraft_id": str(v_tail_plane(session).uuid)}
+    inline = call("get_geometry", args)
+    reference = call("get_geometry", {**args, "airfoils": "reference"})
+    assert inline["state"]["geometry_sha256"] == reference["state"]["geometry_sha256"]
+
+
+def test_the_inline_document_validates_against_the_published_schema(airfoils_dir, factory, session):
+    out = call("get_geometry", {"aircraft_id": str(v_tail_plane(session).uuid)})
+    jsonschema.validate(out["geometry"], SCHEMA)
+
+
+def test_round_trip_keeps_document_and_hash_and_stores_a_file_not_the_designation(
+    airfoils_dir, factory, session
+):
+    plane = v_tail_plane(session)
+    original = call("get_geometry", {"aircraft_id": str(plane.uuid)})
+    created = put(original["geometry"], "copy")
+    again = call("get_geometry", {"aircraft_id": created["aircraft_id"]})
+    assert without_name(again["geometry"]) == without_name(original["geometry"])
+    renamed = {**again["geometry"], "name": original["geometry"]["name"]}
+    assert svc._state(renamed).geometry_sha256 == original["state"]["geometry_sha256"]
+    # the designation is lost in the copy: reference mode names the content-named file
+    reference = call(
+        "get_geometry", {"aircraft_id": created["aircraft_id"], "airfoils": "reference"}
+    )
+    stored = _airfoils(reference["geometry"], TAIL)
+    assert all(a.startswith("./components/airfoils/airfoil-") for a in stored)
+
+
+def test_the_kernel_input_of_original_and_copy_carries_equal_coordinates(
+    airfoils_dir, factory, session
+):
+    plane = v_tail_plane(session)
+    original = call("get_geometry", {"aircraft_id": str(plane.uuid)})["geometry"]
+    created = put(original, "copy")
+    copy_plane = session.query(AeroplaneModel).filter_by(name="copy").one()
+    assert str(copy_plane.uuid) == created["aircraft_id"]
+    # the original keeps the designation for the kernel (it resolves it itself); the copy carries
+    # the file with the same contour: both reach the solver as the same points
+    kernel_original = canon_aeroplane_input.geometry_document(plane, session)
+    kernel_copy = canon_aeroplane_input.geometry_document(copy_plane, session)
+    assert kernel_original["wings"][TAIL]["x_secs"][0]["airfoil"] == "naca0009"
+    contour = kernel_copy["wings"][TAIL]["x_secs"][0]["airfoil"]["coordinates"]
+    assert np.array_equal(np.array(contour), np.array(designation_contour("naca0009")))
+
+
+def test_a_string_that_is_neither_file_nor_designation_stays_in_both_modes(
+    airfoils_dir, factory, session
+):
+    plane = v_tail_plane(session)
+    plane.wings[1].x_secs[0].airfoil = "fantasy99"
+    session.commit()
+    for mode in ("inline", "reference"):
+        out = call("get_geometry", {"aircraft_id": str(plane.uuid), "airfoils": mode})
+        assert _airfoils(out["geometry"], TAIL)[0] == "fantasy99"
+
+
+def test_put_geometry_still_refuses_a_string_that_is_neither_file_nor_designation(
+    airfoils_dir, factory, session
+):
+    original = call("get_geometry", {"aircraft_id": str(v_tail_plane(session).uuid)})["geometry"]
+    document = copy.deepcopy(original)
+    document["name"] = "bad"
+    document["wings"][TAIL]["x_secs"][0]["airfoil"] = "fantasy99"
+    with pytest.raises(ToolError, match="unresolved_airfoil"):
+        call("put_geometry", {"document": document})
+
+
+def test_inline_airfoil_without_designations_leaves_the_name(airfoils_dir):
+    assert canon_aeroplane_input.inline_airfoil("naca0012") == "naca0012"
+    inlined = canon_aeroplane_input.inline_airfoil("naca0012", designations=True)
+    assert inlined == {"coordinates": designation_contour("naca0012")}

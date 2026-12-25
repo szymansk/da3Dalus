@@ -30,6 +30,7 @@ from aero_kernel.solvers.devices import flap_segments, roll_deflection, roll_seg
 from aero_kernel.solvers.regime import SurfaceSections
 from aero_kernel.superellipse import equivalent_exponent
 from aero_kernel.surface_chain import ChainPoint, on_chord, oriented_chain
+from aero_kernel.validate import is_naca_designation
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,7 @@ V_TAIL_INCLUDE_CENTRELINE = False
 
 __all__ = [
     "AC_FRACTION",
+    "designation_contour",
     "fin_area",
     "horizontal_tail_area",
     "load_aerosandbox",
@@ -93,6 +95,19 @@ def _airfoil(asb: Any, airfoil: Airfoil) -> Any:  # noqa: ANN401  # untyped aero
     if isinstance(airfoil, InlineAirfoil):
         return asb.Airfoil(name="inline", coordinates=np.array(airfoil.coordinates, dtype=float))
     return asb.Airfoil(name=airfoil)
+
+
+def designation_contour(designation: str) -> list[list[float]] | None:
+    """The contour the kernel flies for a NACA 4-digit designation, or ``None`` for any other string.
+
+    The same call as the conversion's (:func:`_airfoil`: ``asb.Airfoil(name=designation)``), so the
+    points are AeroSandbox's own, in Selig order, chord 1, as ``[x, y]`` lists (ADR 0022: the one
+    producer of the contour of a designation).
+    """
+    if not is_naca_designation(designation):
+        return None
+    contour = _airfoil(load_aerosandbox(), designation).coordinates
+    return [[float(x), float(y)] for x, y in contour]
 
 
 def _flap_state(point: ChainPoint, drive_flaps: bool) -> tuple[float, float] | None:
