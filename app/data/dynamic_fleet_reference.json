@@ -63,6 +63,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 11.15,
           "value": 1.39
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.5013
         }
       },
       "mass_kg": 0.36,
@@ -140,6 +145,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 12.03,
           "value": 2.23
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 0.1238
         }
       },
       "mass_kg": 5.0,
@@ -217,6 +227,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 17.94,
           "value": 0.665
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 0.02069
         }
       },
       "mass_kg": 3.7,
@@ -230,6 +245,7 @@
     {
       "document_sha256": "814ba9753983e6f65ed67d14e71c959d200e6e66cbb94906ab16780734215cfc",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -283,6 +299,11 @@
           "confidence": "ok",
           "speed_m_s": 11.2,
           "value": 12.16
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 0.06398
         }
       },
       "mass_kg": 1.54,
@@ -356,6 +377,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 11.1,
           "value": 1.52
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 0.4572
         }
       },
       "mass_kg": 0.36,
@@ -435,6 +461,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 12.87,
           "value": 0.9
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 0.07622
         }
       },
       "mass_kg": 2.95,
@@ -512,6 +543,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 11.15,
           "value": 1.355
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.2865
         }
       },
       "mass_kg": 0.36,
@@ -589,6 +625,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 10.94,
           "value": 1.325
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": -0.06821
         }
       },
       "mass_kg": 1.35,
@@ -662,6 +703,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 15.51,
           "value": 0.67
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 0.07898
         }
       },
       "mass_kg": 1.7,
@@ -740,6 +786,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 11.31,
           "value": 0.425
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 0.1427
         }
       },
       "mass_kg": 0.75,
@@ -818,6 +869,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 15.09,
           "value": 0.465
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 0.159
         }
       },
       "mass_kg": 4.7,
@@ -831,6 +887,7 @@
     {
       "document_sha256": "e9606282a9af213aa342714a3d079bee8f6ec3e01300a52523939617526a341b",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -884,6 +941,11 @@
           "confidence": "ok",
           "speed_m_s": 8.357,
           "value": 17.18
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 0.1749
         }
       },
       "mass_kg": 1.22,
@@ -897,6 +959,7 @@
     {
       "document_sha256": "d2c127480884a18496b78ab87f9ca8ed9546aabdac65fbc9acd5035aa1f7f03d",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -950,6 +1013,11 @@
           "confidence": "ok",
           "speed_m_s": 11.13,
           "value": 16.42
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": -0.3342
         }
       },
       "mass_kg": 0.68,
@@ -1027,6 +1095,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 10.94,
           "value": 1.29
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.3127
         }
       },
       "mass_kg": 0.35,
@@ -1105,6 +1178,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 17.47,
           "value": 0.435
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 0.1716
         }
       },
       "mass_kg": 12.0,
@@ -1118,6 +1196,7 @@
     {
       "document_sha256": "5e73c15b0e2112514a96a1776fdd7a2fa6315d827d5b9924e582acde16825739",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -1171,6 +1250,11 @@
           "confidence": "ok",
           "speed_m_s": 9.34,
           "value": 13.03
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 0.1238
         }
       },
       "mass_kg": 0.65,
@@ -1250,6 +1334,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 13.53,
           "value": 0.735
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 0.2476
         }
       },
       "mass_kg": 2.95,
@@ -1264,6 +1353,7 @@
       "document_sha256": "427f78548046a2dd1e218d1d19c9de8521e316f41949bb583917bc2701772ae0",
       "estimated_inputs": [
         "control_effectiveness",
+        "control_travel",
         "inertia",
         "landing_gear",
         "propulsion"
@@ -1318,6 +1408,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 14.75,
           "value": 0.97
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 0.7692
         }
       },
       "mass_kg": 3.18,
@@ -1396,6 +1491,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 12.02,
           "value": 0.77
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": -0.004279
         }
       },
       "mass_kg": 0.36,
@@ -1469,6 +1569,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 9.175,
           "value": 0.325
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 0.07618
         }
       },
       "mass_kg": 0.539,
@@ -1542,6 +1647,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 11.12,
           "value": 1.275
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 0.4694
         }
       },
       "mass_kg": 0.36,
@@ -1620,6 +1730,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 17.59,
           "value": 1.335
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 0.08735
         }
       },
       "mass_kg": 9.5,
@@ -1693,6 +1808,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 11.44,
           "value": 1.315
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 0.4771
         }
       },
       "mass_kg": 1.2,
@@ -1772,6 +1892,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 10.45,
           "value": 0.515
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 0.0316
         }
       },
       "mass_kg": 0.5,
@@ -1785,6 +1910,7 @@
     {
       "document_sha256": "e31fb1d39556768c708558c199e4c713772b4c8b21b6280a304828f91880399b",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -1838,6 +1964,11 @@
           "confidence": "ok",
           "speed_m_s": 8.992,
           "value": 14.5
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": -0.355
         }
       },
       "mass_kg": 1.47,
@@ -1916,6 +2047,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 13.75,
           "value": 0.575
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 0.182
         }
       },
       "mass_kg": 2.1,
@@ -1988,6 +2124,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 8.194,
           "value": 29.82
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": -0.02446
         }
       },
       "mass_kg": 1.26,
@@ -2066,6 +2207,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 13.14,
           "value": 0.51
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 0.1115
         }
       },
       "mass_kg": 1.0,
@@ -2080,6 +2226,7 @@
       "document_sha256": "1263ecb8ba1a232cc01e2ad5f430a5fb5839ed9b8df8d1b618e93fb15d29ff0e",
       "estimated_inputs": [
         "control_effectiveness",
+        "control_travel",
         "inertia",
         "landing_gear",
         "propulsion"
@@ -2144,6 +2291,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 14.02,
           "value": 0.77
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 0.3573
         }
       },
       "mass_kg": 2.95,
@@ -2157,6 +2309,7 @@
     {
       "document_sha256": "4ffa6612c01404d32ce73fc9ec9a9dc6a8d0da08f90c2416d73e0de3b877f4ff",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -2205,6 +2358,11 @@
           "confidence": "ok",
           "speed_m_s": 9.034,
           "value": 19.84
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": -0.1474
         }
       },
       "mass_kg": 1.05,
@@ -2278,6 +2436,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 8.73,
           "value": 0.75
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 0.4338
         }
       },
       "mass_kg": 0.35,
@@ -2292,6 +2455,7 @@
       "document_sha256": "9c473d2dcb01208173e66de4faa8bff4814500011d0bb2a0eb1efe887e9bdcb9",
       "estimated_inputs": [
         "control_effectiveness",
+        "control_travel",
         "landing_gear"
       ],
       "figures": {
@@ -2354,6 +2518,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 19.34,
           "value": 0.83
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 0.2272
         }
       },
       "mass_kg": 8.95,
@@ -2433,6 +2602,11 @@
           "confidence": "not_confirmed",
           "speed_m_s": 12.07,
           "value": 0.47
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 0.07848
         }
       },
       "mass_kg": 0.625,
@@ -2446,6 +2620,7 @@
     {
       "document_sha256": "bddfe00c24461e4c7afda01c724a81ad83fd9395b2ab46b45de45bf21324abc4",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -2494,6 +2669,11 @@
           "confidence": "ok",
           "speed_m_s": 9.69,
           "value": 6.503
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 0.09329
         }
       },
       "mass_kg": 2.6,
@@ -2507,6 +2687,7 @@
     {
       "document_sha256": "cc783acd552f59ab909715b48e000fcde030743e5ecc4cccef72b01988fb842d",
       "estimated_inputs": [
+        "control_effectiveness",
         "inertia",
         "propulsion"
       ],
@@ -2560,6 +2741,11 @@
           "confidence": "ok",
           "speed_m_s": 7.236,
           "value": 16.98
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 0.01311
         }
       },
       "mass_kg": 0.34,
@@ -2572,8 +2758,8 @@
     }
   ],
   "source": {
-    "commit": "c3568a81dc785e7138e700997c2a8d0f83d527ac",
-    "core_version": "v0.14.2",
+    "commit": "d6c31cd0073610bee0ece21d40008831a76a3a14",
+    "core_version": "v0.14.2-3-gfded1e3",
     "repository": "szymansk/da3Dalus_simulation"
   }
 }

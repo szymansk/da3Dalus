@@ -90,6 +90,8 @@ FIGURE_RULES: dict[str, tuple[Rule, ...]] = {
     "short_period_damping_ratio": (_plain("1"),),
     "dutch_roll_damping_ratio": (_plain("1"),),
     "flare_elevator_reserve": (_plain("1"),),
+    # Elevator for level flight at the record's speed as a share of full travel (simulation S1).
+    "trim_elevator_share": (_plain("1"),),
     "dutch_roll_period": (
         Rule("T / sqrt(b/g)", "s", (SPAN,), lambda v, speed, span, mac: v / math.sqrt(span / G)),
     ),

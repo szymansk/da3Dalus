@@ -1206,12 +1206,14 @@ verdict**.
   The statement is a placement, not a verdict. Dimensional bounds (roll time constant, spiral,
   time to bank) are not used: no read source scales them to model size (ADR 0028).
 
-- **Fleet comparison (gh-1597).** Twelve figures carry a `fleet` list (a `fleet_reason` instead
+- **Fleet comparison (gh-1597).** Thirteen figures carry a `fleet` list (a `fleet_reason` instead
   when the figure could not be compared; both empty or null for every other figure): the
   design's value after a normalisation (`T / sqrt(b/g)` for `dutch_roll_period`, `T / (V/g)` for
   `phugoid_period`, `tau / (V/g)` for `roll_time_constant`, `omega * sqrt(MAC/g)` for
   `short_period_frequency`, `dh / (V^2/g)` for `dive_recovery_height_loss`; the damping ratios and
-  `flare_elevator_reserve` as supplied; `time_to_60_deg_bank` and `gust_yaw_rate_scatter` raw;
+  `flare_elevator_reserve` as supplied, likewise `trim_elevator_share` (elevator for level flight
+  as a share of full travel; only as good as the travel when `control_travel` is among the
+  figure's estimated inputs); `time_to_60_deg_bank` and `gust_yaw_rate_scatter` raw;
   `steady_roll_rate` raw and as `p*b/(2V)`), the median, minimum, maximum and count of the
   flown plan models in `app/data/dynamic_fleet_reference.json` (Simulations-Agent, pinned commit),
   and the three nearest models with their mission class where one is on record. V is the figure's

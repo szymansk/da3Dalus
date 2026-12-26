@@ -102,6 +102,7 @@ def test_dive_recovery_height_loss_over_v2_over_g():
         "short_period_damping_ratio",
         "dutch_roll_damping_ratio",
         "flare_elevator_reserve",
+        "trim_elevator_share",
         "time_to_60_deg_bank",
         "gust_yaw_rate_scatter",
     ],
@@ -408,3 +409,10 @@ def test_the_committed_fleet_compares_the_four_lateral_figures_unconfirmed():
         figure = design_figure(name, 0.3, confidence="not_confirmed", unit=unit)
         got, reason = fleet.compare(data, figure, DESIGN)
         assert reason is None and got and all(UNCONFIRMED in c.notes for c in got), name
+
+
+def test_the_trim_elevator_share_is_compared_as_supplied_with_the_committed_fleet():
+    figure = design_figure("trim_elevator_share", 0.30, unit="1")
+    (got,), reason = fleet.compare(fleet.reference(), figure, DESIGN)
+    assert reason is None and got.shown_as == "as supplied" and got.value == 0.30
+    assert got.minimum < 0.0 < got.median < got.maximum  # some models trim nose-down
