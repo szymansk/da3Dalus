@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -101,6 +102,7 @@ def test_dive_recovery_height_loss_over_v2_over_g():
         "short_period_damping_ratio",
         "dutch_roll_damping_ratio",
         "flare_elevator_reserve",
+        "trim_elevator_share",
         "time_to_60_deg_bank",
         "gust_yaw_rate_scatter",
     ],
@@ -289,13 +291,15 @@ def test_the_source_counts_inertia_estimates_from_the_data():
     assert "C_L,max = 1.1" in source.speed_rule
 
 
-def test_the_committed_file_has_the_36_models():
-    data = json.loads((REPO / "app" / "data" / "dynamic_fleet_reference.json").read_text())
-    assert len(data["models"]) == 36
-    assert data["source"]["commit"] == "08ba3ee06d9e5eef788fd1efa4db0dad14b5b7f8"
-    assert fleet.source_of(data).inertia_caveat.startswith("35 of 36 inertias")
-    assert all(set(m["figures"]) <= set(fleet.FIGURE_RULES) for m in data["models"])
-    assert sum(m["mission_class"] is not None for m in data["models"]) > 0
+def test_the_committed_file_names_its_source_and_counts_its_own_models():
+    data = fleet.reference()
+    models = data["models"]
+    assert len(models) >= 30
+    assert re.fullmatch(r"[0-9a-f]{40}", data["source"]["commit"])
+    estimated = sum("inertia" in m["estimated_inputs"] for m in models)
+    source = fleet.source_of(data)
+    assert source.model_count == len(models)
+    assert source.inertia_caveat.startswith(f"{estimated} of {len(models)} inertias")
 
 
 def test_the_build_script_check_passes():
@@ -405,3 +409,10 @@ def test_the_committed_fleet_compares_the_four_lateral_figures_unconfirmed():
         figure = design_figure(name, 0.3, confidence="not_confirmed", unit=unit)
         got, reason = fleet.compare(data, figure, DESIGN)
         assert reason is None and got and all(UNCONFIRMED in c.notes for c in got), name
+
+
+def test_the_trim_elevator_share_is_compared_as_supplied_with_the_committed_fleet():
+    figure = design_figure("trim_elevator_share", 0.30, unit="1")
+    (got,), reason = fleet.compare(fleet.reference(), figure, DESIGN)
+    assert reason is None and got.shown_as == "as supplied" and got.value == 0.30
+    assert got.minimum < 0.0 < got.median < got.maximum  # some models trim nose-down

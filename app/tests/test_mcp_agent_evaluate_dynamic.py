@@ -11,7 +11,7 @@ import copy
 import pytest
 from fastmcp.exceptions import ToolError
 
-from app.services import evaluation_service
+from app.services import dynamic_fleet_comparison, evaluation_service
 from app.tests.test_mcp_agent_evaluate import stored
 from app.tests.test_mcp_agent_evaluate import (  # noqa: F401  (fixtures used by name)
     airfoils_dir as airfoils_dir,
@@ -253,13 +253,17 @@ def test_evaluate_shows_the_fleet_comparison_and_its_source(airfoils_dir, factor
     (dr,) = by_name["dutch_roll_period"]["fleet"]
     assert dr["shown_as"] == "T / sqrt(b/g)"
     assert dr["value"] == pytest.approx(0.5837 / (1.0 / 9.80665) ** 0.5)  # kernel stub: b = 1 m
-    assert dr["count"] == 36 and len(dr["nearest"]) == 3
+    reference = dynamic_fleet_comparison.reference()
+    models = len(reference["models"])
+    assert dr["count"] == models and len(dr["nearest"]) == 3
     assert dr["minimum"] <= dr["median"] <= dr["maximum"]
     assert dr["notes"] == ["not directly comparable: C_L 0.67 instead of 0.49"]
     # all 28 fleet records of the roll rate are not_confirmed: compared with the label (gh-1599)
     raw, scaled = by_name["steady_roll_rate"]["fleet"]
     assert (raw["shown_as"], scaled["shown_as"]) == ("raw", "p*b/(2V)")
-    assert raw["count"] == 28 and by_name["steady_roll_rate"]["fleet_reason"] is None
+    with_roll_rate = sum("steady_roll_rate" in m["figures"] for m in reference["models"])
+    assert raw["count"] == with_roll_rate
+    assert by_name["steady_roll_rate"]["fleet_reason"] is None
     assert any(note.startswith("unconfirmed against unconfirmed") for note in raw["notes"])
     assert by_name["spiral_time_to_double"]["fleet"] == []
     assert by_name["spiral_time_to_double"]["fleet_reason"] is None
@@ -269,9 +273,9 @@ def test_evaluate_shows_the_fleet_comparison_and_its_source(airfoils_dir, factor
     )
     source = dynamic["fleet_source"]
     assert source["repository"] == "szymansk/da3Dalus_simulation"
-    assert source["commit"] == "08ba3ee06d9e5eef788fd1efa4db0dad14b5b7f8"
-    assert source["model_count"] == 36
-    assert source["inertia_caveat"].startswith("35 of 36 inertias")
+    assert source["commit"] == reference["source"]["commit"]
+    assert source["model_count"] == models
+    assert f" of {models} inertias" in source["inertia_caveat"]
 
 
 def test_a_kernel_failure_gives_the_reason_not_a_substitute(

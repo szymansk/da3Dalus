@@ -1,10 +1,10 @@
 """Where a design's dynamic figure stands among the flown plan models (gh-1597).
 
-The fleet is the Simulations-Agent's key figures of 36 flown plan models, frozen in
+The fleet is the Simulations-Agent's key figures of the flown plan models, frozen in
 ``app/data/dynamic_fleet_reference.json`` (built by ``scripts/build_dynamic_fleet_reference.py``).
 Each figure of the table below is normalised with the model's own speed, span or chord so that
 models of different size are comparable. The normalisation per motion was **chosen empirically
-on these 36 records**; it is not a theory. A figure outside the table has no comparison: the
+on the 36 records of the first pinned commit**; it is not a theory. A figure outside the table has no comparison: the
 spread across the fleet is too wide for any normalisation tried.
 
 This module computes no aerodynamic number of its own (ADR 0022): the figures are the caller's,
@@ -90,6 +90,8 @@ FIGURE_RULES: dict[str, tuple[Rule, ...]] = {
     "short_period_damping_ratio": (_plain("1"),),
     "dutch_roll_damping_ratio": (_plain("1"),),
     "flare_elevator_reserve": (_plain("1"),),
+    # Elevator for level flight at the record's speed as a share of full travel (simulation S1).
+    "trim_elevator_share": (_plain("1"),),
     "dutch_roll_period": (
         Rule("T / sqrt(b/g)", "s", (SPAN,), lambda v, speed, span, mac: v / math.sqrt(span / G)),
     ),
