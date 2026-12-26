@@ -60,10 +60,11 @@ from app.services import static_margin_sources as sources
 from app.services.agent_interface_service import AgentInterfaceError
 from app.services.dynamic_damping_sources import (
     ASSUMED_CATEGORY,
-    BOUND_NAME,
+    BAND_NAME,
     CATEGORIES,
     CATEGORY_BASIS,
     DAMPING_BOUNDS,
+    MINIMUM_NAME,
 )
 
 NEUTRAL_POINT = "neutral-point"
@@ -578,15 +579,14 @@ def _label(figure: DynamicFigure) -> str:
 
 
 def _relative(value: float, limits: tuple[float | None, float | None]) -> str:
-    """Where a value stands against a band; a bound open above reads ``above`` past its floor."""
+    """Where a value stands against a bound: a minimum is met or not, a band has three sides."""
     lower, upper = limits
+    if upper is None:
+        met = lower is None or value >= lower
+        return f"{'meets' if met else 'below'} {MINIMUM_NAME}"
     if lower is not None and value < lower:
-        side = "below"
-    elif upper is not None and value > upper or upper is None and value > (lower or 0.0):
-        side = "above"
-    else:
-        side = "within"
-    return f"{side} {BOUND_NAME}"
+        return f"below {BAND_NAME}"
+    return f"{'above' if value > upper else 'within'} {BAND_NAME}"
 
 
 async def evaluate(
