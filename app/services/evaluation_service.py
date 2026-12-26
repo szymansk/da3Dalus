@@ -33,6 +33,9 @@ from aero_kernel.reference_fleet import MissionClass
 from sqlalchemy.orm import Session
 
 from app.schemas.agent_evaluation import (
+    AgentDynamic,
+    DynamicFigures,
+    LabelledDynamicFigure,
     AgentCgPoint,
     AgentCgShift,
     AgentCurrentCg,
@@ -495,6 +498,38 @@ def _single_margin(points: list[AgentCgPoint]) -> float | None:
     return None
 
 
+DYNAMIC_SOURCE = "supplied by the caller; not computed by da3Dalus"
+
+
+def dynamic_block(figures: DynamicFigures, state_sha256: str) -> AgentDynamic:
+    """The caller's dynamic figures with labels, refused unless they belong to this state.
+
+    Raises:
+        AgentInterfaceError: When the set's hash is missing or differs from the aircraft's.
+    """
+    if figures.geometry_sha256 != state_sha256:
+        raise AgentInterfaceError(
+            f"The dynamic figures were computed for geometry_sha256 `{figures.geometry_sha256}`, "
+            f"but the aircraft's current state is `{state_sha256}`. They are refused, not shown "
+            "as stale: recompute them on the document from get_geometry and pass its "
+            "`state.geometry_sha256` (an opaque value, copy it unchanged)."
+        )
+    return AgentDynamic(
+        source=DYNAMIC_SOURCE,
+        geometry_sha256=state_sha256,
+        figures=[LabelledDynamicFigure(**f.model_dump(), label=_label(f)) for f in figures.figures],
+    )
+
+
+def _label(figure) -> str:
+    parts = []
+    if figure.estimated_inputs:
+        parts.append("based on estimated inputs: " + ", ".join(figure.estimated_inputs))
+    if figure.confidence == "not_confirmed":
+        parts.append("not confirmed")
+    return "; ".join(parts) or "value only"
+
+
 async def evaluate(
     db: Session,
     aircraft_id: str,
@@ -503,17 +538,22 @@ async def evaluate(
     values: dict[str, float] | None = None,
     battery_stroke_m: Sequence[float] | None = None,
     ballast_x_m: float | None = None,
+    dynamic_figures: DynamicFigures | None = None,
 ) -> AgentEvaluation:
     """The static margin of a stored aircraft per neutral-point world, for a mission (read-only).
 
     Raises:
         AgentInterfaceError: For an unknown aircraft or mission, a non-finite target, a target in
-            ``values``, or an invalid battery stroke or ballast position.
+            ``values``, or an invalid battery stroke or ballast position, or
+            dynamic figures whose geometry_sha256 is not the aircraft's current one.
     """
     chosen = checked_mission(mission)
     target = checked_target(static_margin_target)
     given = checked_values(values)
     document, state = agent_interface_service.geometry_state(db, aircraft_id)
+    dynamic = (
+        None if dynamic_figures is None else dynamic_block(dynamic_figures, state.geometry_sha256)
+    )
     balance = await balance_service.balance(db, aircraft_id, battery_stroke_m, ballast_x_m)
     context = _Context(db, aircraft_id, given, document)
     neutral_point, mac = await context.compute([NEUTRAL_POINT, MAC], {})
@@ -554,4 +594,5 @@ async def evaluate(
         ),
         notices=_distinct(context.notices + cg_notices(origin, balance) + [_power_notice()]),
         warnings=_distinct(context.warnings),
+        dynamic=dynamic,
     )

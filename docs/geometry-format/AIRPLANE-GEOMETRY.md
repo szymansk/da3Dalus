@@ -1182,6 +1182,15 @@ verdict**.
   `fuselage_not_modelled`; the propeller's effect). The final CG is found in flight; the answer
   carries one sentence with its source.
 
+- **Dynamic figures (gh-1589).** The optional argument `dynamic_figures` carries flight-quality
+  figures computed by the caller (eigenmotions, flown scenarios) as `{geometry_sha256, aircraft?,
+  figures: [{name, value, unit, scenario, conditions, method, estimated_inputs, sensitivity?,
+  confidence, core_version}]}`. `geometry_sha256` is the opaque `state.geometry_sha256` of
+  `get_geometry` / `put_geometry`; a different or missing one is refused with both hashes named.
+  The figures come back unchanged in `dynamic` (with and without a mission), each with a `label`:
+  `value only`, `based on estimated inputs: ...` and/or `not confirmed`. da3Dalus neither computes
+  nor classifies them; nothing is stored.
+
 ---
 
 ## Herkunft

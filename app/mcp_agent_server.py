@@ -15,6 +15,7 @@ from typing import Any, Literal
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 
+from app.schemas.agent_evaluation import DynamicFigures
 from app.db.session import SessionLocal
 from app.services import agent_interface_service as service
 from app.services import balance_service, evaluation_service
@@ -196,6 +197,7 @@ async def evaluate(
     values: dict[str, float] | None = None,
     battery_stroke_m: list[float] | None = None,
     ballast_x_m: float | None = None,
+    dynamic_figures: DynamicFigures | None = None,
 ) -> dict[str, Any]:
     """Set a stored aircraft's static margin (fraction of the MAC, 0.10 = 10 %) beside what is known for its mission; read-only, no pass/fail verdict.
 
@@ -225,6 +227,15 @@ async def evaluate(
             m, aircraft-mass); not static-margin-target.
         battery_stroke_m: Optional [forward, aft], both >= 0, metres, as for balance.
         ballast_x_m: Optional x in metres of a ballast position, as for balance.
+        dynamic_figures: Optional dynamic flight-quality figures computed by the caller (e.g. the
+            simulation) as {geometry_sha256, aircraft?, figures: [{name, value, unit, scenario,
+            conditions {speed_m_s, mass_kg, cg_x_m}, method linear|flown, estimated_inputs,
+            sensitivity?, confidence ok|not_confirmed, core_version}]}. `geometry_sha256` must be
+            the opaque `state.geometry_sha256` that get_geometry / put_geometry returned for this
+            aircraft's current state; any other value, or none, is refused (no stale figures).
+            They come back unchanged in `dynamic`, each with a label (`value only`, `based on
+            estimated inputs: ...`, `not confirmed`), with and without a mission. da3Dalus does not
+            compute or classify them.
     """
     try:
         with SessionLocal() as db:
@@ -236,6 +247,7 @@ async def evaluate(
                 values,
                 battery_stroke_m,
                 ballast_x_m,
+                dynamic_figures,
             )
     except AgentInterfaceError as exc:
         raise ToolError(str(exc)) from exc
