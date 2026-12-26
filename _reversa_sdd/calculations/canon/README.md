@@ -477,7 +477,7 @@ The existing fields (`canon`, `entry`, `kind`, `tool`, `shape`, `status`, `outpu
 | `postconditions` | only where the entry states a check on a result | the same shape as `preconditions`, but `parameter` names an **output** parameter: the check runs after the call, on the inputs and all outputs — also those an application writes as `null` |
 | `embeds` | only where the canonical form evaluates another canon relation inside itself | formulas whose relation the canonical form evaluates inside itself, listed directly as `<slug>`, or `<slug>.<application-id>` per application whose checks apply when the formula has several applications; transitive (the importer computes the closure); an item embeds that application as written — its bindings (quantities and constants) and its checks; a bare slug is the single default application. Every quantity the embedded applications bind is a `variables` entry, produced inside the closure, or an input of the embedder; constants are never re-bound; the embedded formula's postconditions run on every embedded evaluation, its preconditions do not; no formula with `uncertainty: interval` in the closure. Not a value edge — nothing is read from them. Tools are named by `tool:` |
 | `variables` | required with `embeds`, forbidden without | quantity slugs the embedder solves for or sweeps itself (or fixes in its own canonical form); inside the closure they are always the embedder's variables, also if the embedder binds the same quantity as an input |
-| `optional` | only where the entry picks its route by data | a list of input parameter names that may arrive as `None` when neither a value nor a default exists; what follows is stated per route in the entry (below) |
+| `optional` | only where the entry picks its route by data, or, on a world-free catalogue read (`tool: KAT`), for an output it may return absent | a list of parameter names: an **input** parameter may arrive as `None` when neither a value nor a default exists or its producer returned it absent; an **output** parameter of a `KAT` read may be returned absent (`Absent`, the caller left the field out of the pushed components; #1575); what follows is stated per route in the entry (below) |
 | `uncertainty` | only where the entry already says `interval` | `interval` (A11) |
 | `worlds` | with `uncertainty: interval` | the method worlds, as the entry names them, in snake_case; with `worlds_by_fact` their union |
 | `worlds_by_fact` | only where the entry states a different world set per layout (ADR 0031, #1206) | `{fact, when_true, when_false}`: `fact` a term of the `when` vocabulary below, `when_true` / `when_false` the worlds (each at least two, unique) where it holds / does not hold; the two sets together are exactly `worlds`. The kernel chooses one set from the aircraft's facts before the run; the union is never a run's world set |
@@ -513,7 +513,7 @@ entry, an input of the embedder, or produced inside the closure (for example `pr
 one per route: (1) a **declared method limitation** — the formula takes the route that needs no value
 and a `notice` names the route (ADR 0020); (2) the **canon's own definition** — the absent
 value means something stated, and there is no warning; (3) the value **is needed after all** — no
-value, `missing_input`.
+value, `missing_input`. An **absent output** of a catalogue read (#1575) is, requested directly, `not_applicable` / `not_given` naming the datum; an `optional` reader receives `None` and may take the value's default from `defaults.yaml` on the route that uses it (declared by the `notice` `catalogue_default_used`); any other reader is `missing_input` naming the datum. Routes are chosen by data, never by method worlds.
 
 **Validity of a world** (ADR 0027 point 8, #1243) — a world whose method states a range is excluded from the interval where its own result lies outside it: the entry states the range, its source and the exclusion, and the kernel declares it with the warning `world_outside_validity` (world, value and limit). It is no field of the front matter and no failure: the other worlds form the interval; if none is left the quantity is an error. Used by the roll entries (AVL, `|pb/2V| ≤ 0.10`).
 
@@ -858,7 +858,7 @@ embeds:
   - propeller-table-lookup
   - thrust-at-airspeed-from-coefficient
 variables: [aircraft-mass, flight-speed]
-optional: [r_m, i_0]
+optional: [r_m, i_0, p_mot_max, eta_mot]
 cost: minutes
 preconditions:
   - {id: takeoff_speed_above_stall_speed, parameter: v_to, on_violation: error}
@@ -939,7 +939,7 @@ positive: true
   there, and every variable is read somewhere in the closure; a scalar input or target without a default
   in `defaults.yaml` that the closure binds through an embedder input but `variables` does not list is reported as an open
   warning (it may be swept or solved), never as an error — unless the embedder passes it straight through, under the same parameter name the embedded application binds it to;
-- a quantity is produced by at most one application of a formula — counted on each application's effective outputs (explicit `produce` and inherited defaults) — unless its type is `per_control_surface`; `optional` names input parameters;
+- a quantity is produced by at most one application of a formula — counted on each application's effective outputs (explicit `produce` and inherited defaults) — unless its type is `per_control_surface`; `optional` names input parameters, and output parameters only of a world-free `KAT` read;
 - every quantity has a `role` from the closed set and a `type` from the set above, and no `default:`
   in its front matter; `positive` is `true` (never `false`) and `at_most` a number, each only on `type: scalar` with role `input`
   or `target`, and its default in `defaults.yaml`, if any, is a number > 0 and, with `at_most`, not above it; `positive` together with an `at_most` <= 0 is an error (no admissible value);

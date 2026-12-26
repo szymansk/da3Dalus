@@ -149,9 +149,10 @@ async def test_the_mach_limit_of_the_regime_ends_the_scan() -> None:
 async def test_a_failure_that_is_not_about_the_speed_passes_unchanged() -> None:
     x = optimum_inputs()
     x["r_m"] = None
+    x["p_mot_max"] = None  # neither route has its data (gh-1575)
     with pytest.raises(FormulaError) as caught:
         await endurance_and_range_optimum(x, context_of(SLUG, SpeedOpti()))
-    assert (caught.value.code, caught.value.parameter) == ("missing_input", "r_m")
+    assert (caught.value.code, caught.value.parameter) == ("missing_input", "p_mot_max")
 
 
 @pytest.mark.asyncio

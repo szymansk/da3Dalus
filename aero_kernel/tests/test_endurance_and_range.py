@@ -105,12 +105,34 @@ async def test_a_speed_the_drive_train_cannot_hold_is_a_value_with_a_warning() -
 
 
 @pytest.mark.asyncio
-async def test_an_absent_winding_resistance_is_missing_input_not_route_a() -> None:
+async def test_without_r_m_route_a_gives_the_energy_over_the_shaft_power_over_eta() -> None:
+    """gh-1575: without R_m the published limit selects route A, ``P_bat = P_shaft / eta_mot``."""
     x = bound("endurance-and-range", {"minimum-sink-speed": V_MP, "minimum-drag-speed": V_MD})
     x["r_m"] = None
+    opti = SpeedOpti()
+    ctx = context_of("endurance-and-range", opti)
+    got = await endurance_and_range(x, ctx)
+    p_mp = reference.part_load_route_a(V_MP, opti.drag(V_MP), 650.0, 0.8).p_bat
+    p_md = reference.part_load_route_a(V_MD, opti.drag(V_MD), 650.0, 0.8).p_bat
+    assert close(got["t_est"], 3600.0 * E_BAT_WH / p_mp, 1e-6)
+    assert close(got["r_est"], 3600.0 * E_BAT_WH * V_MD / p_md, 1e-6)
+    [notice] = [w for w in ctx.warnings if w.code == "powertrain_route_power_limit"]
+    assert notice.detail["route"] == "A"
+    assert notice.detail["energy_basis"] == "rated"
+
+
+@pytest.mark.asyncio
+async def test_neither_r_m_nor_a_published_limit_is_missing_input_naming_both() -> None:
+    x = bound("endurance-and-range", {"minimum-sink-speed": V_MP, "minimum-drag-speed": V_MD})
+    x["r_m"] = None
+    x["p_mot_max"] = None
     with pytest.raises(FormulaError) as caught:
         await endurance_and_range(x, context_of("endurance-and-range", SpeedOpti()))
-    assert (caught.value.code, caught.value.parameter) == ("missing_input", "r_m")
+    assert (caught.value.code, caught.value.parameter) == ("missing_input", "p_mot_max")
+    assert caught.value.detail["inputs"] == [
+        "components.motor.max_power_w",
+        "components.motor.rm_ohm",
+    ]
 
 
 @pytest.mark.asyncio
@@ -231,9 +253,10 @@ async def test_the_route_notice_says_the_energy_is_the_rated_pack_energy() -> No
 @pytest.mark.asyncio
 async def test_other_embedders_keep_the_unchanged_route_notice() -> None:
     from aero_kernel.formulas.motor_propeller_equilibrium import declare_route
+    from aero_kernel.formulas.propulsion import WindingResistanceRoute
 
     ctx = context_of("endurance-and-range", SpeedOpti())
-    declare_route(ctx)
+    declare_route(ctx, WindingResistanceRoute(k_v=900.0, u_bat=14.8, i_0=1.2, r_m=0.082))
     assert ctx.warnings[0].detail == {"route": "B"}
     assert "rated" not in ctx.warnings[0].message
 
@@ -246,10 +269,12 @@ async def test_a_battery_power_not_above_zero_ends_the_formula_as_a_declared_fai
     # sign of the coefficients); stubbed here at the boundary of the embedded chain
     from aero_kernel.formulas import endurance_and_range as module
     from aero_kernel.formulas.motor_propeller_part_load import SpeedPoint
-    from aero_kernel.formulas.propulsion import PartLoad
+    from aero_kernel.formulas.propulsion import PartLoad, WindingResistanceRoute
+
+    drive = WindingResistanceRoute(k_v=900.0, u_bat=14.8, i_0=1.2, r_m=0.082)
 
     async def free_power(x: object, ctx: object, v: float) -> SpeedPoint:
-        return SpeedPoint(v, PartLoad(n_pl=50.0, i_bat=0.0, p_bat=0.0, r_t=0.1), ())
+        return SpeedPoint(v, PartLoad(n_pl=50.0, i_bat=0.0, p_bat=0.0, r_t=0.1), (), drive)
 
     monkeypatch.setattr(module, "part_load_at", free_power)
     with pytest.raises(FormulaError) as caught:

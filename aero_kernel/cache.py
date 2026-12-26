@@ -17,12 +17,12 @@ from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, Self
+from typing import Annotated, Protocol, Self
 
 from aero_kernel.canonical import sha256_of
 from aero_kernel.errors import check_finite_json
 from aero_kernel.schema import KernelWarning, RuleUsed, Seconds
-from pydantic import BaseModel, ConfigDict, JsonValue, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 __all__ = [
     "DedupedCache",
@@ -137,6 +137,9 @@ class Entry(BaseModel):
         own_s: The seconds the run took when it was computed. A hit reports this measured time
             (with ``from_cache``), never the near-zero time of the lookup (ch. 8.3). ``None`` means
             the writer measured no time; the entry is still valid.
+        defaults: The qualified slugs of the canon defaults the formula took through
+            ``ctx.default`` (ch. 8.11, gh-1575); a hit declares them again in
+            ``provenance.defaults_used``. Left out of the JSON form while empty.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -145,6 +148,7 @@ class Entry(BaseModel):
     warnings: tuple[KernelWarning, ...]
     rules_used: tuple[RuleUsed, ...] = ()
     own_s: Seconds | None = None
+    defaults: Annotated[tuple[str, ...], Field(exclude_if=lambda value: not value)] = ()
 
     @model_validator(mode="after")
     def _check_finite(self) -> Self:

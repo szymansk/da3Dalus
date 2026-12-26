@@ -9,27 +9,25 @@ rho = 1.225 kg/m^3, APC 13x8E): 32.9713 N static (hand value of ``test_powertrai
 
 import pytest
 from aero_kernel.errors import FormulaError
-from aero_kernel.formulas.propulsion import full_throttle_thrust
+from aero_kernel.formulas.propulsion import (
+    Drive,
+    PowerLimitRoute,
+    WindingResistanceRoute,
+    full_throttle_thrust,
+)
 from aero_kernel.tests import powertrain_reference as reference
 from aero_kernel.tests.components_builders import complete_components_with_table
 from aero_kernel.tests.formula_builders import close
 from aero_kernel.tests.test_powertrain_chain import context_for
 
 KV, I0, RM = 900.0, 1.2, 0.082
+ROUTE_B = WindingResistanceRoute(k_v=KV, u_bat=reference.U_BAT, i_0=I0, r_m=RM)
 
 
-def thrust_at(v: float, *, r_m: float | None = RM, i_0: float | None = I0) -> float:
+def thrust_at(v: float, drive: Drive = ROUTE_B) -> float:
     ctx = context_for("static-thrust-to-weight")
     return full_throttle_thrust(
-        ctx,
-        complete_components_with_table(),
-        v,
-        reference.RHO,
-        KV,
-        i_0,
-        r_m,
-        reference.U_BAT,
-        reference.D_PROP,
+        ctx, complete_components_with_table(), v, reference.RHO, drive, reference.D_PROP
     )
 
 
@@ -46,10 +44,11 @@ def test_the_thrust_falls_with_the_airspeed() -> None:
     assert thrust_at(0.0) > thrust_at(10.0) > thrust_at(20.0) > 0.0
 
 
-def test_an_absent_winding_resistance_is_missing_input() -> None:
-    with pytest.raises(FormulaError) as caught:
-        thrust_at(10.0, r_m=None)
-    assert caught.value.code == "missing_input"
+def test_route_a_gives_the_thrust_at_the_power_limited_speed() -> None:
+    """Without R_m (gh-1575) the thrust is the table's at the route-A speed."""
+    route_a = PowerLimitRoute(k_v=KV, u_bat=reference.U_BAT, p_mot_max=650.0, eta_mot=0.8)
+    expected = reference.power_limited(10.0, 650.0, 0.8).thrust
+    assert close(thrust_at(10.0, route_a), expected, 1e-6)
 
 
 def test_a_speed_beyond_the_table_is_the_declared_failure() -> None:

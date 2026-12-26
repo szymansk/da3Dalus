@@ -95,3 +95,48 @@ def part_load(v: float, drag: float) -> PartLoad:
     current = I0 + torque * KV_RAD
     power = (current * RM + 2 * math.pi * n / KV_RAD) * current
     return PartLoad(n, power / U_BAT, power, drag / full_throttle(v).thrust)
+
+
+def shaft_power(rpm: float, v: float) -> float:
+    """The power the propeller absorbs at the speed and airspeed: ``C_P rho n^3 D^5`` in W."""
+    n = rpm / 60
+    _, c_p = coefficients(rpm, v / (n * D_PROP))
+    return c_p * RHO * n**3 * D_PROP**5
+
+
+def power_limited(v: float, p_max: float, eta: float) -> Point:
+    """Route A at full throttle (gh-1575): the free-run speed ``K_v U_bat``, unless the propeller
+    would absorb more than ``eta P_max`` there; then the speed where it absorbs exactly that.
+
+    Without ``R_m`` there is no current: ``Point.current`` is ``nan``.
+    """
+    free_run = KV * U_BAT
+    rpm = free_run
+    if shaft_power(free_run, v) > eta * p_max:
+        low, high = 1000.0, free_run
+        for _ in range(ITERATIONS):
+            rpm = 0.5 * (low + high)
+            if shaft_power(rpm, v) < eta * p_max:
+                low = rpm
+            else:
+                high = rpm
+    n = rpm / 60
+    c_t, c_p = coefficients(rpm, v / (n * D_PROP))
+    torque = c_p * RHO * n**2 * D_PROP**5 / (2 * math.pi)
+    return Point(rpm, math.nan, torque, c_t * RHO * n**2 * D_PROP**4)
+
+
+def part_load_route_a(v: float, drag: float, p_max: float, eta: float) -> PartLoad:
+    """Route A at part load: the speed where the thrust equals the drag, ``P_bat = P_shaft / eta``."""
+    low, high = 3000.0, 18000.0
+    rpm = 0.5 * (low + high)
+    for _ in range(ITERATIONS):
+        rpm = 0.5 * (low + high)
+        n = rpm / 60
+        c_t, _ = coefficients(rpm, v / (n * D_PROP))
+        if c_t * RHO * n**2 * D_PROP**4 < drag:
+            low = rpm
+        else:
+            high = rpm
+    power = shaft_power(rpm, v) / eta
+    return PartLoad(rpm / 60, power / U_BAT, power, drag / power_limited(v, p_max, eta).thrust)

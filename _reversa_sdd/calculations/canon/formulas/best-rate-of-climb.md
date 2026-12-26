@@ -35,7 +35,7 @@ inputs:
 outputs: {v_y: best-rate-of-climb-speed, roc_max: max-rate-of-climb}
 embeds: [motor-propeller-equilibrium, advance-ratio-from-speed, propeller-table-lookup, thrust-at-airspeed-from-coefficient]
 variables: [flight-speed]
-optional: [r_m, i_0]
+optional: [r_m, i_0, p_mot_max, eta_mot]
 preconditions:
   - {id: stall_speed_usable, parameter: v_s, on_violation: error}
 ---
@@ -81,7 +81,7 @@ gamma in radians inside sin and cos; where it is reported, it is converted to de
 
 | node | claimed | verified | deviation |
 |---|---|---|---|
-| `aero_kernel/formulas/best_rate_of_climb.py` | DEVIATES | 🟢 | per speed the steepest steady climb angle (root of `T - D(V, cos gamma) - m g sin gamma` on the angles the wing can carry, vertical where the excess at 90 deg is not negative), then the maximum of `V sin gamma` over the speed (scan and golden section). **Deviation:** the entry's optimisation is solved by what it reduces to: `alpha` (lift equals `n m g`) and `n_prop` (torque balance) are eliminated by the kernel's two existing solves (`OptiAdapter.level_flight_point` with a load factor, and `full_throttle_thrust`, the composition of the four embedded relations), leaving a one-dimensional search over `V`. The torque balance is a bisection on the propeller table and cannot enter an IPOPT problem, so no IPOPT problem is posed. The numerical settings are `powered_*` in `config.yaml`. Route B only (a missing `R_m`, `I_0` or propeller table is `missing_input`); the speed beyond the propeller table is the declared failure `outside_propeller_table` (no extrapolation). Warnings of the iterates are not forwarded, only those of the answer. |
+| `aero_kernel/formulas/best_rate_of_climb.py` | DEVIATES | 🟢 | per speed the steepest steady climb angle (root of `T - D(V, cos gamma) - m g sin gamma` on the angles the wing can carry, vertical where the excess at 90 deg is not negative), then the maximum of `V sin gamma` over the speed (scan and golden section). **Deviation:** the entry's optimisation is solved by what it reduces to: `alpha` (lift equals `n m g`) and `n_prop` (torque balance) are eliminated by the kernel's two existing solves (`OptiAdapter.level_flight_point` with a load factor, and `full_throttle_thrust`, the composition of the four embedded relations), leaving a one-dimensional search over `V`. The torque balance is a bisection on the propeller table and cannot enter an IPOPT problem, so no IPOPT problem is posed. The numerical settings are `powered_*` in `config.yaml`. Route B only (both routes of the drive train, selected by the published motor data (gh-1575, `propulsion.drive_of`): route B where `R_m` is published (an absent `I_0` there is still `missing_input` naming `components.motor.io_no_load_a`; its default `I_0 = 0` is slice 2 of #1575), route A otherwise, with the published `max_power_w` as the limit and the published `efficiency_pct` or, absent, the default 0.75 of `defaults.yaml` (#1290), taken by route A alone and declared with the `notice` `catalogue_default_used`; without `R_m` and without `max_power_w` the result is `missing_input` naming both (`input_path` `components.motor.max_power_w`); a missing propeller table is `missing_input`); the speed beyond the propeller table is the declared failure `outside_propeller_table` (no extrapolation). Warnings of the iterates are not forwarded, only those of the answer. |
 
 No register node is mapped to this entry.
 

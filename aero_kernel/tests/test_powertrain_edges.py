@@ -11,6 +11,7 @@ from aero_kernel.errors import FormulaError
 from aero_kernel.formulas.motor_propeller_equilibrium import equilibrium
 from aero_kernel.formulas.motor_propeller_part_load import motor_propeller_part_load
 from aero_kernel.formulas.propeller_table_lookup import table_lookup
+from aero_kernel.formulas.propulsion import WindingResistanceRoute
 from aero_kernel.schema import AircraftInput, KernelWarning
 from aero_kernel.tests.components_builders import (
     apc_13x8e_table,
@@ -26,6 +27,11 @@ from aero_kernel.tests.wing_builders import airplane_document
 from pydantic import ValidationError
 
 RHO, D_PROP, U_BAT = 1.225, 13 * 0.0254, 14.8
+
+
+def route_b(k_v: float, i_0: float, r_m: float) -> WindingResistanceRoute:
+    """Route B of the drive train on the 14.8 V pack (the motor publishes R_m)."""
+    return WindingResistanceRoute(k_v=k_v, u_bat=U_BAT, i_0=i_0, r_m=r_m)
 
 
 def small_table(cp: tuple[float, float], j_max: tuple[float, float, float]) -> Components:
@@ -93,7 +99,7 @@ def test_with_two_torque_balances_the_equilibrium_is_the_highest_one() -> None:
 
     got = equilibrium(
         context_for("motor-propeller-equilibrium"),
-        components, 0.0, RHO, kv, i0, rm, U_BAT, D_PROP,
+        components, 0.0, RHO, route_b(kv, i0, rm), D_PROP,
     )  # fmt: skip
     assert math.isclose(got.n_prop, upper_root, rel_tol=1e-6)
     assert 2500.0 < got.n_prop * 60.0 < 3000.0  # not the lower crossing between 1000 and 2000 rpm
@@ -142,7 +148,7 @@ def test_a_balance_where_the_table_has_no_data_is_reported_as_not_found() -> Non
     with pytest.raises(FormulaError) as caught:
         equilibrium(
             context_for("motor-propeller-equilibrium"),
-            components, 5.0, RHO, 162.0, 1.2, 0.082, U_BAT, D_PROP,
+            components, 5.0, RHO, route_b(162.0, 1.2, 0.082), D_PROP,
         )  # fmt: skip
     assert caught.value.code == "outside_propeller_table"
     assert "no balance found where the table covers the advance ratio" in caught.value.message
@@ -156,7 +162,7 @@ def test_a_propeller_driven_by_the_airstream_is_the_truthful_windmilling_failure
     with pytest.raises(FormulaError) as caught:
         equilibrium(
             context_for("motor-propeller-equilibrium"),
-            components, 10.0, RHO, 900.0, 1.2, 0.082, U_BAT, D_PROP,
+            components, 10.0, RHO, route_b(900.0, 1.2, 0.082), D_PROP,
         )  # fmt: skip
     assert caught.value.code == "propeller_windmilling"
     assert "windmilling is not modelled" in caught.value.message

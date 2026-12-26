@@ -15,10 +15,17 @@ import pytest
 from aero_kernel.api import CachedKernel
 from aero_kernel.build import shipped_build
 from aero_kernel.components import Components
+from aero_kernel.context import Absent
 from aero_kernel.engine import evaluate
-from aero_kernel.errors import ErrorCategory, FormulaError
+from aero_kernel.errors import ErrorCategory
 from aero_kernel.formulas.airplane_components import airplane_components
-from aero_kernel.schema import AircraftInput, ComputeResult, QuantityResult, QuantityStatus
+from aero_kernel.schema import (
+    AircraftInput,
+    ComputeResult,
+    QuantityResult,
+    QuantityStatus,
+    ReasonCode,
+)
 from aero_kernel.tests.components_builders import complete_components, components_of
 from aero_kernel.tests.engine_builders import request
 from aero_kernel.tests.formula_builders import close, inputs_from_model, solvers_with
@@ -103,7 +110,9 @@ async def test_the_formula_is_called_with_the_components_and_returns_the_paramet
     returned = await airplane_components(x, _context())
     assert set(returned) == set(PARAMETER_OF.values())
     for slug, (value, _) in HAND.items():
-        assert close(returned[PARAMETER_OF[slug]], value, 1e-12)
+        got = returned[PARAMETER_OF[slug]]
+        assert isinstance(got, float)
+        assert close(got, value, 1e-12)
 
 
 def _context() -> Any:
@@ -124,52 +133,61 @@ async def test_a_missing_components_is_the_ordinary_missing_input_of_that_quanti
         assert "AircraftInput.components" in quantity.error.hint
 
 
-@pytest.mark.parametrize(
-    ("part", "name", "path"),
-    [
-        ("motor", "rm_ohm", "components.motor.rm_ohm"),
-        ("motor", "io_no_load_a", "components.motor.io_no_load_a"),
-        ("motor", "efficiency_pct", "components.motor.efficiency_pct"),
-        ("motor", "max_power_w", "components.motor.max_power_w"),
-        ("battery", "mass_g", "components.battery.mass_g"),
-        ("battery", "c_rate", "components.battery.c_rate"),
-        ("battery", "cell_voltage_v", "components.battery.cell_voltage_v"),
-    ],
-)
-async def test_an_absent_catalogue_value_fails_the_formula_and_names_the_field(
-    part: str, name: str, path: str
+# Each optional catalogue field and the outputs read from it (gh-1575): those are absent, the rest
+# keep their hand-computed values.
+ABSENT_WITH = {
+    ("motor", "rm_ohm"): {"motor-circuit-resistance"},
+    ("motor", "io_no_load_a"): {"motor-no-load-current"},
+    ("motor", "efficiency_pct"): {"motor-efficiency"},
+    ("motor", "max_power_w"): {"motor-max-power"},
+    ("battery", "mass_g"): {"battery-mass"},
+    ("battery", "c_rate"): {"battery-c-rate", "battery-current-allowed"},
+    ("battery", "cell_voltage_v"): {"cell-voltage-nominal", "battery-voltage", "battery-capacity"},
+}
+
+
+@pytest.mark.parametrize(("field", "absent"), list(ABSENT_WITH.items()))
+async def test_an_absent_catalogue_value_makes_only_its_outputs_absent_naming_the_field(
+    field: tuple[str, str], absent: set[str]
 ) -> None:
+    part, name = field
+    path = f"components.{part}.{name}"
     document: dict[str, Any] = complete_components().model_dump()
     del document[part][name]
     result = await compute_all(Components.model_validate(document))
-    assert len(result.quantities) == len(HAND)
-    for quantity in result.quantities:
-        assert quantity.status is QuantityStatus.ERROR
-        assert quantity.value is None
-        assert quantity.error is not None
-        assert quantity.error.code == "missing_input"
-        assert quantity.error.category is ErrorCategory.INVALID_INPUT
-        assert quantity.error.input_path == "components"
-        assert f"`{path}`" in quantity.error.message
-        assert quantity.error.detail == {"inputs": [path]}
+    quantities = by_slug(result)
+    assert set(quantities) == set(HAND)
+    for slug, (value, _) in HAND.items():
+        got = quantities[slug]
+        if slug in absent:
+            assert got.status is QuantityStatus.NOT_APPLICABLE, (slug, got)
+            assert got.value is None
+            assert got.reason is not None
+            assert got.reason.code is ReasonCode.NOT_GIVEN
+            assert f"`{path}`" in got.reason.message
+        else:
+            assert got.status is QuantityStatus.OK, (slug, got)
+            assert got.value is not None
+            assert close(got.value, value, 1e-12)
+    assert result.provenance.defaults_used == ()  # the read substitutes nothing
 
 
-async def test_every_absent_field_is_named_in_catalogue_order() -> None:
+async def test_every_absent_field_is_named_by_its_own_output() -> None:
     result = await compute_all(
         components_of("axi_4120_14", "thunder_power_prolitex_4s_6000", "apc_13x8e")
     )
-    error = result.quantities[0].error
-    assert error is not None
-    assert error.detail == {
-        "inputs": [
-            "components.motor.max_power_w",
-            "components.battery.mass_g",
-            "components.battery.c_rate",
-            "components.battery.cell_voltage_v",
-        ]
+    quantities = by_slug(result)
+    named = {
+        "motor-max-power": "components.motor.max_power_w",
+        "battery-mass": "components.battery.mass_g",
+        "battery-c-rate": "components.battery.c_rate",
+        "battery-voltage": "components.battery.cell_voltage_v",
     }
-    assert "`components.motor.max_power_w`" in error.message
-    assert "`components.battery.mass_g`" in error.message
+    for slug, path in named.items():
+        reason = quantities[slug].reason
+        assert reason is not None
+        assert f"`{path}`" in reason.message
+    assert quantities["motor-circuit-resistance"].status is QuantityStatus.OK
 
 
 async def test_components_without_any_powertrain_part_give_the_hint_of_absent_components() -> None:
@@ -209,17 +227,16 @@ async def test_the_failure_does_not_touch_a_quantity_that_reads_no_component() -
     assert quantities["weight"].status is QuantityStatus.OK
 
 
-async def test_the_formula_raises_missing_input_for_an_absent_value_never_a_substitute() -> None:
+async def test_the_formula_returns_the_absent_outcome_never_a_substitute() -> None:
     document = complete_components().model_dump()
     del document["motor"]["rm_ohm"]
     model = shipped_build().model
     x = inputs_from_model(
         model, "airplane-components", {"components": Components.model_validate(document)}
     )
-    with pytest.raises(FormulaError) as raised:
-        await airplane_components(x, _context())
-    assert raised.value.code == "missing_input"
-    assert raised.value.parameter == "components"
+    returned = await airplane_components(x, _context())
+    assert returned["r_m"] == Absent(datum="components.motor.rm_ohm")
+    assert returned["i_0"] == 1.2
 
 
 async def test_a_changed_component_changes_the_cached_value() -> None:
@@ -234,8 +251,8 @@ async def test_a_changed_component_changes_the_cached_value() -> None:
     assert [r.quantities[0].value for r in (first, second, again)] == [0.56, 0.6, 0.56]
 
 
-async def test_a_field_found_present_but_absent_is_a_defect_not_a_user_error() -> None:
-    from aero_kernel.formulas.airplane_components import held
-
-    with pytest.raises(TypeError, match=r"components\.motor\.rm_ohm"):
-        held(None, "components.motor.rm_ohm")
+async def test_the_entry_declares_exactly_the_outputs_that_may_be_absent() -> None:
+    formula = shipped_build().model.formula("airplane-components")
+    assert formula is not None
+    absent = {PARAMETER_OF[slug] for slugs in ABSENT_WITH.values() for slug in slugs}
+    assert set(formula.optional) == absent
