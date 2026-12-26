@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session
 
 from app.schemas.agent_evaluation import (
     AgentDynamic,
+    DynamicFigure,
     DynamicFigures,
     LabelledDynamicFigure,
     AgentCgPoint,
@@ -521,8 +522,9 @@ def dynamic_block(figures: DynamicFigures, state_sha256: str) -> AgentDynamic:
     )
 
 
-def _label(figure) -> str:
-    parts = []
+def _label(figure: DynamicFigure) -> str:
+    """What a figure rests on: estimated inputs, an unconfirmed method, or neither."""
+    parts: list[str] = []
     if figure.estimated_inputs:
         parts.append("based on estimated inputs: " + ", ".join(figure.estimated_inputs))
     if figure.confidence == "not_confirmed":

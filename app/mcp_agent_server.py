@@ -15,8 +15,8 @@ from typing import Any, Literal
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 
-from app.schemas.agent_evaluation import DynamicFigures
 from app.db.session import SessionLocal
+from app.schemas.agent_evaluation import DynamicFigures
 from app.services import agent_interface_service as service
 from app.services import balance_service, evaluation_service
 from app.services.agent_interface_service import AgentInterfaceError
