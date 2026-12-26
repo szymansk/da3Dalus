@@ -31,7 +31,10 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))  # the script runs from scripts/, the packages sit at the root
 
 from aero_kernel.reference_fleet import PLAN_MISSIONS, FleetMember  # noqa: E402
-from app.services.dynamic_fleet_comparison import FIGURE_RULES  # noqa: E402
+from app.services.dynamic_fleet_comparison import (  # noqa: E402
+    FIGURE_RULES,
+    VERSION_SEPARATOR,
+)
 
 OUT_PATH = REPO / "app" / "data" / "dynamic_fleet_reference.json"
 REPOSITORY = "szymansk/da3Dalus_simulation"
@@ -100,11 +103,15 @@ def build(directory: pathlib.Path, commit: str) -> dict[str, Any]:
         entry, found = model_entry(directory, row)
         models.append(entry)
         versions |= found
-    if len(versions) != 1:
-        raise SystemExit(f"expected one core version in the records, found {sorted(versions)}")
+    if not versions:
+        raise SystemExit("no core version in the records")
     return {
         "generated_by": "scripts/build_dynamic_fleet_reference.py",
-        "source": {"repository": REPOSITORY, "commit": commit, "core_version": versions.pop()},
+        "source": {
+            "repository": REPOSITORY,
+            "commit": commit,
+            "core_version": VERSION_SEPARATOR.join(sorted(versions)),
+        },
         "models": sorted(models, key=lambda m: m["name"]),
     }
 

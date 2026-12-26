@@ -134,6 +134,8 @@ NO_COMPARISON = "no fleet comparison: "
 # none (single ranks move by up to 17 places for the dutch roll; not examined for the gust
 # figure) or only models of a similar V * MAC (the roll figures, whose error probably depends on
 # the Reynolds number).
+# The records of one commit may carry several core versions; the reference joins them with this.
+VERSION_SEPARATOR = ", "
 NO_NEAREST, SIMILAR_REYNOLDS = "none", "similar V * MAC"
 UNCONFIRMED_FIGURES: dict[str, str] = {
     "dutch_roll_damping_ratio": NO_NEAREST,
@@ -290,7 +292,7 @@ def _unconfirmed_notes(data: dict[str, Any], figure: DynamicFigure) -> list[str]
     """The label of an unconfirmed comparison and, where it differs, the core version."""
     notes = [UNCONFIRMED_NOTE]
     fleet_version = data["source"]["core_version"]
-    if figure.core_version != fleet_version:
+    if figure.core_version not in fleet_version.split(VERSION_SEPARATOR):
         notes.append(
             f"computed with core version {figure.core_version}, the fleet with {fleet_version}"
         )

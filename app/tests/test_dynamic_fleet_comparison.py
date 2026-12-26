@@ -416,3 +416,21 @@ def test_the_trim_elevator_share_is_compared_as_supplied_with_the_committed_flee
     (got,), reason = fleet.compare(fleet.reference(), figure, DESIGN)
     assert reason is None and got.shown_as == "as supplied" and got.value == 0.30
     assert got.minimum < 0.0 < got.median < got.maximum  # some models trim nose-down
+
+
+def test_a_fleet_computed_with_two_core_versions_accepts_either():
+    """The records of one commit may carry more than one core version (gh-1597): re-read
+    documents get the newer one while the computing code is unchanged."""
+    ref = unconfirmed("gust_yaw_rate_scatter", [6.0, 12.0])
+    ref["source"]["core_version"] = "v1, v2"
+    for version in ("v1", "v2"):
+        figure = design_figure(
+            "gust_yaw_rate_scatter", 9.0, confidence="not_confirmed", unit="deg/s"
+        ).model_copy(update={"core_version": version})
+        (got,), _ = fleet.compare(ref, figure, DESIGN)
+        assert not any("core version" in note for note in got.notes)
+    other = design_figure(
+        "gust_yaw_rate_scatter", 9.0, confidence="not_confirmed", unit="deg/s"
+    ).model_copy(update={"core_version": "v3"})
+    (got,), _ = fleet.compare(ref, other, DESIGN)
+    assert "computed with core version v3, the fleet with v1, v2" in got.notes

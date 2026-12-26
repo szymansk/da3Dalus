@@ -79,7 +79,7 @@
       "wing_area_m2": 0.09479
     },
     {
-      "document_sha256": "4a8a96f5eda83430cca2995abbd189b28100a310a091dae69e195646fc73319a",
+      "document_sha256": "070c6e4ace48a35b6b3ecb635029bd685d96dba5fe58daedcad455eb3e9cfd5e",
       "estimated_inputs": [
         "control_effectiveness",
         "inertia",
@@ -243,7 +243,7 @@
       "wing_area_m2": 0.3764
     },
     {
-      "document_sha256": "814ba9753983e6f65ed67d14e71c959d200e6e66cbb94906ab16780734215cfc",
+      "document_sha256": "51c203ce2edc4ac9da08962d35909b82dc441fa6d80da2f4538749e7f2a061f0",
       "estimated_inputs": [
         "control_effectiveness",
         "inertia",
@@ -2758,8 +2758,8 @@
     }
   ],
   "source": {
-    "commit": "d6c31cd0073610bee0ece21d40008831a76a3a14",
-    "core_version": "v0.14.2-3-gfded1e3",
+    "commit": "51566aa3e1ce138d28ba5fded2e6e523e6bd8057",
+    "core_version": "v0.14.2-3-gfded1e3, v0.14.2-6-ge6cb3a0",
     "repository": "szymansk/da3Dalus_simulation"
   }
 }
