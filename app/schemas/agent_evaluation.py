@@ -251,6 +251,37 @@ class DampingPosition(BaseModel):
     )
 
 
+class FleetNeighbour(BaseModel):
+    """One of the flown plan models nearest to the design in a normalised figure."""
+
+    name: str
+    value: float = Field(description="The model's value in the same normalisation.")
+    mission_class: str | None = Field(
+        description="The model's mission class where one is on record (PLAN_MISSIONS), else null."
+    )
+
+
+class FleetComparison(BaseModel):
+    """A figure of the design among the figures of the flown plan models; no verdict."""
+
+    shown_as: str = Field(
+        description="The normalisation, e.g. `T / sqrt(b/g)`; `as supplied` or `raw` for none."
+    )
+    value: float = Field(description="The design's figure in this normalisation.")
+    median: float
+    minimum: float
+    maximum: float
+    count: int = Field(description="Fleet models whose figure is confirmed and computable.")
+    nearest: list[FleetNeighbour] = Field(
+        description="The three models nearest by absolute difference of the normalised value."
+    )
+    notes: list[str] = Field(
+        default_factory=list,
+        description="Comparability notes: a lift coefficient off the fleet's 0.49, the flare "
+        "reserve's condition.",
+    )
+
+
 class LabelledDynamicFigure(DynamicFigure):
     """A passed-through figure with its trust label and, for three damping ratios, a position."""
 
@@ -264,6 +295,28 @@ class LabelledDynamicFigure(DynamicFigure):
         "`dutch_roll_damping_ratio`: the published bound and where the value stands against it. "
         "Null for every other figure.",
     )
+    fleet: list[FleetComparison] = Field(
+        default_factory=list,
+        description="Where the figure stands among the flown plan models (gh-1597): one entry per "
+        "normalisation (two for `steady_roll_rate`: raw and p*b/(2V)). Empty for a figure outside "
+        "the comparison table and where `fleet_reason` says why there is none.",
+    )
+    fleet_reason: str | None = Field(
+        default=None,
+        description="`no fleet comparison: ...` with the reason, for a figure of the table that "
+        "could not be compared; null otherwise.",
+    )
+
+
+class FleetSource(BaseModel):
+    """Where the fleet figures come from and what limits them; stated once per block."""
+
+    repository: str
+    commit: str
+    core_version: str
+    model_count: int
+    normalisation_caveat: str
+    inertia_caveat: str
 
 
 class AgentDynamic(BaseModel):
@@ -276,6 +329,9 @@ class AgentDynamic(BaseModel):
     source: str
     geometry_sha256: str
     figures: list[LabelledDynamicFigure]
+    fleet_source: FleetSource | None = Field(
+        default=None, description="The source and caveats of every `fleet` entry (gh-1597)."
+    )
 
 
 class AgentEvaluation(BaseModel):

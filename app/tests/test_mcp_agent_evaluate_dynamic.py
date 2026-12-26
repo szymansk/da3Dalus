@@ -221,3 +221,89 @@ def test_other_figures_have_no_position(airfoils_dir, factory, session, kernel):
 )
 def test_a_minimum_is_met_or_not_and_a_band_has_three_sides(value, limits, statement):
     assert evaluation_service._relative(value, limits) == statement
+
+
+# --- gh-1597: the fleet comparison, end to end ---------------------------------------------------
+
+
+def fleet_args(sha: str, figures: list[dict], mission: str | None = None) -> dict:
+    args = {
+        "aircraft_id": None,
+        "dynamic_figures": {"geometry_sha256": sha, "aircraft": "BRYAN", "figures": figures},
+    }
+    if mission:
+        args["mission"] = mission
+    return args
+
+
+def test_evaluate_shows_the_fleet_comparison_and_its_source(airfoils_dir, factory, session, kernel):
+    aircraft_id, sha = plane_and_sha(session)
+    args = fleet_args(
+        sha,
+        [
+            figure("dutch_roll_period", value=0.5837),
+            figure("steady_roll_rate", value=90.0, unit="deg/s"),
+            figure("spiral_time_to_double", value=9.0),
+            figure("phugoid_period", value=8.0, confidence="not_confirmed"),
+        ],
+    )
+    args["aircraft_id"] = aircraft_id
+    dynamic = call("evaluate", args)["dynamic"]
+    by_name = {f["name"]: f for f in dynamic["figures"]}
+    (dr,) = by_name["dutch_roll_period"]["fleet"]
+    assert dr["shown_as"] == "T / sqrt(b/g)"
+    assert dr["value"] == pytest.approx(0.5837 / (1.0 / 9.80665) ** 0.5)  # kernel stub: b = 1 m
+    assert dr["count"] == 36 and len(dr["nearest"]) == 3
+    assert dr["minimum"] <= dr["median"] <= dr["maximum"]
+    assert dr["notes"] == ["not directly comparable: C_L 0.67 instead of 0.49"]
+    # all 28 fleet records of the roll rate are not_confirmed, so none enters the statistics
+    assert by_name["steady_roll_rate"]["fleet"] == []
+    assert by_name["steady_roll_rate"]["fleet_reason"] == (
+        "no fleet comparison: no confirmed fleet value"
+    )
+    assert by_name["spiral_time_to_double"]["fleet"] == []
+    assert by_name["spiral_time_to_double"]["fleet_reason"] is None
+    assert by_name["phugoid_period"]["fleet"] == []
+    assert by_name["phugoid_period"]["fleet_reason"] == (
+        "no fleet comparison: the figure is not confirmed"
+    )
+    source = dynamic["fleet_source"]
+    assert source["repository"] == "szymansk/da3Dalus_simulation"
+    assert source["commit"] == "08ba3ee06d9e5eef788fd1efa4db0dad14b5b7f8"
+    assert source["model_count"] == 36
+    assert source["inertia_caveat"].startswith("35 of 36 inertias")
+
+
+def test_a_kernel_failure_gives_the_reason_not_a_substitute(
+    airfoils_dir, factory, session, kernel, monkeypatch
+):
+    real = kernel.result
+
+    def failing(slug, values):
+        if slug == "wing-span":
+            return evaluation_failed(slug)
+        return real(slug, values)
+
+    kernel.result = failing
+    aircraft_id, sha = plane_and_sha(session)
+    args = fleet_args(sha, [figure("dutch_roll_period"), figure("phugoid_period", value=8.0)])
+    args["aircraft_id"] = aircraft_id
+    got = {f["name"]: f for f in call("evaluate", args)["dynamic"]["figures"]}
+    assert got["dutch_roll_period"]["fleet"] == []
+    assert got["dutch_roll_period"]["fleet_reason"].startswith("no fleet comparison: wing-span:")
+    assert len(got["phugoid_period"]["fleet"]) == 1
+
+
+def evaluation_failed(slug: str):
+    from aero_kernel.schema import ErrorCategory, KernelError, QuantityResult, QuantityStatus
+
+    return QuantityResult(
+        slug=slug,
+        status=QuantityStatus.ERROR,
+        error=KernelError(
+            code="missing_input",
+            category=ErrorCategory.INVALID_INPUT,
+            message="no wing",
+            hint="Add a main wing.",
+        ),
+    )
