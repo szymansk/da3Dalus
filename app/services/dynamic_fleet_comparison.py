@@ -125,6 +125,32 @@ FIGURE_RULES: dict[str, tuple[Rule, ...]] = {
 
 NO_COMPARISON = "no fleet comparison: "
 
+# Figures whose fleet records are all unconfirmed and are still compared, labelled (gh-1599): the
+# Simulations-Agent scaled C_n_r and C_n_beta of all 36 models by one factor and the rank order
+# held (rank correlation 0.92 to 0.99) while the absolute values did not
+# (szymansk/da3Dalus_simulation#2, 2026-12-26). The value says which nearest models are named:
+# none (single ranks move by up to 17 places for the dutch roll; not examined for the gust
+# figure) or only models of a similar V * MAC (the roll figures, whose error probably depends on
+# the Reynolds number).
+NO_NEAREST, SIMILAR_REYNOLDS = "none", "similar V * MAC"
+UNCONFIRMED_FIGURES: dict[str, str] = {
+    "dutch_roll_damping_ratio": NO_NEAREST,
+    "gust_yaw_rate_scatter": NO_NEAREST,
+    "steady_roll_rate": SIMILAR_REYNOLDS,
+    "time_to_60_deg_bank": SIMILAR_REYNOLDS,
+}
+# Nearest roll models are searched within this factor of the design's V * MAC: a setting of the
+# Simulations-Agent, not a sourced value.
+REYNOLDS_FACTOR = 1.5
+UNCONFIRMED_NOTE = (
+    "unconfirmed against unconfirmed, same method: shows a tendency within the fleet, "
+    "not an absolute value"
+)
+REYNOLDS_NOTE = (
+    "the error of this figure probably depends on the Reynolds number; nearest models are named "
+    f"only within a factor of {REYNOLDS_FACTOR} of the design's V * MAC (a setting, not sourced)"
+)
+
 
 def rules_of(figure_name: str) -> tuple[Rule, ...]:
     """The normalisations of a figure; empty for a figure outside the table."""
@@ -187,24 +213,39 @@ def source_of(data: dict[str, Any]) -> FleetSource:
     )
 
 
-def _fleet_values(data: dict[str, Any], name: str, rule: Rule) -> list[tuple[str, float, Any]]:
-    """(model, normalised value, mission class) of the confirmed models the rule can handle."""
+@dataclass(frozen=True)
+class FleetValue:
+    """One fleet model's normalised figure; ``v_mac`` is V * MAC where both are known."""
+
+    name: str
+    value: float
+    mission_class: str | None
+    v_mac: float | None
+
+
+def _fleet_values(
+    data: dict[str, Any], name: str, rule: Rule, confidence: str = "ok"
+) -> list[FleetValue]:
+    """The models with that confidence whose figure the rule can normalise."""
     found = []
     for model in data["models"]:
         entry = model["figures"].get(name)
-        if entry is None or entry["confidence"] != "ok":
+        if entry is None or entry["confidence"] != confidence:
             continue
-        value = rule.apply(
-            entry["value"], entry["speed_m_s"], model["span_m"], model["mean_chord_m"]
-        )
+        speed, mac = entry["speed_m_s"], model["mean_chord_m"]
+        value = rule.apply(entry["value"], speed, model["span_m"], mac)
         if value is not None:
-            found.append((model["name"], value, model["mission_class"]))
+            v_mac = None if speed is None else speed * mac
+            found.append(FleetValue(model["name"], value, model["mission_class"], v_mac))
     return found
 
 
-def _comparison(rule: Rule, value: float, fleet: list[tuple[str, float, Any]]) -> FleetComparison:
-    values = [v for _, v, _ in fleet]
-    nearest = sorted(fleet, key=lambda item: (abs(item[1] - value), item[0]))[:NEAREST]
+def _comparison(
+    rule: Rule, value: float, fleet: list[FleetValue], candidates: list[FleetValue]
+) -> FleetComparison:
+    """The statistics over ``fleet`` and the nearest models among ``candidates``."""
+    values = [item.value for item in fleet]
+    nearest = sorted(candidates, key=lambda item: (abs(item.value - value), item.name))[:NEAREST]
     return FleetComparison(
         shown_as=rule.shown_as,
         value=value,
@@ -212,8 +253,46 @@ def _comparison(rule: Rule, value: float, fleet: list[tuple[str, float, Any]]) -
         minimum=min(values),
         maximum=max(values),
         count=len(values),
-        nearest=[FleetNeighbour(name=n, value=v, mission_class=c) for n, v, c in nearest],
+        nearest=[
+            FleetNeighbour(name=n.name, value=n.value, mission_class=n.mission_class)
+            for n in nearest
+        ],
     )
+
+
+def _is_unconfirmed_comparison(data: dict[str, Any], name: str, rules: tuple[Rule, ...]) -> bool:
+    """Whether the figure is one of the labelled ones and the fleet has no confirmed record."""
+    return name in UNCONFIRMED_FIGURES and not any(_fleet_values(data, name, r) for r in rules)
+
+
+def _similar_reynolds(
+    fleet: list[FleetValue], figure: DynamicFigure, design: DesignGeometry
+) -> tuple[list[FleetValue], list[str]]:
+    """The fleet models within the factor of the design's V * MAC, and the notes that go with it."""
+    speed = figure.conditions.speed_m_s
+    if speed is None:
+        return [], [REYNOLDS_NOTE, "no nearest models: the figure has no speed"]
+    if design.mac_m is None:
+        why = design.reasons.get(MAC, f"{MAC} unavailable")
+        return [], [REYNOLDS_NOTE, f"no nearest models: {why}"]
+    own = speed * design.mac_m
+    near = [
+        item
+        for item in fleet
+        if item.v_mac is not None and own / REYNOLDS_FACTOR <= item.v_mac <= own * REYNOLDS_FACTOR
+    ]
+    return near, [REYNOLDS_NOTE]
+
+
+def _unconfirmed_notes(data: dict[str, Any], figure: DynamicFigure) -> list[str]:
+    """The label of an unconfirmed comparison and, where it differs, the core version."""
+    notes = [UNCONFIRMED_NOTE]
+    fleet_version = data["source"]["core_version"]
+    if figure.core_version != fleet_version:
+        notes.append(
+            f"computed with core version {figure.core_version}, the fleet with {fleet_version}"
+        )
+    return notes
 
 
 def _notes(figure: DynamicFigure, design: DesignGeometry) -> list[str]:
@@ -231,9 +310,11 @@ def _notes(figure: DynamicFigure, design: DesignGeometry) -> list[str]:
     return []
 
 
-def _refusal(figure: DynamicFigure, rules: tuple[Rule, ...], design: DesignGeometry) -> str | None:
+def _refusal(
+    figure: DynamicFigure, rules: tuple[Rule, ...], design: DesignGeometry, unconfirmed: bool
+) -> str | None:
     """Why the figure cannot be compared, or ``None``."""
-    if figure.confidence == "not_confirmed":
+    if figure.confidence == "not_confirmed" and not unconfirmed:
         return "the figure is not confirmed"
     wrong = next((r.unit for r in rules if r.unit != figure.unit), None)
     if wrong is not None:
@@ -266,16 +347,32 @@ def compare(
     rules = rules_of(figure.name)
     if not rules:
         return [], None
-    refusal = _refusal(figure, rules, design)
+    unconfirmed = _is_unconfirmed_comparison(data, figure.name, rules)
+    refusal = _refusal(figure, rules, design, unconfirmed)
     if refusal is not None:
         return [], NO_COMPARISON + refusal
     speed = figure.conditions.speed_m_s
     notes = _notes(figure, design)
+    if unconfirmed:
+        notes = [*_unconfirmed_notes(data, figure), *notes]
     comparisons = []
     for rule in rules:
-        fleet = _fleet_values(data, figure.name, rule)
+        fleet = _fleet_values(data, figure.name, rule, "not_confirmed" if unconfirmed else "ok")
         value = rule.apply(figure.value, speed, design.span_m, design.mac_m)
         if not fleet or value is None:
             return [], NO_COMPARISON + "no fleet record of this figure is confirmed"
-        comparisons.append(_comparison(rule, value, fleet).model_copy(update={"notes": notes}))
+        candidates, extra = _candidates(fleet, figure, design, unconfirmed)
+        made = _comparison(rule, value, fleet, candidates)
+        comparisons.append(made.model_copy(update={"notes": [*notes, *extra]}))
     return comparisons, None
+
+
+def _candidates(
+    fleet: list[FleetValue], figure: DynamicFigure, design: DesignGeometry, unconfirmed: bool
+) -> tuple[list[FleetValue], list[str]]:
+    """The models a nearest one may be picked from, and the notes of that choice."""
+    if not unconfirmed:
+        return fleet, []
+    if UNCONFIRMED_FIGURES[figure.name] == NO_NEAREST:
+        return [], []
+    return _similar_reynolds(fleet, figure, design)

@@ -271,14 +271,18 @@ class FleetComparison(BaseModel):
     median: float
     minimum: float
     maximum: float
-    count: int = Field(description="Fleet models whose figure is confirmed and computable.")
+    count: int = Field(
+        description="Fleet models in the statistics: those whose figure is confirmed, or, for the "
+        "four lateral figures no fleet record confirms, the unconfirmed ones (see `notes`)."
+    )
     nearest: list[FleetNeighbour] = Field(
-        description="The three models nearest by absolute difference of the normalised value."
+        description="Up to three models nearest by absolute difference of the normalised value; "
+        "empty or restricted for an unconfirmed comparison (see `notes`)."
     )
     notes: list[str] = Field(
         default_factory=list,
         description="Comparability notes: a lift coefficient off the fleet's 0.49, the flare "
-        "reserve's condition.",
+        "reserve's condition, `unconfirmed against unconfirmed ...`, a differing core version.",
     )
 
 

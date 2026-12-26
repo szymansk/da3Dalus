@@ -1224,7 +1224,13 @@ verdict**.
   from one estimating rule) and the speed rule (every record at 1.5 V_S with V_S set from
   C_L,max = 1.1). In the pinned records four figures have no confirmed fleet value at all
   (`dutch_roll_damping_ratio`, `gust_yaw_rate_scatter`, `steady_roll_rate`,
-  `time_to_60_deg_bank`); they answer with a `fleet_reason` until the simulation confirms them.
+  `time_to_60_deg_bank`). They are compared on the unconfirmed records (gh-1599), the design's
+  own figure may be `not_confirmed`, and every such entry carries the note `unconfirmed against
+  unconfirmed, same method: shows a tendency within the fleet, not an absolute value`; a core
+  version differing from the fleet's is named. The first two name no nearest models; the two
+  roll figures name them only among models within a factor of 1.5 of the design's V * MAC (a
+  setting, not sourced) and say that their error probably depends on the Reynolds number. The
+  `position` of an unconfirmed dutch-roll damping stays `no position: not confirmed`.
   No bound, no verdict.
 
 ---
