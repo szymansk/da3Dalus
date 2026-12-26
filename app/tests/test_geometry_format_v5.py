@@ -240,11 +240,11 @@ def test_a_decimal_shift_is_the_decimal_value():
 # --- the schema ----------------------------------------------------------------------------------
 
 
-def test_format_version_is_7_and_a_version_4_document_stays_valid(airfoils_dir, factory, session):
+def test_format_version_is_8_and_a_version_4_document_stays_valid(airfoils_dir, factory, session):
     # gh-1544 widened the hinge positions (6), gh-1535 step 3 added structure_mass (7)
-    assert SCHEMA["x-format-version"] == 7
+    assert SCHEMA["x-format-version"] == 8
     svc.format_version.cache_clear()
-    assert svc.format_version() == 7
+    assert svc.format_version() == 8
     plane = rich_plane(session)
     reference = call("get_geometry", {"aircraft_id": str(plane.uuid), "airfoils": "reference"})
     assert not {"installations", "materials", "design_requirements"} & set(reference["geometry"])
@@ -478,7 +478,7 @@ def test_get_geometry_gives_back_what_was_put(airfoils_dir, factory, session):
     document = v5_document(session)
     created = call("put_geometry", {"document": document})
     out = call("get_geometry", {"aircraft_id": created["aircraft_id"]})
-    assert out["format_version"] == 7 and out["state"]["format_version"] == 7
+    assert out["format_version"] == 8 and out["state"]["format_version"] == 8
     geometry = out["geometry"]
     jsonschema.validate(geometry, SCHEMA)
     expected = v5_parts()

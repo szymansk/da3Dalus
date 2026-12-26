@@ -76,6 +76,7 @@ FORMAT_ONLY_DEFINITIONS = frozenset(
         "Loads",
         "CgTarget",
         "StructureMass",
+        "InertiaTensor",  # format version 8 (gh-1587)
     }
 )
 

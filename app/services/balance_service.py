@@ -19,6 +19,19 @@ The main wing's MAC for the distance in % MAC is the canon quantity ``mean-aerod
 ``canon_service.compute_canon`` exactly as the ``compute`` tool asks it; no second MAC formula.
 When the kernel cannot give it, the distance is in mm only and a notice says why (ADR 0020).
 
+The total inertia (format version 8, gh-1587) is computed here and nowhere else (ADR 0022): for
+every mass of the sum, a point mass or the CG of an assembly, with r = position - total CG =
+(dx, dy, dz)::
+
+    Ixx += m (dy^2 + dz^2)    Iyy += m (dx^2 + dz^2)    Izz += m (dx^2 + dy^2)
+    Ixy -= m dx dy            Ixz -= m dx dz            Iyz -= m dy dz
+
+plus, for an assembly whose ``structure_mass`` entry carries ``inertia_kg_m2``, its own six values
+added component-wise (its axes are parallel to the aeroplane frame, so no rotation). Installations
+are point masses. The sign convention is the tensor's (I_xy = -sum m x y), x aft, y right, z up.
+The positions are the ones the reported CG uses (the battery stroke only reports a hypothetical
+CG at the stop; it does not move any mass here).
+
 The arithmetic is in small pure functions; x points aft, so a positive shift is aft.
 """
 
@@ -35,6 +48,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ServiceException
 from app.schemas.agent_interface import (
     AgentBalance,
+    AgentBalanceInertia,
     AgentBalanceMass,
     AgentBalanceResult,
     AgentBalanceMissing,
@@ -66,6 +80,21 @@ class MassPoint:
     kind: Literal["installation", "structure"]
     mass_kg: float
     position_m: Vector
+    # The assembly's own tensor (ixx, iyy, izz, ixy, ixz, iyz) about position_m, kg*m^2; ``None``
+    # for a point mass.
+    own_inertia_kg_m2: tuple[float, float, float, float, float, float] | None = None
+
+
+@dataclass(frozen=True)
+class InertiaTensor:
+    """A symmetric inertia tensor in kg*m^2; products of inertia are the tensor entries."""
+
+    ixx: float
+    iyy: float
+    izz: float
+    ixy: float
+    ixz: float
+    iyz: float
 
 
 @dataclass(frozen=True)
@@ -107,6 +136,13 @@ def _structure_name(entry: dict[str, Any]) -> str:
     return entry["attached_to"] if device is None else f"{entry['attached_to']}.{device}"
 
 
+def _own_inertia(entry: dict[str, Any]) -> tuple[float, ...] | None:
+    tensor = entry.get(structure_mass_document_service.INERTIA_KEY)
+    if tensor is None:
+        return None
+    return tuple(float(tensor[name]) for name in structure_mass_document_service.INERTIA_FIELDS)
+
+
 def mass_points(document: dict[str, Any]) -> tuple[list[MassPoint], list[str], list[str]]:
     """The masses of a document's sum, and the installations left out.
 
@@ -118,7 +154,11 @@ def mass_points(document: dict[str, Any]) -> tuple[list[MassPoint], list[str], l
     for _index, entry in structure_mass_document_service.entries(document):
         points.append(
             MassPoint(
-                _structure_name(entry), "structure", float(entry["mass_kg"]), _vector(entry["cg_m"])
+                _structure_name(entry),
+                "structure",
+                float(entry["mass_kg"]),
+                _vector(entry["cg_m"]),
+                _own_inertia(entry),
             )
         )
     return points, unplaced, without_mass
@@ -145,6 +185,60 @@ def centre_of_gravity(points: Sequence[MassPoint]) -> tuple[float, Vector | None
         return total, None
     moments = [sum(p.mass_kg * p.position_m[axis] for p in points) for axis in range(3)]
     return total, (moments[0] / total, moments[1] / total, moments[2] / total)
+
+
+def _parallel_axis(point: MassPoint, centre: Vector) -> InertiaTensor:
+    """One mass about ``centre``: the parallel-axis terms plus the mass's own tensor, if any."""
+    dx, dy, dz = (point.position_m[axis] - centre[axis] for axis in range(3))
+    m = point.mass_kg
+    own = point.own_inertia_kg_m2 or (0.0,) * 6
+    return InertiaTensor(
+        ixx=m * (dy * dy + dz * dz) + own[0],
+        iyy=m * (dx * dx + dz * dz) + own[1],
+        izz=m * (dx * dx + dy * dy) + own[2],
+        ixy=-m * dx * dy + own[3],
+        ixz=-m * dx * dz + own[4],
+        iyz=-m * dy * dz + own[5],
+    )
+
+
+def inertia_about(centre: Vector, points: Sequence[MassPoint]) -> InertiaTensor:
+    """The total inertia tensor of ``points`` about ``centre``, kg*m^2, axes of the aeroplane frame.
+
+    For each mass with r = position - centre: Ixx = m (ry^2 + rz^2), Iyy = m (rx^2 + rz^2),
+    Izz = m (rx^2 + ry^2), Ixy = -m rx ry, Ixz = -m rx rz, Iyz = -m ry rz, plus the mass's own
+    tensor about its position when it has one (parallel axes, no rotation).
+    """
+    parts = [_parallel_axis(point, centre) for point in points]
+    return InertiaTensor(
+        ixx=sum(t.ixx for t in parts),
+        iyy=sum(t.iyy for t in parts),
+        izz=sum(t.izz for t in parts),
+        ixy=sum(t.ixy for t in parts),
+        ixz=sum(t.ixz for t in parts),
+        iyz=sum(t.iyz for t in parts),
+    )
+
+
+def _inertia_answer(
+    points: Sequence[MassPoint], total: float, cg: Vector | None, complete: bool
+) -> AgentBalanceInertia | None:
+    if cg is None:
+        return None
+    tensor = inertia_about(cg, points)
+    own_mass = sum(p.mass_kg for p in points if p.own_inertia_kg_m2 is not None)
+    return AgentBalanceInertia(
+        ixx=tensor.ixx,
+        iyy=tensor.iyy,
+        izz=tensor.izz,
+        ixy=tensor.ixy,
+        ixz=tensor.ixz,
+        iyz=tensor.iyz,
+        reference_cg_m=list(cg),
+        complete=complete,
+        point_mass_only=[p.name for p in points if p.own_inertia_kg_m2 is None],
+        own_tensor_mass_fraction=own_mass / total,
+    )
 
 
 def target_shift(x_cg: float, x_forward: float, x_aft: float) -> float:
@@ -475,6 +569,7 @@ def evaluate(
         notices.append(notice)
     return AgentBalanceResult(
         complete=complete and cg is not None,
+        inertia=_inertia_answer(points, total, cg, complete),
         completeness=sentence,
         missing=missing,
         total_mass_kg=total,

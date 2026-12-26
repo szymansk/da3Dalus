@@ -193,13 +193,13 @@ def put(document: dict, name: str) -> dict:
 # --- format version 4 --------------------------------------------------------------------------
 
 
-def test_format_version_is_7():
+def test_format_version_is_8():
     """Format version 7 (gh-1535 step 3) adds the optional structure_mass; the negative hinge
     positions of version 6 (gh-1544), the optional members of version 5 (gh-1535) and the inline
     airfoil of version 4 stay."""
-    assert SCHEMA["x-format-version"] == 7
+    assert SCHEMA["x-format-version"] == 8
     svc.format_version.cache_clear()
-    assert svc.format_version() == 7
+    assert svc.format_version() == 8
 
 
 def test_a_version_3_document_and_an_inline_airfoil_validate(airfoils_dir, factory, session):
@@ -247,8 +247,8 @@ def test_get_geometry_inline_by_default_and_reference_on_request(airfoils_dir, f
     reference = call("get_geometry", {**args, "airfoils": "reference"})
     for out in (inline, reference):
         jsonschema.validate(out["geometry"], SCHEMA)
-        assert out["format_version"] == 7
-        assert out["state"]["format_version"] == 7
+        assert out["format_version"] == 8
+        assert out["state"]["format_version"] == 8
     root_inline = inline["geometry"]["wings"]["main_wing"]["x_secs"][0]["airfoil"]
     root_reference = reference["geometry"]["wings"]["main_wing"]["x_secs"][0]["airfoil"]
     assert root_inline == {"coordinates": naca00xx(0.12)}

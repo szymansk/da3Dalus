@@ -93,7 +93,7 @@ def test_a_hinge_ahead_of_the_leading_edge_round_trips(airfoils_dir, factory, se
     document = with_rudder_ahead(stored_document(session), -0.74, -0.31)
     created = put(document, "ahead")
     out = call("get_geometry", {"aircraft_id": created["aircraft_id"]})
-    assert out["format_version"] == 7  # the current version; gh-1535 step 3 added structure_mass
+    assert out["format_version"] == 8  # the current version; gh-1587 added inertia_kg_m2
     geometry = out["geometry"]
     jsonschema.validate(geometry, SCHEMA)
     assert without_name(geometry) == without_name(document)
