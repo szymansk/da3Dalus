@@ -680,8 +680,8 @@
         "member": "SPECTRE",
         "mission_class": null,
         "worlds": {
-          "neutral-point=textbook": 0.063388,
-          "neutral-point=avl": 0.06384
+          "neutral-point=textbook": 0.061025,
+          "neutral-point=avl": 0.0613
         }
       },
       {
