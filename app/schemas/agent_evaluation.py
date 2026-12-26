@@ -225,17 +225,52 @@ class DynamicFigures(BaseModel):
     figures: list[DynamicFigure]
 
 
+class DampingBoundShown(BaseModel):
+    """The published Level 1 bound of a damping ratio for one flight-phase category."""
+
+    category: Literal["A", "B", "C"]
+    lower: float | None = Field(description="Lower bound, or null when it is open.")
+    upper: float | None = Field(description="Upper bound, or null when it is open.")
+
+
+class DampingPosition(BaseModel):
+    """Where a damping ratio stands relative to a published bound; a statement, not a verdict."""
+
+    bounds: list[DampingBoundShown] = Field(
+        description="The bound of the assumed category, or of all categories when none is assumed."
+    )
+    source: str
+    assumed_category: Literal["A", "B", "C"] | None = Field(
+        description="The flight-phase category da3Dalus assumes for the mission; an assumption."
+    )
+    category_basis: str = Field(description="Why that category: stated as an assumption.")
+    statement: str = Field(
+        description="`within` / `above` / `below` Level 1 for manned aircraft (MIL-F-8785C), or "
+        "`no position: ...` with the reason."
+    )
+
+
 class LabelledDynamicFigure(DynamicFigure):
-    """A passed-through figure with the label that says how far it can be trusted."""
+    """A passed-through figure with its trust label and, for three damping ratios, a position."""
 
     label: str = Field(
         description="`value only`, `based on estimated inputs: ...` and/or `not confirmed`. "
-        "No classification against a criterion is made."
+        "It says how far the figure can be trusted; it is not a classification."
+    )
+    position: DampingPosition | None = Field(
+        default=None,
+        description="Only for `phugoid_damping_ratio`, `short_period_damping_ratio` and "
+        "`dutch_roll_damping_ratio`: the published bound and where the value stands against it. "
+        "Null for every other figure.",
     )
 
 
 class AgentDynamic(BaseModel):
-    """The dynamic figures of the caller, passed through unchanged; neither computed nor judged."""
+    """The dynamic figures of the caller, passed through unchanged; neither computed nor judged.
+
+    Three damping ratios additionally carry a position relative to a published bound
+    (a statement, not a verdict).
+    """
 
     source: str
     geometry_sha256: str

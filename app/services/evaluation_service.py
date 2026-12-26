@@ -36,6 +36,8 @@ from app.schemas.agent_evaluation import (
     AgentDynamic,
     DynamicFigure,
     DynamicFigures,
+    DampingBoundShown,
+    DampingPosition,
     LabelledDynamicFigure,
     AgentCgPoint,
     AgentCgShift,
@@ -56,6 +58,13 @@ from app.schemas.agent_interface import AgentBalance, AgentMessage, AgentQuantit
 from app.services import agent_interface_service, balance_service, mission_objective_service
 from app.services import static_margin_sources as sources
 from app.services.agent_interface_service import AgentInterfaceError
+from app.services.dynamic_damping_sources import (
+    ASSUMED_CATEGORY,
+    BOUND_NAME,
+    CATEGORIES,
+    CATEGORY_BASIS,
+    DAMPING_BOUNDS,
+)
 
 NEUTRAL_POINT = "neutral-point"
 MAC = "mean-aerodynamic-chord"
@@ -502,8 +511,12 @@ def _single_margin(points: list[AgentCgPoint]) -> float | None:
 DYNAMIC_SOURCE = "supplied by the caller; not computed by da3Dalus"
 
 
-def dynamic_block(figures: DynamicFigures, state_sha256: str) -> AgentDynamic:
+def dynamic_block(
+    figures: DynamicFigures, state_sha256: str, mission: MissionClass | None = None
+) -> AgentDynamic:
     """The caller's dynamic figures with labels, refused unless they belong to this state.
+
+    Three damping ratios also get a position against a published bound (gh-1594).
 
     Raises:
         AgentInterfaceError: When the set's hash is missing or differs from the aircraft's.
@@ -518,7 +531,39 @@ def dynamic_block(figures: DynamicFigures, state_sha256: str) -> AgentDynamic:
     return AgentDynamic(
         source=DYNAMIC_SOURCE,
         geometry_sha256=state_sha256,
-        figures=[LabelledDynamicFigure(**f.model_dump(), label=_label(f)) for f in figures.figures],
+        figures=[
+            LabelledDynamicFigure(**f.model_dump(), label=_label(f), position=_position(f, mission))
+            for f in figures.figures
+        ],
+    )
+
+
+def _position(figure: DynamicFigure, mission: MissionClass | None) -> DampingPosition | None:
+    """The figure against its published bound, or ``None`` when it has none (gh-1594)."""
+    bound = DAMPING_BOUNDS.get(figure.name)
+    if bound is None:
+        return None
+    category = None if mission is None else ASSUMED_CATEGORY.get(mission)
+    shown = [category] if category else list(CATEGORIES)
+    if mission is None:
+        statement = "no position: no mission given"
+    elif category is None:
+        statement = (
+            f"no position: no flight-phase category is assumed for mission `{mission.value}`"
+        )
+    elif figure.confidence == "not_confirmed":
+        statement = "no position: not confirmed"
+    else:
+        statement = _relative(figure.value, bound.limits[category])
+    return DampingPosition(
+        bounds=[
+            DampingBoundShown(category=c, lower=bound.limits[c][0], upper=bound.limits[c][1])
+            for c in shown
+        ],
+        source=bound.source,
+        assumed_category=category,
+        category_basis=CATEGORY_BASIS,
+        statement=statement,
     )
 
 
@@ -530,6 +575,18 @@ def _label(figure: DynamicFigure) -> str:
     if figure.confidence == "not_confirmed":
         parts.append("not confirmed")
     return "; ".join(parts) or "value only"
+
+
+def _relative(value: float, limits: tuple[float | None, float | None]) -> str:
+    """Where a value stands against a band; a bound open above reads ``above`` past its floor."""
+    lower, upper = limits
+    if lower is not None and value < lower:
+        side = "below"
+    elif upper is not None and value > upper or upper is None and value > (lower or 0.0):
+        side = "above"
+    else:
+        side = "within"
+    return f"{side} {BOUND_NAME}"
 
 
 async def evaluate(
@@ -554,7 +611,9 @@ async def evaluate(
     given = checked_values(values)
     document, state = agent_interface_service.geometry_state(db, aircraft_id)
     dynamic = (
-        None if dynamic_figures is None else dynamic_block(dynamic_figures, state.geometry_sha256)
+        None
+        if dynamic_figures is None
+        else dynamic_block(dynamic_figures, state.geometry_sha256, chosen)
     )
     balance = await balance_service.balance(db, aircraft_id, battery_stroke_m, ballast_x_m)
     context = _Context(db, aircraft_id, given, document)

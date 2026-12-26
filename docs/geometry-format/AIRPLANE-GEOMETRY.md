@@ -1191,6 +1191,19 @@ verdict**.
   `value only`, `based on estimated inputs: ...` and/or `not confirmed`. da3Dalus neither computes
   nor classifies them; nothing is stored.
 
+- **Damping positions (gh-1594).** Three figures, `phugoid_damping_ratio`,
+  `short_period_damping_ratio` and `dutch_roll_damping_ratio`, carry an extra `position`:
+  the Level 1 bound (MIL-F-8785C as reproduced in Sadraey, *Aircraft Design* (2013), Tables
+  12.10 / 12.11 / 12.16; Class I for the dutch roll) as `bounds` per flight-phase category, its
+  `source`, the `assumed_category`, the `category_basis` and a `statement`. With a `mission` the
+  category is an assumption of da3Dalus (no source maps RC missions to categories): `aerobatic`
+  is Category A, `trainer` is Category B, and the statement reads `within`, `above` or `below`
+  `Level 1 for manned aircraft (MIL-F-8785C)`. A figure that is `not_confirmed`, a mission
+  without an assumed category and a call without a mission give `no position: ...` with the
+  reason; the bounds of all categories are then shown. Every other figure has `position: null`.
+  The statement is a placement, not a verdict. Dimensional bounds (roll time constant, spiral,
+  time to bank) are not used: no read source scales them to model size (ADR 0028).
+
 ---
 
 ## Herkunft
