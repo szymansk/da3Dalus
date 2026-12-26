@@ -32,6 +32,8 @@ from app.tests.test_geometry_format_v7 import structure_mass, v7_document
 from app.tests.test_mcp_agent_put_geometry import call, naca00xx, run, write_dat
 
 MAC = 0.20
+SPAN = 1.0
+AREA = 0.2
 TAILED_NP = {
     "neutral-point=textbook": 0.30,
     "neutral-point=pappas": 0.31,
@@ -103,6 +105,10 @@ class Kernel:
             return _ok(slug, "m", worlds=dict(nps), warnings=[FUSELAGE])
         if slug == "mean-aerodynamic-chord":
             return _ok(slug, "m", value=MAC)
+        if slug == "wing-span":
+            return _ok(slug, "m", value=SPAN)
+        if slug == "wing-reference-area":
+            return _ok(slug, "m2", value=AREA)
         if slug == "static-margin-measured":
             x_cg = values["centre-of-gravity-measured"]
             margins = {k: (x - x_cg) / MAC for k, x in nps.items()}
