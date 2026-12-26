@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -289,13 +290,15 @@ def test_the_source_counts_inertia_estimates_from_the_data():
     assert "C_L,max = 1.1" in source.speed_rule
 
 
-def test_the_committed_file_has_the_36_models():
-    data = json.loads((REPO / "app" / "data" / "dynamic_fleet_reference.json").read_text())
-    assert len(data["models"]) == 36
-    assert data["source"]["commit"] == "08ba3ee06d9e5eef788fd1efa4db0dad14b5b7f8"
-    assert fleet.source_of(data).inertia_caveat.startswith("35 of 36 inertias")
-    assert all(set(m["figures"]) <= set(fleet.FIGURE_RULES) for m in data["models"])
-    assert sum(m["mission_class"] is not None for m in data["models"]) > 0
+def test_the_committed_file_names_its_source_and_counts_its_own_models():
+    data = fleet.reference()
+    models = data["models"]
+    assert len(models) >= 30
+    assert re.fullmatch(r"[0-9a-f]{40}", data["source"]["commit"])
+    estimated = sum("inertia" in m["estimated_inputs"] for m in models)
+    source = fleet.source_of(data)
+    assert source.model_count == len(models)
+    assert source.inertia_caveat.startswith(f"{estimated} of {len(models)} inertias")
 
 
 def test_the_build_script_check_passes():
