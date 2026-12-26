@@ -364,6 +364,7 @@ class AgentDirectional(BaseModel):
     quantity: str = Field(description="The canon quantity, `weathercock-stability-md`.")
     unit: str
     speed: str = Field(description="The flight condition the value is computed at.")
+    axes: str = Field(description="The axis system of the derivative; compare only like with like.")
     status: str = Field(description="The kernel's status: ok, not_applicable, skipped or error.")
     design: AgentWorldValues | None = Field(
         description="The design's value per world; null when the kernel did not compute it."

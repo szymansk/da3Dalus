@@ -63,6 +63,7 @@ def test_every_number_carries_its_source_and_the_worlds_come_from_the_goldens(bu
         "neutral_point_m",
         "mean_aerodynamic_chord_m",
         "static_margin",
+        "weathercock_stability_md",
     }
     for examples in built["examples"].values():
         for example in examples:

@@ -70,6 +70,7 @@ def test_design_value_per_world_with_statistics_and_nearest(
     assert block["quantity"] == "weathercock-stability-md"
     assert block["unit"] == "1/rad"
     assert block["speed"] == "at the minimum-drag speed"
+    assert block["axes"] == "stability axes"
     assert block["status"] == "ok"
     assert block["message"] is None
     assert block["design"]["worlds"] == pytest.approx(WEATHERCOCK)

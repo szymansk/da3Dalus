@@ -22,6 +22,9 @@ from app.schemas.agent_interface import AgentMessage, AgentQuantityResult
 
 QUANTITY = "weathercock-stability-md"
 SPEED = "at the minimum-drag speed"
+# AVL's default axes (aero_kernel/solvers/avl.py, lateral derivatives). A body-axis C_n_beta mixes in
+# the dihedral effect with the angle of attack and is not comparable (szymansk/da3Dalus_simulation#2).
+AXES = "stability axes"
 NEAREST = 3
 REFERENCE_KEY = "weathercock_stability_md"
 
@@ -109,6 +112,7 @@ def directional_block(
         quantity=QUANTITY,
         unit=entry["unit"],
         speed=SPEED,
+        axes=AXES,
         status=result.status,
         design=design,
         message=None if design is not None else _message(result),

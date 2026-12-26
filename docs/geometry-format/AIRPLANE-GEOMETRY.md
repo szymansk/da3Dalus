@@ -1236,7 +1236,7 @@ verdict**.
   No bound, no verdict.
 
 - **Directional stability (gh-1605).** The block `directional` shows the kernel's
-  `weathercock-stability-md` (C_n_beta per rad at the minimum-drag speed) per neutral-point world
+  `weathercock-stability-md` (C_n_beta per rad at the minimum-drag speed, in stability axes: `axes`) per neutral-point world
   (`neutral-point=<world>`, the key the kernel uses) next to the same quantity of the flown plan
   models: median, minimum, maximum and count per world, and the three nearest models with their
   mission class where one is on record (only for a world in which the design has a value). The
