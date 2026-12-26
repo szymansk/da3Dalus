@@ -8,6 +8,7 @@ from bisect import bisect_right
 
 import pytest
 from aero_kernel.geometry import AirplaneGeometry, Wing
+from aero_kernel.tests.asb_fakes import stand_in_quarter_chord_x
 from aero_kernel.tests.planform_stand_in import stand_in_surface_properties
 from aero_kernel.tests.reference_fleet import WITH_PITCH_TAIL, FleetMember, reference_document
 
@@ -149,3 +150,27 @@ def test_a_root_off_the_centreline_is_carried_to_it_with_the_root_chord() -> Non
     properties = stand_in_surface_properties(wing_of((0.05, 0.3, 0.0), (0.45, 0.2, 0.0)))
     assert math.isclose(properties.area, 0.23, rel_tol=1e-12)
     assert math.isclose(properties.span, 0.9, rel_tol=1e-12)
+
+
+def test_the_quarter_chord_stand_in_weights_a_twisted_panel_by_its_quarter_chord_span() -> None:
+    """gh-1603: AeroSandbox weights each panel's centre with its span between the quarter-chord
+    points of the *twisted* section frames (``Wing.span(type="yz")``), not between the leading
+    edges. By hand, chords 1 m, sections at y = 0, 1, 2 m, the tip swept back 1 m and twisted
+    -10 deg: its quarter-chord point lies 0.25 sin(10 deg) above the leading edge, so the outer
+    panel spans hypot(1, 0.25 sin 10 deg); the panel centres are at x = 0.25 and 0.75 m."""
+    wing = Wing.model_validate(
+        {
+            "name": "W",
+            "symmetric": True,
+            "surface_type": "main_wing",
+            "x_secs": [
+                {"xyz_le": [0.0, 0.0, 0.0], "chord": 1.0, "twist": 0.0, "airfoil": "naca0012"},
+                {"xyz_le": [0.0, 1.0, 0.0], "chord": 1.0, "twist": 0.0, "airfoil": "naca0012"},
+                {"xyz_le": [1.0, 2.0, 0.0], "chord": 1.0, "twist": -10.0, "airfoil": "naca0012"},
+            ],
+        }
+    )
+    outer = math.hypot(1.0, 0.25 * math.sin(math.radians(10.0)))
+    expected = (0.25 * 1.0 + 0.75 * outer) / (1.0 + outer)
+    assert expected > 0.5001  # the untwisted weights would give exactly 0.5
+    assert math.isclose(stand_in_quarter_chord_x(wing), expected, rel_tol=1e-12)
