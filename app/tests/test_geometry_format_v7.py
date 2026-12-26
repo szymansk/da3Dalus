@@ -126,10 +126,10 @@ def _with_entry(**fields) -> dict:
 # --- the schema ----------------------------------------------------------------------------------
 
 
-def test_format_version_is_7():
-    assert SCHEMA["x-format-version"] == 7
+def test_format_version_is_8():
+    assert SCHEMA["x-format-version"] == 8
     svc.format_version.cache_clear()
-    assert svc.format_version() == 7
+    assert svc.format_version() == 8
 
 
 def test_a_document_with_structure_mass_validates(airfoils_dir, factory, session):
@@ -210,7 +210,7 @@ def test_get_geometry_gives_back_what_was_put(airfoils_dir, factory, session):
     document = v7_document(session)
     created = call("put_geometry", {"document": document})
     out = call("get_geometry", {"aircraft_id": created["aircraft_id"]})
-    assert out["format_version"] == 7
+    assert out["format_version"] == 8
     jsonschema.validate(out["geometry"], SCHEMA)
     assert out["geometry"]["structure_mass"] == structure_mass()
     assert without_name(out["geometry"]) == without_name(document)

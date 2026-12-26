@@ -14,8 +14,8 @@ and its gain and the rudder roll authority. Independent of the mass: ``neutral-p
 ``horizontal-tail-volume``, ``vertical-tail-volume``, ``max-lift-coefficient``,
 ``max-lift-to-drag-ratio``; ``centre-of-gravity-design`` follows the neutral point only. A golden of an estimated-mass member is a regression pin
 of what the estimate gives, not a prediction of the aircraft. Per quantity the golden is a value, the
-three neutral-point worlds textbook / Pappas / AVL (textbook / AeroBuildup / AVL for the two tailless
-members, ADR 0031, #1206), the worlds by name, or what the kernel answers
+three neutral-point worlds textbook / Pappas / AVL (the two worlds textbook / AVL for the tailless
+members, ADR 0031, #1206; ADR 0032, #1559), the worlds by name, or what the kernel answers
 instead of a value: ``not_applicable`` or the error with the causes upstream. A quantity that does not
 compute is recorded, never repaired by editing a copy (reference README).
 """
@@ -36,8 +36,9 @@ SM_TARGET = 0.10
 AILERON_DEFLECTION_DEG = 20.0  # the roll-rate fleet test's command
 REL = 2e-3  # the regression tolerance of the fleet tests
 WORLDS = ("textbook", "pappas", "avl")
-# The neutral-point worlds of an aircraft without a horizontal tail or V-tail (ADR 0031, #1206).
-TAILLESS_WORLDS = ("textbook", "aerobuildup", "avl")
+# The neutral-point worlds of an aircraft without a horizontal tail or V-tail (ADR 0031, #1206; the
+# AeroBuildup world of #1206 dropped by ADR 0032, #1559).
+TAILLESS_WORLDS = ("textbook", "avl")
 TAILLESS_MEMBERS = frozenset(
     {
         FleetMember.VOODOO,
@@ -70,7 +71,7 @@ class Failed:
     causes: tuple[tuple[str, str], ...] = ()
 
 
-Golden = float | tuple[float, float, float] | dict[str, float] | str | Failed
+Golden = float | tuple[float, ...] | dict[str, float] | str | Failed
 
 # Regression goldens per member, recorded for #1372 and re-recorded on 2026-12-24 (gh-1448) for the
 # digitising team's current exports (bauplan-digitalisierung 2.6.2; README of the reference fleet): the
@@ -94,6 +95,9 @@ Golden = float | tuple[float, float, float] | dict[str, float] | str | Failed
 # README), its row is the one of dc83662. SPECTRE's and RCM_FLYING_WING's masses are estimates (README);
 # RCM_FLYING_WING is recorded as delivered, the neutral reflex of -3.4 deg is a caller parameter not applied
 # here (README). Its vertical-tail cells are `upstream_failed`: the tail arm needs exactly one vertical tail.
+# The six tailless rows (TAILLESS_MEMBERS) were re-recorded whole on 2026-12-25 (gh-1559, ADR 0032): the
+# AeroBuildup neutral-point world is dropped, every interval cell keeps textbook and AVL, which came out
+# equal to the recorded values (relative difference below 2e-9); no scalar cell moved.
 GOLDEN: dict[FleetMember, dict[str, Golden]] = {
     FleetMember.A6M2_ZERO: {
         "stall-speed": 6.821096461921171,
@@ -1076,38 +1080,30 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 9.636279208498134,
         "max-lift-to-drag-ratio": 18.006923723844714,
         "minimum-sink-speed": 6.932242140699628,
-        "neutral-point": (0.4149605701717664, 0.42867436820735777, 0.407149),
-        "centre-of-gravity-design": (0.38283604268934923, 0.3965498407249406, 0.3750244725175828),
+        "neutral-point": (0.4149605701717664, 0.407149),
+        "centre-of-gravity-design": (0.38283604268934923, 0.3750244725175828),
         "roll-rate-approach": {"roll-rate=aerobuildup": 111.30800889709586},
         "horizontal-tail-volume": NOT_APPLICABLE,
         "turn-sideslip": NOT_APPLICABLE,
         "turn-sideslip-gain": NOT_APPLICABLE,
         "rudder-roll-authority-md": NOT_APPLICABLE,
         "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": (0.0025674187389736008, 0.002197430893393569, 0.002778168963743443),
-        "spiral-parameter-md": (
-            -0.0019607209212745592,
-            -0.0016781636202648743,
-            -0.002121669491368249,
-        ),
-        "spiral-parameter-mp": (
-            -0.0010147159356866922,
-            -0.0008684863560620863,
-            -0.0010980103388462657,
-        ),
-        "dihedral-effect-md": (-0.061609, -0.061646, -0.061588),
-        "weathercock-stability-md": (0.003365, 0.002756, 0.003712),
-        "spiral-criterion-md": (-4.232506100000001e-05, 8.476025999999996e-06, -7.1282816e-05),
-        "spiral-doubling-time-md": (58.04831818721393, -264.45139432926265, 36.188615477534825),
-        "dihedral-effect-app": (-0.111155, -0.111231, -0.111111),
-        "weathercock-stability-app": (0.014182, 0.013593, 0.014518),
-        "spiral-criterion-app": (-0.0014252101999999997, -0.001310961507, -0.001490405238),
-        "spiral-doubling-time-app": (4.659238022980257, 4.897689460192193, 4.539462515809036),
-        "dihedral-effect-mp": (-0.114895, -0.114975, -0.11485),
-        "roll-due-to-yaw-rate-mp": (0.166151, 0.164354, 0.167173),
-        "weathercock-stability-mp": (0.015295, 0.014707, 0.01563),
-        "spiral-criterion-mp": (-0.001620511015, -0.001500113678, -0.00168906059),
-        "spiral-doubling-time-mp": (4.3237579328154325, 4.522641391716869, 4.223240131982318),
+        "vertical-tail-volume": (0.0025674187389736008, 0.002778168963743443),
+        "spiral-parameter-md": (-0.001960720921262425, -0.0021216694913551186),
+        "spiral-parameter-mp": (-0.0010147159356866922, -0.0010980103388462657),
+        "dihedral-effect-md": (-0.061609, -0.061588),
+        "weathercock-stability-md": (0.003365, 0.003712),
+        "spiral-criterion-md": (-4.232506100000001e-05, -7.1282816e-05),
+        "spiral-doubling-time-md": (58.048318187034305, 36.18861547742284),
+        "dihedral-effect-app": (-0.111155, -0.111111),
+        "weathercock-stability-app": (0.014182, 0.014518),
+        "spiral-criterion-app": (-0.0014252101999999997, -0.001490405238),
+        "spiral-doubling-time-app": (4.659238022980257, 4.539462515809036),
+        "dihedral-effect-mp": (-0.114895, -0.11485),
+        "roll-due-to-yaw-rate-mp": (0.166151, 0.167173),
+        "weathercock-stability-mp": (0.015295, 0.01563),
+        "spiral-criterion-mp": (-0.001620511015, -0.00168906059),
+        "spiral-doubling-time-mp": (4.3237579328154325, 4.223240131982318),
     },
     FleetMember.WINDFREAK: {
         "stall-speed": 7.301711605466716,
@@ -1115,42 +1111,30 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 10.703000361942577,
         "max-lift-to-drag-ratio": 20.09110397923676,
         "minimum-sink-speed": 9.325518655580813,
-        "neutral-point": (0.34137803486126683, 0.3341935684505339, 0.336052),
-        "centre-of-gravity-design": (0.3048554130052531, 0.29767094659452015, 0.2995293781439863),
+        "neutral-point": (0.34137803486126683, 0.336052),
+        "centre-of-gravity-design": (0.3048554130052531, 0.2995293781439863),
         "roll-rate-approach": NOT_APPLICABLE,
         "horizontal-tail-volume": NOT_APPLICABLE,
-        "turn-sideslip": (6.145166136444139, 6.170302690198345, 6.163807556711225),
-        "turn-sideslip-gain": (1.5257765887423829, 1.532017716221814, 1.5304050466217798),
-        "rudder-roll-authority-md": (
-            0.021092957067889176,
-            0.02177866933164593,
-            0.02160024204005999,
-        ),
-        "rudder-roll-authority-mp": (
-            0.01601298802710214,
-            0.016533555258819967,
-            0.016398099899257147,
-        ),
-        "vertical-tail-volume": (0.010591186060415397, 0.010761963969393154, 0.010717788238607917),
-        "spiral-parameter-md": (1.9915575977580258, 2.023670530173127, 2.0153637634163166),
-        "spiral-parameter-mp": (1.5119164119824833, 1.5362953551824856, 1.5299891669987893),
-        "dihedral-effect-md": (-0.082465, -0.082436, -0.082443),
-        "weathercock-stability-md": (0.025743, 0.026235, 0.026108),
-        "spiral-criterion-md": (-0.0016582281089999999, -0.0016952719950000005, -0.001685733448),
-        "spiral-doubling-time-md": (7.1118257175574895, 7.069051383024431, 7.079820713934247),
-        "dihedral-effect-app": (-0.0925, -0.092459, -0.09247),
-        "weathercock-stability-app": (0.026915, 0.027403, 0.027277),
-        "spiral-criterion-app": (-0.00222074118, -0.0022685588520000004, -0.0022562450040000005),
-        "spiral-doubling-time-app": (5.182150618008181, 5.148262520914303, 5.156799753992184),
-        "dihedral-effect-mp": (-0.094194, -0.094151, -0.094162),
-        "roll-due-to-yaw-rate-mp": (0.143719, 0.144241, 0.144106),
-        "weathercock-stability-mp": (0.02716, 0.027647, 0.027521),
-        "spiral-criterion-mp": (
-            -0.0023217965860000004,
-            -0.002371446559000001,
-            -0.0023585958860000006,
-        ),
-        "spiral-doubling-time-mp": (4.955400726109454, 4.922537403463814, 4.930930732708639),
+        "turn-sideslip": (6.145166136444139, 6.163807556711225),
+        "turn-sideslip-gain": (1.5257765887423829, 1.5304050466217798),
+        "rudder-roll-authority-md": (0.021092957076233463, 0.021600242048604952),
+        "rudder-roll-authority-mp": (0.01601298802710214, 0.016398099899257147),
+        "vertical-tail-volume": (0.010591186060415397, 0.010717788238607917),
+        "spiral-parameter-md": (1.9915575985458778, 2.015363764213586),
+        "spiral-parameter-mp": (1.5119164119824833, 1.5299891669987893),
+        "dihedral-effect-md": (-0.082465, -0.082443),
+        "weathercock-stability-md": (0.025743, 0.026108),
+        "spiral-criterion-md": (-0.0016582281089999999, -0.001685733448),
+        "spiral-doubling-time-md": (7.1118257189641945, 7.0798207153346215),
+        "dihedral-effect-app": (-0.0925, -0.09247),
+        "weathercock-stability-app": (0.026915, 0.027277),
+        "spiral-criterion-app": (-0.00222074118, -0.0022562450040000005),
+        "spiral-doubling-time-app": (5.182150618008181, 5.156799753992184),
+        "dihedral-effect-mp": (-0.094194, -0.094162),
+        "roll-due-to-yaw-rate-mp": (0.143719, 0.144106),
+        "weathercock-stability-mp": (0.02716, 0.027521),
+        "spiral-criterion-mp": (-0.0023217965860000004, -0.0023585958860000006),
+        "spiral-doubling-time-mp": (4.955400726109454, 4.930930732708639),
     },
     FleetMember.WRISTOCRAT: {
         "stall-speed": 5.127034527483944,
@@ -1189,38 +1173,30 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 9.297052083525926,
         "max-lift-to-drag-ratio": 17.119127532669072,
         "minimum-sink-speed": 6.972640096246083,
-        "neutral-point": (0.3399927782409335, 0.32015596421788917, 0.334978),
-        "centre-of-gravity-design": (0.30606021533972466, 0.28622340131668034, 0.30104543709879117),
+        "neutral-point": (0.3399927782409335, 0.334978),
+        "centre-of-gravity-design": (0.30606021533972466, 0.30104543709879117),
         "roll-rate-approach": {"roll-rate=aerobuildup": 205.36879870370785},
         "horizontal-tail-volume": NOT_APPLICABLE,
         "turn-sideslip": NOT_APPLICABLE,
         "turn-sideslip-gain": NOT_APPLICABLE,
         "rudder-roll-authority-md": NOT_APPLICABLE,
         "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": (0.016703047664678616, 0.01756570634051004, 0.016921129154573434),
-        "spiral-parameter-md": (3.428431402224938, 3.605498854404728, 3.473194336703086),
-        "spiral-parameter-mp": (1.9284102641449776, 2.0280064503215223, 1.953588338947609),
-        "dihedral-effect-md": (-0.112284, -0.112137, -0.112247),
-        "weathercock-stability-md": (0.033283, 0.035232, 0.033776),
-        "spiral-criterion-md": (
-            -0.0005973970380000002,
-            -0.0006642357150000002,
-            -0.0006143248539999999,
-        ),
-        "spiral-doubling-time-md": (17.396139838661707, 16.412213492043136, 17.12647651789257),
-        "dihedral-effect-app": (-0.149046, -0.148793, -0.148982),
-        "weathercock-stability-app": (0.039437, 0.041333, 0.039916),
-        "spiral-criterion-app": (
-            -0.001882255642999999,
-            -0.0020204274470000004,
-            -0.0019170928039999998,
-        ),
-        "spiral-doubling-time-app": (5.8745965144913175, 5.700992436565324, 5.828587173387507),
-        "dihedral-effect-mp": (-0.153827, -0.153561, -0.15376),
-        "roll-due-to-yaw-rate-mp": (0.168117, 0.171919, 0.169079),
-        "weathercock-stability-mp": (0.040559, 0.042447, 0.041036),
-        "spiral-criterion-mp": (-0.002108936144, -0.0022575737729999988, -0.0021463954439999997),
-        "spiral-doubling-time-mp": (5.3454459524866955, 5.197518536567812, 5.306375038149862),
+        "vertical-tail-volume": (0.016703047664678616, 0.016921129154573434),
+        "spiral-parameter-md": (3.428431402302938, 3.4731943367821043),
+        "spiral-parameter-mp": (1.9284102641449776, 1.953588338947609),
+        "dihedral-effect-md": (-0.112284, -0.112247),
+        "weathercock-stability-md": (0.033283, 0.033776),
+        "spiral-criterion-md": (-0.0005973970380000002, -0.0006143248539999999),
+        "spiral-doubling-time-md": (17.396139838859597, 17.126476518087394),
+        "dihedral-effect-app": (-0.149046, -0.148982),
+        "weathercock-stability-app": (0.039437, 0.039916),
+        "spiral-criterion-app": (-0.001882255642999999, -0.0019170928039999998),
+        "spiral-doubling-time-app": (5.8745965144913175, 5.828587173387507),
+        "dihedral-effect-mp": (-0.153827, -0.15376),
+        "roll-due-to-yaw-rate-mp": (0.168117, 0.169079),
+        "weathercock-stability-mp": (0.040559, 0.041036),
+        "spiral-criterion-mp": (-0.002108936144, -0.0021463954439999997),
+        "spiral-doubling-time-mp": (5.3454459524866955, 5.306375038149862),
     },
     FleetMember.SPECTRE: {
         "stall-speed": 5.710216633065527,
@@ -1228,8 +1204,8 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 8.98055144120296,
         "max-lift-to-drag-ratio": 21.36878568791954,
         "minimum-sink-speed": 6.528684597023603,
-        "neutral-point": (0.647181715850216, 0.682653284771237, 0.644792),
-        "centre-of-gravity-design": (0.6182603098173185, 0.6537318787383395, 0.6158705939671025),
+        "neutral-point": (0.647181715850216, 0.644792),
+        "centre-of-gravity-design": (0.6182603098173185, 0.6158705939671025),
         "roll-rate-approach": {
             "roll-rate=aerobuildup": 14.824048046580227,
             "roll-rate=avl": 9.835480277012278,
@@ -1239,34 +1215,22 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "turn-sideslip-gain": NOT_APPLICABLE,
         "rudder-roll-authority-md": NOT_APPLICABLE,
         "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": (0.02426782691903552, 0.022399442110369337, 0.02439369980617828),
-        "spiral-parameter-md": (5.26434602272968, 4.859042978116516, 5.29165124602018),
-        "spiral-parameter-mp": (2.782209275347335, 2.5680064313130533, 2.796640098316846),
-        "dihedral-effect-md": (-0.259875, -0.260221, -0.259852),
-        "weathercock-stability-md": (0.063388, 0.056678, 0.06384),
-        "spiral-criterion-md": (
-            0.00023024291400000098,
-            0.00048215533799999925,
-            0.0002132540920000009,
-        ),
-        "spiral-doubling-time-md": (-107.67152469639203, -47.92321087124369, -116.78059853314451),
-        "dihedral-effect-app": (-0.293457, -0.294088, -0.293415),
-        "weathercock-stability-app": (0.066017, 0.059378, 0.066465),
-        "spiral-criterion-app": (
-            -0.0010369574359999998,
-            -0.0006093828600000004,
-            -0.0010658647800000018,
-        ),
-        "spiral-doubling-time-app": (24.53810068504658, 39.29672770372862, 23.967467910237797),
-        "dihedral-effect-mp": (-0.324404, -0.325292, -0.324344),
-        "roll-due-to-yaw-rate-mp": (0.26622, 0.256902, 0.266846),
-        "weathercock-stability-mp": (0.071058, 0.064506, 0.071499),
-        "spiral-criterion-mp": (
-            -0.0027182714239999996,
-            -0.002118020975999998,
-            -0.002758556417999998,
-        ),
-        "spiral-doubling-time-mp": (10.200839795355508, 12.41559595633778, 10.086760204612565),
+        "vertical-tail-volume": (0.02426782691903552, 0.02439369980617828),
+        "spiral-parameter-md": (5.264346031863379, 5.291651255201254),
+        "spiral-parameter-mp": (2.782209275347335, 2.796640098316846),
+        "dihedral-effect-md": (-0.259875, -0.259852),
+        "weathercock-stability-md": (0.063388, 0.06384),
+        "spiral-criterion-md": (0.00023024291400000098, 0.0002132540920000009),
+        "spiral-doubling-time-md": (-107.67152478979769, -116.78059863445236),
+        "dihedral-effect-app": (-0.293457, -0.293415),
+        "weathercock-stability-app": (0.066017, 0.066465),
+        "spiral-criterion-app": (-0.0010369574359999998, -0.0010658647800000018),
+        "spiral-doubling-time-app": (24.53810068504658, 23.967467910237797),
+        "dihedral-effect-mp": (-0.324404, -0.324344),
+        "roll-due-to-yaw-rate-mp": (0.26622, 0.266846),
+        "weathercock-stability-mp": (0.071058, 0.071499),
+        "spiral-criterion-mp": (-0.0027182714239999996, -0.002758556417999998),
+        "spiral-doubling-time-mp": (10.200839795355508, 10.086760204612565),
     },
     FleetMember.STING_RAY: {
         "stall-speed": 8.880476611722518,
@@ -1313,8 +1277,8 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 13.661739857910408,
         "max-lift-to-drag-ratio": 14.811689661940745,
         "minimum-sink-speed": 10.989071266369516,
-        "neutral-point": (0.295649189403612, 0.31477112047347305, 0.28461),
-        "centre-of-gravity-design": (0.2680062314140329, 0.28712816248389395, 0.25696704201042087),
+        "neutral-point": (0.295649189403612, 0.28461),
+        "centre-of-gravity-design": (0.2680062314140329, 0.25696704201042087),
         "roll-rate-approach": {"roll-rate=aerobuildup": 336.1221838717372},
         "horizontal-tail-volume": NOT_APPLICABLE,
         "turn-sideslip": NOT_APPLICABLE,
@@ -1330,23 +1294,19 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "spiral-parameter-mp": Failed(
             "upstream_failed", (("vertical-tail-arm", "unsupported_layout"),)
         ),
-        "dihedral-effect-md": (-0.056366, -0.056694, -0.056177),
-        "weathercock-stability-md": (0.036728, 0.032663, 0.039075),
-        "spiral-criterion-md": (-0.0016802185719999997, -0.001424010721, -0.0018280833259999999),
-        "spiral-doubling-time-md": (8.320348617301686, 8.757368798743556, 8.12405309227977),
-        "dihedral-effect-app": (-0.073668, -0.074099, -0.07342),
-        "weathercock-stability-app": (0.040383, 0.036309, 0.042735),
-        "spiral-criterion-app": (-0.0024796707810000006, -0.002131581128, -0.0026806748750000005),
-        "spiral-doubling-time-app": (5.737819598054807, 6.017194638305622, 5.609474603685105),
-        "dihedral-effect-mp": (-0.086582, -0.08709, -0.086288),
-        "roll-due-to-yaw-rate-mp": (0.121337, 0.118471, 0.122976),
-        "weathercock-stability-mp": (0.043704, 0.039627, 0.046058),
-        "spiral-criterion-mp": (
-            -0.0032157665559999996,
-            -0.002792953077000001,
-            -0.0034599742239999997,
-        ),
-        "spiral-doubling-time-mp": (4.604666273146869, 4.814379033584312, 4.506784960837364),
+        "dihedral-effect-md": (-0.056366, -0.056177),
+        "weathercock-stability-md": (0.036728, 0.039075),
+        "spiral-criterion-md": (-0.0016802185719999997, -0.0018280833259999999),
+        "spiral-doubling-time-md": (8.320348617349529, 8.124053092326484),
+        "dihedral-effect-app": (-0.073668, -0.07342),
+        "weathercock-stability-app": (0.040383, 0.042735),
+        "spiral-criterion-app": (-0.0024796707810000006, -0.0026806748750000005),
+        "spiral-doubling-time-app": (5.737819598054807, 5.609474603685105),
+        "dihedral-effect-mp": (-0.086582, -0.086288),
+        "roll-due-to-yaw-rate-mp": (0.121337, 0.122976),
+        "weathercock-stability-mp": (0.043704, 0.046058),
+        "spiral-criterion-mp": (-0.0032157665559999996, -0.0034599742239999997),
+        "spiral-doubling-time-mp": (4.604666273146869, 4.506784960837364),
     },
     FleetMember.ME_163B: {
         "stall-speed": 10.273311252533048,
@@ -1354,46 +1314,30 @@ GOLDEN: dict[FleetMember, dict[str, Golden]] = {
         "minimum-drag-speed": 16.29260935690775,
         "max-lift-to-drag-ratio": 15.016426477817715,
         "minimum-sink-speed": 12.79866978622973,
-        "neutral-point": (0.4288194024735479, 0.45369436052449374, 0.422032),
-        "centre-of-gravity-design": (0.39597184003055813, 0.420846798081504, 0.38918443755701027),
+        "neutral-point": (0.4288194024735479, 0.422032),
+        "centre-of-gravity-design": (0.39597184003055813, 0.38918443755701027),
         "roll-rate-approach": {"roll-rate=aerobuildup": 267.9473484572548},
         "horizontal-tail-volume": NOT_APPLICABLE,
         "turn-sideslip": NOT_APPLICABLE,
         "turn-sideslip-gain": NOT_APPLICABLE,
         "rudder-roll-authority-md": NOT_APPLICABLE,
         "rudder-roll-authority-mp": NOT_APPLICABLE,
-        "vertical-tail-volume": (0.02348744544481342, 0.022054948713336665, 0.023878317736483676),
-        "spiral-parameter-md": (
-            -0.00018141626663454596,
-            -0.00017035170835376918,
-            -0.00018443535153470336,
-        ),
-        "spiral-parameter-mp": (
-            -0.00011195013052213395,
-            -0.00010512230429308926,
-            -0.00011381317706641591,
-        ),
-        "dihedral-effect-md": (-0.088917, -0.089187, -0.088844),
-        "weathercock-stability-md": (0.01332, 0.010006, 0.014224),
-        "spiral-criterion-md": (0.0019501782509999995, 0.002186153553, 0.001885871232),
-        "spiral-doubling-time-md": (-5.207927261200351, -3.8645644923617257, -5.632530615294877),
-        "dihedral-effect-app": (-0.121543, -0.121927, -0.121438),
-        "weathercock-stability-app": (0.020347, 0.017069, 0.021242),
-        "spiral-criterion-app": (
-            0.0018285286020000005,
-            0.0022102467010000006,
-            0.0017242854740000002,
-        ),
-        "spiral-doubling-time-app": (-7.906920277881033, -5.832361279463211, -8.633076277527424),
-        "dihedral-effect-mp": (-0.13031, -0.130726, -0.130197),
-        "roll-due-to-yaw-rate-mp": (0.130933, 0.126791, 0.132058),
-        "weathercock-stability-mp": (0.022657, 0.01939, 0.023548),
-        "spiral-criterion-mp": (
-            0.0016677958590000006,
-            0.0020924867480000002,
-            0.0015520018009999993,
-        ),
-        "spiral-doubling-time-mp": (-9.465484163427169, -6.801469297071929, -10.445009400663965),
+        "vertical-tail-volume": (0.02348744544481342, 0.023878317736483676),
+        "spiral-parameter-md": (-0.00018141626663501355, -0.00018443535153517873),
+        "spiral-parameter-mp": (-0.00011195013052213395, -0.00011381317706641591),
+        "dihedral-effect-md": (-0.088917, -0.088844),
+        "weathercock-stability-md": (0.01332, 0.014224),
+        "spiral-criterion-md": (0.0019501782509999995, 0.001885871232),
+        "spiral-doubling-time-md": (-5.207927261207063, -5.6325306153021355),
+        "dihedral-effect-app": (-0.121543, -0.121438),
+        "weathercock-stability-app": (0.020347, 0.021242),
+        "spiral-criterion-app": (0.0018285286020000005, 0.0017242854740000002),
+        "spiral-doubling-time-app": (-7.906920277881033, -8.633076277527424),
+        "dihedral-effect-mp": (-0.13031, -0.130197),
+        "roll-due-to-yaw-rate-mp": (0.130933, 0.132058),
+        "weathercock-stability-mp": (0.022657, 0.023548),
+        "spiral-criterion-mp": (0.0016677958590000006, 0.0015520018009999993),
+        "spiral-doubling-time-mp": (-9.465484163427169, -10.445009400663965),
     },
     FleetMember.MAGNUM_60: {
         "stall-speed": 8.545377567157239,
@@ -1492,8 +1436,8 @@ def close(actual: float | None, expected: float) -> bool:
     return actual is not None and abs(actual - expected) <= REL * abs(expected)
 
 
-def neutral_point_worlds(member: FleetMember) -> tuple[str, str, str]:
-    """The order of the three neutral-point worlds of a tuple golden: tailed or tailless."""
+def neutral_point_worlds(member: FleetMember) -> tuple[str, ...]:
+    """The order of the neutral-point worlds of a tuple golden: tailed (three) or tailless (two)."""
     return TAILLESS_WORLDS if member in TAILLESS_MEMBERS else WORLDS
 
 

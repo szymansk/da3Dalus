@@ -135,7 +135,6 @@
         "mean_aerodynamic_chord_m": 0.3284756244298975,
         "neutral_point_m": {
           "neutral-point=textbook": 0.4288194024735479,
-          "neutral-point=aerobuildup": 0.45369436052449374,
           "neutral-point=avl": 0.422032
         },
         "marks": [
@@ -146,7 +145,6 @@
             "source": "plan text \"C.G. RANGE\", two symbols; the document's mark is the mid point",
             "static_margin": {
               "neutral-point=textbook": 0.1222873159713576,
-              "neutral-point=aerobuildup": 0.19801579078320658,
               "neutral-point=avl": 0.10162397912458826
             }
           },
@@ -157,7 +155,6 @@
             "source": "plan text \"C.G. RANGE\", two symbols; the document's mark is the mid point",
             "static_margin": {
               "neutral-point=textbook": 0.14612470120683665,
-              "neutral-point=aerobuildup": 0.22185317601868565,
               "neutral-point=avl": 0.12546136436006733
             }
           },
@@ -168,7 +165,6 @@
             "source": "plan text \"C.G. RANGE\", two symbols; the document's mark is the mid point",
             "static_margin": {
               "neutral-point=textbook": 0.09832815609866029,
-              "neutral-point=aerobuildup": 0.1740566309105093,
               "neutral-point=avl": 0.07766481925189096
             }
           }
@@ -213,7 +209,6 @@
         "mean_aerodynamic_chord_m": 0.3212452748241717,
         "neutral_point_m": {
           "neutral-point=textbook": 0.4149605701717664,
-          "neutral-point=aerobuildup": 0.42867436820735777,
           "neutral-point=avl": 0.407149
         },
         "marks": [
@@ -224,7 +219,6 @@
             "source": "filled C.G. symbol 133.0 mm; \"Dead safe C.G.\" 115.4 mm to \"Max aft C.G. position\" 173.7 mm",
             "static_margin": {
               "neutral-point=textbook": 0.29783961872788656,
-              "neutral-point=aerobuildup": 0.34052911211606907,
               "neutral-point=avl": 0.27352308932199265
             }
           },
@@ -235,7 +229,6 @@
             "source": "filled C.G. symbol 133.0 mm; \"Dead safe C.G.\" 115.4 mm to \"Max aft C.G. position\" 173.7 mm",
             "static_margin": {
               "neutral-point=textbook": 0.3525143528842514,
-              "neutral-point=aerobuildup": 0.395203846272434,
               "neutral-point=avl": 0.3281978234783576
             }
           },
@@ -246,7 +239,6 @@
             "source": "filled C.G. symbol 133.0 mm; \"Dead safe C.G.\" 115.4 mm to \"Max aft C.G. position\" 173.7 mm",
             "static_margin": {
               "neutral-point=textbook": 0.17103308430556335,
-              "neutral-point=aerobuildup": 0.21372257769374592,
               "neutral-point=avl": 0.1467165548996695
             }
           }
@@ -262,7 +254,6 @@
         "mean_aerodynamic_chord_m": 0.33932562901208835,
         "neutral_point_m": {
           "neutral-point=textbook": 0.3399927782409335,
-          "neutral-point=aerobuildup": 0.32015596421788917,
           "neutral-point=avl": 0.334978
         },
         "marks": [
@@ -273,7 +264,6 @@
             "source": "plan text \"start with the C.G. 3 in from the wing leading edge\": a starting position, no range (the Italian leaflet says 75 mm)",
             "static_margin": {
               "neutral-point=textbook": 0.025989131049748385,
-              "neutral-point=aerobuildup": -0.03247039079891706,
               "neutral-point=avl": 0.011210470635757542
             }
           }
@@ -367,7 +357,6 @@
         "mean_aerodynamic_chord_m": 0.2764295798957913,
         "neutral_point_m": {
           "neutral-point=textbook": 0.295649189403612,
-          "neutral-point=aerobuildup": 0.31477112047347305,
           "neutral-point=avl": 0.28461
         },
         "marks": [
@@ -378,7 +367,6 @@
             "source": "plan text \"2-1/4 in IMPORTANT!\" from the wing leading edge, with the arrow \"C G\" in the side view (the arrow itself stands at 59.1 mm); no range in the plan",
             "static_margin": {
               "neutral-point=textbook": 0.05563148997805989,
-              "neutral-point=aerobuildup": 0.12480618205359553,
               "neutral-point=avl": 0.015696583562568457
             }
           }

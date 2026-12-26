@@ -16,6 +16,7 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 
 from app.db.session import SessionLocal
+from app.schemas.agent_evaluation import DynamicFigures
 from app.services import agent_interface_service as service
 from app.services import balance_service, evaluation_service
 from app.services.agent_interface_service import AgentInterfaceError
@@ -34,7 +35,7 @@ def list_aircraft() -> dict[str, Any]:
 def get_geometry(
     aircraft_id: str, airfoils: Literal["inline", "reference"] = "inline"
 ) -> dict[str, Any]:
-    """Return one aircraft as an AIRPLANE-GEOMETRY document (lengths in m, mass in kg) with its format version and state hash; it includes the aircraft's installations, the spar materials the instance knows, its design requirements and its airframe masses (structure_mass).
+    """Return one aircraft as an AIRPLANE-GEOMETRY document (lengths in m, mass in kg) with its format version and state hash; it includes the aircraft's installations, the spar materials the instance knows, its design requirements and its airframe masses (structure_mass, with an assembly's inertia_kg_m2 when it has one).
 
     Args:
         aircraft_id: Id from list_aircraft.
@@ -51,7 +52,7 @@ def get_geometry(
 
 @mcp.tool
 def put_geometry(document: dict[str, Any]) -> dict[str, Any]:
-    """Create a new aircraft from one AIRPLANE-GEOMETRY document (format version 7; lengths in metres, angles in degrees, mass in kg) and return its id, name and state hash.
+    """Create a new aircraft from one AIRPLANE-GEOMETRY document (format version 8; lengths in metres, angles in degrees, mass in kg) and return its id, name and state hash.
 
     Always a new aircraft: a name that exists is refused, nothing is replaced. The whole document
     is checked before anything is written; a refusal lists every violation with code, path and
@@ -59,7 +60,7 @@ def put_geometry(document: dict[str, Any]) -> dict[str, Any]:
     {"coordinates": [[x, y], ...]}; inline contours are stored with the aircraft. Optional since
     version 5: `installations` (installed parts; a part with `position_m` needs `placement`),
     `materials` (spar strengths by material name) and `design_requirements` (loads, cg_target);
-    since version 7 `structure_mass` (mass and centre of gravity per airframe assembly). The schema and guide are the resources doc://airplane-geometry/schema and
+    since version 7 `structure_mass` (mass and centre of gravity per airframe assembly), since version 8 with an optional `inertia_kg_m2` per entry (its inertia tensor about its own cg_m, axes parallel to the aeroplane frame, kg*m^2; all six values ixx, iyy, izz, ixy, ixz, iyz, with I_xy = -integral x y dm). The schema and guide are the resources doc://airplane-geometry/schema and
     doc://airplane-geometry/guide.
 
     Args:
@@ -157,7 +158,12 @@ async def balance(
     aerodynamic chord (mm only, with a notice, when the MAC cannot be computed). Outside the
     target, and only when there is exactly one battery placed with status proposed, the answer
     gives the battery shift along x to the nearest bound, dx = (x_target - x_cg) * m_total /
-    m_battery; otherwise it says why no shift is proposed. All lengths in metres in the aeroplane
+    m_battery; otherwise it says why no shift is proposed. `inertia` (format version 8) is the
+    total inertia tensor about cg_m in kg*m^2, axes parallel to the aeroplane frame: parallel-axis
+    terms of every summed mass plus the own `inertia_kg_m2` of each structure_mass entry that has
+    one; `point_mass_only` names the entries that entered without an own tensor, and
+    `own_tensor_mass_fraction` the share of the mass that has one; it carries the answer's
+    `complete`. Products of inertia are tensor entries (I_xy = -sum m x y). All lengths in metres in the aeroplane
     frame (x aft, y right, z up); every shift is positive aft, negative forward.
 
     Inputs: `battery_stroke_m` [forward, aft], optional, both >= 0, metres from the battery's
@@ -191,6 +197,7 @@ async def evaluate(
     values: dict[str, float] | None = None,
     battery_stroke_m: list[float] | None = None,
     ballast_x_m: float | None = None,
+    dynamic_figures: DynamicFigures | None = None,
 ) -> dict[str, Any]:
     """Set a stored aircraft's static margin (fraction of the MAC, 0.10 = 10 %) beside what is known for its mission; read-only, no pass/fail verdict.
 
@@ -220,6 +227,15 @@ async def evaluate(
             m, aircraft-mass); not static-margin-target.
         battery_stroke_m: Optional [forward, aft], both >= 0, metres, as for balance.
         ballast_x_m: Optional x in metres of a ballast position, as for balance.
+        dynamic_figures: Optional dynamic flight-quality figures computed by the caller (e.g. the
+            simulation) as {geometry_sha256, aircraft?, figures: [{name, value, unit, scenario,
+            conditions {speed_m_s, mass_kg, cg_x_m}, method linear|flown, estimated_inputs,
+            sensitivity?, confidence ok|not_confirmed, core_version}]}. `geometry_sha256` must be
+            the opaque `state.geometry_sha256` that get_geometry / put_geometry returned for this
+            aircraft's current state; any other value, or none, is refused (no stale figures).
+            They come back unchanged in `dynamic`, each with a label (`value only`, `based on
+            estimated inputs: ...`, `not confirmed`), with and without a mission. da3Dalus does not
+            compute or classify them.
     """
     try:
         with SessionLocal() as db:
@@ -231,6 +247,7 @@ async def evaluate(
                 values,
                 battery_stroke_m,
                 ballast_x_m,
+                dynamic_figures,
             )
     except AgentInterfaceError as exc:
         raise ToolError(str(exc)) from exc

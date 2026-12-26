@@ -38,7 +38,6 @@ from aero_kernel.solvers.aerobuildup import (
     VISCOUS_FACTOR_PARAMETER,
     LiftCurve,
     evaluate_forces,
-    evaluate_neutral_point,
     kernel_drag,
     sweep_lift,
     sweep_polar,
@@ -85,8 +84,6 @@ __all__ = [
     "LevelPolarRequest",
     "MinSink",
     "MinSinkSolution",
-    "NeutralPointRequest",
-    "NeutralPointSolution",
     "OptiAdapter",
     "RollRequest",
     "RollSolution",
@@ -106,7 +103,6 @@ __all__ = [
     "level_point_worker",
     "level_polar_worker",
     "min_sink_worker",
-    "neutral_point_worker",
     "stall_worker",
     "steady_roll_worker",
     "sweep_worker",
@@ -1973,81 +1969,6 @@ def level_point_worker(request: LevelPointRequest) -> WorkerOutcome[LevelPoint]:
     return WorkerOutcome(value=point, diagnostics=_diagnostics(started))
 
 
-class NeutralPointRequest(BaseModel):
-    """What the worker needs for AeroBuildup's neutral point in level flight; plain data, picklable.
-
-    Attributes:
-        airplane: The clean geometry.
-        mass_kg: Mass in kg, > 0.
-        gravity: Gravity in m/s^2, > 0.
-        air: The air state.
-        v_ms: The speed in m/s, > 0 (the minimum-drag speed of the canon entry).
-        k_e_d0: The viscous factor the kernel takes out of AeroBuildup's induced drag (the level
-            point's drag; the neutral point does not depend on it).
-        lift_tolerance: Relative lift-to-weight difference at which the angle is accepted
-            (``config.yaml``, ``opt_level_lift_tolerance``).
-    """
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    airplane: AirplaneGeometry
-    mass_kg: float
-    gravity: float
-    air: AirState
-    v_ms: float
-    k_e_d0: float
-    lift_tolerance: float
-
-
-class NeutralPointSolution(BaseModel):
-    """AeroBuildup's neutral point at the level-flight point of one speed (canon ``neutral-point``).
-
-    Attributes:
-        x_np: The neutral point in m, in the geometry frame (aft positive).
-        alpha_deg: The angle of attack in degrees where AeroBuildup's lift carries ``m g``.
-        cl: The lift coefficient there (reference area of the airplane).
-    """
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    x_np: float
-    alpha_deg: float
-    cl: float
-
-
-def neutral_point_worker(request: NeutralPointRequest) -> WorkerOutcome[NeutralPointSolution]:
-    """Solve the level-flight angle at the request's speed, then read AeroBuildup's ``x_np`` there.
-
-    The angle is the kernel's one lift-equals-weight solve (:func:`_lift_point`, ``n = 1``); the
-    neutral point is :func:`evaluate_neutral_point` at that angle, in the same air and at the same
-    speed.
-
-    Raises:
-        FormulaError: ``not_converged`` as :func:`_lift_point`.
-    """
-    started = time.perf_counter()
-    asb_airplane = to_asb_airplane(request.airplane)
-    weight = request.mass_kg * request.gravity
-    polar_request = LevelPolarRequest(
-        airplane=request.airplane,
-        mass_kg=request.mass_kg,
-        gravity=request.gravity,
-        air=request.air,
-        cl_levels=(1.0,),  # unused by _lift_point
-        k_e_d0=request.k_e_d0,
-        lift_tolerance=request.lift_tolerance,
-    )
-    dynamic_pressure_area = 0.5 * request.air.density * request.v_ms**2 * float(asb_airplane.s_ref)
-    alpha, cl, _ = _lift_point(
-        asb_airplane, polar_request, request.v_ms, weight, weight / dynamic_pressure_area
-    )
-    x_np = evaluate_neutral_point(
-        asb_airplane, request.air, request.v_ms, alpha, NEURALFOIL_MODEL_SIZE
-    )
-    solution = NeutralPointSolution(x_np=x_np, alpha_deg=alpha, cl=cl)
-    return WorkerOutcome(value=solution, diagnostics=_diagnostics(started))
-
-
 class ZeroLiftRequest(BaseModel):
     """What the worker needs for the zero-lift root at one speed; plain data, picklable.
 
@@ -2161,9 +2082,7 @@ class OptiAdapter(SolverAdapter):
     lift balance, all on the pre-stall branch bracketed by an alpha sweep (canon ``stall-speed``,
     ``minimum-drag-speed`` and ``minimum-sink-speed``); ``zero_lift`` solves
     ``C_L = 0`` (``zero-lift-angle``); ``evaluate`` runs AeroBuildup at one operating point
-    (``aerobuildup-evaluation``, tool AB: this adapter owns every AeroBuildup call, ADR 0022);
-    ``neutral_point`` reads AeroBuildup's ``x_np`` at the level-flight point of a speed (the
-    ``aerobuildup`` world of a tailless ``neutral-point``, ADR 0031).
+    (``aerobuildup-evaluation``, tool AB: this adapter owns every AeroBuildup call, ADR 0022).
 
     Attributes:
         tool: ``OPT``.
@@ -2704,62 +2623,6 @@ class OptiAdapter(SolverAdapter):
             forces.drag_n,
         )
         return Evaluation(forces=forces, warnings=tuple(warnings))
-
-    async def neutral_point(
-        self,
-        airplane: AirplaneGeometry,
-        mass_kg: float,
-        gravity: float,
-        air: AirState,
-        v_ms: float,
-    ) -> NeutralPointSolution:
-        """AeroBuildup's neutral point in level flight at ``v_ms`` (canon ``neutral-point``, world ``aerobuildup``).
-
-        The world of a tailless aircraft (ADR 0031, #1206): the angle where AeroBuildup's lift equals
-        ``m g`` at the given speed, then ``x_np`` from AeroBuildup's alpha derivatives there. The
-        airplane is the clean one, as in the AVL world: a deflected control device, a flap included,
-        is refused.
-
-        Args:
-            airplane: The clean geometry.
-            mass_kg: Mass in kg, > 0.
-            gravity: Gravity in m/s^2, > 0.
-            air: The air state.
-            v_ms: The speed in m/s, finite and > 0 (the canon binds the minimum-drag speed).
-
-        Returns:
-            The neutral point with the angle and ``C_L`` of its point. It carries no caveat of its own,
-            like the AVL world: the regime of the speed is inherited with ``V_md``, and a deflected
-            device is refused.
-
-        Raises:
-            FormulaError: ``tool_unavailable``; ``unsupported_configuration`` for a deflected control
-                device; ``invalid_input`` for an inadmissible mass, gravity or speed;
-                ``not_converged`` as :func:`neutral_point_worker`.
-        """
-        self.require_available()
-        refuse_deflected_devices(airplane, "AeroBuildup's neutral point", flaps_supported=False)
-        for name, value in (("m", mass_kg), ("g", gravity), ("v", v_ms)):
-            if not _admissible(value, positive=True):
-                raise _invalid(f"{name} = {value} is not admissible", f"give a valid {name}", name)
-        work = NeutralPointRequest(
-            airplane=airplane,
-            mass_kg=mass_kg,
-            gravity=gravity,
-            air=air,
-            v_ms=v_ms,
-            k_e_d0=self._k_e_d0(),
-            lift_tolerance=config().opt_level_lift_tolerance.value,
-        )
-        solution = await self.runtime.run_cpu(neutral_point_worker, work)
-        logger.debug(
-            "AeroBuildup neutral point %.4f m at %.4f m/s, %.2f deg, C_L %.4f",
-            solution.x_np,
-            v_ms,
-            solution.alpha_deg,
-            solution.cl,
-        )
-        return solution
 
     async def zero_lift(self, airplane: AirplaneGeometry, air: AirState, v_ms: float) -> ZeroLift:
         """The root of ``C_L(V, alpha)`` and ``dC_L/dalpha`` there (canon ``zero-lift-angle``).

@@ -1,18 +1,19 @@
-"""Canon formula ``neutral-point``: x_NP over three method worlds (ARCHITECTURE ch. 8.5, 8.13; ADR 0027).
+"""Canon formula ``neutral-point``: x_NP over method worlds (ARCHITECTURE ch. 8.5, 8.13; ADR 0027).
 
 One coroutine, switching on ``ctx.world`` (worlds are runs of one implementation, A7). The world set
 depends on the layout and is chosen by the graph before the run (``worlds_by_fact`` on
 ``has_horizontal_tail``, ADR 0031): a tailed aircraft has textbook, Pappas and AVL, a tailless one
-textbook, AeroBuildup and AVL (#1206). The textbook and Pappas worlds are the barycentre of the wing
-and the tail (without a tail: the wing's quarter-chord MAC point); the AVL and AeroBuildup worlds ask
-the solvers at the same operating point. All are incompressible (Mach 0) and model no fuselage.
+textbook and AVL (#1206; AeroBuildup is no neutral-point world for any layout, ADR 0032, #1559). The
+textbook and Pappas worlds are the barycentre of the wing and the tail (without a tail: the wing's
+quarter-chord MAC point); the AVL world asks the vortex lattice. All are incompressible (Mach 0) and
+model no fuselage.
 """
 
 from collections import Counter
 
 from aero_kernel.context import Context, Inputs
 from aero_kernel.errors import ErrorCategory, FormulaError
-from aero_kernel.formulas.values import air_state, airplane_of, forward_warnings, number
+from aero_kernel.formulas.values import airplane_of, forward_warnings, number
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.geometry_properties import SurfaceProperties
 from aero_kernel.registry import formula
@@ -89,9 +90,8 @@ async def neutral_point(x: Inputs, ctx: Context) -> dict[str, float]:
     - ``avl``: the vortex lattice at the lift coefficient ``m g / (1/2 rho V_md^2 S_ref)`` with the
       kernel's ``S_ref``. It adds no regime warning: those come with ``V_md`` and are inherited.
     - Tailless (no ``horizontal_tail``, no ``v_tail``; ADR 0031, #1206): ``textbook`` is the quarter
-      point of the main wing's MAC from the GEO adapter, ``aerobuildup`` AeroBuildup's ``x_np`` at the
-      angle where its lift carries ``m g`` at ``V_md`` (the AVL world's operating point, the air's
-      density, viscosity and speed of sound), ``avl`` as above. ``pappas`` is not a world there.
+      point of the main wing's MAC from the GEO adapter, ``avl`` as above. ``pappas`` is not a world
+      there, and AeroBuildup is no neutral-point world for any layout (ADR 0032, #1559).
 
     The textbook and Pappas worlds take the area, aspect ratio, MAC and MAC leading edge of the main wing
     and of the tail from the GEO adapter, i.e. AeroSandbox (#1253). A V-tail is the horizontal tail with
@@ -103,11 +103,9 @@ async def neutral_point(x: Inputs, ctx: Context) -> dict[str, float]:
 
     Args:
         x: ``airplane`` the geometry, ``m`` the mass in kg, ``g`` the gravity in m/s^2, ``rho`` the
-            air density in kg/m^3, ``mu`` its dynamic viscosity in Pa s and ``a`` its speed of sound
-            in m/s (the AeroBuildup world only), ``v_md`` the minimum-drag speed in m/s and ``eta_h``
-            the tail efficiency (1, used by the tailed textbook world only).
-        ctx: The formula context; ``ctx.world`` is the world, ``ctx.solvers.avl`` the AVL adapter and
-            ``ctx.solvers.opti`` the AeroBuildup one.
+            air density in kg/m^3, ``v_md`` the minimum-drag speed in m/s and ``eta_h`` the tail
+            efficiency (used by the tailed textbook world only).
+        ctx: The formula context; ``ctx.world`` is the world, ``ctx.solvers.avl`` the AVL adapter.
 
     Returns:
         ``x_np`` in m, in the geometry frame, aft positive.
@@ -157,7 +155,7 @@ async def _avl(x: Inputs, ctx: Context, airplane: AirplaneGeometry) -> float:
 
 
 async def _tailless(x: Inputs, ctx: Context, airplane: AirplaneGeometry, main_key: str) -> float:
-    """The worlds of a tailless aircraft (ADR 0031, #1206): textbook, AeroBuildup and AVL.
+    """The worlds of a tailless aircraft (ADR 0031, #1206; ADR 0032, #1559): textbook and AVL.
 
     Raises:
         TypeError: If ``ctx.world`` is not one of them (``pappas`` has no meaning without a tail).
@@ -165,11 +163,6 @@ async def _tailless(x: Inputs, ctx: Context, airplane: AirplaneGeometry, main_ke
     world = ctx.world
     if world == "textbook":
         return _quarter_point(await ctx.solvers.geometry.surface_reference(airplane, main_key))
-    if world == "aerobuildup":
-        found = await ctx.solvers.opti.neutral_point(
-            airplane, number(x, "m"), number(x, "g"), air_state(x), number(x, "v_md")
-        )
-        return found.x_np
     if world == "avl":
         return await _avl(x, ctx, airplane)
     msg = f"neutral-point has no world {world!r} for a tailless aircraft"

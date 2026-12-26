@@ -101,12 +101,12 @@ def expected_with_fake_solvers(golden: Golden) -> Outcome:
 
 
 def neutral_point_worlds_of(member: FleetMember) -> frozenset[str]:
-    """The three neutral-point worlds of a member: tailed or tailless (ADR 0031, #1206)."""
+    """The neutral-point worlds of a member: tailed three, tailless two (ADR 0031, ADR 0032)."""
     return TAILLESS_NEUTRAL_POINT_WORLDS if member in TAILLESS_MEMBERS else NEUTRAL_POINT_WORLDS
 
 
 def has_the_shape_of(run: FleetChainRun, slug: str, golden: Golden, member: FleetMember) -> bool:
-    """Whether an ``ok`` result is a scalar, three neutral-point worlds or the named worlds, as ``golden``."""
+    """Whether an ``ok`` result is a scalar, the member's neutral-point worlds or the named worlds, as ``golden``."""
     quantity = run.quantity(slug)
     if isinstance(golden, float):
         return quantity.value is not None and quantity.interval is None
@@ -183,13 +183,12 @@ async def test_the_rudder_only_chekker_has_the_turn_sideslip_and_no_roll_rate() 
 async def test_a_flying_wing_has_the_tailless_neutral_point_and_everything_behind_it_computes(
     member: FleetMember,
 ) -> None:
-    """The tailless neutral point (#1206, ADR 0031; P8-F18): the worlds textbook, AeroBuildup and
-    AVL, chosen by `has_horizontal_tail` false; the design CG, the lateral quantities and the tail
-    volume of the fin carry the same three worlds; the horizontal tail volume is not applicable."""
+    """The tailless neutral point (#1206, ADR 0031; P8-F18): the worlds textbook and AVL (ADR 0032,
+    #1559), chosen by `has_horizontal_tail` false; the design CG, the lateral quantities and the tail
+    volume of the fin carry the same two worlds; the horizontal tail volume is not applicable."""
     run = await run_fleet_chain(member, *SLUGS)
     assert run.outcome("neutral-point") == Outcome(OK), run.quantity("neutral-point").error
     assert frozenset(run.worlds("neutral-point")) == TAILLESS_NEUTRAL_POINT_WORLDS
-    assert run.worlds("neutral-point")["neutral-point=aerobuildup"] == run.opti.neutral_point_x
     assert run.worlds("neutral-point")["neutral-point=avl"] == FAKE_X_NP_AVL
     for slug in (
         "centre-of-gravity-design",

@@ -10,7 +10,7 @@ sizes referenced by the D-Power AL/D-Drive catalog recommendations.
 Output files go to data/apc_raw/ (gitignored).  After fetching, run:
     poetry run python scripts/parse_apc_props.py
 
-to regenerate data/cots/apc_props.json.
+to regenerate data/cots/apc_props.json.gz.
 
 Notes:
   - Rate-limited to 5 req/s (0.2s between downloads).

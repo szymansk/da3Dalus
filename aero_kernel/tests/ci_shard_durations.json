@@ -188,7 +188,6 @@
   "test_solvers_opti_level_point.py": 0,
   "test_solvers_opti_min_sink.py": 0,
   "test_solvers_opti_min_sink_real.py": 0,
-  "test_solvers_opti_neutral_point.py": 0,
   "test_solvers_opti_real.py": 23,
   "test_solvers_opti_roll.py": 0,
   "test_solvers_opti_roll_flaps.py": 0,

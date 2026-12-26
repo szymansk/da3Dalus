@@ -54,10 +54,9 @@ CHAIN_VALUES: dict[str, float] = {
 NEUTRAL_POINT_WORLDS = frozenset(
     {"neutral-point=textbook", "neutral-point=pappas", "neutral-point=avl"}
 )
-# The neutral-point worlds of an aircraft without a horizontal tail or V-tail (ADR 0031, #1206).
-TAILLESS_NEUTRAL_POINT_WORLDS = frozenset(
-    {"neutral-point=textbook", "neutral-point=aerobuildup", "neutral-point=avl"}
-)
+# The neutral-point worlds of an aircraft without a horizontal tail or V-tail (ADR 0031, #1206;
+# AeroBuildup dropped by ADR 0032, #1559).
+TAILLESS_NEUTRAL_POINT_WORLDS = frozenset({"neutral-point=textbook", "neutral-point=avl"})
 ROLL_RATE_WORLDS = frozenset({"roll-rate=aerobuildup", "roll-rate=avl"})
 OK = "ok"
 

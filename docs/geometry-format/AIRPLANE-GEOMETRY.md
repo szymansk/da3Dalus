@@ -6,6 +6,11 @@ Konstruktion zu lesen sind.*
 Begleitdatei: [`airplane-geometry.schema.json`](./airplane-geometry.schema.json) —
 JSON Schema (Draft 2020-12), maschinell prüfbar.
 
+**Format version 8** (gh-1587): an optional member `inertia_kg_m2` on every `structure_mass[]` item,
+the inertia tensor of that assembly about its own `cg_m` (§10.7). With it `balance` also returns the
+total inertia about the total centre of gravity (§10.8). Version 8 **only adds an optional member**:
+every version 7 document is unchanged a valid version 8 document.
+
 **Format version 7** (gh-1535, step 3): an optional top-level member `structure_mass`, the mass
 and centre of gravity of each airframe assembly (a whole wing, a fuselage body, or one control
 surface of a wing on its own), §10.7. With it the agent tool `balance` sums the placed
@@ -106,6 +111,7 @@ kommt, ist metrisch; was aus dem Bauteilkatalog kommt, ist in Millimetern.
 | `n`, `n_lower` (Superellipsenexponenten) | — | dimensionslos |
 | `installations[].position_m`, `size_m` | **m** | format version 5, §10 |
 | `structure_mass[].cg_m` | **m** | format version 7, §10.7 |
+| `structure_mass[].inertia_kg_m2` | **kg·m²** | format version 8, §10.7; about the item's `cg_m` |
 | `installations[].rotation_deg` | **deg** | about the fixed aeroplane axes, §10.2 |
 | `installations[].mass_kg` | **kg** | mass of one part |
 | `installations[].specs` of a servo (`servo_length`, …) | **mm** | catalogue dimensions, as the wing servo |
@@ -429,6 +435,14 @@ Zwei Darstellungen desselben Gegenstands, und sie haben verschiedene Aufgaben:
 Die Scharnierlinie darf wandern: `rel_chord_root` und `rel_chord_tip` dürfen sich
 unterscheiden, dann ist sie gegenüber der Sehnenlinie gepfeilt. Fehlt der Spitzenwert, gilt
 der Wurzelwert.
+
+**One hinge position per shared rib (gh-1582).** Where two segments of one control surface meet
+at a rib, the tip value of the inner segment and the root value of the outer segment must give
+the **same** hinge position there (canon rule `hinge-line-continuity`: equal within 1e-8 m, i.e.
+the same number, not a reading tolerance). An exporter that reads the hinge per segment writes
+one of the two values on both sides. A document with a jump is refused for the roll rate and the
+hinge moments (`hinge_line_discontinuous`; the error states the jump and its position), because
+the calculation core does not pick one of two values silently.
 
 **Hinge ahead of the leading edge (format version 6, gh-1544).** `rel_chord_*` is
 (x_hinge − x_le) / chord at the rib and may be negative: the whole section is control surface and
@@ -1052,10 +1066,47 @@ rotation, size or specs, so it is its own list beside `installations`.
 | `cg_m` | required; centre of gravity of the assembly in the aeroplane frame, metres |
 | `status` | required: `proposed` (computed) or `measured` (weighed) |
 | `source` | required; the same list as for installations |
+| `inertia_kg_m2` | optional (format version 8); the inertia tensor of the assembly, see below |
 
 At most one entry per (`attached_to`, `device`) (`duplicate_structure_mass`). A weighed total mass
 without a split has no entry here: it is `total_mass_kg`, and `balance` compares the sum with it,
 so each number has one place.
+
+**Inertia (format version 8).** `inertia_kg_m2` is the inertia tensor of the assembly about its own
+`cg_m` (not about the aeroplane's centre of gravity or the origin), with axes **parallel to the
+aeroplane frame** (x aft, y right, z up; no rotation), in kg·m². Installations stay point masses.
+
+```json
+{"attached_to": "main_wing", "mass_kg": 0.4, "cg_m": [0.30, 0.0, 0.02],
+ "status": "proposed", "source": "balsa-konstruktion",
+ "inertia_kg_m2": {"ixx": 0.010, "iyy": 0.004, "izz": 0.012,
+                   "ixy": 0.0, "ixz": 0.0005, "iyz": 0.0}}
+```
+
+Sign convention: the diagonal values are the moments of inertia, I_xx = ∫(y²+z²) dm,
+I_yy = ∫(x²+z²) dm, I_zz = ∫(x²+y²) dm. The products of inertia are **the tensor entries**, with
+their sign: I_xy = −∫ x·y dm, I_xz = −∫ x·z dm, I_yz = −∫ y·z dm (what OCC
+`GProp_GProps.MatrixOfInertia` returns). So a mass at positive x and positive y has a *negative*
+I_xy. The tensor is symmetric; the six values are the independent entries.
+
+Rules (`put_geometry` refuses a violation, naming the item by index and `attached_to` / `device`
+and the rule; nothing is repaired or clamped):
+
+| rule | code |
+|---|---|
+| all six values (`ixx`, `iyy`, `izz`, `ixy`, `ixz`, `iyz`) or the member absent | `inertia_incomplete` |
+| `ixx`, `iyy`, `izz` ≥ 0 | `inertia_negative_diagonal` |
+| triangle inequalities `ixx + iyy ≥ izz`, `iyy + izz ≥ ixx`, `ixx + izz ≥ iyy` | `inertia_triangle_inequality` |
+| positive semidefinite (every principal moment ≥ 0) | `inertia_not_positive_semidefinite` |
+| only together with `mass_kg` and `cg_m` | (both are required of every entry; the schema refuses a missing one) |
+
+The triangle inequalities and the semidefiniteness hold within a **relative tolerance of 1·10⁻⁶ of
+the largest diagonal value** (`INERTIA_REL_TOLERANCE` in `structure_mass_document_service`): an
+exporter writes about six significant digits, which perturbs a sum or an eigenvalue of such values
+by about that much, and a tensor that holds exactly (a point mass or a thin rod has a principal
+moment 0) must not be refused for it. A larger miss is refused.
+
+An entry without `inertia_kg_m2` is a point mass in the total inertia of `balance` (§10.8).
 
 da3Dalus stores the list per aeroplane as given (`aeroplanes.structure_mass`), as it stores
 `design_requirements`; cloning an aeroplane carries it.
@@ -1084,6 +1135,19 @@ answers, in metres and kilograms:
   `ballast_x_m`, the ballast mass at that x that brings it to the bound (or why ballast there cannot:
   on the wrong side of the target, or at the bound itself). No battery, several, or one placed
   `fixed` or `measured`: no shift, and the answer says why.
+
+- **Inertia (format version 8).** The total inertia tensor about the total centre of gravity
+  (`inertia`, kg·m², axes parallel to the aeroplane frame, the tensor sign convention of §10.7).
+  For every mass of the sum (an installation, or the centre of gravity of a `structure_mass`
+  entry) with r = position − total CG = (dx, dy, dz): Ixx += m(dy² + dz²), Iyy += m(dx² + dz²),
+  Izz += m(dx² + dy²), Ixy −= m·dx·dy, Ixz −= m·dx·dz, Iyz −= m·dy·dz; an entry that carries
+  `inertia_kg_m2` adds its own six values on top (same axes, no rotation). The answer gives the six
+  values, `reference_cg_m` (the CG the tensor is about, equal to `cg_m`), `complete` (the answer's
+  completeness flag: while anything is missing the tensor is that of the listed masses only),
+  `point_mass_only` (the installations and the entries without `inertia_kg_m2`, which enter as
+  point masses) and `own_tensor_mass_fraction` (the share of the mass with an own tensor). It is
+  null when there is no mass. It is computed, never stored in the document. With a battery stroke
+  the positions are still the present ones, the same as for `cg_m`.
 
 `balance` writes nothing.
 
@@ -1117,6 +1181,15 @@ verdict**.
 - **Notices** pass on what the neutral-point worlds do not contain (the kernel's
   `fuselage_not_modelled`; the propeller's effect). The final CG is found in flight; the answer
   carries one sentence with its source.
+
+- **Dynamic figures (gh-1589).** The optional argument `dynamic_figures` carries flight-quality
+  figures computed by the caller (eigenmotions, flown scenarios) as `{geometry_sha256, aircraft?,
+  figures: [{name, value, unit, scenario, conditions, method, estimated_inputs, sensitivity?,
+  confidence, core_version}]}`. `geometry_sha256` is the opaque `state.geometry_sha256` of
+  `get_geometry` / `put_geometry`; a different or missing one is refused with both hashes named.
+  The figures come back unchanged in `dynamic` (with and without a mission), each with a `label`:
+  `value only`, `based on estimated inputs: ...` and/or `not confirmed`. da3Dalus neither computes
+  nor classifies them; nothing is stored.
 
 ---
 

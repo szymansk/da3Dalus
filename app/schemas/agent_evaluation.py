@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.agent_interface import (
     AgentBatteryShift,
@@ -166,6 +166,82 @@ class AgentFlightTesting(BaseModel):
     url: str
 
 
+class DynamicConditions(BaseModel):
+    """The conditions a dynamic figure was computed at."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    speed_m_s: float | None = Field(
+        default=None, description="Airspeed in m/s; null if not applicable."
+    )
+    mass_kg: float | None = Field(
+        default=None, description="Aircraft mass in kg; null if not stated."
+    )
+    cg_x_m: float | None = Field(
+        default=None, description="x of the centre of gravity in metres (aeroplane frame, x aft)."
+    )
+
+
+class DynamicSensitivity(BaseModel):
+    """The figure's value with the inertia changed by -30 % and +30 %."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    inertia_minus_30_percent: float = Field(description="Value with the inertia reduced by 30 %.")
+    inertia_plus_30_percent: float = Field(description="Value with the inertia raised by 30 %.")
+
+
+class DynamicFigure(BaseModel):
+    """One dynamic flight-quality key figure, as supplied by the simulation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(description="The figure, e.g. `dutch_roll_period`.")
+    value: float
+    unit: str
+    scenario: str = Field(description="`S1` to `S13`, or `linear` for an eigenmotion.")
+    conditions: DynamicConditions
+    method: Literal["linear", "flown"]
+    estimated_inputs: list[str] = Field(
+        default_factory=list,
+        description="Inputs that were estimated, not known (e.g. inertia, ixz, missing_mass).",
+    )
+    sensitivity: DynamicSensitivity | None = None
+    confidence: Literal["ok", "not_confirmed"]
+    core_version: str = Field(description="Version of the code that computed the figure.")
+
+
+class DynamicFigures(BaseModel):
+    """A set of dynamic figures for exactly one geometry state."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    geometry_sha256: str | None = Field(
+        default=None,
+        description="The opaque `state.geometry_sha256` of get_geometry / put_geometry that the "
+        "figures were computed on; a different or missing hash is refused.",
+    )
+    aircraft: str | None = Field(default=None, description="Optional name, for the reader only.")
+    figures: list[DynamicFigure]
+
+
+class LabelledDynamicFigure(DynamicFigure):
+    """A passed-through figure with the label that says how far it can be trusted."""
+
+    label: str = Field(
+        description="`value only`, `based on estimated inputs: ...` and/or `not confirmed`. "
+        "No classification against a criterion is made."
+    )
+
+
+class AgentDynamic(BaseModel):
+    """The dynamic figures of the caller, passed through unchanged; neither computed nor judged."""
+
+    source: str
+    geometry_sha256: str
+    figures: list[LabelledDynamicFigure]
+
+
 class AgentEvaluation(BaseModel):
     """The static margin of a stored aircraft, per neutral-point world, for a mission."""
 
@@ -190,4 +266,8 @@ class AgentEvaluation(BaseModel):
     )
     warnings: list[AgentMessage] = Field(
         default_factory=list, description="Caveats about the aircraft's input, from compute."
+    )
+    dynamic: AgentDynamic | None = Field(
+        default=None,
+        description="The caller's dynamic figures with labels; null when none were supplied.",
     )
