@@ -317,6 +317,7 @@ class FleetSource(BaseModel):
     model_count: int
     normalisation_caveat: str
     inertia_caveat: str
+    speed_rule: str = Field(description="The flight condition every fleet record was computed at.")
 
 
 class AgentDynamic(BaseModel):

@@ -225,7 +225,7 @@ def test_no_confirmed_fleet_value_gives_a_reason():
     ref = reference(model("A", figures={"dutch_roll_period": entry(1.0, "not_confirmed")}))
     got, reason = fleet.compare(ref, design_figure("dutch_roll_period", 2.0), DESIGN)
     assert got == []
-    assert reason == "no fleet comparison: no confirmed fleet value"
+    assert reason == "no fleet comparison: no fleet record of this figure is confirmed"
 
 
 # --- the C_L note --------------------------------------------------------------------------------
@@ -286,6 +286,7 @@ def test_the_source_counts_inertia_estimates_from_the_data():
     assert (source.model_count, source.repository, source.core_version) == (3, "r/x", "v1")
     assert "2 of 3 inertias" in source.inertia_caveat
     assert "empirically" in source.normalisation_caveat
+    assert "C_L,max = 1.1" in source.speed_rule
 
 
 def test_the_committed_file_has_the_36_models():

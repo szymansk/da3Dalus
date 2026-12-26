@@ -37,7 +37,8 @@ REFERENCE_FILE = Path(__file__).resolve().parents[1] / "data" / "dynamic_fleet_r
 G = 9.80665
 # Air density of the simulation's scenarios, as stated by the Simulations-Agent (kg/m^3).
 RHO = 1.225
-# Lift coefficient of the fleet records, C_L = 2 m g / (rho S V^2), median of the issue's check.
+# Lift coefficient of every fleet record, C_L = 2 m g / (rho S V^2): the simulation flies each model
+# at 1.5 V_S with V_S set from C_L,max = 1.1, so C_L = 1.1 / 1.5^2 (szymansk/da3Dalus_simulation#2).
 FLEET_CL = 0.49
 # A design figure whose C_L differs from the fleet's by more than this fraction is flagged
 # (the agreed tolerance on szymansk/da3Dalus_simulation#2).
@@ -49,6 +50,10 @@ SPEED, SPAN, MAC = "speed", "wing-span", "mean-aerodynamic-chord"
 AREA = "wing-reference-area"
 NORMALISATION_CAVEAT = (
     "The normalisation of each figure was chosen empirically on these records; it is not a theory."
+)
+SPEED_RULE = (
+    "Every fleet record is computed at 1.5 V_S, where the simulation sets V_S from C_L,max = 1.1 for "
+    "every model instead of computing it; all records are therefore at C_L 0.49."
 )
 FLARE_NOTE = "computed by the simulation at 1.1 V_S, not at C_L 0.49; compared as supplied"
 
@@ -174,6 +179,7 @@ def source_of(data: dict[str, Any]) -> FleetSource:
         core_version=data["source"]["core_version"],
         model_count=len(models),
         normalisation_caveat=NORMALISATION_CAVEAT,
+        speed_rule=SPEED_RULE,
         inertia_caveat=(
             f"{estimated} of {len(models)} inertias come from one estimating rule, so the narrow "
             "spread of roll time, short period and dutch roll may come from the rule."
@@ -270,6 +276,6 @@ def compare(
         fleet = _fleet_values(data, figure.name, rule)
         value = rule.apply(figure.value, speed, design.span_m, design.mac_m)
         if not fleet or value is None:
-            return [], NO_COMPARISON + "no confirmed fleet value"
+            return [], NO_COMPARISON + "no fleet record of this figure is confirmed"
         comparisons.append(_comparison(rule, value, fleet).model_copy(update={"notes": notes}))
     return comparisons, None

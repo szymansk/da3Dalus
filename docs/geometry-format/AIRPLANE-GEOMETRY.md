@@ -1221,7 +1221,11 @@ verdict**.
   figure at a C_L more than 5 % from the fleet's 0.49 (rho 1.225) carries the note `not directly
   comparable`. `dynamic.fleet_source` states once the repository, commit, core version and the
   two caveats (the normalisation was chosen empirically on these records; 35 of 36 inertias come
-  from one estimating rule). No bound, no verdict.
+  from one estimating rule) and the speed rule (every record at 1.5 V_S with V_S set from
+  C_L,max = 1.1). In the pinned records four figures have no confirmed fleet value at all
+  (`dutch_roll_damping_ratio`, `gust_yaw_rate_scatter`, `steady_roll_rate`,
+  `time_to_60_deg_bank`); they answer with a `fleet_reason` until the simulation confirms them.
+  No bound, no verdict.
 
 ---
 

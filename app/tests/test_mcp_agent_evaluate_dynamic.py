@@ -259,7 +259,7 @@ def test_evaluate_shows_the_fleet_comparison_and_its_source(airfoils_dir, factor
     # all 28 fleet records of the roll rate are not_confirmed, so none enters the statistics
     assert by_name["steady_roll_rate"]["fleet"] == []
     assert by_name["steady_roll_rate"]["fleet_reason"] == (
-        "no fleet comparison: no confirmed fleet value"
+        "no fleet comparison: no fleet record of this figure is confirmed"
     )
     assert by_name["spiral_time_to_double"]["fleet"] == []
     assert by_name["spiral_time_to_double"]["fleet_reason"] is None
