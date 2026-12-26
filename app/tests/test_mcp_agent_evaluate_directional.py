@@ -77,6 +77,8 @@ def test_design_value_per_world_with_statistics_and_nearest(
     assert (textbook["count"], pappas["count"], avl["count"]) == (5, 4, 4)
     assert textbook["median"] == pytest.approx(0.031)
     assert (textbook["minimum"], textbook["maximum"]) == pytest.approx((0.010, 0.060))
+    assert (textbook["minimum_model"], textbook["maximum_model"]) == ("A", "D")
+    assert (avl["minimum_model"], avl["maximum_model"]) == ("A", "D")
     assert pappas["median"] == pytest.approx(0.0315)
     assert avl["median"] == pytest.approx(0.038)
     assert names(textbook) == ["B", "E", "A"]
@@ -85,7 +87,7 @@ def test_design_value_per_world_with_statistics_and_nearest(
     assert textbook["nearest"][0] == {"name": "B", "value": 0.031, "mission_class": None}
     assert avl["nearest"][0]["mission_class"] == "sport"
     assert "not measurements" in block["source"]
-    assert "VOODOO" in block["caveat"]
+    assert "near zero" in block["caveat"]
     assert "sourced threshold" in block["caveat"]
 
 

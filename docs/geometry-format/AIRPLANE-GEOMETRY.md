@@ -1244,7 +1244,7 @@ verdict**.
   a value in a world is not counted there. When the kernel does not compute the quantity the block
   gives its `status` and `message`, no value and no nearest models; the statistics stay. The block
   is the same with and without a mission and carries no bound and no verdict: flown models with a
-  small value exist (VOODOO as drawn in its plan; SUPER_TRIDENT near zero) and no sourced threshold
+  value near zero exist (`minimum_model` names the smallest per world) and no sourced threshold
   for model size exists.
 
 ---

@@ -344,7 +344,9 @@ class AgentDirectionalFleet(BaseModel):
 
     median: float
     minimum: float
+    minimum_model: str = Field(description="The plan model with the smallest value in this world.")
     maximum: float
+    maximum_model: str = Field(description="The plan model with the largest value in this world.")
     count: int = Field(description="Plan models with a value in this world.")
     nearest: list[FleetNeighbour] = Field(
         description="Up to three models nearest to the design's value in this world by absolute "

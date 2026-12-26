@@ -31,10 +31,17 @@ SOURCE = (
     "without a value in a world (not applicable or failed) is not counted there."
 )
 CAVEAT = (
-    "Flown plan models with a small value exist: VOODOO, as drawn in its plan, and SUPER_TRIDENT, "
-    "whose value is about zero (negative in two worlds). No sourced threshold for model size "
-    "exists, so none is given; the comparison is over the whole fleet, with or without a mission."
+    "The fleet contains flown plan models whose value is near zero (see `minimum` and "
+    "`minimum_model` per world): a small value alone does not say that a design cannot fly, and "
+    "the kernel's value of such a model may itself be in question. No sourced threshold for model "
+    "size exists, so none is given; the comparison is over the whole fleet, with or without a "
+    "mission."
 )
+
+
+def _by_value(item: tuple[float, dict[str, Any]]) -> float:
+    """Sort key: the value of a (value, member) pair."""
+    return item[0]
 
 
 def _fleet_world(
@@ -52,10 +59,13 @@ def _fleet_world(
             FleetNeighbour(name=m["member"], value=value, mission_class=m["mission_class"])
             for value, m in ranked[:NEAREST]
         ]
+    smallest, largest = min(found, key=_by_value), max(found, key=_by_value)
     return AgentDirectionalFleet(
         median=statistics.median(values),
-        minimum=min(values),
-        maximum=max(values),
+        minimum=smallest[0],
+        minimum_model=smallest[1]["member"],
+        maximum=largest[0],
+        maximum_model=largest[1]["member"],
         count=len(values),
         nearest=nearest,
     )
