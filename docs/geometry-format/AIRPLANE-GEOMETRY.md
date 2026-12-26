@@ -1206,13 +1206,15 @@ verdict**.
   The statement is a placement, not a verdict. Dimensional bounds (roll time constant, spiral,
   time to bank) are not used: no read source scales them to model size (ADR 0028).
 
-- **Fleet comparison (gh-1597).** Twelve figures carry a `fleet` list (a `fleet_reason` instead
+- **Fleet comparison (gh-1597).** Thirteen figures carry a `fleet` list (a `fleet_reason` instead
   when the figure could not be compared; both empty or null for every other figure): the
   design's value after a normalisation (`T / sqrt(b/g)` for `dutch_roll_period`, `T / (V/g)` for
   `phugoid_period`, `tau / (V/g)` for `roll_time_constant`, `omega * sqrt(MAC/g)` for
   `short_period_frequency`, `dh / (V^2/g)` for `dive_recovery_height_loss`; the damping ratios and
-  `flare_elevator_reserve` as supplied; `time_to_60_deg_bank` and `gust_yaw_rate_scatter` raw;
-  `steady_roll_rate` raw and as `p*b/(2V)`), the median, minimum, maximum and count of the 36
+  `flare_elevator_reserve` as supplied, likewise `trim_elevator_share` (elevator for level flight
+  as a share of full travel; only as good as the travel when `control_travel` is among the
+  figure's estimated inputs); `time_to_60_deg_bank` and `gust_yaw_rate_scatter` raw;
+  `steady_roll_rate` raw and as `p*b/(2V)`), the median, minimum, maximum and count of the
   flown plan models in `app/data/dynamic_fleet_reference.json` (Simulations-Agent, pinned commit),
   and the three nearest models with their mission class where one is on record. V is the figure's
   `conditions.speed_m_s`; the design's b, MAC and S come from the kernel (`wing-span`,
@@ -1220,7 +1222,7 @@ verdict**.
   of the design gets no comparison; one of a fleet model stays out of the statistics. A design
   figure at a C_L more than 5 % from the fleet's 0.49 (rho 1.225) carries the note `not directly
   comparable`. `dynamic.fleet_source` states once the repository, commit, core version and the
-  two caveats (the normalisation was chosen empirically on these records; 35 of 36 inertias come
+  two caveats (the normalisation was chosen empirically on these records; nearly all inertias come
   from one estimating rule) and the speed rule (every record at 1.5 V_S with V_S set from
   C_L,max = 1.1). In the pinned records four figures have no confirmed fleet value at all
   (`dutch_roll_damping_ratio`, `gust_yaw_rate_scatter`, `steady_roll_rate`,
