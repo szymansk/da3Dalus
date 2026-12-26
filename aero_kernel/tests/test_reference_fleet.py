@@ -36,8 +36,8 @@ SOURCE_CANONICAL_SHA256 = {
     # export and carries no addition.
     FleetMember.A6M2_ZERO: "5307a2eed949bd19f801b8425b7564e95ad54454f86cd7ac1b56e7e980d0c095",
     FleetMember.AERONCA_CHAMP: "c263938fa11478c8a3de68662bb3928cb533ed150afbbd57a939e7493186a24c",
-    FleetMember.ALBATROS_4: "961024701c0a8107bce7ccd04916807378b675143ccdf4733351f5472134dbe3",
-    FleetMember.BARRACUDA: "0bf55cb1ffcb8c561eaae929ff1b4da2c34e4150098ef149d844497342702965",
+    FleetMember.ALBATROS_4: "e9950117f8aedcaa76faf79976511ec52ee19cdeef7c47d9b675ed7bfebc49c6",
+    FleetMember.BARRACUDA: "642c5d6c90b5281f7b9ef6d625d02bfd3f70b79ae34910dffb21da0f44f7f193",
     FleetMember.BF109_E: "b90155780dbc72d201eaf667728879459649478e50247345d0ebadc964a0fe73",
     FleetMember.D520_DEWOITINE: "0906a75b32a9a01d9671e7e02eaf36d4b9277622a53dbcf81262614c3747f744",
     FleetMember.DARDO: "01e240faf76a09dc8db76a08ee612c18fd58a2fa4e1c66373dff54d96ee464cf",
@@ -66,7 +66,7 @@ SOURCE_CANONICAL_SHA256 = {
     # szymansk/da3Dalus-plugins; LITTLE_PLANK_III and SPECTRE re-exported and RCM_FLYING_WING new in
     # commit 9d80058), `xyz_ref` = the designer's CG mark.
     FleetMember.LITTLE_PLANK_III: "50081d94dc22a75982e044580a8dd58d9fe709478d0ab878fc0f64bb26c6ca9c",
-    FleetMember.SPECTRE: "a4d34e498b64da94ba37c861058530956e42e000e2f113332b8d48e55a7f1c5b",
+    FleetMember.SPECTRE: "130056064e8d0b04fb83b06627d459bf410969ce81c9ea52ecd4e9f2086e277b",
     FleetMember.STING_RAY: "c3517e2cc7c4e02832567bdabbe533bae84fbc6760b018bbc0e3d7d24129bb6e",
     FleetMember.RCM_FLYING_WING: "d48a26499eb4e9f9dc400daf097f676cfcad930793fc5bac0e88e4386e9d5814",
     FleetMember.ME_163B: "0d27a579cc800b5a6df515dec4e46e15d62876c11aed98eed9a1f00e5a14ec4a",
@@ -189,6 +189,7 @@ AIRFOIL_SHA256 = {
     "little_plank_iii/little_plank_iii_vertical_tail_kulfan.dat": "454638f94fd8825a1d5648b32b8109f6fed43c15f2b26b41757e90c580008a3e",
     "spectre/spectre_main_wing_kulfan.dat": "ecf83b499759387e0dbcbdf88053c8b18a548d78c1b0d64c37d7379a0a7a8c5f",
     "spectre/spectre_tip_fin_kulfan.dat": "9a903f938978a5166415582b90719599afe217bba504448ec100b6270fd7de10",
+    "spectre/spectre_reflex_CC.dat": "83c2b33be6455ab2b6cbaaef49af96785209fe50247db25ca726a012d12f416b",
     "sting_ray/sting_ray_horizontal_tail_kulfan.dat": "8dde5f08826df6c2cee81fb1bdf2c0d24b4872c9cd8e0da29e12a5ab7cd0ce73",
     "sting_ray/sting_ray_main_wing_kulfan.dat": "3d6586d5c54fbe8d10714c7189f1a390fd36f21bf806b05e1245923843e1f461",
     "sting_ray/sting_ray_vertical_tail_kulfan.dat": "873b257887ce5dfd7cd586c5b8325013065c29ea22c5346b93457ee59c871851",
@@ -393,7 +394,7 @@ PLAN_BATCH_MASS_KG = {
 # dry weight, not an estimate (README).
 PLAN_COMPARISON_MASS_KG = {
     FleetMember.LITTLE_PLANK_III: 0.92,
-    FleetMember.SPECTRE: 1.41,
+    FleetMember.SPECTRE: 1.42,
     FleetMember.STING_RAY: 2.948,
     FleetMember.RCM_FLYING_WING: 1.20,
     FleetMember.ME_163B: 3.18,
@@ -418,7 +419,7 @@ def test_the_plan_comparison_masses_are_the_recorded_ones(member: FleetMember) -
 
 def test_spectres_estimated_mass_is_the_flying_wing_wing_loading_times_the_area() -> None:
     """21.5 g/dm2, the median of the unpowered flying wings of the RC-Network table (VOODOO's rule),
-    times the main wing's S_ref of 65.2 dm2, rounded to 10 g."""
+    times the main wing's S_ref of 65.8 dm2, rounded to 10 g."""
     area_dm2 = FleetMember.SPECTRE.asb_reference[0] * 100.0
     assert round(0.0215 * area_dm2, 2) == FleetMember.SPECTRE.mass_kg
 
