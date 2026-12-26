@@ -544,7 +544,7 @@ nicht als unbenötigter Code" (maintainer, 2026-10-17).
 |---|---|
 | `has_aileron` | the geometry has at least one control surface that acts as an aileron: trailing-edge devices with `role` `aileron`, `flaperon` or `elevon`. Without it the roll quantities are `not_applicable` (`roll-rate`, `roll-rate-cruise-target`, `aileron-deflection-required`) |
 | `has_no_aileron` | the complement of `has_aileron`: no trailing-edge device with `role` `aileron`, `flaperon` or `elevon`. The vocabulary has no negation (maintainer, 2026-10-27, #1275: "bei `when` bleiben und die Anzahl an Mechanismen klein halten"), so the complement is one term (`turn-sideslip`) |
-| `has_horizontal_tail` | a horizontal_tail or v_tail surface (surface_type, #1187); a V-tail counts as horizontal tail (`neutral-point`, `horizontal-tail-volume`, `horizontal-tail-arm`: S_h,eff = Σ S_i·cos²ν_i, maintainer decision 2026-10-27, #1208); it also chooses the world set of `neutral-point` (`worlds_by_fact`, ADR 0031, #1206) |
+| `has_horizontal_tail` | a horizontal_tail or v_tail surface (surface_type, #1187); a V-tail counts as horizontal tail (`neutral-point`, `horizontal-tail-volume`, `horizontal-tail-arm`: S_h,eff = Σ S_i·cos²ν_i, maintainer decision 2026-10-27, #1208); it also chooses the world set of `neutral-point` (`worlds_by_fact`, ADR 0031, #1206; tailless worlds textbook and AVL, ADR 0032, #1559) |
 | `has_separate_flap_and_aileron` | a pure flap (`role` `flap`) and an aileron-acting surface (`role` `aileron` or `elevon`); flaperons do not count — "Man hat entweder Flaperons oder Ailerons und Flaps" (maintainer, 2026-10-17, D10) (`butterfly-approach`) |
 | `has_vertical_tail` | a wing of surface_type `vertical_tail` or `v_tail` (#1187): the type follows the function, not the position or the planform, so a centre fin or tip fin typed `vertical_tail` counts and an untyped geometric fin does not (D9; `spiral-parameter`, `vertical-tail-arm`, `vertical-tail-volume`) |
 | `has_elevator` | the geometry has at least one control surface that acts as an elevator: trailing-edge devices with `role` `elevator`, `elevon`, `ruddervator` or `stabilator` (an all-moving tail turns about the axis its document gives, format version 6; decision: da3Dalus agent 2026-12-24, gh-1561, scope delegated by the maintainer) (`control-surface-hinge-moments`) |
@@ -745,16 +745,14 @@ inputs:
   m: aircraft-mass
   g: gravity
   rho: air-density
-  mu: dynamic-viscosity
-  a: speed-of-sound
   v_md: minimum-drag-speed
   eta_h: tail-efficiency
 outputs: {x_np: neutral-point}
-worlds: [textbook, pappas, avl, aerobuildup]
+worlds: [textbook, pappas, avl]
 worlds_by_fact:
   fact: has_horizontal_tail
   when_true: [textbook, pappas, avl]
-  when_false: [textbook, aerobuildup, avl]
+  when_false: [textbook, avl]
 ```
 
 An **optimization** that exists only under a condition (`butterfly-approach`):

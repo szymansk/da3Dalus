@@ -1,7 +1,9 @@
 # ADR 0031 — A formula may choose its world set by a geometry fact; AeroBuildup is a neutral-point world without a horizontal tail
 
 - **Status:** Accepted. **Amends [ADR 0027](0027-uncertain-quantities-as-intervals-over-method-worlds.md)**
-  point 7 for aircraft without a horizontal tail; point 7 stands for every tailed aircraft.
+  point 7 for aircraft without a horizontal tail; point 7 stands for every tailed aircraft. **Point 4 amended by
+  [ADR 0032](0032-aerobuildup-is-no-neutral-point-world.md)** (2026-12-25, #1559): AeroBuildup is not a
+  neutral-point world for any layout; the tailless worlds are textbook and AVL. Points 1–3 (the mechanism) stand.
 - **Decided:** 2026-12-24, by the maintainer (GH #1206, option C of the agent's report: "one application,
   the world set chosen from a geometry fact", with the tailless worlds `textbook`, `aerobuildup`, `avl`).
 - **Deciders:** Marc Szymanski (maintainer)
@@ -40,7 +42,8 @@ condition term), and the world set chosen from a geometry fact (chosen).
 4. **Amendment of ADR 0027 point 7.** AeroBuildup is a neutral-point world for an aircraft **without a
    horizontal tail** (`has_horizontal_tail` false; a V-tail counts as a horizontal tail). The reason for
    its exclusion — no downwash at the tail (#1154) — does not apply where there is no tail. For an
-   aircraft with a horizontal tail or V-tail point 7 stands unchanged: textbook, Pappas and AVL.
+   aircraft with a horizontal tail or V-tail point 7 stands unchanged: textbook, Pappas and AVL. *(Amended by
+   ADR 0032: the tailless worlds are textbook and AVL; AeroBuildup is no neutral-point world for any layout.)*
 
 ## Consequences
 

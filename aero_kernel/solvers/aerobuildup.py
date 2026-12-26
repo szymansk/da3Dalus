@@ -28,7 +28,6 @@ __all__ = [
     "VISCOUS_FACTOR_PARAMETER",
     "LiftCurve",
     "evaluate_forces",
-    "evaluate_neutral_point",
     "kernel_drag",
     "scalar",
     "sweep_lift",
@@ -203,36 +202,3 @@ def evaluate_forces(
         model_size=model_size,
     ).run()
     return scalar(result["L"]), scalar(kernel_drag(result, viscous_factor))
-
-
-def evaluate_neutral_point(
-    asb_airplane: object,
-    air: AirState,
-    velocity_ms: float,
-    alpha_deg: float,
-    model_size: str,
-) -> float:
-    """Run AeroBuildup with its alpha derivatives at one operating point and read ``x_np`` (canon ``neutral-point``).
-
-    AeroSandbox forms the neutral point from the moment and lift slopes about the airplane's
-    ``xyz_ref`` (``x_np = x_ref - (Cm_a / CL_a) c_ref``): sectional aerodynamic centres with the
-    sweep correction of its wing model. Only the alpha derivatives are asked for; every flag is
-    passed (no library default). Runs in a pool worker.
-
-    Args:
-        asb_airplane: The ``asb.Airplane`` (from ``to_asb_airplane``).
-        air: The air state.
-        velocity_ms: True airspeed in m/s.
-        alpha_deg: Angle of attack in degrees.
-        model_size: The NeuralFoil model size AeroBuildup evaluates its sections with.
-
-    Returns:
-        ``x_np`` in m, in the geometry frame (aft positive).
-    """
-    asb = load_aerosandbox()
-    result = asb.AeroBuildup(
-        asb_airplane,
-        asb.OperatingPoint(atmosphere=FixedAtmosphere(air), velocity=velocity_ms, alpha=alpha_deg),
-        model_size=model_size,
-    ).run_with_stability_derivatives(alpha=True, beta=False, p=False, q=False, r=False)
-    return scalar(result["x_np"])

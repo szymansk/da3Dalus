@@ -1,4 +1,4 @@
-"""A world set chosen by a geometry fact (ADR 0031, ARCHITECTURE ch. 8.13, #1206).
+"""A world set chosen by a geometry fact (ADR 0031 amended by ADR 0032, ARCHITECTURE ch. 8.13, #1206, #1559).
 
 The plain ``worlds`` stays as it is; ``worlds_by_fact`` names one fact of the ``when`` vocabulary
 and a world set for each of its values. The subtree carries the union until the facts of the
@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from aero_kernel.build import shipped_build
 from aero_kernel.canon.model import CanonModel
 from aero_kernel.errors import format_world_assignment
 from aero_kernel.graph import CanonGraph, GraphModelError, NodeId, WhenFacts
@@ -17,9 +18,12 @@ from aero_kernel.tests.graph_builders import formula, model_of, quantity
 from aero_kernel.tests.importer_builders import MINI_CANON, MINI_TAXONOMY, write_canon
 from pydantic import ValidationError
 
+# The neutral point's sets: tailed textbook/Pappas/AVL, tailless textbook/AVL (ADR 0032, #1559; the
+# tailless AeroBuildup world of #1206 is dropped). The tailless set is a subset of the tailed one, so
+# the union is the tailed set.
 TAILED = ["textbook", "pappas", "avl"]
-TAILLESS = ["textbook", "aerobuildup", "avl"]
-UNION = ["textbook", "pappas", "avl", "aerobuildup"]
+TAILLESS = ["textbook", "avl"]
+UNION = TAILED
 
 
 def facts(*, horizontal_tail: bool) -> WhenFacts:
@@ -77,11 +81,7 @@ def test_the_fact_true_chooses_the_first_set() -> None:
 
 def test_the_fact_false_chooses_the_other_set() -> None:
     model = layout_model(worlds=UNION, worlds_by_fact=by_fact(TAILED, TAILLESS))
-    assert assignments(model, facts(horizontal_tail=False)) == [
-        "np=textbook",
-        "np=aerobuildup",
-        "np=avl",
-    ]
+    assert assignments(model, facts(horizontal_tail=False)) == ["np=textbook", "np=avl"]
 
 
 def test_the_chosen_node_carries_its_set_and_no_declaration() -> None:
@@ -122,6 +122,20 @@ def test_a_malformed_declaration_is_refused_by_the_model(
 ) -> None:
     with pytest.raises(ValidationError, match=message):
         layout_model(worlds=UNION, worlds_by_fact=declaration)
+
+
+def test_the_shipped_neutral_point_has_two_worlds_tailless_and_three_tailed() -> None:
+    """The canon's own declaration (ADR 0032, #1559): AeroBuildup is no neutral-point world for any
+    layout; a tailless aircraft has textbook and AVL, a tailed one textbook, Pappas and AVL."""
+    model = shipped_build().model
+    neutral_point = model.formula("neutral-point")
+    assert neutral_point is not None
+    assert neutral_point.worlds == tuple(TAILED)
+    assert neutral_point.worlds_by_fact is not None
+    assert neutral_point.worlds_by_fact.fact == "has_horizontal_tail"
+    assert neutral_point.worlds_by_fact.when_true == tuple(TAILED)
+    assert neutral_point.worlds_by_fact.when_false == tuple(TAILLESS)
+    assert {"mu", "a"}.isdisjoint(neutral_point.inputs)  # read by the AeroBuildup world only
 
 
 def test_a_declaration_needs_the_worlds_it_chooses_from() -> None:

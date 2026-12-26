@@ -29,7 +29,6 @@ from aero_kernel.tests.test_plan_batch_fleet import (
     Golden,
     neutral_point_worlds,
 )
-from aero_kernel.tests.test_plan_comparison_fleet import UNSTABLE_AT_THE_MARK
 
 STANDARD_GRAVITY = 9.80665  # m/s^2, the canon default
 SEA_LEVEL_DENSITY = 1.225  # kg/m^3, ISA at 0 m (the goldens were recorded at altitude 0)
@@ -42,8 +41,8 @@ def number(member: FleetMember, slug: str) -> float | None:
     return golden if isinstance(golden, float) else None
 
 
-def worlds(golden: Golden | None) -> tuple[float, float, float] | None:
-    """The three recorded neutral-point worlds, or ``None`` where the golden is no value."""
+def worlds(golden: Golden | None) -> tuple[float, ...] | None:
+    """The recorded neutral-point worlds (three tailed, two tailless), or ``None`` where the golden is no value."""
     return golden if isinstance(golden, tuple) else None
 
 
@@ -136,11 +135,11 @@ def test_the_recorded_neutral_points_lie_between_the_wing_and_the_tail(
 def test_the_recorded_tailless_textbook_world_is_the_quarter_point_of_the_main_wing(
     member: FleetMember,
 ) -> None:
-    """ADR 0031, #1206: the first of the three recorded worlds (textbook, AeroBuildup, AVL) is the
+    """ADR 0031, #1206: the first of the two recorded worlds (textbook, AVL; ADR 0032, #1559) is the
     quarter-chord MAC point of the main wing, which AeroSandbox's panel formula gives from the
     document (asb_fakes.stand_in_quarter_chord_x, y-z area weights; 1e-4 covers WINDFREAK's
     dihedral tips). Every world lies behind the wing's leading edge at the root: a sanity bound."""
-    assert member in TAILLESS_MEMBERS  # the golden's worlds are textbook, AeroBuildup, AVL
+    assert member in TAILLESS_MEMBERS  # the golden's worlds are textbook, AVL
     neutral_point = worlds(GOLDEN[member]["neutral-point"])
     assert neutral_point is not None
     wing = (AirplaneGeometry.model_validate(reference_document(member)).wings or {})[
@@ -169,11 +168,6 @@ def test_every_recorded_neutral_point_lies_behind_the_designers_cg_mark(
     c_mac = member.asb_reference[2]
     worlds_of_np = neutral_point_worlds(member)
     for world, x_np in zip(worlds_of_np, neutral_point, strict=True):
-        if f"neutral-point={world}" in UNSTABLE_AT_THE_MARK.get(member, frozenset()):
-            # the recorded finding of test_plan_comparison_fleet.py (LITTLE_PLANK_III, AeroBuildup
-            # world, 3.3 % MAC ahead of the plan's starting CG), pinned there, not bent here
-            assert (x_np - mark.x_m) / c_mac < 0.0, (member.name, world)
-            continue
-        assert (x_np - mark.x_m) / c_mac > 0.0
+        assert (x_np - mark.x_m) / c_mac > 0.0, (member.name, world)
         if mark.x_aft_m is not None:
             assert (x_np - mark.x_aft_m) / c_mac > 0.0
