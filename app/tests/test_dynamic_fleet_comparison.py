@@ -306,3 +306,102 @@ def test_the_build_script_check_passes():
         text=True,
     )
     assert done.returncode == 0, done.stderr
+
+
+# --- unconfirmed against unconfirmed (gh-1599) ---------------------------------------------------
+
+UNCONFIRMED = (
+    "unconfirmed against unconfirmed, same method: shows a tendency within the fleet, "
+    "not an absolute value"
+)
+
+
+def unconfirmed(name, values, **kwargs):
+    return reference(
+        *(
+            model(f"M{i}", figures={name: entry(v, "not_confirmed")}, **kwargs)
+            for i, v in enumerate(values)
+        )
+    )
+
+
+def test_dutch_roll_damping_is_compared_unconfirmed_without_nearest_models():
+    ref = unconfirmed("dutch_roll_damping_ratio", [0.10, 0.20, 0.30])
+    figure = design_figure("dutch_roll_damping_ratio", 0.27, confidence="not_confirmed", unit="1")
+    (got,), reason = fleet.compare(ref, figure, DESIGN)
+    assert reason is None
+    assert (got.minimum, got.median, got.maximum, got.count) == (0.10, 0.20, 0.30, 3)
+    assert got.nearest == []
+    assert UNCONFIRMED in got.notes
+
+
+def test_gust_yaw_rate_scatter_is_compared_unconfirmed_without_nearest_models():
+    ref = unconfirmed("gust_yaw_rate_scatter", [6.0, 12.0])
+    figure = design_figure("gust_yaw_rate_scatter", 9.0, confidence="not_confirmed", unit="deg/s")
+    (got,), _ = fleet.compare(ref, figure, DESIGN)
+    assert got.nearest == [] and UNCONFIRMED in got.notes
+
+
+def test_roll_figures_name_nearest_models_only_within_a_factor_of_v_times_mac():
+    # design: V 12 m/s, MAC 0.2 m -> V * MAC = 2.4; the factor 1.5 admits 1.6 to 3.6
+    ref = reference(
+        model("NEAR", mac=0.2, figures={"time_to_60_deg_bank": entry(0.50, "not_confirmed", 10.0)}),
+        model(
+            "EDGE", mac=0.29, figures={"time_to_60_deg_bank": entry(0.31, "not_confirmed", 12.0)}
+        ),
+        model("BIG", mac=0.4, figures={"time_to_60_deg_bank": entry(0.30, "not_confirmed", 20.0)}),
+        model("TINY", mac=0.1, figures={"time_to_60_deg_bank": entry(0.29, "not_confirmed", 5.0)}),
+    )
+    figure = design_figure("time_to_60_deg_bank", 0.30, confidence="not_confirmed")
+    (got,), reason = fleet.compare(ref, figure, DESIGN)
+    assert reason is None
+    assert got.count == 4
+    assert [n.name for n in got.nearest] == ["EDGE", "NEAR"]
+    assert UNCONFIRMED in got.notes
+    assert any("Reynolds number" in note and "1.5" in note for note in got.notes)
+
+
+def test_roll_figures_without_the_chord_name_no_nearest_model_and_say_why():
+    ref = unconfirmed("time_to_60_deg_bank", [0.3, 0.5])
+    design = fleet.DesignGeometry(0.547, None, 0.2, {fleet.MAC: "mean-aerodynamic-chord: error"})
+    figure = design_figure("time_to_60_deg_bank", 0.30, confidence="not_confirmed")
+    (got,), _ = fleet.compare(ref, figure, design)
+    assert got.nearest == []
+    assert any(note.startswith("no nearest models:") for note in got.notes)
+
+
+def test_a_differing_core_version_is_named():
+    ref = unconfirmed("gust_yaw_rate_scatter", [6.0, 12.0])
+    figure = design_figure(
+        "gust_yaw_rate_scatter", 9.0, confidence="not_confirmed", unit="deg/s"
+    ).model_copy(update={"core_version": "v2"})
+    (got,), _ = fleet.compare(ref, figure, DESIGN)
+    assert "computed with core version v2, the fleet with v1" in got.notes
+
+
+def test_a_figure_with_confirmed_fleet_records_keeps_the_confirmed_rule():
+    ref = reference(
+        model("A", figures={"gust_yaw_rate_scatter": entry(6.0)}),
+        model("B", figures={"gust_yaw_rate_scatter": entry(12.0, "not_confirmed")}),
+    )
+    figure = design_figure("gust_yaw_rate_scatter", 9.0, unit="deg/s")
+    (got,), _ = fleet.compare(ref, figure, DESIGN)
+    assert got.count == 1 and UNCONFIRMED not in got.notes and len(got.nearest) == 1
+    refused = design_figure("gust_yaw_rate_scatter", 9.0, confidence="not_confirmed", unit="deg/s")
+    assert fleet.compare(ref, refused, DESIGN) == (
+        [],
+        "no fleet comparison: the figure is not confirmed",
+    )
+
+
+def test_the_committed_fleet_compares_the_four_lateral_figures_unconfirmed():
+    data = fleet.reference()
+    for name, unit in (
+        ("dutch_roll_damping_ratio", "1"),
+        ("gust_yaw_rate_scatter", "deg/s"),
+        ("steady_roll_rate", "deg/s"),
+        ("time_to_60_deg_bank", "s"),
+    ):
+        figure = design_figure(name, 0.3, confidence="not_confirmed", unit=unit)
+        got, reason = fleet.compare(data, figure, DESIGN)
+        assert reason is None and got and all(UNCONFIRMED in c.notes for c in got), name

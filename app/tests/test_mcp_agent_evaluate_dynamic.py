@@ -256,11 +256,11 @@ def test_evaluate_shows_the_fleet_comparison_and_its_source(airfoils_dir, factor
     assert dr["count"] == 36 and len(dr["nearest"]) == 3
     assert dr["minimum"] <= dr["median"] <= dr["maximum"]
     assert dr["notes"] == ["not directly comparable: C_L 0.67 instead of 0.49"]
-    # all 28 fleet records of the roll rate are not_confirmed, so none enters the statistics
-    assert by_name["steady_roll_rate"]["fleet"] == []
-    assert by_name["steady_roll_rate"]["fleet_reason"] == (
-        "no fleet comparison: no fleet record of this figure is confirmed"
-    )
+    # all 28 fleet records of the roll rate are not_confirmed: compared with the label (gh-1599)
+    raw, scaled = by_name["steady_roll_rate"]["fleet"]
+    assert (raw["shown_as"], scaled["shown_as"]) == ("raw", "p*b/(2V)")
+    assert raw["count"] == 28 and by_name["steady_roll_rate"]["fleet_reason"] is None
+    assert any(note.startswith("unconfirmed against unconfirmed") for note in raw["notes"])
     assert by_name["spiral_time_to_double"]["fleet"] == []
     assert by_name["spiral_time_to_double"]["fleet_reason"] is None
     assert by_name["phugoid_period"]["fleet"] == []
