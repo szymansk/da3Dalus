@@ -1198,7 +1198,9 @@ verdict**.
   `source`, the `assumed_category`, the `category_basis` and a `statement`. With a `mission` the
   category is an assumption of da3Dalus (no source maps RC missions to categories): `aerobatic`
   is Category A, `trainer` is Category B, and the statement reads `within`, `above` or `below`
-  `Level 1 for manned aircraft (MIL-F-8785C)`. A figure that is `not_confirmed`, a mission
+  `the Level 1 band for manned aircraft (MIL-F-8785C)`; where the bound is only a minimum
+  (phugoid, dutch roll) it reads `meets` or `below` `the Level 1 minimum for manned aircraft
+  (MIL-F-8785C)`. A figure that is `not_confirmed`, a mission
   without an assumed category and a call without a mission give `no position: ...` with the
   reason; the bounds of all categories are then shown. Every other figure has `position: null`.
   The statement is a placement, not a verdict. Dimensional bounds (roll time constant, spiral,

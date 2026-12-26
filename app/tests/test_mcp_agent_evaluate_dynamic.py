@@ -11,6 +11,7 @@ import copy
 import pytest
 from fastmcp.exceptions import ToolError
 
+from app.services import evaluation_service
 from app.tests.test_mcp_agent_evaluate import stored
 from app.tests.test_mcp_agent_evaluate import (  # noqa: F401  (fixtures used by name)
     airfoils_dir as airfoils_dir,
@@ -156,10 +157,10 @@ def test_aerobatic_places_the_figures_against_category_a(airfoils_dir, factory, 
     assert "assumption of da3Dalus" in sp["category_basis"]
     assert sp["bounds"] == [{"category": "A", "lower": 0.35, "upper": 1.30}]
     assert "Table 12.11" in sp["source"]
-    assert sp["statement"] == "within Level 1 for manned aircraft (MIL-F-8785C)"
+    assert sp["statement"] == "within the Level 1 band for manned aircraft (MIL-F-8785C)"
     ph = got[PH]["position"]
     assert ph["bounds"] == [{"category": "A", "lower": 0.04, "upper": None}]
-    assert ph["statement"] == "above Level 1 for manned aircraft (MIL-F-8785C)"
+    assert ph["statement"] == "meets the Level 1 minimum for manned aircraft (MIL-F-8785C)"
     dr = got[DR]["position"]
     assert dr["bounds"] == [{"category": "A", "lower": 0.19, "upper": None}]
     assert dr["statement"] == "no position: not confirmed"
@@ -171,13 +172,16 @@ def test_trainer_uses_category_b(airfoils_dir, factory, session, kernel):
     sp = got[SP]["position"]
     assert sp["assumed_category"] == "B"
     assert sp["bounds"] == [{"category": "B", "lower": 0.30, "upper": 2.00}]
-    assert sp["statement"] == "within Level 1 for manned aircraft (MIL-F-8785C)"
+    assert sp["statement"] == "within the Level 1 band for manned aircraft (MIL-F-8785C)"
     assert got[DR]["position"]["bounds"] == [{"category": "B", "lower": 0.08, "upper": None}]
 
 
 def test_a_value_below_the_bound_says_below(airfoils_dir, factory, session, kernel):
     got = positions(session, "aerobatic", short_period=0.32)
-    assert got[SP]["position"]["statement"] == "below Level 1 for manned aircraft (MIL-F-8785C)"
+    assert (
+        got[SP]["position"]["statement"]
+        == "below the Level 1 band for manned aircraft (MIL-F-8785C)"
+    )
 
 
 def test_a_mission_without_an_assumed_category_gives_all_bounds(
@@ -204,3 +208,16 @@ def test_other_figures_have_no_position(airfoils_dir, factory, session, kernel):
     other = positions(session, "aerobatic")["dutch_roll_period"]
     assert other["position"] is None
     assert other["label"] == "value only"
+
+
+@pytest.mark.parametrize(
+    ("value", "limits", "statement"),
+    [
+        (0.04, (0.04, None), "meets the Level 1 minimum for manned aircraft (MIL-F-8785C)"),
+        (0.10, (0.19, None), "below the Level 1 minimum for manned aircraft (MIL-F-8785C)"),
+        (1.50, (0.35, 1.30), "above the Level 1 band for manned aircraft (MIL-F-8785C)"),
+        (1.30, (0.35, 1.30), "within the Level 1 band for manned aircraft (MIL-F-8785C)"),
+    ],
+)
+def test_a_minimum_is_met_or_not_and_a_band_has_three_sides(value, limits, statement):
+    assert evaluation_service._relative(value, limits) == statement

@@ -245,8 +245,9 @@ class DampingPosition(BaseModel):
     )
     category_basis: str = Field(description="Why that category: stated as an assumption.")
     statement: str = Field(
-        description="`within` / `above` / `below` Level 1 for manned aircraft (MIL-F-8785C), or "
-        "`no position: ...` with the reason."
+        description="`within` / `above` / `below the Level 1 band for manned aircraft "
+        "(MIL-F-8785C)`; for a bound that is only a minimum `meets` / `below the Level 1 minimum "
+        "...`; or `no position: ...` with the reason."
     )
 
 

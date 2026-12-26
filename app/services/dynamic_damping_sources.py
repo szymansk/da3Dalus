@@ -18,7 +18,10 @@ from dataclasses import dataclass
 from aero_kernel.reference_fleet import MissionClass
 
 CATEGORIES = ("A", "B", "C")
-BOUND_NAME = "Level 1 for manned aircraft (MIL-F-8785C)"
+# The words of a statement. A bound open above is a minimum: a value on or past it "meets" it,
+# because "above Level 1" would read as outside Level 1.
+BAND_NAME = "the Level 1 band for manned aircraft (MIL-F-8785C)"
+MINIMUM_NAME = "the Level 1 minimum for manned aircraft (MIL-F-8785C)"
 CATEGORY_BASIS = (
     "assumption of da3Dalus: no source maps RC missions to flight-phase categories; "
     "aerobatic is taken as Category A, trainer as Category B"
