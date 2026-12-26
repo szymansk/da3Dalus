@@ -89,8 +89,8 @@
       0.15479
      ],
      "chord": 0.260239,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -99,8 +99,8 @@
       0.17968
      ],
      "chord": 0.245292,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -109,8 +109,8 @@
       0.179819
      ],
      "chord": 0.260215,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -119,8 +119,8 @@
       0.180087
      ],
      "chord": 0.260026,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat",
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat",
      "trailing_edge_device": {
       "name": "elev",
       "role": "elevon",
@@ -143,8 +143,8 @@
       0.208732
      ],
      "chord": 0.239871,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -153,8 +153,8 @@
       0.208828
      ],
      "chord": 0.227786,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -163,8 +163,8 @@
       0.209337
      ],
      "chord": 0.22748,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -173,8 +173,8 @@
       0.209515
      ],
      "chord": 0.224895,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -183,8 +183,8 @@
       0.209993
      ],
      "chord": 0.221729,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -193,8 +193,8 @@
       0.210364
      ],
      "chord": 0.168086,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -203,8 +203,8 @@
       0.212184
      ],
      "chord": 0.092298,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -213,8 +213,8 @@
       0.213249
      ],
      "chord": 0.048441,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     },
     {
      "xyz_le": [
@@ -223,8 +223,8 @@
       0.213753
      ],
      "chord": 0.0001,
-     "twist": -0.213,
-     "airfoil": "./components/airfoils/spectre_main_wing_kulfan.dat"
+     "twist": -5.57,
+     "airfoil": "./components/airfoils/spectre_reflex_CC.dat"
     }
    ]
   },
