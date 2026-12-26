@@ -151,6 +151,15 @@ devices (5 in BARRACUDA, 17 in ALBATROS_4) changed role `elevator` -> `ruddervat
 (a line diff of each document against its former copy shows exactly these values). The copies keep the fleet's names.
 STING_RAY and every other member are untouched.
 
+**VOODOO, a plan fact recorded with this source line (document unchanged).** The elevon stops 0 / 53 deg come from
+rib W10 ("Max. down / Neutral / Max. up", no angle printed): 0 deg is the elevon flush with the lower surface, which
+is full **down**. The neutral position is about 19 deg up, measured on the plan by the digitising team (their reviewer:
+14 to 17 deg); the article says "'neutral,' depending on trim, will actually be about 30 deg of 'up'"
+(szymansk/da3Dalus-plugins#15, 2026-12-26). The kernel takes deflections as parameters and refuses a stored
+deflection on a device that is not a flap, so the document keeps `deflection_deg` 0: **VOODOO's goldens are those of
+the elevons flush with the lower surface, not of the trimmed aircraft as flown.** Its small fin (0.179 m from the
+fuselage datum, about 134 mm above the fuselage back) and with it the small weathercock stability are as drawn.
+
 Each copy **is** its export, byte for byte (`xyz_ref` is the designer's CG mark, `total_mass_kg` the mass
 below; the airfoil `.dat` files are the export's, so nine of them differ from the former copies in their name
 line and number format only, not in a coordinate). The copies carry **no** addition. The export serves the
