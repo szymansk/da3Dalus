@@ -28,8 +28,15 @@ Sources:
 |---|---|---|
 | mass | 8.95 kg (19.72 lbf) | [F] Table 2 |
 | centre of gravity | 0.25 c behind the leading edge, 0.165 c above the bottom of the fuselage | [F] Table 2 |
-| moments of inertia | I_x 0.496, I_y 0.656, I_z 1.164, I_xz 0.560 slug ft2 | [F] Table 2 |
+| moments of inertia | I_x 0.496, I_y 0.656, I_z 1.164, I_xz 0.560 slug ft2 (as printed; I_xz is doubtful, see below) | [F] Table 2 |
 | propeller | 14 x 9.5 folding, electric | [F] Table 1 |
+
+I_xz = 0.560 slug ft2 is what [F] Table 2 prints (page 4, re-read 2026-12-26). It is doubtful: with
+it the principal axis would be tilted 29.6 deg against the body x axis (tan 2e = 2 I_xz / (I_z - I_x)),
+implausible for a straight box fuselage; 0.056 would give 4.8 deg. [F] names the tri-filar pendulum
+and Monzon's thesis (its Ref. 7, not read) as the origin. A misprint is likely but not proven: treat
+I_xz as unknown (compute with 0 and show the range 0.056 to 0.560). Raised by the simulation agent,
+szymansk/da3Dalus_simulation#2: the Dutch-roll damping is very sensitive to this value.
 
 ## Wind tunnel as printed in [F] (Figure 2a, read off the plot)
 
