@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 
 import pytest
+from aero_kernel.errors import internal_error
 from aero_kernel.schema import (
     Interval,
     KernelWarning,
@@ -40,6 +41,11 @@ TAILED_NP = {
     "neutral-point=avl": 0.32,
 }
 FORWARD = "neutral-point=textbook"
+WEATHERCOCK = {
+    "neutral-point=textbook": 0.030,
+    "neutral-point=pappas": 0.032,
+    "neutral-point=avl": 0.034,
+}
 
 
 @pytest.fixture
@@ -85,6 +91,17 @@ def _ok(slug: str, unit: str, *, value=None, worlds=None, warnings=()) -> Quanti
     )
 
 
+def _failed(slug: str) -> QuantityResult:
+    return QuantityResult(
+        slug=slug,
+        status=QuantityStatus.ERROR,
+        unit="1/rad",
+        tool="APP",
+        application="a",
+        error=internal_error(RuntimeError("no convergence"), quantity=slug),
+    )
+
+
 FUSELAGE = KernelWarning.of(
     "fuselage_not_modelled",
     "The fuselage is not included in the neutral point (a declared simplification).",
@@ -97,10 +114,15 @@ class Kernel:
 
     def __init__(self, neutral_points: dict[str, float]):
         self.neutral_points = neutral_points
+        self.weathercock_failed = False
         self.requests = []
 
     def result(self, slug: str, values: dict[str, float]) -> QuantityResult:
         nps = self.neutral_points
+        if slug == "weathercock-stability-md":
+            if self.weathercock_failed:
+                return _failed(slug)
+            return _ok(slug, "1/rad", worlds=dict(WEATHERCOCK))
         if slug == "neutral-point":
             return _ok(slug, "m", worlds=dict(nps), warnings=[FUSELAGE])
         if slug == "mean-aerodynamic-chord":

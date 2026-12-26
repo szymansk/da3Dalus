@@ -339,6 +339,46 @@ class AgentDynamic(BaseModel):
     )
 
 
+class AgentDirectionalFleet(BaseModel):
+    """The flown plan models' value of the quantity in one world; statistics, no bound."""
+
+    median: float
+    minimum: float
+    minimum_model: str = Field(description="The plan model with the smallest value in this world.")
+    maximum: float
+    maximum_model: str = Field(description="The plan model with the largest value in this world.")
+    count: int = Field(description="Plan models with a value in this world.")
+    nearest: list[FleetNeighbour] = Field(
+        description="Up to three models nearest to the design's value in this world by absolute "
+        "difference; empty when the design has no value in this world."
+    )
+
+
+class AgentDirectional(BaseModel):
+    """The weathercock stability of the design among the flown plan models (gh-1605).
+
+    A value and a comparison, no bound and no verdict: no sourced threshold for model size exists.
+    The block is the same with and without a mission.
+    """
+
+    quantity: str = Field(description="The canon quantity, `weathercock-stability-md`.")
+    unit: str
+    speed: str = Field(description="The flight condition the value is computed at.")
+    axes: str = Field(description="The axis system of the derivative; compare only like with like.")
+    status: str = Field(description="The kernel's status: ok, not_applicable, skipped or error.")
+    design: AgentWorldValues | None = Field(
+        description="The design's value per world; null when the kernel did not compute it."
+    )
+    message: AgentMessage | None = Field(
+        default=None, description="The kernel's reason or error when `design` is null."
+    )
+    fleet: dict[str, AgentDirectionalFleet] = Field(
+        description="Per world (keyed as compute keys an interval): the plan models' statistics."
+    )
+    source: str
+    caveat: str
+
+
 class AgentEvaluation(BaseModel):
     """The static margin of a stored aircraft, per neutral-point world, for a mission."""
 
@@ -367,4 +407,9 @@ class AgentEvaluation(BaseModel):
     dynamic: AgentDynamic | None = Field(
         default=None,
         description="The caller's dynamic figures with labels; null when none were supplied.",
+    )
+    directional: AgentDirectional | None = Field(
+        default=None,
+        description="The weathercock stability per world with the flown plan models' values "
+        "(gh-1605); null only when the reference fleet carries no such values.",
     )

@@ -1235,6 +1235,20 @@ verdict**.
   `position` of an unconfirmed dutch-roll damping stays `no position: not confirmed`.
   No bound, no verdict.
 
+- **Directional stability (gh-1605).** The block `directional` shows the kernel's
+  `weathercock-stability-md` (C_n_beta per rad at the minimum-drag speed, in stability axes: `axes`) per neutral-point world
+  (`neutral-point=<world>`, the key the kernel uses) next to the same quantity of the flown plan
+  models: median, minimum, maximum and count per world, and the three nearest models with their
+  mission class where one is on record (only for a world in which the design has a value). The
+  plan models' values are the kernel's golden values of the plan documents as delivered
+  (`aero_kernel/tests/test_plan_batch_fleet.py`, read by `scripts/build_evaluation_reference.py`
+  into `app/data/evaluation_reference.json`): regression values, not measurements; a model without
+  a value in a world is not counted there. When the kernel does not compute the quantity the block
+  gives its `status` and `message`, no value and no nearest models; the statistics stay. The block
+  is the same with and without a mission and carries no bound and no verdict: flown models with a
+  value near zero exist (`minimum_model` names the smallest per world) and no sourced threshold
+  for model size exists.
+
 ---
 
 ## Herkunft

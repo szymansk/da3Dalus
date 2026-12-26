@@ -58,6 +58,7 @@ from app.schemas.agent_interface import AgentBalance, AgentMessage, AgentQuantit
 from app.services import (
     agent_interface_service,
     balance_service,
+    directional_stability,
     dynamic_fleet_comparison,
     mission_objective_service,
 )
@@ -665,7 +666,9 @@ async def evaluate(
         check_dynamic_state(dynamic_figures, state.geometry_sha256)
     balance = await balance_service.balance(db, aircraft_id, battery_stroke_m, ballast_x_m)
     context = _Context(db, aircraft_id, given, document)
-    neutral_point, mac = await context.compute([NEUTRAL_POINT, MAC], {})
+    neutral_point, mac, weathercock = await context.compute(
+        [NEUTRAL_POINT, MAC, directional_stability.QUANTITY], {}
+    )
     dynamic = (
         None
         if dynamic_figures is None
@@ -714,4 +717,7 @@ async def evaluate(
         notices=_distinct(context.notices + cg_notices(origin, balance) + [_power_notice()]),
         warnings=_distinct(context.warnings),
         dynamic=dynamic,
+        directional=directional_stability.directional_block(
+            weathercock, world_values(worlds_of(weathercock)), reference()
+        ),
     )

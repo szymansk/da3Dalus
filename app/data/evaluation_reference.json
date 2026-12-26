@@ -5,6 +5,7 @@
     "marks": "aero_kernel/reference_fleet.py PLAN_CG_MARKS (model_specific marks only)",
     "neutral_point_m": "aero_kernel/tests/test_plan_batch_fleet.py GOLDEN['neutral-point']: regression pins of this build at the masses of the reference README, not validated",
     "mean_aerodynamic_chord_m": "aero_kernel/reference_fleet.py FleetMember.asb_reference[2]: AeroSandbox's mean_aerodynamic_chord() of the main wing, frozen",
+    "weathercock_stability_md": "aero_kernel/tests/test_plan_batch_fleet.py GOLDEN['weathercock-stability-md']: kernel regression values of the plan documents as delivered, not measurements; a member whose golden is not a value per world (not applicable, failed) is left out",
     "static_margin": "canon formula static-margin (aero_kernel/formulas/static_margin.py), (x_NP - x_mark) / c_MAC per neutral-point world"
   },
   "examples": {
@@ -420,6 +421,311 @@
             }
           }
         ]
+      }
+    ]
+  },
+  "weathercock_stability_md": {
+    "unit": "1/rad",
+    "members": [
+      {
+        "member": "A6M2_ZERO",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.02909,
+          "neutral-point=pappas": 0.027828,
+          "neutral-point=avl": 0.028308
+        }
+      },
+      {
+        "member": "AERONCA_CHAMP",
+        "mission_class": "sport",
+        "worlds": {
+          "neutral-point=textbook": 0.016528,
+          "neutral-point=pappas": 0.015135,
+          "neutral-point=avl": 0.011201
+        }
+      },
+      {
+        "member": "ALBATROS_4",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.023156,
+          "neutral-point=pappas": 0.022754,
+          "neutral-point=avl": 0.023061
+        }
+      },
+      {
+        "member": "BARRACUDA",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.041932,
+          "neutral-point=pappas": 0.04063,
+          "neutral-point=avl": 0.039819
+        }
+      },
+      {
+        "member": "BF109_E",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.033531,
+          "neutral-point=pappas": 0.032355,
+          "neutral-point=avl": 0.032567
+        }
+      },
+      {
+        "member": "D520_DEWOITINE",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.040978,
+          "neutral-point=pappas": 0.03894,
+          "neutral-point=avl": 0.039978
+        }
+      },
+      {
+        "member": "DARDO",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.040366,
+          "neutral-point=pappas": 0.038931,
+          "neutral-point=avl": 0.039475
+        }
+      },
+      {
+        "member": "ESTRELA",
+        "mission_class": "racer",
+        "worlds": {
+          "neutral-point=textbook": 0.090983,
+          "neutral-point=pappas": 0.090453,
+          "neutral-point=avl": 0.088252
+        }
+      },
+      {
+        "member": "EXTRA_300_EP",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.105514,
+          "neutral-point=pappas": 0.102916,
+          "neutral-point=avl": 0.104724
+        }
+      },
+      {
+        "member": "F3A_COMPETICION",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.107554,
+          "neutral-point=pappas": 0.104366,
+          "neutral-point=avl": 0.104196
+        }
+      },
+      {
+        "member": "FORCE_5",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.011998,
+          "neutral-point=pappas": 0.01048,
+          "neutral-point=avl": 0.010802
+        }
+      },
+      {
+        "member": "FORCE_FOUR",
+        "mission_class": "slope",
+        "worlds": {
+          "neutral-point=textbook": 0.010767,
+          "neutral-point=pappas": 0.009013,
+          "neutral-point=avl": 0.009038
+        }
+      },
+      {
+        "member": "FW190_A8",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.074731,
+          "neutral-point=pappas": 0.073248,
+          "neutral-point=avl": 0.073701
+        }
+      },
+      {
+        "member": "GEE_BEE_R3",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.040835,
+          "neutral-point=pappas": 0.039017,
+          "neutral-point=avl": 0.040346
+        }
+      },
+      {
+        "member": "KASTAWAY",
+        "mission_class": "launch_glider",
+        "worlds": {
+          "neutral-point=textbook": 0.046034,
+          "neutral-point=pappas": 0.043052,
+          "neutral-point=avl": 0.043728
+        }
+      },
+      {
+        "member": "MILES_MAGISTER",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.065648,
+          "neutral-point=pappas": 0.062316,
+          "neutral-point=avl": 0.065001
+        }
+      },
+      {
+        "member": "P36_HAWK",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.034437,
+          "neutral-point=pappas": 0.032481,
+          "neutral-point=avl": 0.033791
+        }
+      },
+      {
+        "member": "P39",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.038113,
+          "neutral-point=pappas": 0.036318,
+          "neutral-point=avl": 0.0369
+        }
+      },
+      {
+        "member": "SNOOPY",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.018527,
+          "neutral-point=pappas": 0.016821,
+          "neutral-point=avl": 0.017585
+        }
+      },
+      {
+        "member": "SONAS_40",
+        "mission_class": "sport",
+        "worlds": {
+          "neutral-point=textbook": 0.082818,
+          "neutral-point=pappas": 0.080952,
+          "neutral-point=avl": 0.082377
+        }
+      },
+      {
+        "member": "SPIRIT_100",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.01992,
+          "neutral-point=pappas": 0.018446,
+          "neutral-point=avl": 0.018585
+        }
+      },
+      {
+        "member": "SPRITE",
+        "mission_class": "aerobatic",
+        "worlds": {
+          "neutral-point=textbook": 0.05895,
+          "neutral-point=pappas": 0.058222,
+          "neutral-point=avl": 0.058743
+        }
+      },
+      {
+        "member": "SUPER_TRIDENT",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.000614,
+          "neutral-point=pappas": -0.001777,
+          "neutral-point=avl": -0.001263
+        }
+      },
+      {
+        "member": "ULTRA_MINI_STICK",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.045941,
+          "neutral-point=pappas": 0.045543,
+          "neutral-point=avl": 0.044141
+        }
+      },
+      {
+        "member": "VOODOO",
+        "mission_class": "slope",
+        "worlds": {
+          "neutral-point=textbook": 0.003365,
+          "neutral-point=avl": 0.003712
+        }
+      },
+      {
+        "member": "WINDFREAK",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.025743,
+          "neutral-point=avl": 0.026108
+        }
+      },
+      {
+        "member": "WRISTOCRAT",
+        "mission_class": "glider_trainer",
+        "worlds": {
+          "neutral-point=textbook": 0.023806,
+          "neutral-point=pappas": 0.021809,
+          "neutral-point=avl": 0.021867
+        }
+      },
+      {
+        "member": "LITTLE_PLANK_III",
+        "mission_class": "slope",
+        "worlds": {
+          "neutral-point=textbook": 0.033283,
+          "neutral-point=avl": 0.033776
+        }
+      },
+      {
+        "member": "SPECTRE",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.063388,
+          "neutral-point=avl": 0.06384
+        }
+      },
+      {
+        "member": "STING_RAY",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.063293,
+          "neutral-point=pappas": 0.061579,
+          "neutral-point=avl": 0.063157
+        }
+      },
+      {
+        "member": "RCM_FLYING_WING",
+        "mission_class": "sport",
+        "worlds": {
+          "neutral-point=textbook": 0.036728,
+          "neutral-point=avl": 0.039075
+        }
+      },
+      {
+        "member": "ME_163B",
+        "mission_class": "scale",
+        "worlds": {
+          "neutral-point=textbook": 0.01332,
+          "neutral-point=avl": 0.014224
+        }
+      },
+      {
+        "member": "MAGNUM_60",
+        "mission_class": null,
+        "worlds": {
+          "neutral-point=textbook": 0.057018,
+          "neutral-point=pappas": 0.055723,
+          "neutral-point=avl": 0.057014
+        }
+      },
+      {
+        "member": "CLOUD_NINER",
+        "mission_class": "sport",
+        "worlds": {
+          "neutral-point=textbook": 0.063212,
+          "neutral-point=pappas": 0.061437,
+          "neutral-point=avl": 0.060585
+        }
       }
     ]
   }
