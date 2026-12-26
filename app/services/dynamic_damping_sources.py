@@ -2,9 +2,10 @@
 
 The reference the ``evaluate`` tool places a dynamic figure against. The bounds are the Level 1
 requirements of MIL-F-8785C as reproduced in Sadraey, Aircraft Design (2013); they are written for
-manned aircraft. They are dimensionless ratios, so they carry over to a model without scaling;
-the dimensional bounds of the same tables (roll time constant, spiral, time to bank) are left out
-because no read source scales them to model size.
+manned aircraft. They are dimensionless ratios, so they need no scaling with size; that the same
+values suit a model is not established by a read source, which is why the statement names the
+bound as one for manned aircraft. The dimensional bounds of the same tables (roll time constant,
+spiral, time to bank) are left out because no read source scales them to model size.
 
 A bound is shown and compared, never used as a limit. Which flight-phase category a mission
 corresponds to is an assumption of da3Dalus: no source maps RC missions to categories.
