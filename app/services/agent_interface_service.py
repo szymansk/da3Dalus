@@ -20,6 +20,7 @@ from aero_kernel.canon.load import load_canon_model
 from aero_kernel.canon.model import CanonModel
 from aero_kernel.graph import CanonGraph
 from aero_kernel.schema import KernelWarning, Provenance, QuantityResult, QuantityStatus
+from pydantic import JsonValue
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -517,6 +518,20 @@ def _inputs_used(
     return used
 
 
+def numeric_detail(detail: dict[str, JsonValue]) -> dict[str, float] | None:
+    """The numeric facts of a kernel error detail (gh-1593), or ``None`` if it has none.
+
+    ADR 0019: the agent interface passes plain numbers by name and nothing else, so no internal
+    path, object name or structure leaves through ``detail``; the message carries the rest.
+    """
+    numbers = {
+        key: float(value)
+        for key, value in detail.items()
+        if isinstance(value, int | float) and not isinstance(value, bool)
+    }
+    return numbers or None
+
+
 def _shape(result: QuantityResult) -> AgentQuantityResult:
     interval = result.interval
     return AgentQuantityResult(
@@ -535,7 +550,10 @@ def _shape(result: QuantityResult) -> AgentQuantityResult:
         error=None
         if result.error is None
         else AgentMessage(
-            code=result.error.code, message=result.error.message, hint=result.error.hint
+            code=result.error.code,
+            message=result.error.message,
+            hint=result.error.hint,
+            detail=numeric_detail(result.error.detail),
         ),
         warnings=group_warnings(result.warnings),
     )
