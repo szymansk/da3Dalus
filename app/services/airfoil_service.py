@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
+from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlalchemy import func
@@ -14,6 +16,126 @@ from app.models.airfoil import AirfoilModel
 from app.schemas.airfoil import AirfoilImportResult, AirfoilRead, AirfoilSummary
 
 logger = logging.getLogger(__name__)
+
+
+def content_hash(coordinates) -> str:
+    """The hash of a contour: sha256 hex of ``";".join(f"{x:.6f},{y:.6f}")``.
+
+    Over the stored points in stored order; ``-0.000000`` is written as ``0.000000``. The one
+    producer of ``airfoils.content_hash`` (ADR 0022). The migration that backfilled the column
+    carries a frozen copy of this rule; a test pins that both agree.
+    """
+
+    def fmt(value: float) -> str:
+        text = f"{float(value):.6f}"
+        return "0.000000" if text == "-0.000000" else text
+
+    joined = ";".join(f"{fmt(p[0])},{fmt(p[1])}" for p in coordinates)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def _find_by_name(db: Session, name: str) -> AirfoilModel | None:
+    return db.query(AirfoilModel).filter(func.lower(AirfoilModel.name) == name.lower()).first()
+
+
+def create_airfoil(
+    db: Session,
+    name: str,
+    coordinates: list[list[float]],
+    *,
+    closed: bool,
+    source: str | None = None,
+    overwrite: bool = False,
+) -> AirfoilModel:
+    """Insert an airfoil, idempotently by name (case-insensitive) and content hash.
+
+    A new name inserts a row (``closed`` or in work). The same name with the same hash returns
+    the row unchanged. The same name with another hash is refused when the row is closed; when it
+    is in work it is refused unless ``overwrite`` replaces the coordinates.
+
+    Raises:
+        ConflictError: For a name that exists with other coordinates, as described above.
+        ValidationError: If ``coordinates`` has fewer than 3 points.
+    """
+    if len(coordinates) < 3:
+        raise ValidationError(message=f"Airfoil '{name}' needs at least 3 coordinates.")
+    new_hash = content_hash(coordinates)
+    existing = _find_by_name(db, name)
+    if existing is not None:
+        if existing.content_hash == new_hash:
+            return existing
+        if existing.release_state == "closed":
+            raise ConflictError(
+                message=(
+                    f"Airfoil '{existing.name}' is closed for change and has other coordinates. "
+                    "Store the changed contour under a new name."
+                ),
+                details={"name": existing.name},
+            )
+        if not overwrite:
+            raise ConflictError(
+                message=(
+                    f"Airfoil '{existing.name}' exists in work with other coordinates. "
+                    "Pass overwrite to replace it."
+                ),
+                details={"name": existing.name},
+            )
+        existing.coordinates = [list(p) for p in coordinates]
+        existing.content_hash = new_hash
+        if source is not None:
+            existing.source_file = source
+        db.flush()
+        return existing
+    now = datetime.now(timezone.utc)
+    row = AirfoilModel(
+        name=name,
+        coordinates=[list(p) for p in coordinates],
+        source_file=source,
+        content_hash=new_hash,
+        release_state="closed" if closed else "in_work",
+        closed_at=now if closed else None,
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def close_airfoil(db: Session, name: str) -> AirfoilModel:
+    """Close an airfoil for change; idempotent on a closed one. There is no way back.
+
+    Raises:
+        NotFoundError: If no airfoil of that name exists.
+    """
+    row = _find_by_name(db, name)
+    if row is None:
+        raise NotFoundError(entity="Airfoil", resource_id=name)
+    if row.release_state != "closed":
+        row.release_state = "closed"
+        row.closed_at = datetime.now(timezone.utc)
+        db.flush()
+    return row
+
+
+def airfoil_reference_name(reference: str) -> str:
+    """The bare airfoil name of a stored reference: no folder, no trailing ``.dat``."""
+    base = reference.replace("\\", "/").rsplit("/", 1)[-1]
+    return base[:-4] if base.lower().endswith(".dat") else base
+
+
+def missing_airfoils(db: Session, aeroplane) -> list[str]:
+    """The names an aeroplane's cross-sections reference that have no airfoil row.
+
+    Accepts today's path form (``./components/airfoils/x.dat``) and bare names. Sorted, unique
+    (case-insensitive, first spelling kept).
+    """
+    known = {name.lower() for (name,) in db.query(AirfoilModel.name).all()}
+    missing: dict[str, str] = {}
+    for wing in aeroplane.wings:
+        for xsec in wing.x_secs:
+            name = airfoil_reference_name(xsec.airfoil or "")
+            if name and name.lower() not in known:
+                missing.setdefault(name.lower(), name)
+    return sorted(missing.values())
 
 
 def save_airfoil_dat(directory: Path, file_name: str, content: bytes, overwrite: bool) -> bool:
@@ -159,13 +281,7 @@ def import_directory(db: Session, directory: str) -> AirfoilImportResult:
             continue
 
         try:
-            model = AirfoilModel(
-                name=airfoil_name,
-                coordinates=coords,
-                source_file=dat_file.name,
-            )
-            db.add(model)
-            db.flush()
+            create_airfoil(db, airfoil_name, coords, closed=True, source=dat_file.name)
             existing_names.add(airfoil_name.lower())
             result.imported += 1
             result.imported_names.append(airfoil_name)
