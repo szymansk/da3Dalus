@@ -1588,7 +1588,9 @@ the cell voltage, `i_bat_max` the C-rate), the other outputs keep their values (
 missing **part** (motor, battery or propeller), whose required fields are then absent too, still fails the
 formula with `missing_input` naming the part. The read substitutes nothing: a default is taken only by the
 formula that uses the value, through `ctx.default` (below). In slice 1 the only such default is the motor
-efficiency of route A; the chemistry table of the cell voltage and the default `I_0` are later slices.
+efficiency of route A and, from slice 3, the nominal cell voltage, a **keyed** default (`keyed_by: chemistry`,
+`by_key`: the value per chemistry; `ctx.default(parameter, key=...)`; a battery with no chemistry takes the
+plain `value`), taken by the readers of the pack voltage and of the rated energy; the default `I_0` is a later slice.
 
 **Binding of canon input quantities to the input:**
 - **Units.** A value is given, and a result returned, in the unit the canon model declares for the

@@ -46,6 +46,10 @@ class Absent(BaseModel):
     datum: str = Field(min_length=1)
 
 
+KEY_MARK = "#"
+"""Joins a parameter or qualified slug and the key of a keyed default: ``u_cell#lihv``."""
+
+
 @dataclass(frozen=True)
 class OfferedDefault:
     """The canon default a formula may take for an absent optional parameter (ch. 8.11, 8.12).
@@ -168,7 +172,7 @@ class Context:
         self._taken = [] if taken is None else taken
         self._declared: set[str] = set()  # the parameters whose take this context declared
 
-    def default(self, parameter: str) -> float:
+    def default(self, parameter: str, key: str | None = None) -> float:
         """Take the canon default of an absent optional parameter (ch. 8.11, 8.12; ADR 0020).
 
         Called by the formula only where its route uses the value, so that a default is claimed only
@@ -176,38 +180,52 @@ class Context:
         logs it) and declared once per context by the ``notice`` ``catalogue_default_used``, which
         names the datum, the value and its source.
 
+        A keyed default (``keyed_by``/``by_key``, e.g. the cell voltage by chemistry) takes the value
+        of ``key``; without a key it takes the plain ``value``.
+
         Args:
             parameter: The formula's parameter name.
+            key: The key of a keyed default (the battery chemistry), or ``None`` if none is given.
 
         Returns:
             The default value, in the canon unit of the quantity.
 
         Raises:
             KeyError: If no default is offered for the parameter: it is present, not optional, or
-                its quantity has no default (a defect of the formula, never a user error).
+                its quantity has no default; or the default has no value for ``key`` (a defect of
+                the formula or of the canon, never a user error).
         """
         if parameter not in self._defaults:
             msg = f"no canon default is offered for the parameter {parameter!r}"
             raise KeyError(msg)
         offered = self._defaults[parameter]
-        if parameter not in self._taken:
-            self._taken.append(parameter)
         default, quantity = offered.default, offered.slug.partition(":")[2]
-        if parameter not in self._declared:
-            self._declared.add(parameter)
+        if key is not None and key not in default.by_key:
+            msg = f"the canon default of {quantity!r} has no value for the key {key!r}"
+            raise KeyError(msg)
+        value = default.value if key is None else default.by_key[key]
+        taken = parameter if key is None else f"{parameter}{KEY_MARK}{key}"
+        if taken not in self._taken:
+            self._taken.append(taken)
+        if taken not in self._declared:
+            self._declared.add(taken)
+            detail: dict[str, JsonValue] = {
+                "datum": offered.datum,
+                "quantity": quantity,
+                "value": value,
+                "unit": default.unit,
+                "source": default.source,
+            }
+            if key is not None:
+                detail["key"] = key
+            keyed = "" if key is None else f" for {default.keyed_by} `{key}`"
             self.warn(
                 "catalogue_default_used",
-                f"`{offered.datum}` is not given; the canon default {default.value} {default.unit} "
-                f"of `{quantity}` is used ({default.source}).",
-                {
-                    "datum": offered.datum,
-                    "quantity": quantity,
-                    "value": default.value,
-                    "unit": default.unit,
-                    "source": default.source,
-                },
+                f"`{offered.datum}` is not given; the canon default {value} {default.unit} "
+                f"of `{quantity}`{keyed} is used ({default.source}).",
+                detail,
             )
-        return default.value
+        return value
 
     @property
     def defaults_taken(self) -> tuple[str, ...]:

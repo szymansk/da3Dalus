@@ -453,6 +453,8 @@ def default_marks(data: dict, model: dict) -> None:
             "basis": d["basis"],
             "source": d["source"],
             "regime": d["regime"],
+            "keyed_by": d.get("keyed_by"),
+            "by_key": d.get("by_key", {}),
             "quantities": sorted(seen - {slug}),
             "formulas": sorted(used),
         }

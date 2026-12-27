@@ -12,6 +12,9 @@
 #                          field carries the citation independently of the basis; the navigator
 #                          marks it separately ("to be set by the designer")
 #   source — the citation
+#   keyed_by, by_key — optional, together: a keyed default (gh-1575) names the catalogue field that
+#              selects the value (e.g. chemistry) and states one value per key in the quantity's unit;
+#              source and regime cover every key; `value` is what a take without a key gets
 #   regime — ADR 0028: why the value holds for RC/UAV (chord Re 3e4–1e6, Mach <= 0.3, no wheel
 #            brakes), or "regime-independent"
 # Values moved from the quantity entries; touchdown changed to 1.1 (maintainer, 2026-10-17).
@@ -35,6 +38,13 @@ cell-voltage-nominal:
   unit: "V"
   basis: start
   source: "SkyRC, \"RC Battery Lineup: Voltage Ranges by Chemistry Types\", SkyRC Blog, 2024-12-26 (https://blog.skyrc.com/rc-battery-lineup-voltage-ranges-by-chemistry-types/): nominal per cell LiPo 3.7 V (LiHV 3.8 V, LiFe 3.2 V, Li-Ion 3.6 V, NiMH 1.2 V); the default is the LiPo value, the fallback of a battery with neither cell_voltage_v nor chemistry (maintainer 2026-10-25, #1245); a battery with a chemistry takes that chemistry's value from the same source"
+  keyed_by: chemistry
+  by_key:
+    lipo: 3.7
+    lihv: 3.8
+    life: 3.2
+    li_ion: 3.6
+    nimh: 1.2
   regime: "regime-independent: a property of the cell chemistry, not of the flow; a mid-discharge value, so the rated mAh times it is the energy at the manufacturer's test rate; the caller overrides it for another chemistry"
 
 gravity:

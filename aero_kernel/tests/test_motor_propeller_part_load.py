@@ -30,6 +30,7 @@ from aero_kernel.solvers.air import AirState
 from aero_kernel.solvers.opti import LevelFlightPoint, LevelPoint
 from aero_kernel.tests import powertrain_reference as reference
 from aero_kernel.tests.components_builders import (
+    TEST_CELL_VOLTAGE_V,
     complete_components_with_table,
 )
 from aero_kernel.tests.engine_builders import request
@@ -115,6 +116,7 @@ def bound_inputs(**extra: Any) -> dict[str, Any]:
         "motor-no-load-current": I0,
         "motor-circuit-resistance": RM,
         "battery-voltage": U_BAT,
+        "cell-voltage-nominal": TEST_CELL_VOLTAGE_V,
         "motor-max-power": 650.0,
         "propeller-diameter": D_PROP,
         "motor-efficiency": 0.8,

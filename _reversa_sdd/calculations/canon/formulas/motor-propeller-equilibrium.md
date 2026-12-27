@@ -23,11 +23,12 @@ inputs:
   i_0: motor-no-load-current
   r_m: motor-circuit-resistance
   u_bat: battery-voltage
+  u_cell: cell-voltage-nominal
   p_mot_max: motor-max-power
   d_prop: propeller-diameter
   eta_mot: motor-efficiency
 outputs: {n_prop: propeller-speed, q_m: motor-torque}
-optional: [r_m, i_0, p_mot_max, eta_mot]
+optional: [r_m, i_0, p_mot_max, eta_mot, u_bat, u_cell]
 embeds: [advance-ratio-from-speed, propeller-table-lookup]
 variables: [propeller-speed]
 ---
@@ -44,7 +45,7 @@ route A (R_m absent): n_prop = min( K_v * U_bat / 60 ,  n_prop  with  C_P(J) * r
 both routes:          Q_m = C_P(J) * rho * n_prop^2 * D_prop^5 / (2*pi)          (torque absorbed; equal to the motor torque at the balance on route B; route A below the power limit: upper estimate)
 ```
 
-**Produces** [[propeller-speed]] · [[motor-torque]]  ·  **from** [[components]] · [[flight-speed]] · [[air-density]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
+**Produces** [[propeller-speed]] · [[motor-torque]]  ·  **from** [[components]] · [[flight-speed]] · [[air-density]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[cell-voltage-nominal]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
 
 **Second output: the motor torque** (maintainer, 2026-10-19, #1174). The balance already equates
 motor and propeller torque; `Q_m = C_P(J)·ρ·n_prop²·D_prop⁵/(2π) = P_shaft/(2π·n_prop)` is that torque

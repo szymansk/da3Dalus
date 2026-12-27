@@ -28,6 +28,7 @@ inputs:
   i_0: motor-no-load-current
   r_m: motor-circuit-resistance
   u_bat: battery-voltage
+  u_cell: cell-voltage-nominal
   p_mot_max: motor-max-power
   d_prop: propeller-diameter
   eta_mot: motor-efficiency
@@ -38,7 +39,7 @@ outputs:
   r_t: thrust-demand-ratio
 embeds: [motor-propeller-equilibrium, advance-ratio-from-speed, propeller-table-lookup, thrust-at-airspeed-from-coefficient]
 variables: [flight-speed]
-optional: [r_m, i_0, p_mot_max, eta_mot]
+optional: [r_m, i_0, p_mot_max, eta_mot, u_bat, u_cell]
 postconditions:
   - {id: demand_within_full_throttle, parameter: r_t, on_violation: warning}
 ---
@@ -59,7 +60,7 @@ both routes:             I_bat = P_bat / U_bat
 demand against supply:   r_T = D / T_full(V)                  T_full = C_T(J) * rho * n_prop^2 * D_prop^4 at the full-throttle n_prop of motor-propeller-equilibrium
 ```
 
-**Produces** [[propeller-speed-part-load]] · [[battery-current]] · [[battery-power]] · [[thrust-demand-ratio]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[components]] · [[flight-speed]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
+**Produces** [[propeller-speed-part-load]] · [[battery-current]] · [[battery-power]] · [[thrust-demand-ratio]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[components]] · [[flight-speed]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[cell-voltage-nominal]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
 
 **Kind: a procedure with two routes, selected by data.** Flight time and range need the **battery power** at the speed flown, and in level flight the propeller does not run at full throttle: it turns where its thrust equals the drag. This entry solves that balance — the part-load counterpart of [[motor-propeller-equilibrium]], which answers only for full throttle (maintainer, 2026-10-25, #1235; "Weg 2"). It replaces the quotient 'aerodynamic power over one assumed total efficiency' (`propulsive-efficiency`, deleted, ADR 0021).
 

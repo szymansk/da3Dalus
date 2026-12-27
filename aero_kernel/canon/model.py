@@ -22,9 +22,11 @@ from pydantic import (
     ConfigDict,
     Discriminator,
     Field,
+    SerializerFunctionWrapHandler,
     StringConstraints,
     Tag,
     field_validator,
+    model_serializer,
     model_validator,
 )
 from pydantic_core import PydanticCustomError
@@ -128,6 +130,10 @@ class Default(BaseModel):
             expected to be changed by the designer; it may be sourced).
         source: Citation of where the value comes from (ADR 0028).
         regime: The flight regime the value is valid for (ADR 0028).
+        keyed_by: For a keyed default, the name of the catalogue field that selects the value (for
+            example ``chemistry``); ``None`` for a plain default.
+        by_key: For a keyed default, the value per key, in ``unit``; the source and regime above
+            cover every key. ``value`` is then what an unkeyed take (the key is not given) gets.
     """
 
     model_config = _MODEL_CONFIG
@@ -137,6 +143,24 @@ class Default(BaseModel):
     basis: DefaultBasis
     source: NonBlank
     regime: NonBlank
+    keyed_by: NonBlank | None = None
+    by_key: dict[NonBlank, FiniteNumber] = {}
+
+    @model_validator(mode="after")
+    def _check_keyed(self) -> Self:
+        """A keyed default names its key field and states at least one value; a plain one states neither."""
+        if (self.keyed_by is None) != (not self.by_key):
+            msg = "keyed_by and by_key must be given together"
+            raise ValueError(msg)
+        return self
+
+    @model_serializer(mode="wrap")
+    def _serialise(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
+        """Leave the key fields out of a plain default, so that its form and the model hash are unchanged."""
+        data: dict[str, object] = handler(self)
+        if self.keyed_by is None:
+            del data["keyed_by"], data["by_key"]
+        return data
 
 
 DATA_KINDS = ("geometry", "component", "default", "app", "evaluation")
@@ -829,10 +853,11 @@ def _default_problem(where: str, default: Default, quantity: Quantity | None) ->
         return (
             f"default of {where}: unit {default.unit} differs from the quantity's {quantity.unit}"
         )
-    if quantity.positive and default.value <= 0:
-        return f"default of positive quantity {where} must be > 0"
-    if quantity.at_most is not None and default.value > quantity.at_most:
-        return f"default of {where} exceeds its at_most {quantity.at_most}"
+    for value in (default.value, *default.by_key.values()):
+        if quantity.positive and value <= 0:
+            return f"default of positive quantity {where} must be > 0"
+        if quantity.at_most is not None and value > quantity.at_most:
+            return f"default of {where} exceeds its at_most {quantity.at_most}"
     return None
 
 

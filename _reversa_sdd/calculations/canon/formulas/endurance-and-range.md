@@ -31,13 +31,14 @@ inputs:
   i_0: motor-no-load-current
   r_m: motor-circuit-resistance
   u_bat: battery-voltage
+  u_cell: cell-voltage-nominal
   p_mot_max: motor-max-power
   d_prop: propeller-diameter
   eta_mot: motor-efficiency
 outputs: {t_est: endurance-estimate, r_est: range-estimate}
 embeds: [motor-propeller-part-load]
 variables: [flight-speed]
-optional: [r_m, i_0, p_mot_max, eta_mot]
+optional: [r_m, i_0, p_mot_max, eta_mot, u_bat, u_cell, e_bat]
 ---
 
 # Endurance and range at the airplane's own two speeds — the estimate
@@ -49,7 +50,7 @@ t_est = 3600 * E_bat / P_bat(V_mp)            R_est = V_md * t(V_md) = 3600 * E_
 P_bat(V) := battery-power of motor-propeller-part-load at V   (thrust = drag, level flight)
 ```
 
-**Produces** [[endurance-estimate]] · [[range-estimate]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[battery-capacity]] · [[minimum-sink-speed]] · [[minimum-drag-speed]] · [[components]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
+**Produces** [[endurance-estimate]] · [[range-estimate]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[battery-capacity]] · [[minimum-sink-speed]] · [[minimum-drag-speed]] · [[components]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[cell-voltage-nominal]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
 
 **Kind: a procedure — the part-load chain at two named speeds.** The battery power comes from [[motor-propeller-part-load]] (thrust = drag, motor model, propeller table) at `V_mp`, the speed of least *aerodynamic* power, and at `V_md`, the speed of least drag; endurance is the rated energy over that power, `t = 3600·E_bat/P_bat`, and the range `R = V·t`. There is **no assumed drive-train efficiency** (maintainer, 2026-10-25, #1235).
 
