@@ -264,11 +264,10 @@ class FrequencyInputs(BaseModel):
 
     speed_m_s: float
     mass_kg: float
-    dynamic_pressure_pa: float = Field(description="0.5 rho V^2, ISA sea-level rho.")
-    wing_loading_n_m2: float = Field(description="m g / S with the kernel's reference area.")
-    wing_reference_area_m2: float
     span_m: float
-    lift_curve_slope_per_rad: float = Field(description="The kernel's C_L_alpha.")
+    n_per_alpha_figure: str = Field(
+        description="The name of the figure in the same set that n/alpha was taken from."
+    )
 
 
 class FrequencyPosition(BaseModel):
@@ -276,7 +275,7 @@ class FrequencyPosition(BaseModel):
 
     value: float | None = Field(description="omega^2 / (n/alpha), or null with no position.")
     n_per_alpha_g_per_rad: float | None = Field(
-        description="n/alpha computed statically as q C_L_alpha / (W/S), not the simulation's."
+        description="The simulation's static n/alpha at the frequency's speed, from the same figure set."
     )
     scale_n: float | None = Field(description="N = 60 m / b of the design.")
     bounds: list[FrequencyBoundShown]

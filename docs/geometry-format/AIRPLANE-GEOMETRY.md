@@ -1211,24 +1211,27 @@ verdict**.
   3.2.2.1.1 / Figure 2 (Category B), 0.085 (Level 1) and 0.038 (Level 2), scaled with
   `N = 60 m / b` of the design after Foster (2004), *Dynamic Stability and Handling Qualities of
   Small Unmanned-Aerial-Vehicles* (BYU), ch. 5.4-5.5. Foster used a fixed N = 80; N per design is
-  da3Dalus's generalisation. `n/alpha` is computed statically as `q C_L_alpha / (W/S)` (`value`,
-  `n_per_alpha_g_per_rad`, `scale_n`, `bounds` with `unscaled_lower` and `lower`, and the `inputs`):
-  q from the figure's `conditions.speed_m_s` and the density of the fleet comparison (ISA sea level,
-  1.225 kg/m^3; the conditions carry no altitude), W/S from `conditions.mass_kg` and the kernel's
-  `wing-reference-area`, b from `wing-span`, and C_L_alpha from the kernel quantity
-  `lift-curve-slope-best-glide` (the whole-aircraft slope per rad at the zero-lift angle and the
-  minimum-drag speed, a single value without worlds; the only lift-curve slope the kernel
-  computes, so it is not the slope at the figure's own speed; the kernel is asked only when such a
-  figure and a Category B mission are present). The statement reads `meets the span-scaled Level 1
+  da3Dalus's generalisation. `n/alpha` is not computed by da3Dalus (gh-1613): it is the value of the
+  figure `static_load_factor_per_alpha` (unit `g/rad`) of the **same figure set** as the frequency,
+  the simulation's static `n/alpha` at the frequency's speed (the name may still change). Its
+  `conditions.speed_m_s` and `conditions.mass_kg` must equal the frequency's within a relative
+  tolerance of 1e-6; otherwise there is no position. The response carries `value`,
+  `n_per_alpha_g_per_rad`, `scale_n`, `bounds` with `unscaled_lower` and `lower`, and the `inputs`
+  (`speed_m_s`, `mass_kg`, `span_m` and `n_per_alpha_figure`, the name of the figure n/alpha was
+  taken from). b is the kernel's `wing-span`; N = 60 m / b. The kernel is asked for no lift-curve
+  slope (the earlier use of `lift-curve-slope-best-glide`, the slope at the zero-lift angle, was
+  the wrong operating point). The statement reads `meets the span-scaled Level 1
   minimum`, `below the span-scaled Level 1 minimum` or `below the span-scaled Level 2 minimum
   (Foster 2004, phase B, N = 60 m / b)`. Only the mission that maps to Category B (`trainer`, the
   assumption of gh-1594) gets a position; `aerobatic` (Category A), other missions and calls
   without a mission give `no position: ...` with the reason (Foster examined Category B only), as
-  do a figure without `speed_m_s` or `mass_kg`, a `not_confirmed` one, a unit other than `rad/s`
-  and a kernel failure (never a substitute). No upper bound is used: it depends strongly on the
+  do a figure without `speed_m_s` or `mass_kg`, a `not_confirmed` one, a unit other than `rad/s`,
+  a set without `static_load_factor_per_alpha` (`the figure set carries no static n/alpha`), one
+  that is `not_confirmed`, has another unit or another state, and a failed `wing-span` (never a
+  substitute). No upper bound is used: it depends strongly on the
   reference span. The `assumptions` are the span as the scale, a similar mass distribution (Froude
   similarity), two aircraft in Foster's flight test, mostly estimated inertia on the simulation
-  side, and the C_L_alpha choice above. The `caveat` says that the position replaces neither the
+  side, and the n/alpha source above. The `caveat` says that the position replaces neither the
   static margin nor trimmability. A placement, not a verdict.
 
 - **Fleet comparison (gh-1597).** Thirteen figures carry a `fleet` list (a `fleet_reason` instead
