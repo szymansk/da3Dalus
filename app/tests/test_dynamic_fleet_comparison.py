@@ -122,6 +122,7 @@ def test_steady_roll_rate_gives_raw_and_pb_over_2v():
 def test_a_figure_outside_the_table_has_no_rule():
     assert fleet.rules_of("spiral_time_to_double") == ()
     assert fleet.rules_of("load_factor_per_degree") == ()
+    assert fleet.rules_of("static_load_factor_per_alpha") == ()  # gh-1613: no fleet rule yet
 
 
 def test_a_rule_missing_an_input_gives_none():
@@ -434,3 +435,9 @@ def test_a_fleet_computed_with_two_core_versions_accepts_either():
     ).model_copy(update={"core_version": "v3"})
     (got,), _ = fleet.compare(ref, other, DESIGN)
     assert "computed with core version v3, the fleet with v1, v2" in got.notes
+
+
+def test_the_static_n_alpha_figure_compares_to_nothing_and_raises_nothing():
+    """gh-1613: a figure with no rule gives no comparison and no reason; it is not an error."""
+    figure = design_figure("static_load_factor_per_alpha", 14.0)
+    assert fleet.compare(synthetic(), figure, DESIGN) == ([], None)
