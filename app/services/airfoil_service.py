@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
+import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -11,7 +14,14 @@ from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ConflictError, InternalError, NotFoundError, ValidationError
+from app.core.config import AIRFOILS_DIR, settings
+from app.core.exceptions import (
+    ConflictError,
+    InternalError,
+    NotFoundError,
+    ValidationDomainError,
+    ValidationError,
+)
 from app.models.airfoil import AirfoilModel
 from app.schemas.airfoil import AirfoilImportResult, AirfoilRead, AirfoilSummary
 
@@ -122,6 +132,58 @@ def airfoil_reference_name(reference: str) -> str:
     return base[:-4] if base.lower().endswith(".dat") else base
 
 
+@contextmanager
+def reader_session():
+    """A short-lived session for readers that hold no session of their own.
+
+    The same way ``cad_designer``'s airfoil reader opens one: ``SessionLocal`` looked up at call
+    time, closed on exit.
+    """
+    from app.db import session as session_module
+
+    db = session_module.SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def materialise_dat(db: Session, name: str) -> Path:
+    """The path of a ``.dat`` file holding an airfoil of the table (the only writer of the cache).
+
+    ``<AIRFOIL_CACHE_DIR>/<content_hash[:16]>/<name>.dat``: one header line with the name, then one
+    ``x y`` line per point, each float written with ``repr`` so it reads back bit-exactly. The hash
+    is in the path, so a changed airfoil is a new file and nothing is ever invalidated. Written to
+    a temporary file in the same directory and moved with ``os.replace``; an existing file is
+    returned as it is.
+
+    Raises:
+        NotFoundError: If no airfoil of that name exists.
+    """
+    row = _find_by_name(db, name)
+    if row is None:
+        raise NotFoundError(
+            message=f"Airfoil '{name}' is not in the airfoil table.",
+            entity="Airfoil",
+            resource_id=name,
+        )
+    directory = Path(settings.AIRFOIL_CACHE_DIR) / row.content_hash[:16]
+    target = directory / f"{row.name}.dat"
+    if target.is_file():
+        return target
+    directory.mkdir(parents=True, exist_ok=True)
+    lines = [row.name] + [f"{x!r} {y!r}" for x, y in row.coordinates]
+    fd, temp_name = tempfile.mkstemp(dir=directory, prefix=".tmp-", suffix=".dat")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+        os.replace(temp_name, target)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
+    return target
+
+
 def missing_airfoils(db: Session, aeroplane) -> list[str]:
     """The names an aeroplane's cross-sections reference that have no airfoil row.
 
@@ -136,6 +198,53 @@ def missing_airfoils(db: Session, aeroplane) -> list[str]:
             if name and name.lower() not in known:
                 missing.setdefault(name.lower(), name)
     return sorted(missing.values())
+
+
+def legacy_dat_file(reference: str) -> Path | None:
+    """A ``.dat`` file the application's writers still produce, for a reference not in the table.
+
+    Stop-gap until the writers insert rows (gh-1583 slice 3) and the folder is switched off as a
+    source (slice 5): a file that exists as given, else ``AIRFOILS_DIR/<name>.dat``. Never a
+    substitute: ``None`` when neither exists.
+    """
+    if not reference:
+        return None
+    given = Path(reference)
+    if given.is_file():
+        return given.resolve()
+    candidate = AIRFOILS_DIR / f"{airfoil_reference_name(reference)}.dat"
+    return candidate if candidate.is_file() else None
+
+
+def stored_airfoil_name(db: Session, reference: str) -> str | None:
+    """The name of an airfoil as stored, for a reference in any case; ``None`` if it has none.
+
+    The table row first, else the stop-gap file of :func:`legacy_dat_file`.
+    """
+    name = airfoil_reference_name(reference)
+    row = _find_by_name(db, name) if name else None
+    if row is not None:
+        return row.name
+    legacy = legacy_dat_file(reference)
+    return legacy.stem if legacy is not None else None
+
+
+def require_airfoils(db: Session, aeroplane) -> None:
+    """Refuse an aeroplane whose airfoil references resolve neither in the table nor to a file.
+
+    Raises:
+        ValidationDomainError: Naming the aircraft and the unresolved airfoils (ADR 0020: nothing
+            is substituted).
+    """
+    unresolved = [n for n in missing_airfoils(db, aeroplane) if legacy_dat_file(n) is None]
+    if unresolved:
+        raise ValidationDomainError(
+            message=(
+                f"Aircraft '{aeroplane.name}' cannot be computed: airfoil(s) "
+                f"{', '.join(unresolved)} are not in the airfoil table."
+            ),
+            details={"aeroplane": aeroplane.name, "airfoils": unresolved},
+        )
 
 
 def save_airfoil_dat(directory: Path, file_name: str, content: bytes, overwrite: bool) -> bool:

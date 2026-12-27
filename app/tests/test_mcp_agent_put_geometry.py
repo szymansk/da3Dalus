@@ -33,7 +33,7 @@ from app.models.component_tree import ComponentTreeNodeModel
 from app.services import (
     agent_interface_service as svc,
     canon_aeroplane_input,
-    create_wing_configuration,
+    airfoil_service,
     fuselage_service,
     geometry_import_service,
     wing_service,
@@ -83,8 +83,7 @@ def airfoils_dir(client_and_db, tmp_path, monkeypatch) -> Path:
     directory.mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(geometry_import_service, "AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_airfoil_map", None)
+    monkeypatch.setattr(airfoil_service, "AIRFOILS_DIR", directory)
     write_dat(directory / "testfoil.dat", naca00xx(0.12))
     return directory
 
@@ -680,8 +679,9 @@ def test_a_string_the_kernel_does_not_accept_has_no_contour(name):
 
 
 def test_get_geometry_inline_gives_the_kernels_coordinates_for_a_designation(
-    airfoils_dir, factory, session
+    airfoils_dir, factory, session, airfoils_not_in_table
 ):
+    airfoils_not_in_table("naca0009")
     plane = v_tail_plane(session)
     out = call("get_geometry", {"aircraft_id": str(plane.uuid)})
     tail = _airfoils(out["geometry"], TAIL)
@@ -694,8 +694,9 @@ def test_get_geometry_inline_gives_the_kernels_coordinates_for_a_designation(
 
 
 def test_reference_mode_keeps_the_designation_and_the_file_reference(
-    airfoils_dir, factory, session
+    airfoils_dir, factory, session, airfoils_not_in_table
 ):
+    airfoils_not_in_table("naca0009")
     plane = v_tail_plane(session)
     out = call("get_geometry", {"aircraft_id": str(plane.uuid), "airfoils": "reference"})
     assert _airfoils(out["geometry"], TAIL) == ["naca0009", "naca0009"]
@@ -733,8 +734,9 @@ def test_round_trip_keeps_document_and_hash_and_stores_a_file_not_the_designatio
 
 
 def test_the_kernel_input_of_original_and_copy_carries_equal_coordinates(
-    airfoils_dir, factory, session
+    airfoils_dir, factory, session, airfoils_not_in_table
 ):
+    airfoils_not_in_table("naca0009")
     plane = v_tail_plane(session)
     original = call("get_geometry", {"aircraft_id": str(plane.uuid)})["geometry"]
     created = put(original, "copy")
@@ -771,7 +773,8 @@ def test_put_geometry_still_refuses_a_string_that_is_neither_file_nor_designatio
         call("put_geometry", {"document": document})
 
 
-def test_inline_airfoil_without_designations_leaves_the_name(airfoils_dir):
+def test_inline_airfoil_without_designations_leaves_the_name(airfoils_dir, airfoils_not_in_table):
+    airfoils_not_in_table("naca0012")
     assert canon_aeroplane_input.inline_airfoil("naca0012") == "naca0012"
     inlined = canon_aeroplane_input.inline_airfoil("naca0012", designations=True)
     assert inlined == {"coordinates": designation_contour("naca0012")}

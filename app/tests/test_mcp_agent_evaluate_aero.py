@@ -12,7 +12,7 @@ import pytest
 from aero_kernel.reference_fleet import PLAN_CG_MARKS, FleetMember, reference_document
 
 from app import mcp_agent_server
-from app.services import create_wing_configuration, evaluation_service, geometry_import_service
+from app.services import airfoil_service, evaluation_service, geometry_import_service
 from app.tests.test_mcp_agent_put_geometry import call
 
 pytestmark = [pytest.mark.aero, pytest.mark.integration]
@@ -29,8 +29,7 @@ def factory(client_and_db, tmp_path, monkeypatch):
     directory.mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(geometry_import_service, "AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_airfoil_map", None)
+    monkeypatch.setattr(airfoil_service, "AIRFOILS_DIR", directory)
     return factory_
 
 

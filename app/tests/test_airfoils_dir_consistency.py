@@ -17,12 +17,12 @@ def test_airfoils_dir_is_single_absolute_path_across_modules():
     from app.api.v2.endpoints import airfoils as api_airfoils
     from app.converters import openvsp_airfoil
     from app.core.config import AIRFOILS_DIR as canonical
-    from app.services import create_wing_configuration as cwc
+    from app.services import airfoil_service
 
     assert canonical.is_absolute()
     assert openvsp_airfoil.AIRFOILS_DIR == canonical, "import writer dir diverged"
     assert api_airfoils.AIRFOILS_DIR == canonical, "API serving dir diverged"
-    assert cwc._AIRFOILS_DIR == canonical, "wing-config reader dir diverged"
+    assert airfoil_service.AIRFOILS_DIR == canonical, "airfoil reader dir diverged"
 
 
 def test_generated_airfoil_is_found_regardless_of_cwd(tmp_path):

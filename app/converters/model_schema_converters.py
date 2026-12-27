@@ -38,6 +38,10 @@ logger = logging.getLogger(__name__)
 
 
 def aeroplane_model_to_aeroplane_schema_async(plane: AeroplaneModel) -> AeroplaneSchema:
+    from app.services import airfoil_service
+
+    with airfoil_service.reader_session() as db:
+        airfoil_service.require_airfoils(db, plane)
     plane_dict = plane.__dict__.copy()
     plane_dict["wings"] = {w.name: w for w in plane.wings}
     plane_dict["fuselages"] = {f.name: f for f in plane.fuselages}
@@ -84,23 +88,29 @@ def _sanitize_airfoil(airfoil: asb.Airfoil) -> asb.Airfoil:
 
 
 def _build_asb_airfoil(airfoil_ref) -> asb.Airfoil:
+    """The AeroSandbox airfoil of a reference, read from the airfoil table.
+
+    Raises:
+        NotFoundError: If the reference resolves to no file. Nothing is substituted, not even
+            AeroSandbox's own airfoil library (ADR 0020).
+    """
+    from app.core.exceptions import NotFoundError
     from app.services.create_wing_configuration import _resolve_airfoil_reference
 
     airfoil_ref_str = str(airfoil_ref)
-
-    # Use the central resolver (handles case-insensitive lookup, bare names, paths)
     resolved = _resolve_airfoil_reference(airfoil_ref_str)
-    if os.path.isfile(resolved):
-        return _sanitize_airfoil(
-            asb.Airfoil(
-                name=os.path.splitext(os.path.basename(resolved))[0],
-                coordinates=resolved,
-            )
+    if not os.path.isfile(resolved):
+        raise NotFoundError(
+            message=f"Airfoil '{airfoil_ref_str}' is not in the airfoil table.",
+            entity="Airfoil",
+            resource_id=airfoil_ref_str,
         )
-
-    # Fall back to ASB name-based lookup (e.g. "naca2412", "sd7037", UIUC names).
-    airfoil_name = os.path.splitext(os.path.basename(airfoil_ref_str))[0] or airfoil_ref_str
-    return _sanitize_airfoil(asb.Airfoil(name=airfoil_name))
+    return _sanitize_airfoil(
+        asb.Airfoil(
+            name=os.path.splitext(os.path.basename(resolved))[0],
+            coordinates=resolved,
+        )
+    )
 
 
 def _normalize_airfoil_reference_for_schema(airfoil_ref: asb.Airfoil | str) -> str:
@@ -127,11 +137,12 @@ def _normalize_airfoil_reference_for_schema(airfoil_ref: asb.Airfoil | str) -> s
             return f"./{relative}"
 
     # Bare name or name.dat -- try to resolve via case-insensitive lookup.
-    from app.services.create_wing_configuration import _find_airfoil_case_insensitive
+    from app.services import airfoil_service
 
-    found = _find_airfoil_case_insensitive(raw_reference)
-    if found:
-        return f"./components/airfoils/{found.name}"
+    with airfoil_service.reader_session() as db:
+        stored_name = airfoil_service.stored_airfoil_name(db, raw_reference)
+    if stored_name:
+        return f"./components/airfoils/{stored_name}.dat"
 
     return raw_reference
 
