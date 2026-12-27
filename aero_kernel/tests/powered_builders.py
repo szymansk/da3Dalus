@@ -20,7 +20,10 @@ from aero_kernel.schema import KernelWarning
 from aero_kernel.solvers.air import AirState
 from aero_kernel.solvers.opti import LevelFlightPoint, LevelPoint
 from aero_kernel.tests import powertrain_reference as reference
-from aero_kernel.tests.components_builders import complete_components_with_table
+from aero_kernel.tests.components_builders import (
+    TEST_CELL_VOLTAGE_V,
+    complete_components_with_table,
+)
 from aero_kernel.tests.formula_builders import inputs_from_model, solvers_with
 from aero_kernel.tests.stall_stubs import StubOpti
 from aero_kernel.tests.wing_builders import airplane_document
@@ -132,6 +135,7 @@ def bound_inputs(slug: str, mass: float = 3.4, n_lim: float = 6.0, **extra: Any)
         "motor-no-load-current": I0,
         "motor-circuit-resistance": RM,
         "battery-voltage": U_BAT,
+        "cell-voltage-nominal": TEST_CELL_VOLTAGE_V,
         "motor-max-power": 650.0,
         "propeller-diameter": reference.D_PROP,
         "motor-efficiency": 0.8,

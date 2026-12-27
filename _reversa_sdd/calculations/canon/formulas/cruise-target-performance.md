@@ -29,6 +29,7 @@ inputs:
   i_0: motor-no-load-current
   r_m: motor-circuit-resistance
   u_bat: battery-voltage
+  u_cell: cell-voltage-nominal
   p_mot_max: motor-max-power
   d_prop: propeller-diameter
   eta_mot: motor-efficiency
@@ -38,7 +39,7 @@ applications:
     given: [cruise-speed-target]
 embeds: [motor-propeller-part-load]
 variables: [flight-speed]
-optional: [r_m, i_0, p_mot_max, eta_mot]
+optional: [r_m, i_0, p_mot_max, eta_mot, u_bat, u_cell, e_bat]
 ---
 
 # Endurance and range at the mission's cruise speed
@@ -51,7 +52,7 @@ t_cruise = 3600 * E_bat / P_bat
 R_cruise = V_cruise,target * t_cruise
 ```
 
-**Produces** [[endurance-at-cruise-target]] · [[range-at-cruise-target]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[battery-capacity]] · [[cruise-speed-target]] · [[components]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
+**Produces** [[endurance-at-cruise-target]] · [[range-at-cruise-target]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[battery-capacity]] · [[cruise-speed-target]] · [[components]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[cell-voltage-nominal]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]]
 
 **Kind: a procedure — the part-load chain at a named speed.** At the target speed the battery power
 comes from [[motor-propeller-part-load]] (level-flight `α` from `L = m·g`, drag from the solver — ADR 0026

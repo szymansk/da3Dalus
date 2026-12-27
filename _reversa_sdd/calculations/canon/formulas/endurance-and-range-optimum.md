@@ -29,6 +29,7 @@ inputs:
   i_0: motor-no-load-current
   r_m: motor-circuit-resistance
   u_bat: battery-voltage
+  u_cell: cell-voltage-nominal
   p_mot_max: motor-max-power
   d_prop: propeller-diameter
   eta_mot: motor-efficiency
@@ -36,7 +37,7 @@ inputs:
 outputs: {t_max: max-endurance, r_max: max-range}
 embeds: [motor-propeller-part-load]
 variables: [flight-speed]
-optional: [r_m, i_0, p_mot_max, eta_mot]
+optional: [r_m, i_0, p_mot_max, eta_mot, u_bat, u_cell, e_bat]
 preconditions:
   - {id: stall_speed_usable, parameter: v_s, on_violation: error}
 ---
@@ -52,7 +53,7 @@ P_bat(V), r_T(V) := battery-power, thrust-demand-ratio of motor-propeller-part-l
 V_S              := stall-speed (quantity of application `clean`, read as an input)
 ```
 
-**Produces** [[max-endurance]] · [[max-range]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[battery-capacity]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[components]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]] · [[stall-speed]]
+**Produces** [[max-endurance]] · [[max-range]]  ·  **from** [[airplane]] · [[aircraft-mass]] · [[gravity]] · [[air-density]] · [[battery-capacity]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[components]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[cell-voltage-nominal]] · [[motor-max-power]] · [[propeller-diameter]] · [[motor-efficiency]] · [[stall-speed]]
 
 **Kind: an optimisation problem.** The speed is not given but found: the one at which the **battery power** of the part-load chain is least (endurance) or the battery energy per metre `P_bat/V` is least (range). The domain is the speeds the airplane can fly level — from the stall speed up to where the required thrust reaches the full-throttle thrust (`r_T ≤ 1`, [[thrust-demand-ratio]]). This is the **optimised** value of decision 2 (maintainer, 2026-10-25, #1235); [[endurance-and-range]] gives the estimate at `V_mp` and `V_md`, which does not exceed it where its speeds lie inside the domain. Approval asks, on top of source and scale: **no bound active at the optimum** (an optimum at `V_S` or at `r_T = 1` is reported, not accepted silently) and **what is returned when the solver fails** — never a value.
 

@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from itertools import pairwise
 from typing import Protocol, cast
 
-from aero_kernel.components import Components
+from aero_kernel.components import Battery, Components
 from aero_kernel.config import config
 from aero_kernel.context import Context, Inputs
 from aero_kernel.errors import ErrorCategory, FormulaError
@@ -33,6 +33,7 @@ __all__ = [
     "WindingResistanceRoute",
     "advance_ratio_of",
     "balance_tolerance",
+    "battery_voltage_of",
     "bisect_root",
     "covered_pairs",
     "current_at_speed",
@@ -45,6 +46,7 @@ __all__ = [
     "optional",
     "part_load_of",
     "propeller_torque",
+    "rated_energy_of",
     "scan_grid",
     "table_lookup_of",
     "terminal_voltage",
@@ -129,6 +131,56 @@ def _missing_motor_value(parameter: str, data: list[str], why: str) -> FormulaEr
     )
 
 
+_MAH_PER_AH = 1000.0  # the charge is held in mAh, the energy in Wh
+
+
+def battery_voltage_of(x: Inputs, ctx: Context) -> float:
+    """The nominal pack voltage in V: the read ``u_bat``, or the cells times the keyed cell default.
+
+    ``u_bat`` is absent where the battery states no ``cell_voltage_v``. Then the pack voltage is
+    ``cells * U_cell`` with ``U_cell`` the canon default of ``cell-voltage-nominal`` for the battery's
+    ``chemistry`` (``defaults.yaml``), or its plain value where the battery names none; taken through
+    ``ctx.default`` and so declared (ADR 0020, ARCHITECTURE ch. 8.11).
+
+    Args:
+        x: The formula inputs: ``components``, ``u_bat``, ``u_cell``.
+        ctx: The formula context (for the default).
+
+    Returns:
+        The nominal pack voltage in V.
+    """
+    u_bat = optional(x, "u_bat")
+    if u_bat is not None:
+        return u_bat
+    battery = _battery_of(x)
+    return battery.cells * ctx.default("u_cell", key=battery.chemistry)
+
+
+def rated_energy_of(x: Inputs, ctx: Context) -> float:
+    """The rated pack energy in Wh: the read ``e_bat``, or the charge times the pack voltage.
+
+    Args:
+        x: The formula inputs: ``components``, ``e_bat``, ``u_bat``, ``u_cell``.
+        ctx: The formula context (for the default of the cell voltage).
+
+    Returns:
+        ``E_bat = Q_bat / 1000 * U_bat`` in Wh.
+    """
+    e_bat = optional(x, "e_bat")
+    if e_bat is not None:
+        return e_bat
+    return _battery_of(x).capacity_mah / _MAH_PER_AH * battery_voltage_of(x, ctx)
+
+
+def _battery_of(x: Inputs) -> Battery:
+    """The pushed battery, bound through the parameter ``components``."""
+    components = x["components"]
+    if not isinstance(components, Components) or components.battery is None:
+        msg = "an absent pack voltage needs the pushed components with a battery"
+        raise TypeError(msg)
+    return components.battery
+
+
 def drive_of(x: Inputs, ctx: Context) -> Drive:
     """The route the published motor data select, in the fixed order of Q-PT-6 (gh-1575).
 
@@ -139,8 +191,9 @@ def drive_of(x: Inputs, ctx: Context) -> Drive:
     the data make them exclusive.
 
     Args:
-        x: The formula inputs: ``k_v``, ``u_bat``, ``r_m``, ``i_0``, ``p_mot_max``, ``eta_mot``.
-        ctx: The formula context (for the default of the efficiency).
+        x: The formula inputs: ``k_v``, ``u_bat``, ``r_m``, ``i_0``, ``p_mot_max``, ``eta_mot`` and,
+            for an absent ``u_bat``, ``components`` and ``u_cell``.
+        ctx: The formula context (for the defaults of the cell voltage and the efficiency).
 
     Returns:
         The selected route with the values it uses.
@@ -149,7 +202,7 @@ def drive_of(x: Inputs, ctx: Context) -> Drive:
         FormulaError: ``missing_input`` naming ``max_power_w`` and ``rm_ohm`` when neither is
             published, or ``io_no_load_a`` when route B lacks it.
     """
-    k_v, u_bat, r_m = number(x, "k_v"), number(x, "u_bat"), optional(x, "r_m")
+    k_v, u_bat, r_m = number(x, "k_v"), battery_voltage_of(x, ctx), optional(x, "r_m")
     if r_m is not None:
         i_0 = optional(x, "i_0")
         if i_0 is None:

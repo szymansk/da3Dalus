@@ -35,6 +35,7 @@ from aero_kernel.registry import DEFAULT_REGISTRY
 from aero_kernel.schema import AircraftInput, ComputeResult, QuantityResult, QuantityStatus
 from aero_kernel.tests import powertrain_reference as reference
 from aero_kernel.tests.components_builders import (
+    TEST_CELL_VOLTAGE_V,
     apc_13x8e_table,
     complete_components,
     complete_components_with_table,
@@ -92,6 +93,7 @@ def bound_inputs(formula: str, **extra: Any) -> dict[str, Any]:
         "motor-no-load-current": 1.2,
         "motor-circuit-resistance": 0.082,
         "battery-voltage": U_BAT,
+        "cell-voltage-nominal": TEST_CELL_VOLTAGE_V,
         "motor-max-power": 650.0,
         "propeller-diameter": D_PROP,
         "motor-efficiency": 0.8,

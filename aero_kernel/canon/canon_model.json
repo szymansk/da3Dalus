@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:b7cc8dcd91f666a4397a295b229deeb75d28872db8d4371c048c51a62cf615a2",
+  "content_hash": "sha256:044aba7db79d41b95dbc7fdd8686505d65ae8ae633c91d5a5ef626edc6a3dd75",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -330,6 +330,14 @@
         },
         "cell-voltage-nominal": {
           "basis": "start",
+          "by_key": {
+            "li_ion": 3.6,
+            "life": 3.2,
+            "lihv": 3.8,
+            "lipo": 3.7,
+            "nimh": 1.2
+          },
+          "keyed_by": "chemistry",
           "regime": "regime-independent: a property of the cell chemistry, not of the flow; a mid-discharge value, so the rated mAh times it is the energy at the manufacturer's test rate; the caller overrides it for another chemistry",
           "source": "SkyRC, \"RC Battery Lineup: Voltage Ranges by Chemistry Types\", SkyRC Blog, 2024-12-26 (https://blog.skyrc.com/rc-battery-lineup-voltage-ranges-by-chemistry-types/): nominal per cell LiPo 3.7 V (LiHV 3.8 V, LiFe 3.2 V, Li-Ion 3.6 V, NiMH 1.2 V); the default is the LiPo value, the fallback of a battery with neither cell_voltage_v nor chemistry (maintainer 2026-10-25, #1245); a battery with a chemistry takes that chemistry's value from the same source",
           "unit": "V",
@@ -837,6 +845,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s": "calc:stall-speed"
               },
               "given": null,
@@ -877,6 +886,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s": "calc:stall-speed"
           },
           "kind": "optimization",
@@ -884,7 +894,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "gamma_max": "calc:max-climb-angle",
@@ -924,6 +936,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s": "calc:stall-speed"
               },
               "given": null,
@@ -964,6 +977,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s": "calc:stall-speed"
           },
           "kind": "optimization",
@@ -971,7 +985,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "roc_max": "calc:max-rate-of-climb",
@@ -1361,6 +1377,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_cruise_target": "calc:cruise-speed-target"
               },
               "given": [
@@ -1402,6 +1419,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_cruise_target": "calc:cruise-speed-target"
           },
           "kind": "procedure",
@@ -1409,7 +1427,10 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell",
+            "e_bat"
           ],
           "outputs": {
             "r_cruise": "calc:range-at-cruise-target",
@@ -1442,6 +1463,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s": "calc:stall-speed"
               },
               "given": null,
@@ -1481,6 +1503,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s": "calc:stall-speed"
           },
           "kind": "procedure",
@@ -1488,7 +1511,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "v_d": "calc:dive-speed"
@@ -1600,6 +1625,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_md": "calc:minimum-drag-speed",
                 "v_mp": "calc:minimum-sink-speed"
               },
@@ -1640,6 +1666,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_md": "calc:minimum-drag-speed",
             "v_mp": "calc:minimum-sink-speed"
           },
@@ -1648,7 +1675,10 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell",
+            "e_bat"
           ],
           "outputs": {
             "r_est": "calc:range-estimate",
@@ -1682,6 +1712,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s": "calc:stall-speed"
               },
               "given": null,
@@ -1721,6 +1752,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s": "calc:stall-speed"
           },
           "kind": "optimization",
@@ -1728,7 +1760,10 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell",
+            "e_bat"
           ],
           "outputs": {
             "r_max": "calc:max-range",
@@ -2169,6 +2204,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s_to": "calc:stall-speed-takeoff",
                 "v_to": "calc:takeoff-speed"
               },
@@ -2221,6 +2257,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s_to": "calc:stall-speed-takeoff",
             "v_to": "calc:takeoff-speed"
           },
@@ -2229,7 +2266,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "m_max_level": "calc:max-mass-level-flight",
@@ -2278,6 +2317,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s": "calc:stall-speed"
               },
               "given": null,
@@ -2317,6 +2357,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s": "calc:stall-speed"
           },
           "kind": "optimization",
@@ -2324,7 +2365,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "v_max": "calc:max-level-speed"
@@ -2443,6 +2486,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s": "calc:stall-speed"
               },
               "given": null,
@@ -2484,6 +2528,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s": "calc:stall-speed"
           },
           "kind": "optimization",
@@ -2491,7 +2536,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "omega_max": "calc:max-sustained-turn-rate",
@@ -2573,6 +2620,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v_s": "calc:stall-speed"
               },
               "given": null,
@@ -2614,6 +2662,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v_s": "calc:stall-speed"
           },
           "kind": "optimization",
@@ -2621,7 +2670,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "r_min": "calc:min-sustained-turn-radius",
@@ -2814,6 +2865,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v": "calc:flight-speed"
               },
               "given": null,
@@ -2845,6 +2897,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v": "calc:flight-speed"
           },
           "kind": "procedure",
@@ -2852,7 +2905,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "n_prop": "calc:propeller-speed",
@@ -2885,6 +2940,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "v": "calc:flight-speed"
               },
               "given": null,
@@ -2927,6 +2983,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "v": "calc:flight-speed"
           },
           "kind": "procedure",
@@ -2934,7 +2991,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "i_bat": "calc:battery-current",
@@ -3812,6 +3871,7 @@
                 "r_m": "calc:motor-circuit-resistance",
                 "rho": "calc:air-density",
                 "u_bat": "calc:battery-voltage",
+                "u_cell": "calc:cell-voltage-nominal",
                 "w": "calc:weight"
               },
               "given": null,
@@ -3846,6 +3906,7 @@
             "r_m": "calc:motor-circuit-resistance",
             "rho": "calc:air-density",
             "u_bat": "calc:battery-voltage",
+            "u_cell": "calc:cell-voltage-nominal",
             "w": "calc:weight"
           },
           "kind": "law",
@@ -3853,7 +3914,9 @@
             "r_m",
             "i_0",
             "p_mot_max",
-            "eta_mot"
+            "eta_mot",
+            "u_bat",
+            "u_cell"
           ],
           "outputs": {
             "t0_w": "calc:static-thrust-to-weight"

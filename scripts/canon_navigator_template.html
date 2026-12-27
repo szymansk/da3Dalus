@@ -880,6 +880,7 @@ function select(q){
   if(DEFS[q]){ const d=DEFS[q], link=x=>`<li data-q="${esc(x)}" title="${esc(x)}">${esc(sym(x))}</li>`;
     h+=`<div class="blk"><div class="lab">Default \u00b7 ${esc(d.basis)}</div>`+
       `<div class="cblk"><b>${esc(sym(q))} = ${esc(d.value)} ${esc(d.unit==='1'?'':d.unit)}</b> <span class="sub">(${esc(q)}, overridable by the caller; taking it is declared)</span><br>`+
+      (d.keyed_by?`<b>By ${esc(d.keyed_by)}.</b> ${Object.entries(d.by_key).map(([k,v])=>esc(k)+' = '+esc(v)+' '+esc(d.unit)).join(' \u00b7 ')}<br>`:'')+
       `<b>Source.</b> ${esc(d.source)}<br><b>Regime.</b> ${esc(d.regime)}</div>`+
       `<div class="lab" style="margin-top:8px">Rests on it \u00b7 ${d.quantities.length} quantities, ${d.formulas.length} formulas</div>`+
       `<ul class="lnk">${d.quantities.map(link).join('')}</ul>`+
