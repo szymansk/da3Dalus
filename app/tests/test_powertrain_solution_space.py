@@ -510,8 +510,7 @@ class TestIPeakHandCalc:
             v_sag = row.cell_count * 3.5
             expected_i = p_bat_top / v_sag
             assert row.i_peak_a == pytest.approx(expected_i, rel=1e-6), (
-                f"S={row.cell_count}: i_peak {row.i_peak_a:.3f} ≠ "
-                f"P_bat/V_sag {expected_i:.3f}"
+                f"S={row.cell_count}: i_peak {row.i_peak_a:.3f} ≠ P_bat/V_sag {expected_i:.3f}"
             )
 
     def test_esc_min_follows_i_peak(self, client_and_db):
@@ -523,9 +522,7 @@ class TestIPeakHandCalc:
             result = compute_solution_space(db, plane, assumptions)
 
         for row in result.rows:
-            assert row.esc_min_a == pytest.approx(
-                row.i_peak_a * assumptions.esc_margin, rel=1e-6
-            )
+            assert row.esc_min_a == pytest.approx(row.i_peak_a * assumptions.esc_margin, rel=1e-6)
 
     def test_region_c_floor_uses_corrected_i_peak(self, client_and_db):
         """Feasible-region i_peak must match the (corrected) row i_peak."""
@@ -650,9 +647,7 @@ class TestMotorShaftPower:
 
         with SessionLocal() as db:
             plane2 = (
-                db.query(AeroplaneModel)
-                .filter(AeroplaneModel.name == "sol-space-test")
-                .first()
+                db.query(AeroplaneModel).filter(AeroplaneModel.name == "sol-space-test").first()
             )
             result = compute_solution_space(db, plane2, assumptions)
 

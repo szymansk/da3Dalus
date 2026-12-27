@@ -149,11 +149,10 @@ class TestSweepAtC4:
 
 
 class TestAirfoilPlaceholder:
-    def test_returns_valid_path(self):
+    def test_returns_a_valid_airfoil_name(self):
         p = _airfoil_placeholder()
-        # Must be a string that the WingXSecSchema accepts (file path).
-        assert isinstance(p, str)
-        assert p.endswith(".dat")
+        # Must be a string that the WingXSecSchema accepts: an airfoil name (gh-1583).
+        assert p == "naca0012"
 
 
 # ---------------------------------------------------------------------------
@@ -207,6 +206,91 @@ class TestSingleSectionTrapezoidal:
         assert tip.chord == pytest.approx(0.5)
         # Twist on the tip xsec
         assert tip.twist == pytest.approx(2.0)
+
+
+def _five_digit_wing_vsp(shape_name: str = "XS_FIVE_DIGIT") -> ModuleType:
+    """A wing whose cross-sections are NACA 23012 (five-digit) or 2412 (four-series)."""
+    fake = _make_wing_vsp()
+    fake.XS_FIVE_DIGIT = 16
+    five = shape_name == "XS_FIVE_DIGIT"
+    fake.GetXSecShape = lambda xs: fake.XS_FIVE_DIGIT if five else fake.XS_FOUR_SERIES
+    xsec_parms = (
+        {"Camber": 0.3, "CamberLoc": 0.15, "Reflex": 0.0, "ThickChord": 0.12}
+        if five
+        else {"Camber": 0.02, "CamberLoc": 0.4, "ThickChord": 0.12}
+    )
+    planform_parm_val = fake.GetParmVal
+    fake.GetXSecParm = lambda xs, name: f"XSECPARM::{name}" if name in xsec_parms else ""
+    fake.GetParmVal = lambda pid: (
+        xsec_parms[pid.split("::", 1)[1]]
+        if pid.startswith("XSECPARM::")
+        else planform_parm_val(pid)
+    )
+    return fake
+
+
+class TestAirfoilDispatchStoresRows:
+    """gh-1583 slice 3: the handler's airfoil dispatch ends with a closed ROW of the right name."""
+
+    @staticmethod
+    def _rows(factory):
+        from app.models.airfoil import AirfoilModel
+
+        with factory() as db:
+            return {r.name: r for r in db.query(AirfoilModel).all()}
+
+    def test_five_digit_section_goes_through_the_generator_and_ends_with_a_row(
+        self, tmp_path, monkeypatch, fresh_airfoil_table
+    ):
+        from app.converters import openvsp_airfoil
+
+        calls = []
+        real = openvsp_airfoil.ensure_naca5_dat
+
+        def spy(**kwargs):
+            calls.append(kwargs["name"])
+            return real(**kwargs)
+
+        monkeypatch.setattr(openvsp_airfoil, "ensure_naca5_dat", spy)
+        f = tmp_path / "x.vsp3"
+        f.write_text("")
+        monkeypatch.setattr(openvsp_adapter, "get_vsp", _five_digit_wing_vsp)
+        result = import_vsp3(f)
+        airfoils = [x.airfoil for x in result.aeroplane.wings["MainWing"].x_secs]
+        rows = self._rows(fresh_airfoil_table)
+        assert airfoils == ["naca23012", "naca23012"]
+        assert calls == ["naca23012", "naca23012"]
+        assert rows["naca23012"].release_state == "closed"
+        assert len(rows["naca23012"].coordinates) == 161
+        assert [w for w in result.warnings if "irfoil" in w.reason] == []
+
+    def test_a_failed_row_insert_is_declared_not_swallowed(
+        self, tmp_path, monkeypatch, fresh_airfoil_table
+    ):
+        """The import goes on with the placeholder, but says so in a warning (ADR 0020)."""
+        from contextlib import contextmanager
+
+        from app.services import airfoil_service
+
+        @contextmanager
+        def broken_session():
+            raise RuntimeError("database is down")
+            yield  # pragma: no cover
+
+        monkeypatch.setattr(airfoil_service, "writer_session", broken_session)
+        f = tmp_path / "x.vsp3"
+        f.write_text("")
+        monkeypatch.setattr(
+            openvsp_adapter, "get_vsp", lambda: _five_digit_wing_vsp("XS_FOUR_SERIES")
+        )
+        result = import_vsp3(f)
+        airfoils = [x.airfoil for x in result.aeroplane.wings["MainWing"].x_secs]
+        airfoil_warnings = [w for w in result.warnings if "Airfoil import failed" in w.reason]
+        reasons = [w.reason for w in airfoil_warnings]
+        assert airfoils == ["naca0012", "naca0012"]
+        assert len(reasons) == 2
+        assert all("database is down" in r and "substituted naca0012" in r for r in reasons)
+        assert {w.severity for w in airfoil_warnings} == {"warning"}
 
 
 class TestSymmetryFlag:

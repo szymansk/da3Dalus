@@ -145,7 +145,7 @@ def test_stored_airfoil_name_is_none_for_an_unknown_reference(db, tmp_path, monk
     assert svc.stored_airfoil_name(db, "nosuch") is None
 
 
-def test_schema_reference_of_a_bare_name_uses_the_stored_spelling(db, monkeypatch):
+def test_schema_reference_of_a_bare_name_is_the_name_in_the_stored_spelling(db, monkeypatch):
     from app.converters.model_schema_converters import _normalize_airfoil_reference_for_schema
     from contextlib import contextmanager
 
@@ -156,5 +156,5 @@ def test_schema_reference_of_a_bare_name_uses_the_stored_spelling(db, monkeypatc
         yield db
 
     monkeypatch.setattr(svc, "reader_session", same_session)
-    assert _normalize_airfoil_reference_for_schema("mh32") == "./components/airfoils/MH32.dat"
+    assert _normalize_airfoil_reference_for_schema("mh32") == "MH32"
     assert _normalize_airfoil_reference_for_schema("nosuch") == "nosuch"

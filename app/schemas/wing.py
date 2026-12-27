@@ -5,7 +5,7 @@ from app.schemas.aeroplaneschema import SurfaceType
 from app.schemas.Servo import Servo
 
 # --- Shared literal constant (S1192) ---
-_DEFAULT_AIRFOIL_RG15 = "./components/airfoils/rg15.dat"
+_DEFAULT_AIRFOIL_RG15 = "rg15"
 
 
 class Turbulator(BaseModel):

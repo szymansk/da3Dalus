@@ -27,6 +27,7 @@ from app.converters.openvsp_airfoil import (
     naca_6series_name,
 )
 from app.converters.openvsp_importer import ImportContext
+from app.models.airfoil import AirfoilModel
 
 
 # ---------------------------------------------------------------------------
@@ -114,17 +115,6 @@ def _make_airfoil_vsp(
     return cast(ModuleType, fake)
 
 
-@pytest.fixture
-def airfoils_dir(tmp_path, monkeypatch):
-    """Redirect AIRFOILS_DIR to a tmp_path for write tests."""
-    d = tmp_path / "airfoils"
-    d.mkdir(parents=True)
-    from app.converters import openvsp_airfoil
-
-    monkeypatch.setattr(openvsp_airfoil, "AIRFOILS_DIR", d)
-    return d
-
-
 # ---------------------------------------------------------------------------
 # NACA name synthesis
 # ---------------------------------------------------------------------------
@@ -204,7 +194,7 @@ class TestFoilsurfU:
 
 
 class TestImportAirfoilFromXsec:
-    def test_four_series_returns_naca_name(self):
+    def test_four_series_returns_naca_name(self, fresh_airfoil_table):
         fake = _make_airfoil_vsp(
             xs_shape=7,  # XS_FOUR_SERIES
             xs_parms={"Camber": 0.02, "CamberLoc": 0.4, "ThickChord": 0.12},
@@ -221,7 +211,7 @@ class TestImportAirfoilFromXsec:
         assert result == "naca2412"
         assert ctx.warnings == []
 
-    def test_file_airfoil_writes_dat_file(self, airfoils_dir):
+    def test_file_airfoil_inserts_a_closed_row(self, fresh_airfoil_table):
         fake = _make_airfoil_vsp(
             xs_shape=12,  # XS_FILE_AIRFOIL
             xs_parms={},
@@ -237,13 +227,15 @@ class TestImportAirfoilFromXsec:
             vsp=fake,
         )
         assert result is not None
-        assert result.endswith(".dat")
+        assert not result.endswith(".dat")
         # gh-795: stored under a content-hash name (not the ephemeral
-        # geom-id). The file exists at the returned path's basename.
-        assert "vsp_imported" in Path(result).name
-        assert (airfoils_dir / Path(result).name).exists()
+        # geom-id); gh-1583: a closed row of the airfoil table, named so.
+        assert result.startswith("vsp_imported_")
+        with fresh_airfoil_table() as db:
+            row = db.query(AirfoilModel).filter(AirfoilModel.name == result).one()
+        assert row.release_state == "closed"
 
-    def test_identical_airfoils_dedup_to_one_file(self, airfoils_dir):
+    def test_identical_airfoils_dedup_to_one_row(self, fresh_airfoil_table):
         # gh-795: two xsecs with identical geometry (the fake VSP writes the
         # same coordinates) now map to the SAME content-hash file instead of
         # two geom-id-named duplicates. (Distinct-geometry → distinct-file is
@@ -261,9 +253,10 @@ class TestImportAirfoilFromXsec:
             xs_id="XS_1", geom_id="WING1", xsurf="XSURF", xs_index=1, ctx=ctx, vsp=fake
         )
         assert r1 == r2
-        assert len(list(airfoils_dir.glob("vsp_imported_*.dat"))) == 1
+        with fresh_airfoil_table() as db:
+            assert db.query(AirfoilModel).count() == 1
 
-    def test_cst_falls_back_to_file_export_with_warning(self, airfoils_dir):
+    def test_cst_falls_back_to_selig_export_with_warning(self, fresh_airfoil_table):
         fake = _make_airfoil_vsp(
             xs_shape=13,  # XS_CST_AIRFOIL
             xs_parms={},
@@ -278,11 +271,11 @@ class TestImportAirfoilFromXsec:
             ctx=ctx,
             vsp=fake,
         )
-        assert result.endswith(".dat")
+        assert result.startswith("vsp_imported_cst_")
         assert len(ctx.warnings) == 1
         assert "CST" in ctx.warnings[0].reason
 
-    def test_unsupported_shape_warns_and_returns_none(self, airfoils_dir):
+    def test_unsupported_shape_warns_and_returns_none(self, fresh_airfoil_table):
         fake = _make_airfoil_vsp(
             xs_shape=999,  # unknown
             xs_parms={},
@@ -302,7 +295,7 @@ class TestImportAirfoilFromXsec:
         assert ctx.warnings, "Unsupported shape must emit a warning"
         assert result is not None
 
-    def test_six_series_returns_naca_name(self):
+    def test_six_series_returns_naca_name(self, fresh_airfoil_table):
         fake = _make_airfoil_vsp(
             xs_shape=8,  # XS_SIX_SERIES
             xs_parms={

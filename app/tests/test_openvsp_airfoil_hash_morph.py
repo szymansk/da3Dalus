@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from app.converters import openvsp_airfoil as oa
+from app.models.airfoil import AirfoilModel
 
 
 # --------------------------------------------------------------------------- #
@@ -38,37 +39,38 @@ def test_coords_hash_rounds_to_six_decimals():
     assert oa._coords_hash(a) == oa._coords_hash(b)
 
 
-def test_write_imported_airfoil_dedup_and_distinct(tmp_path, monkeypatch):
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
+def _rows(factory):
+    with factory() as db:
+        return {r.name: r for r in db.query(AirfoilModel).all()}
 
+
+def test_write_imported_airfoil_dedup_and_distinct(fresh_airfoil_table):
     p1 = oa.write_imported_airfoil_dat(_sym(0.06))
-    assert Path(p1).name.startswith("vsp_imported_")
-    assert p1.startswith("./components/airfoils/")
-    assert (tmp_path / Path(p1).name).exists()
+    assert p1.startswith("vsp_imported_")
+    assert not p1.endswith(".dat")
+    assert _rows(fresh_airfoil_table)[p1].release_state == "closed"
 
-    # Same geometry → same name, no second file written.
+    # Same geometry → same name, no second row inserted.
     p2 = oa.write_imported_airfoil_dat(_sym(0.06))
     assert p2 == p1
-    assert len(list(tmp_path.glob("*.dat"))) == 1
+    assert len(_rows(fresh_airfoil_table)) == 1
 
-    # Different geometry → different file.
+    # Different geometry → different row.
     p3 = oa.write_imported_airfoil_dat(_sym(0.09))
     assert p3 != p1
-    assert len(list(tmp_path.glob("*.dat"))) == 2
+    assert len(_rows(fresh_airfoil_table)) == 2
 
 
-def test_write_then_read_roundtrip(tmp_path, monkeypatch):
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
+def test_write_then_read_roundtrip(fresh_airfoil_table):
     coords = _sym(0.08)
-    rel = oa.write_imported_airfoil_dat(coords)
-    read_back = oa._read_dat_coords(tmp_path / Path(rel).name)
+    name = oa.write_imported_airfoil_dat(coords)
+    read_back = [tuple(p) for p in _rows(fresh_airfoil_table)[name].coordinates]
     assert read_back == [(round(x, 6), round(y, 6)) for x, y in coords]
 
 
-def test_custom_tag_prefix(tmp_path, monkeypatch):
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
-    rel = oa.write_imported_airfoil_dat(_sym(0.05), tag="vsp_morph")
-    assert Path(rel).name.startswith("vsp_morph_")
+def test_custom_tag_prefix(fresh_airfoil_table):
+    name = oa.write_imported_airfoil_dat(_sym(0.05), tag="vsp_morph")
+    assert name.startswith("vsp_morph_")
 
 
 # --------------------------------------------------------------------------- #
@@ -88,10 +90,9 @@ def test_raw_blend_thickness_is_between_anchors():
     assert _max_upper_y(out) == pytest.approx(0.08, abs=0.01)
 
 
-def test_morph_falls_back_to_raw_blend_when_kulfan_fails(tmp_path, monkeypatch):
-    # No AeroSandbox needed: resolve two .dat from disk, force the Kulfan
-    # path to raise → raw-blend fallback still yields a content-hash file.
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
+def test_morph_falls_back_to_raw_blend_when_kulfan_fails(fresh_airfoil_table, monkeypatch):
+    # No AeroSandbox needed: resolve two anchors from the table, force the Kulfan
+    # path to raise → raw-blend fallback still yields a content-hash row.
     a = oa.write_imported_airfoil_dat(_sym(0.06), tag="anchor_a")
     b = oa.write_imported_airfoil_dat(_sym(0.10), tag="anchor_b")
 
@@ -99,14 +100,13 @@ def test_morph_falls_back_to_raw_blend_when_kulfan_fails(tmp_path, monkeypatch):
         raise RuntimeError("kulfan unavailable")
 
     monkeypatch.setattr(oa, "_kulfan_morph", _boom)
-    rel = oa.morph_airfoils(Path(a).name, Path(b).name, 0.5)
-    assert rel is not None
-    assert Path(rel).name.startswith("vsp_morph_")
-    assert (tmp_path / Path(rel).name).exists()
+    name = oa.morph_airfoils(a, b, 0.5)
+    assert name is not None
+    assert name.startswith("vsp_morph_")
+    assert name in _rows(fresh_airfoil_table)
 
 
-def test_morph_returns_none_when_anchor_unresolvable(tmp_path, monkeypatch):
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
+def test_morph_returns_none_when_anchor_unresolvable(fresh_airfoil_table):
     assert oa.morph_airfoils("does_not_exist_a", "does_not_exist_b", 0.5) is None
 
 
@@ -130,36 +130,35 @@ class _FakeSeligVsp:
         self.calls += 1
 
 
-def test_export_selig_routes_fallback_through_content_hash(tmp_path, monkeypatch):
+def test_export_selig_routes_fallback_through_content_hash(fresh_airfoil_table, monkeypatch):
     # Temp export empty (unparseable) → fallback re-export yields coords →
     # still stored under a content-hash name (no legacy-named dedup bypass).
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
     monkeypatch.setattr(oa, "foilsurf_u_for_xs", lambda *a, **k: 0.0)
     vsp = _FakeSeligVsp(["", "fb\n1.0 0.0\n0.0 0.0\n1.0 -0.0\n"])
-    rel = oa._export_selig(vsp, "GEOM/UNSAFE\\ID", object(), 2)
+    name = oa._export_selig(vsp, "GEOM/UNSAFE\\ID", object(), 2)
     assert vsp.calls == 2  # temp empty → fallback re-export
-    assert Path(rel).name.startswith("vsp_imported_")
-    assert (tmp_path / Path(rel).name).exists()
+    assert name.startswith("vsp_imported_")
+    assert name in _rows(fresh_airfoil_table)
 
 
-def test_export_selig_last_resort_legacy_name_when_unparseable(tmp_path, monkeypatch):
-    # Both temp and fallback unparseable → last-resort sanitized legacy name.
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
+def test_export_selig_last_resort_name_without_a_row_when_unparseable(
+    fresh_airfoil_table, monkeypatch
+):
+    # Both exports unparseable → last-resort sanitized name; no row is inserted.
     monkeypatch.setattr(oa, "foilsurf_u_for_xs", lambda *a, **k: 0.0)
     vsp = _FakeSeligVsp([""])  # always empty
-    rel = oa._export_selig(vsp, "GEOM/UNSAFE\\ID", object(), 0)
-    name = Path(rel).name
+    name = oa._export_selig(vsp, "GEOM/UNSAFE\\ID", object(), 0)
     assert name.startswith("vsp_imported_")
+    assert _rows(fresh_airfoil_table) == {}
     assert "/" not in name and "\\" not in name  # geom_id sanitized
 
 
-def test_kulfan_morph_thickness_between_anchors(tmp_path, monkeypatch):
+def test_kulfan_morph_thickness_between_anchors(fresh_airfoil_table):
     """Real Kulfan interpolation between two symmetric NACA sections."""
     pytest.importorskip("aerosandbox")
-    monkeypatch.setattr(oa, "AIRFOILS_DIR", tmp_path)
     # asb resolves bare NACA names; 18% and 8% symmetric → ~13% at t=0.5.
-    rel = oa.morph_airfoils("naca0018", "naca0008", 0.5)
-    assert rel is not None
-    assert Path(rel).name.startswith("vsp_morph_")
-    coords = oa._read_dat_coords(tmp_path / Path(rel).name)
+    name = oa.morph_airfoils("naca0018", "naca0008", 0.5)
+    assert name is not None
+    assert name.startswith("vsp_morph_")
+    coords = _rows(fresh_airfoil_table)[name].coordinates
     assert _max_upper_y(coords) == pytest.approx(0.065, abs=0.02)  # ~half of 13%

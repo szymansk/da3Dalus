@@ -6,6 +6,7 @@ GET /aeroplanes/compare was shadowed by the dynamic GET /aeroplanes/{aeroplane_i
 (UUID), so 'compare' was parsed as a UUID → 422. These tests hit the real app
 via TestClient so routing/serialization collisions are caught.
 """
+
 from __future__ import annotations
 
 from app.services import aeroplane_service
@@ -57,7 +58,9 @@ def test_snapshot_and_branch_over_http(client_and_db):
     client, SessionLocal = client_and_db
     a_id, _root_id, _b = _seed_two_nodes(SessionLocal)
 
-    snap = client.post(f"/aeroplanes/{a_id}/snapshot", json={"label": "http-snap", "note": "via http"})
+    snap = client.post(
+        f"/aeroplanes/{a_id}/snapshot", json={"label": "http-snap", "note": "via http"}
+    )
     assert snap.status_code in (200, 201), snap.text
 
     branch = client.post(f"/aeroplanes/{a_id}/branch", json={"name": "http-branch"})
@@ -68,6 +71,7 @@ def test_snapshot_and_branch_over_http(client_and_db):
 def _seed_branch(SessionLocal):
     """Create an aeroplane with main branch and return (branch_id, aeroplane_id)."""
     from app.models.aeroplanemodel import BranchModel
+
     db = SessionLocal()
     try:
         ap = aeroplane_service.create_aeroplane(db, "Rename-Test")

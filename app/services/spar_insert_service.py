@@ -36,6 +36,7 @@ Units: the plan is solved in mm; the dry-run response exposes piece dimensions i
 
 from __future__ import annotations
 
+import functools
 import logging
 
 from app import schemas
@@ -327,11 +328,14 @@ def _main_pieces_per_subsegment(plan) -> list[list]:
     return [[spar_piece_to_spare(piece)] for piece in _real_front_pieces(plan)]
 
 
-def _apply_front_split_to_config(wing_config, host_index: int, split_lengths: list[float], plan):
+def _apply_front_split_to_config(
+    wing_config, host_index: int, split_lengths: list[float], plan, db=None
+):
     """Return a new WingConfiguration with the host segment split (gh-1064 helper).
 
     Reuses ``split_segment_at_lengths`` so the loft is geometrically unchanged;
-    injects ``morph_airfoils`` so differing-airfoil hosts get a real morphed
+    injects ``morph_airfoils`` (writing its airfoil rows in ``db``'s transaction, which
+    already holds the auto-snapshot) so differing-airfoil hosts get a real morphed
     boundary, and places each front piece at ``spar_list[0]`` of its sub-segment.
     """
     from app.converters.openvsp_airfoil import morph_airfoils
@@ -341,7 +345,7 @@ def _apply_front_split_to_config(wing_config, host_index: int, split_lengths: li
         wing_config,
         host_index,
         split_lengths,
-        airfoil_morph_fn=morph_airfoils,
+        airfoil_morph_fn=functools.partial(morph_airfoils, db=db),
         main_pieces_per_subsegment=_main_pieces_per_subsegment(plan),
     )
 
@@ -404,7 +408,7 @@ def _persist_front_split(db, aeroplane_uuid, wing, plan, segment_lengths_mm: lis
         return None
 
     wing_config = _wing_to_config_mm(wing)
-    new_wing_config = _apply_front_split_to_config(wing_config, host_index, split_lengths, plan)
+    new_wing_config = _apply_front_split_to_config(wing_config, host_index, split_lengths, plan, db)
     _add_secondary_spares_to_first_subsegment(new_wing_config, host_index, plan)
     _persist_wing_config(db, aeroplane_uuid, wing, new_wing_config)
 

@@ -51,9 +51,7 @@ def table(tmp_path, monkeypatch):
     monkeypatch.setattr(session_module, "SessionLocal", factory)
     monkeypatch.setattr(settings, "AIRFOIL_CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(svc, "AIRFOILS_DIR", legacy)
-    import app.converters.openvsp_airfoil as openvsp_airfoil
 
-    monkeypatch.setattr(openvsp_airfoil, "AIRFOILS_DIR", legacy)
     return factory
 
 
@@ -105,7 +103,8 @@ def test_resolver_gives_the_table_precedence_over_a_legacy_file(table, tmp_path)
 
 
 def test_resolver_falls_back_to_a_legacy_file_for_a_name_not_in_the_table(table):
-    # Writers still produce files until slice 3; the file is the stop-gap, never a substitute.
+    # A fresh clone has tracked files and no rows until the seed command ran; the file is the
+    # stop-gap (until slice 5), never a substitute.
     (svc.AIRFOILS_DIR / "fresh.dat").write_text("fresh\n1 0\n0.5 0.1\n0 0\n")
     assert _resolve("./components/airfoils/fresh.dat") == str(svc.AIRFOILS_DIR / "fresh.dat")
 

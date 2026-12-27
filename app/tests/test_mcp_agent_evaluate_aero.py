@@ -28,7 +28,6 @@ def factory(client_and_db, tmp_path, monkeypatch):
     directory = tmp_path / "components" / "airfoils"
     directory.mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(geometry_import_service, "AIRFOILS_DIR", directory)
     monkeypatch.setattr(airfoil_service, "AIRFOILS_DIR", directory)
     return factory_
 

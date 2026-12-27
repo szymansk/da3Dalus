@@ -36,7 +36,7 @@ def _is_explicit_triplet(value: object) -> bool:
         return False
     try:
         return all(float(component) == float(component) for component in value)  # not-NaN
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
 
 

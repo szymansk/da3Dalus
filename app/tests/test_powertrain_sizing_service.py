@@ -354,9 +354,7 @@ class TestEvaluateMotorBatteryCombo:
         b_22v = SimpleNamespace(
             id=11, name="6S", mass_g=700.0, specs={"capacity_mah": cap, "voltage_v": 22.2}
         )
-        b_default = SimpleNamespace(
-            id=12, name="noV", mass_g=700.0, specs={"capacity_mah": cap}
-        )
+        b_default = SimpleNamespace(id=12, name="noV", mass_g=700.0, specs={"capacity_mah": cap})
         motor = _make_motor()
         req = _default_request()
         r_22v = _eval_combo_defaults(motor, b_22v, [], req)

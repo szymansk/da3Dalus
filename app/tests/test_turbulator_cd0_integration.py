@@ -86,10 +86,22 @@ def _make_sections(xtr_root: float = 0.4, xtr_tip: float = 0.4):
     from app.services.turbulator_optimizer_service import WingSectionData
 
     return [
-        WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                        airfoil_name="naca0012", section_area_m2=0.10),
-        WingSectionData(y_m=0.3, chord_m=0.15, cl=0.5, re_local=150_000,
-                        airfoil_name="naca0012", section_area_m2=0.08),
+        WingSectionData(
+            y_m=0.1,
+            chord_m=0.2,
+            cl=0.6,
+            re_local=200_000,
+            airfoil_name="naca0012",
+            section_area_m2=0.10,
+        ),
+        WingSectionData(
+            y_m=0.3,
+            chord_m=0.15,
+            cl=0.5,
+            re_local=150_000,
+            airfoil_name="naca0012",
+            section_area_m2=0.08,
+        ),
     ]
 
 

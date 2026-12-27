@@ -29,8 +29,14 @@ class TestExtractMainWingTurbulatorXtr:
         return SimpleNamespace(wings=wings)
 
     def _make_wing_with_turbulator(
-        self, chord=200.0, span=500.0, enabled=True, pos_root=0.4, pos_tip=0.6,
-        with_turbulator=True, surface_type="main_wing",
+        self,
+        chord=200.0,
+        span=500.0,
+        enabled=True,
+        pos_root=0.4,
+        pos_tip=0.6,
+        with_turbulator=True,
+        surface_type="main_wing",
     ):
         """Build a minimal ORM-like wing stub."""
         turb = None
@@ -158,8 +164,14 @@ class TestApplyTurbulatorDeltaToCd0Additional:
         from app.services.turbulator_optimizer_service import WingSectionData
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         raw_cd0 = 0.025
         result = apply_turbulator_delta_to_cd0(
@@ -186,8 +198,14 @@ class TestApplyTurbulatorDeltaToCd0Additional:
         )
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         raw_cd0 = 0.025
         result = apply_turbulator_delta_to_cd0(
@@ -215,8 +233,14 @@ class TestApplyTurbulatorDeltaToCd0Additional:
         )
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         raw_cd0 = 0.025
         with caplog.at_level(logging.WARNING):
@@ -228,8 +252,10 @@ class TestApplyTurbulatorDeltaToCd0Additional:
                 s_ref=0.4,
             )
         # The warning should have been logged
-        assert any("low confidence" in rec.message.lower() or "turbulator" in rec.message.lower()
-                   for rec in caplog.records)
+        assert any(
+            "low confidence" in rec.message.lower() or "turbulator" in rec.message.lower()
+            for rec in caplog.records
+        )
         # Result should be adjusted
         assert result == pytest.approx(raw_cd0 - 0.002, abs=1e-9)
 
@@ -247,8 +273,14 @@ class TestApplyTurbulatorDeltaToCd0Additional:
         )
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         raw_cd0 = 0.025
         result = apply_turbulator_delta_to_cd0(

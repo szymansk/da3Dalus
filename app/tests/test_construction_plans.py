@@ -18,7 +18,7 @@ def _can_import_cad() -> bool:
         from cad_designer.airplane.GeneralJSONEncoderDecoder import GeneralJSONDecoder  # noqa: F401
 
         return True
-    except (ImportError, ModuleNotFoundError):
+    except ImportError, ModuleNotFoundError:
         return False
 
 

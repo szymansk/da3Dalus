@@ -260,9 +260,7 @@ class TestRunTurnWithToolCall:
             assert types[-1] == "done"
 
             # Verify tool was called with correct name and args
-            mock_execute.assert_called_once_with(
-                "get_design_snapshot", db, aeroplane.id
-            )
+            mock_execute.assert_called_once_with("get_design_snapshot", db, aeroplane.id)
 
     def test_tool_call_event_has_name_and_args(self, client_and_db):
         _, SessionLocal = client_and_db
@@ -283,9 +281,7 @@ class TestRunTurnWithToolCall:
                     import asyncio
 
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
 
             tc_event = next(e for e in events if e["type"] == "tool_call")
@@ -312,9 +308,7 @@ class TestRunTurnWithToolCall:
                     import asyncio
 
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
 
             tr_event = next(e for e in events if e["type"] == "tool_result")
@@ -336,15 +330,11 @@ class TestRunTurnWithToolCall:
             )
 
             with patch.object(svc_module, "_make_openai_client", return_value=fake_client):
-                with patch(
-                    "app.services.copilot_tools.execute", return_value={"nodes": []}
-                ):
+                with patch("app.services.copilot_tools.execute", return_value={"nodes": []}):
                     import asyncio
 
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
 
             done_event = next(e for e in events if e["type"] == "done")
@@ -379,15 +369,11 @@ class TestMaxIterationsGuard:
             client.chat.completions.create = _always_tool_call
 
             with patch.object(svc_module, "_make_openai_client", return_value=client):
-                with patch(
-                    "app.services.copilot_tools.execute", return_value={"data": "ok"}
-                ):
+                with patch("app.services.copilot_tools.execute", return_value={"data": "ok"}):
                     import asyncio
 
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
 
             # Should have stopped after MAX_LOOP_ITERATIONS completions
@@ -417,9 +403,7 @@ class TestHubError:
                 import asyncio
 
                 events = asyncio.run(
-                    _collect_events(
-                        run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                    )
+                    _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                 )
 
             assert events[0]["type"] == "error"
@@ -451,9 +435,7 @@ class TestHubError:
                 cfg_mod.settings.COPILOT_API_KEY = SecretStr("sk-secret-key-value")
                 try:
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
                 finally:
                     cfg_mod.settings.COPILOT_API_KEY = original_key
@@ -602,9 +584,7 @@ class TestApiKeyNotLeakedInSseEvents:
             # Exception message literally embeds the key — simulates what OpenAI
             # SDK does when reporting auth failures.
             client.chat.completions.create = AsyncMock(
-                side_effect=RuntimeError(
-                    f"Authentication failed: api_key={fake_key} is invalid"
-                )
+                side_effect=RuntimeError(f"Authentication failed: api_key={fake_key} is invalid")
             )
 
             import app.core.config as cfg_mod
@@ -615,18 +595,14 @@ class TestApiKeyNotLeakedInSseEvents:
             try:
                 with patch.object(svc_module, "_make_openai_client", return_value=client):
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
             finally:
                 cfg_mod.settings.COPILOT_API_KEY = original_key
 
         # The raw key must NOT appear anywhere in any event.
         all_event_text = json.dumps(events)
-        assert fake_key not in all_event_text, (
-            f"API key leaked in SSE events: {all_event_text}"
-        )
+        assert fake_key not in all_event_text, f"API key leaked in SSE events: {all_event_text}"
         assert events[0]["type"] == "error"
 
     def test_stream_error_with_key_in_exc_does_not_leak_key(self, client_and_db):
@@ -660,9 +636,7 @@ class TestApiKeyNotLeakedInSseEvents:
             try:
                 with patch.object(svc_module, "_make_openai_client", return_value=client):
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
             finally:
                 cfg_mod.settings.COPILOT_API_KEY = original_key
@@ -705,13 +679,9 @@ class TestTruncatedFlag:
             client.chat.completions.create = _always_tool_call
 
             with patch.object(svc_module, "_make_openai_client", return_value=client):
-                with patch(
-                    "app.services.copilot_tools.execute", return_value={"data": "ok"}
-                ):
+                with patch("app.services.copilot_tools.execute", return_value={"data": "ok"}):
                     events = asyncio.run(
-                        _collect_events(
-                            run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                        )
+                        _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                     )
 
         done_event = next(e for e in events if e["type"] == "done")
@@ -731,9 +701,7 @@ class TestTruncatedFlag:
 
             with patch.object(svc_module, "_make_openai_client", return_value=fake_client):
                 events = asyncio.run(
-                    _collect_events(
-                        run_turn(db=db, aeroplane_id=aeroplane.id, history=history)
-                    )
+                    _collect_events(run_turn(db=db, aeroplane_id=aeroplane.id, history=history))
                 )
 
         done_event = next(e for e in events if e["type"] == "done")
@@ -798,10 +766,7 @@ class TestHistoryToOpenaiToolResultReconstruction:
         out = _history_to_openai(self._tool_bearing_history())
 
         called = [
-            tc["id"]
-            for m in out
-            if m["role"] == "assistant"
-            for tc in (m.get("tool_calls") or [])
+            tc["id"] for m in out if m["role"] == "assistant" for tc in (m.get("tool_calls") or [])
         ]
         answered = [m["tool_call_id"] for m in out if m["role"] == "tool"]
         assert called, "expected the assistant message to carry tool_calls"

@@ -1576,8 +1576,8 @@ class TestSetXsecInteriorAndFields:
             from app.services.wing_service import get_wing_as_wingconfig
 
             wc = get_wing_as_wingconfig(db, str(proposal_node.uuid), "main_wing")
-            assert wc["segments"][interior_idx - 1]["tip_airfoil"]["airfoil"] == new_airfoil
-            assert wc["segments"][interior_idx]["root_airfoil"]["airfoil"] == new_airfoil
+            assert wc["segments"][interior_idx - 1]["tip_airfoil"]["airfoil"] == "rg15"
+            assert wc["segments"][interior_idx]["root_airfoil"]["airfoil"] == "rg15"
         finally:
             db.close()
 
@@ -1694,7 +1694,7 @@ class TestSetXsecInteriorAndFields:
             from app.services.wing_service import get_wing_as_wingconfig
 
             wc = get_wing_as_wingconfig(db, str(proposal_node.uuid), "main_wing")
-            assert wc["segments"][-1]["tip_airfoil"]["airfoil"] == new_airfoil
+            assert wc["segments"][-1]["tip_airfoil"]["airfoil"] == "rg15"
         finally:
             db.close()
 
@@ -2435,7 +2435,7 @@ class TestSetXsecRootFields:
             from app.services.wing_service import get_wing_as_wingconfig
 
             wc = get_wing_as_wingconfig(db, str(proposal_node.uuid), "main_wing")
-            assert wc["segments"][0]["root_airfoil"]["airfoil"] == new_airfoil
+            assert wc["segments"][0]["root_airfoil"]["airfoil"] == "rg15"
         finally:
             db.close()
 

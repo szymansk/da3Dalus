@@ -11,7 +11,7 @@ from app.schemas.wing import Wing
 
 
 # --- Shared literal constants (S1192) ---
-_DEFAULT_AIRFOIL_RG15 = "./components/airfoils/rg15.dat"
+_DEFAULT_AIRFOIL_RG15 = "rg15"
 _TYPE_KEY = "$TYPE"
 
 

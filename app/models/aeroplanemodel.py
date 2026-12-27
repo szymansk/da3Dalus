@@ -11,7 +11,7 @@ from sqlalchemy import (
     Index,
 )
 from sqlalchemy import text
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, validates
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.types import TypeDecorator, CHAR
@@ -229,7 +229,16 @@ class WingXSecModel(Base):
     # Nullable: legacy rows predate the column and fall back to the
     # geometry-derived dihedral on read.
     dihedral = Column(Float, nullable=True, default=None)
-    airfoil = Column(String, nullable=False)  # Store path or URL as string
+    airfoil = Column(String, nullable=False)  # The bare airfoil name (gh-1583); a URL as given
+
+    @validates("airfoil")
+    def _store_airfoil_as_name(self, _key: str, value):
+        """Every writer stores the bare name; an old path form is accepted and shortened."""
+        if not isinstance(value, str) or "://" in value:
+            return value
+        from app.services.airfoil_service import airfoil_reference_name
+
+        return airfoil_reference_name(value)
 
     # Relationship with Wing
     wing_id = Column(Integer, ForeignKey("wings.id", ondelete="CASCADE"))

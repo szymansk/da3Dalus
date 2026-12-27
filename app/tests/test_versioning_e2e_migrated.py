@@ -11,6 +11,7 @@ real-schema bug is caught.
 Runs in an isolated subprocess via ``sys.executable`` (never a hardcoded venv
 path) so it works on CI runners too.
 """
+
 from __future__ import annotations
 
 import os
@@ -38,7 +39,15 @@ def test_versioning_lifecycle_on_migrated_schema() -> None:
         env = _env(db_url)
 
         upgrade = subprocess.run(
-            [sys.executable, "-m", "alembic", "-c", str(REPO_ROOT / "alembic.ini"), "upgrade", "head"],
+            [
+                sys.executable,
+                "-m",
+                "alembic",
+                "-c",
+                str(REPO_ROOT / "alembic.ini"),
+                "upgrade",
+                "head",
+            ],
             cwd=str(REPO_ROOT),
             env=env,
             capture_output=True,

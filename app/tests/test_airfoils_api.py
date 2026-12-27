@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 
 from app.api.v2.endpoints import airfoils
 from app.core.exceptions import ConflictError
+from app.models.airfoil import AirfoilModel
+from app.services import airfoil_service
 from app.main import create_app
 
 
@@ -40,60 +42,101 @@ def test_is_airfoil_known_returns_false_when_file_missing(tmp_path, monkeypatch)
     assert payload["relative_path"] is None
 
 
-def test_upload_airfoil_datfile_creates_file(tmp_path, monkeypatch):
+DAT = b"CUSTOMFOIL\n1.0 0.0\n0.5 0.06\n0.0 0.0\n0.5 -0.03\n1.0 0.0\n"
+OTHER_DAT = b"CUSTOMFOIL\n1.0 0.0\n0.5 0.09\n0.0 0.0\n0.5 -0.03\n1.0 0.0\n"
+
+
+def _client_over(factory):
+    from app.db.session import get_db
+
+    app = create_app()
+
+    def _db():
+        with factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = _db
+    return TestClient(app)
+
+
+def test_upload_airfoil_datfile_inserts_a_row_and_writes_no_file(
+    tmp_path, monkeypatch, fresh_airfoil_table
+):
     airfoils_dir = tmp_path / "airfoils"
     airfoils_dir.mkdir(parents=True)
     monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
 
-    with TestClient(create_app()) as client:
+    with _client_over(fresh_airfoil_table) as client:
         response = client.post(
-            "/airfoils/datfile",
-            files={"file": ("customfoil.dat", b"CUSTOMFOIL\n0.0 0.0\n1.0 0.0\n", "text/plain")},
+            "/airfoils/datfile", files={"file": ("customfoil.dat", DAT, "text/plain")}
         )
 
     assert response.status_code == 201
     payload = response.json()
     assert payload["file_name"] == "customfoil.dat"
+    assert payload["airfoil_name"] == "customfoil"
     assert payload["overwritten"] is False
-    assert (airfoils_dir / "customfoil.dat").exists()
+    assert list(airfoils_dir.iterdir()) == []
+    with fresh_airfoil_table() as db:
+        row = db.query(AirfoilModel).filter(AirfoilModel.name == "customfoil").one()
+    assert row.release_state == "in_work"
 
 
-def test_upload_airfoil_datfile_overwrite_existing_file(tmp_path, monkeypatch):
+def test_upload_airfoil_datfile_overwrite_rules(tmp_path, monkeypatch, fresh_airfoil_table):
     airfoils_dir = tmp_path / "airfoils"
     airfoils_dir.mkdir(parents=True)
-    (airfoils_dir / "dupfoil.dat").write_text("OLD\n", encoding="utf-8")
     monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
 
-    with pytest.raises(ConflictError):
-        airfoils.upload_airfoil_dat_content("dupfoil.dat", "NEW\n", overwrite=False)
+    with fresh_airfoil_table() as db:
+        airfoils.upload_airfoil_dat_content(db, "dupfoil.dat", DAT.decode())
+        with pytest.raises(ConflictError):
+            airfoils.upload_airfoil_dat_content(db, "dupfoil.dat", OTHER_DAT.decode())
 
-    with TestClient(create_app()) as client:
+    with _client_over(fresh_airfoil_table) as client:
+        same = client.post("/airfoils/datfile", files={"file": ("dupfoil.dat", DAT, "text/plain")})
+        refused = client.post(
+            "/airfoils/datfile", files={"file": ("dupfoil.dat", OTHER_DAT, "text/plain")}
+        )
         overwrite = client.post(
             "/airfoils/datfile?overwrite=true",
-            files={"file": ("dupfoil.dat", b"NEW\n", "text/plain")},
+            files={"file": ("dupfoil.dat", OTHER_DAT, "text/plain")},
         )
 
+    assert same.status_code == 200  # the same contour again is idempotent
+    assert refused.status_code == 409
     assert overwrite.status_code == 200
-    payload = overwrite.json()
-    assert payload["overwritten"] is True
-    assert (airfoils_dir / "dupfoil.dat").read_text(encoding="utf-8") == "NEW\n"
+    assert overwrite.json()["overwritten"] is True
+    with fresh_airfoil_table() as db:
+        row = db.query(AirfoilModel).filter(AirfoilModel.name == "dupfoil").one()
+    assert row.coordinates[1] == [0.5, 0.09]
 
 
-def test_list_airfoils_returns_sorted_dat_files_only(tmp_path, monkeypatch):
+def test_list_airfoils_returns_sorted_dat_files_and_table_only_airfoils(
+    tmp_path, monkeypatch, fresh_airfoil_table
+):
     airfoils_dir = tmp_path / "airfoils"
     airfoils_dir.mkdir(parents=True)
     (airfoils_dir / "zfoil.dat").write_text("Z\n", encoding="utf-8")
     (airfoils_dir / "afoil.dat").write_text("A\n", encoding="utf-8")
     (airfoils_dir / "ignore.txt").write_text("X\n", encoding="utf-8")
     monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+    with fresh_airfoil_table() as db:
+        airfoil_service.create_airfoil(
+            db, "mfoil", [[1.0, 0.0], [0.5, 0.05], [0.0, 0.0], [1.0, 0.0]], closed=False
+        )
+        db.commit()
 
     with TestClient(create_app()) as client:
         response = client.get("/airfoils")
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["count"] == 2
-    assert [entry["file_name"] for entry in payload["airfoils"]] == ["afoil.dat", "zfoil.dat"]
+    assert payload["count"] == 3
+    assert [entry["file_name"] for entry in payload["airfoils"]] == [
+        "afoil.dat",
+        "mfoil.dat",
+        "zfoil.dat",
+    ]
 
 
 def test_download_airfoil_datfile_returns_static_url(tmp_path, monkeypatch):
