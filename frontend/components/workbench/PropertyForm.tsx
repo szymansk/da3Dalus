@@ -72,7 +72,7 @@ function asbToPayload(asb: AsbState): Partial<XSec> {
   };
 }
 
-/** Extract short airfoil name from path like "./components/airfoils/mh32.dat" → "mh32" */
+/** The bare airfoil name of a stored reference; tolerates a legacy "x.dat" form. */
 function airfoilShortName(raw: string): string {
   const basename = raw.split("/").pop() ?? raw;
   return basename.replace(/\.dat$/i, "");
