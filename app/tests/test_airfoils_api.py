@@ -11,11 +11,17 @@ from app.services import airfoil_service
 from app.main import create_app
 
 
-def test_is_airfoil_known_returns_true_when_file_exists(tmp_path, monkeypatch):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    (airfoils_dir / "knownfoil.dat").write_text("KNOWNFOIL\n0.0 0.0\n1.0 0.0\n", encoding="utf-8")
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+MH32_CONTOUR = [[0.0, 0.0], [0.5, 0.05], [1.0, 0.0], [0.5, -0.02]]
+
+
+def _store(factory, name, closed=True):
+    with factory() as db:
+        airfoil_service.create_airfoil(db, name, MH32_CONTOUR, closed=closed)
+        db.commit()
+
+
+def test_is_airfoil_known_returns_true_when_the_row_exists(fresh_airfoil_table):
+    _store(fresh_airfoil_table, "knownfoil")
 
     with TestClient(create_app()) as client:
         response = client.get("/airfoils/knownfoil/known")
@@ -23,23 +29,19 @@ def test_is_airfoil_known_returns_true_when_file_exists(tmp_path, monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["known"] is True
-    assert payload["file_name"] == "knownfoil.dat"
-    assert payload["relative_path"].endswith("airfoils/knownfoil.dat")
+    assert payload["airfoil_name"] == "knownfoil"
+    assert payload["release_state"] == "closed"
 
 
-def test_is_airfoil_known_returns_false_when_file_missing(tmp_path, monkeypatch):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
-
+def test_is_airfoil_known_returns_false_when_the_row_is_missing(fresh_airfoil_table):
     with TestClient(create_app()) as client:
         response = client.get("/airfoils/missingfoil/known")
 
     assert response.status_code == 200
     payload = response.json()
     assert payload["known"] is False
-    assert payload["file_name"] == "missingfoil.dat"
-    assert payload["relative_path"] is None
+    assert payload["airfoil_name"] == "missingfoil"
+    assert payload["content_hash"] is None
 
 
 DAT = b"CUSTOMFOIL\n1.0 0.0\n0.5 0.06\n0.0 0.0\n0.5 -0.03\n1.0 0.0\n"
@@ -59,13 +61,7 @@ def _client_over(factory):
     return TestClient(app)
 
 
-def test_upload_airfoil_datfile_inserts_a_row_and_writes_no_file(
-    tmp_path, monkeypatch, fresh_airfoil_table
-):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
-
+def test_upload_airfoil_datfile_inserts_a_row_in_work(fresh_airfoil_table):
     with _client_over(fresh_airfoil_table) as client:
         response = client.post(
             "/airfoils/datfile", files={"file": ("customfoil.dat", DAT, "text/plain")}
@@ -73,20 +69,15 @@ def test_upload_airfoil_datfile_inserts_a_row_and_writes_no_file(
 
     assert response.status_code == 201
     payload = response.json()
-    assert payload["file_name"] == "customfoil.dat"
     assert payload["airfoil_name"] == "customfoil"
+    assert payload["release_state"] == "in_work"
     assert payload["overwritten"] is False
-    assert list(airfoils_dir.iterdir()) == []
     with fresh_airfoil_table() as db:
         row = db.query(AirfoilModel).filter(AirfoilModel.name == "customfoil").one()
     assert row.release_state == "in_work"
 
 
-def test_upload_airfoil_datfile_overwrite_rules(tmp_path, monkeypatch, fresh_airfoil_table):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
-
+def test_upload_airfoil_datfile_overwrite_rules(fresh_airfoil_table):
     with fresh_airfoil_table() as db:
         airfoils.upload_airfoil_dat_content(db, "dupfoil.dat", DAT.decode())
         with pytest.raises(ConflictError):
@@ -111,20 +102,10 @@ def test_upload_airfoil_datfile_overwrite_rules(tmp_path, monkeypatch, fresh_air
     assert row.coordinates[1] == [0.5, 0.09]
 
 
-def test_list_airfoils_returns_sorted_dat_files_and_table_only_airfoils(
-    tmp_path, monkeypatch, fresh_airfoil_table
-):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    (airfoils_dir / "zfoil.dat").write_text("Z\n", encoding="utf-8")
-    (airfoils_dir / "afoil.dat").write_text("A\n", encoding="utf-8")
-    (airfoils_dir / "ignore.txt").write_text("X\n", encoding="utf-8")
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
-    with fresh_airfoil_table() as db:
-        airfoil_service.create_airfoil(
-            db, "mfoil", [[1.0, 0.0], [0.5, 0.05], [0.0, 0.0], [1.0, 0.0]], closed=False
-        )
-        db.commit()
+def test_list_airfoils_returns_the_table_rows_sorted_by_name(fresh_airfoil_table):
+    _store(fresh_airfoil_table, "zfoil")
+    _store(fresh_airfoil_table, "afoil")
+    _store(fresh_airfoil_table, "mfoil", closed=False)
 
     with TestClient(create_app()) as client:
         response = client.get("/airfoils")
@@ -132,25 +113,18 @@ def test_list_airfoils_returns_sorted_dat_files_and_table_only_airfoils(
     assert response.status_code == 200
     payload = response.json()
     assert payload["count"] == 3
-    assert [entry["file_name"] for entry in payload["airfoils"]] == [
-        "afoil.dat",
-        "mfoil.dat",
-        "zfoil.dat",
-    ]
+    assert [entry["airfoil_name"] for entry in payload["airfoils"]] == ["afoil", "mfoil", "zfoil"]
 
 
-def test_download_airfoil_datfile_returns_static_url(tmp_path, monkeypatch):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    (airfoils_dir / "mh32.dat").write_text("MH32\n0.0 0.0\n1.0 0.0\n", encoding="utf-8")
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+def test_download_airfoil_datfile_returns_static_url(fresh_airfoil_table):
+    _store(fresh_airfoil_table, "mh32")
 
     with TestClient(create_app()) as client:
         response = client.get("/airfoils/mh32/datfile")
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["file_name"] == "mh32.dat"
+    assert payload["airfoil_name"] == "mh32"
     assert payload["mime_type"] == "text/plain"
     assert "/static/airfoils/downloads/" in payload["url"]
 
@@ -158,11 +132,8 @@ def test_download_airfoil_datfile_returns_static_url(tmp_path, monkeypatch):
     assert (Path("tmp") / static_path).exists()
 
 
-def test_analyze_airfoil_neuralfoil_returns_json(tmp_path, monkeypatch):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    (airfoils_dir / "mh32.dat").write_text("MH32\n0.0 0.0\n1.0 0.0\n", encoding="utf-8")
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+def test_analyze_airfoil_neuralfoil_returns_json(fresh_airfoil_table, monkeypatch):
+    _store(fresh_airfoil_table, "mh32")
 
     def _mock_run_neuralfoil_analysis(*_, **__):
         alpha = np.array([-4.0, 0.0, 4.0], dtype=float)
@@ -203,18 +174,15 @@ def test_analyze_airfoil_neuralfoil_returns_json(tmp_path, monkeypatch):
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["file_name"] == "mh32.dat"
+    assert payload["airfoil_name"] == "mh32"
     assert payload["alpha_deg"] == [-4.0, 0.0, 4.0]
     assert len(payload["reynolds_results"]) == 2
     assert payload["reynolds_results"][0]["reynolds_number"] == 100000.0
     assert payload["reynolds_results"][1]["cl_max"] == 0.9
 
 
-def test_analyze_airfoil_neuralfoil_diagrams_returns_urls(tmp_path, monkeypatch):
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True)
-    (airfoils_dir / "mh32.dat").write_text("MH32\n0.0 0.0\n1.0 0.0\n", encoding="utf-8")
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+def test_analyze_airfoil_neuralfoil_diagrams_returns_urls(fresh_airfoil_table, monkeypatch):
+    _store(fresh_airfoil_table, "mh32")
 
     def _mock_run_neuralfoil_analysis(*_, **__):
         alpha = np.array([-2.0, 0.0, 2.0], dtype=float)

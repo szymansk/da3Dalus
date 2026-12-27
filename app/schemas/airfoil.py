@@ -30,6 +30,8 @@ class AirfoilSummary(BaseModel):
 
     id: int
     name: str
+    content_hash: str
+    release_state: Literal["in_work", "closed"]
 
     model_config = {"from_attributes": True}
 
@@ -42,7 +44,8 @@ class AirfoilRead(BaseModel):
     coordinates: list[list[float]] = Field(
         description="List of [x, y] coordinate pairs",
     )
-    source_file: Optional[str] = None
+    content_hash: str
+    release_state: Literal["in_work", "closed"]
     created_at: datetime
 
     model_config = {"from_attributes": True}

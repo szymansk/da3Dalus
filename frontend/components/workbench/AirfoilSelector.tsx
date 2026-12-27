@@ -7,7 +7,11 @@ import { fetcher } from "@/lib/fetcher";
 
 interface AirfoilListResponse {
   count: number;
-  airfoils: { airfoil_name: string; file_name: string }[];
+  airfoils: {
+    airfoil_name: string;
+    content_hash: string;
+    release_state: "in_work" | "closed";
+  }[];
 }
 
 interface SuitabilityToggle {
@@ -69,6 +73,7 @@ function AirfoilRow({
   onSelect,
   testId,
   itemKey,
+  inWork,
 }: {
   name: string;
   value: string;
@@ -76,6 +81,8 @@ function AirfoilRow({
   onSelect: (name: string) => void;
   testId?: string;
   itemKey: string;
+  /** The airfoil is still in work (not closed for change). */
+  inWork?: boolean;
 }) {
   return (
     <button
@@ -92,6 +99,15 @@ function AirfoilRow({
       <span className="font-[family-name:var(--font-jetbrains-mono)] text-[13px] text-foreground">
         {name}
       </span>
+      {inWork && (
+        <span
+          data-testid="in-work-indicator"
+          title="In work: not closed for change yet"
+          className="text-[10px] text-muted-foreground"
+        >
+          in work
+        </span>
+      )}
       {stats?.[name] && (
         <>
           <span className="flex-1" />
@@ -133,6 +149,17 @@ export function AirfoilSelector({
     revalidateOnFocus: false,
     dedupingInterval: 60_000,
   });
+
+  // Airfoils that are not closed for change yet get a quiet "in work" marker.
+  const inWorkNames = useMemo(
+    () =>
+      new Set(
+        (data?.airfoils ?? [])
+          .filter((a) => a.release_state === "in_work")
+          .map((a) => a.airfoil_name),
+      ),
+    [data],
+  );
 
   const allNames = useMemo(() => {
     // gh-822: when sortedNames is provided, use that order (ranked by suitability)
@@ -274,6 +301,7 @@ export function AirfoilSelector({
                     value={value}
                     stats={stats}
                     onSelect={select}
+                    inWork={inWorkNames.has(name)}
                     testId="in-verwendung-item"
                   />
                 ))}
@@ -293,6 +321,7 @@ export function AirfoilSelector({
                   value={value}
                   stats={stats}
                   onSelect={select}
+                  inWork={inWorkNames.has(name)}
                 />
               ))
             )}

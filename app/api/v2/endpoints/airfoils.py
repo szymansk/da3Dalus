@@ -1,6 +1,6 @@
 import shutil
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from urllib.parse import urljoin
 from uuid import uuid4
 
@@ -51,49 +51,44 @@ import matplotlib.pyplot as plt
 
 router = APIRouter()
 
-# Absolute, CWD-independent (single source of truth in app.core.config) so the
-# airfoil library listing/serving matches where the importer writes .dat files.
-from app.core.config import AIRFOILS_DIR  # noqa: E402
+
+ReleaseState = Literal["in_work", "closed"]
 
 
 class AirfoilKnownResponse(BaseModel):
     airfoil_name: str
-    file_name: str
     known: bool
-    relative_path: str | None = None
+    content_hash: str | None = None
+    release_state: ReleaseState | None = None
 
 
-class AirfoilUploadResponse(BaseModel):
+class AirfoilStatusResponse(BaseModel):
+    """An airfoil of the table: its name, contour hash and release state."""
+
     airfoil_name: str
-    file_name: str
-    relative_path: str | None = None
-    size_bytes: int
-    overwritten: bool
+    content_hash: str
+    release_state: ReleaseState
 
 
-class AirfoilListEntryResponse(BaseModel):
-    airfoil_name: str
-    file_name: str
-    relative_path: str | None = None
-    size_bytes: int
+class AirfoilUploadResponse(AirfoilStatusResponse):
+    overwritten: bool = Field(
+        ..., description="True when the contour of an airfoil in work was replaced."
+    )
 
 
 class AirfoilListResponse(BaseModel):
     count: int
-    airfoils: list[AirfoilListEntryResponse]
+    airfoils: list[AirfoilStatusResponse]
 
 
 class AirfoilDatDownloadResponse(BaseModel):
     airfoil_name: str
-    file_name: str
-    relative_path: str | None = None
     url: str
     mime_type: str
-    size_bytes: int
 
 
 class AirfoilGeometryStatsResponse(BaseModel):
-    airfoil_name: str = Field(..., description="Name of the airfoil (without .dat extension).")
+    airfoil_name: str = Field(..., description="Name of the airfoil.")
     max_thickness_pct: float = Field(
         ..., description="Maximum thickness as percentage of chord (upper_y - lower_y)."
     )
@@ -150,14 +145,12 @@ class AirfoilNeuralFoilReynoldsResult(BaseModel):
 
 class AirfoilNeuralFoilAnalysisResponse(BaseModel):
     airfoil_name: str
-    file_name: str
     alpha_deg: list[float]
     reynolds_results: list[AirfoilNeuralFoilReynoldsResult]
 
 
 class AirfoilNeuralFoilDiagramResponse(BaseModel):
     airfoil_name: str
-    file_name: str
     cl_vs_alpha_url: str
     cd_vs_alpha_url: str
     cm_vs_alpha_url: str
@@ -165,62 +158,20 @@ class AirfoilNeuralFoilDiagramResponse(BaseModel):
     cl_over_cd_vs_alpha_url: str
 
 
-def _normalize_dat_filename(file_name: str) -> str:
-    candidate = (file_name or "").strip()
+def _normalize_airfoil_name(raw_name: str) -> str:
+    """The bare name from a path parameter or file name: no path segments, no ``.dat`` suffix."""
+    candidate = (raw_name or "").strip()
     if not candidate:
-        raise ValidationError(message="Dateiname darf nicht leer sein.")
-
-    file_part = Path(candidate).name
-    if file_part != candidate:
-        raise ValidationError(message="Dateiname darf keine Pfadsegmente enthalten.")
-
-    if file_part in {".", ".."}:
-        raise ValidationError(message="Ungültiger Dateiname.")
-
-    if not file_part.lower().endswith(".dat"):
-        file_part = f"{file_part}.dat"
-
-    return file_part
+        raise ValidationError(message="The airfoil name must not be empty.")
+    if Path(candidate).name != candidate or candidate in {".", ".."}:
+        raise ValidationError(message="The airfoil name must not contain path segments.")
+    return airfoil_service.airfoil_reference_name(candidate)
 
 
-def _find_airfoil_filename(file_name: str) -> str | None:
-    """The file name of an airfoil: a tracked file of the folder, else its row in the table."""
-    wanted = file_name.lower()
-    if AIRFOILS_DIR.exists():
-        for entry in AIRFOILS_DIR.iterdir():
-            if entry.is_file() and entry.suffix.lower() == ".dat" and entry.name.lower() == wanted:
-                return entry.name
-    with airfoil_service.reader_session() as db:
-        stored = airfoil_service.stored_airfoil_name(db, wanted)
-    return f"{stored}.dat" if stored is not None else None
-
-
-def _relative_airfoil_path(file_name: str) -> str | None:
-    """The path of a tracked file of the airfoil folder, or ``None`` when there is no such file.
-
-    Airfoils written since gh-1583 slice 3 live in the table only; no path is invented for them.
-    """
-    path = AIRFOILS_DIR / file_name
-    return path.as_posix() if path.is_file() else None
-
-
-def _table_only_list_entries(file_stems: set[str]) -> list[AirfoilListEntryResponse]:
-    """List entries for airfoils that exist as rows only (written since gh-1583 slice 3).
-
-    ``relative_path`` is ``None``: there is no file.
-    """
-    with airfoil_service.reader_session() as db:
-        rows = db.query(AirfoilModel).all()
-        return [
-            AirfoilListEntryResponse(
-                airfoil_name=row.name,
-                file_name=f"{row.name}.dat",
-                relative_path=None,
-                size_bytes=len(airfoil_service.dat_text(row).encode("utf-8")),
-            )
-            for row in rows
-            if row.name.lower() not in file_stems
-        ]
+def _status(row: AirfoilModel) -> AirfoilStatusResponse:
+    return AirfoilStatusResponse(
+        airfoil_name=row.name, content_hash=row.content_hash, release_state=row.release_state
+    )
 
 
 def _resolve_base_url(request: Request | None, settings: Settings) -> str:
@@ -237,52 +188,18 @@ def _build_static_url_from_tmp_path(
     return urljoin(_resolve_base_url(request, settings), f"/static/{relative}")
 
 
-def _resolve_airfoil_file(airfoil_name: str) -> tuple[str, Path]:
-    file_name = _normalize_dat_filename(airfoil_name)
-    known_file_name = _find_airfoil_filename(file_name)
-    if known_file_name is None:
-        raise NotFoundError(
-            message=f"Airfoil '{file_name}' wurde nicht gefunden.",
-            details={"file_name": file_name},
-        )
-    file_path = AIRFOILS_DIR / known_file_name
-    if not file_path.is_file():
-        # Airfoils written since gh-1583 slice 3 exist only as rows; read them through the cache.
-        with airfoil_service.reader_session() as db:
-            try:
-                return known_file_name, airfoil_service.materialise_dat(
-                    db, airfoil_service.airfoil_reference_name(known_file_name)
-                )
-            except NotFoundError:
-                pass
-        raise NotFoundError(
-            message=f"Airfoil-Datei '{known_file_name}' existiert nicht.",
-            details={"file_name": known_file_name},
-        )
-    return known_file_name, file_path
-
-
-def _parse_selig_dat(file_path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Parse a Selig-format .dat file and return (upper_coords, lower_coords).
+def _split_surfaces(coordinates: list[list[float]], name: str) -> tuple[np.ndarray, np.ndarray]:
+    """Split the stored Selig contour into (upper_coords, lower_coords).
 
     Each array has shape (N, 2) with columns [x, y].  Upper surface runs from
     TE (x~1) to LE (x~0); lower surface from LE (x~0) to TE (x~1).
     """
-    lines = file_path.read_text().splitlines()
-    coords: list[tuple[float, float]] = []
-    for line in lines[1:]:  # skip header
-        parts = line.split()
-        if len(parts) >= 2:
-            try:
-                coords.append((float(parts[0]), float(parts[1])))
-            except ValueError:
-                continue
-    if len(coords) < 4:
+    if len(coordinates) < 4:
         raise ValidationError(
-            message="Die DAT-Datei enthält zu wenige Koordinaten.",
-            details={"file_name": file_path.name, "coordinate_count": len(coords)},
+            message=f"Airfoil '{name}' has too few coordinates.",
+            details={"airfoil_name": name, "coordinate_count": len(coordinates)},
         )
-    arr = np.array(coords)
+    arr = np.array(coordinates, dtype=float)
     le_idx = int(np.argmin(arr[:, 0]))
     upper = arr[: le_idx + 1]  # TE -> LE (x descending)
     lower = arr[le_idx:]  # LE -> TE (x ascending)
@@ -319,19 +236,6 @@ def _compute_geometry_stats(
     )
 
 
-def _list_available_airfoil_files() -> list[Path]:
-    if not AIRFOILS_DIR.exists():
-        return []
-    return sorted(
-        [
-            entry
-            for entry in AIRFOILS_DIR.iterdir()
-            if entry.is_file() and entry.suffix.lower() == ".dat"
-        ],
-        key=lambda path: path.name.lower(),
-    )
-
-
 def _build_alpha_grid(request: AirfoilNeuralFoilRequest) -> np.ndarray:
     stop = request.alpha_end_deg + request.alpha_step_deg * 0.5
     alpha_deg = np.arange(request.alpha_start_deg, stop, request.alpha_step_deg, dtype=float)
@@ -361,11 +265,12 @@ def _array_to_optional_float_list(values: np.ndarray) -> list[float | None]:
 
 
 def _run_neuralfoil_analysis(
-    airfoil_path: Path,
+    name: str,
+    coordinates: list[list[float]],
     request: AirfoilNeuralFoilRequest,
 ) -> tuple[np.ndarray, list[dict[str, Any]]]:
     alpha_deg = _build_alpha_grid(request)
-    airfoil = asb.Airfoil(name=airfoil_path.stem, coordinates=airfoil_path)
+    airfoil = asb.Airfoil(name=name, coordinates=np.array(coordinates, dtype=float))
     results: list[dict[str, Any]] = []
 
     for reynolds in request.reynolds_numbers:
@@ -431,8 +336,7 @@ def _save_figure_and_get_url(
     request: Request | None,
     settings: Settings,
 ) -> str:
-    airfoil_stem = Path(airfoil_name).stem
-    target_dir = Path("tmp") / "airfoils" / "neuralfoil" / airfoil_stem
+    target_dir = Path("tmp") / "airfoils" / "neuralfoil" / airfoil_name
     target_dir.mkdir(parents=True, exist_ok=True)
     file_path = target_dir / f"{filename_prefix}_{uuid4().hex}.png"
     figure.savefig(file_path, format="png", dpi=220, bbox_inches="tight")
@@ -470,27 +374,42 @@ def _plot_cd_vs_cl(results: list[dict[str, Any]]) -> plt.Figure:
 
 
 def _save_airfoil_dat(
-    db: Session, file_name: str, dat_bytes: bytes, overwrite: bool
-) -> AirfoilUploadResponse:
-    exists = airfoil_service.save_airfoil_dat(db, file_name, dat_bytes, overwrite)
+    db: Session, file_name: str, dat_bytes: bytes, overwrite: bool, closed: bool
+) -> tuple[AirfoilUploadResponse, bool]:
+    """Store an upload, commit, and schedule the low-Re recompute of a replaced contour.
+
+    Returns the response and whether the airfoil existed before.
+    """
+    saved = airfoil_service.save_airfoil_dat(db, file_name, dat_bytes, overwrite, closed)
     db.commit()
-    return AirfoilUploadResponse(
-        airfoil_name=airfoil_service.airfoil_reference_name(file_name),
-        file_name=file_name,
-        relative_path=_relative_airfoil_path(file_name),
-        size_bytes=len(dat_bytes),
-        overwritten=exists,
+    if saved.replaced:
+        schedule_airfoil_low_re([saved.row.name])
+    return (
+        AirfoilUploadResponse(
+            airfoil_name=saved.row.name,
+            content_hash=saved.row.content_hash,
+            release_state=saved.row.release_state,
+            overwritten=saved.replaced,
+        ),
+        saved.existed,
     )
 
 
 def upload_airfoil_dat_content(
-    db: Session, file_name: str, dat_content: str, overwrite: bool = False
+    db: Session,
+    file_name: str,
+    dat_content: str,
+    overwrite: bool = False,
+    closed: bool = False,
 ) -> AirfoilUploadResponse:
-    normalized_name = _normalize_dat_filename(file_name)
+    name = _normalize_airfoil_name(file_name)
     payload = (dat_content or "").strip()
     if not payload:
-        raise ValidationError(message="Der DAT-Inhalt darf nicht leer sein.")
-    return _save_airfoil_dat(db, normalized_name, payload.encode("utf-8"), overwrite=overwrite)
+        raise ValidationError(message="The DAT content must not be empty.")
+    response, _existed = _save_airfoil_dat(
+        db, f"{name}.dat", payload.encode("utf-8"), overwrite=overwrite, closed=closed
+    )
+    return response
 
 
 def _raise_http_from_domain(exc: ServiceException) -> None:
@@ -765,7 +684,7 @@ async def import_airfoils(
         _raise_http_from_domain(exc)
 
 
-# ── Legacy filesystem-based endpoints ───────────────────────────
+# ── Airfoil table endpoints ─────────────────────────────────────
 
 
 @router.get(
@@ -774,31 +693,23 @@ async def import_airfoils(
     operation_id="is_airfoil_known",
     tags=["airfoils"],
 )
-async def is_airfoil_known(airfoil_name: str) -> AirfoilKnownResponse:
+async def is_airfoil_known(
+    airfoil_name: str, db: Annotated[Session, Depends(get_db)]
+) -> AirfoilKnownResponse:
+    """Whether an airfoil is in the airfoil table; with its contour hash and release state."""
     try:
-        file_name = _normalize_dat_filename(airfoil_name)
-        known_file_name = _find_airfoil_filename(file_name)
-        if known_file_name is None:
-            return AirfoilKnownResponse(
-                airfoil_name=Path(file_name).stem,
-                file_name=file_name,
-                known=False,
-                relative_path=None,
-            )
-
+        name = _normalize_airfoil_name(airfoil_name)
+        row = airfoil_service.find_airfoil(db, name)
+        if row is None:
+            return AirfoilKnownResponse(airfoil_name=name, known=False)
         return AirfoilKnownResponse(
-            airfoil_name=Path(known_file_name).stem,
-            file_name=known_file_name,
+            airfoil_name=row.name,
             known=True,
-            relative_path=_relative_airfoil_path(known_file_name),
+            content_hash=row.content_hash,
+            release_state=row.release_state,
         )
     except ServiceException as exc:
         _raise_http_from_domain(exc)
-    except Exception as exc:  # pragma: no cover - defensive fallback
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Unexpected error: {exc}",
-        ) from exc
 
 
 @router.post(
@@ -809,57 +720,69 @@ async def is_airfoil_known(airfoil_name: str) -> AirfoilKnownResponse:
 )
 async def upload_airfoil_datfile(
     response: Response,
-    file: Annotated[UploadFile, File(..., description="DAT-Datei mit Airfoil-Koordinaten.")],
+    file: Annotated[UploadFile, File(..., description="DAT file with the airfoil coordinates.")],
     db: Annotated[Session, Depends(get_db)],
-    overwrite: Annotated[bool, Query(description="Bestehende Datei überschreiben.")] = False,
+    overwrite: Annotated[
+        bool, Query(description="Replace the contour of an airfoil that is in work.")
+    ] = False,
+    closed: Annotated[
+        bool,
+        Query(description="Create a new airfoil closed for change (standard or plan-read)."),
+    ] = False,
 ) -> AirfoilUploadResponse:
+    """Create an airfoil from a DAT file: in work by default, closed with ``closed=true``.
+
+    The same name with the same contour is a no-op (200). Another contour replaces an airfoil
+    in work only with ``overwrite``; a closed airfoil is never replaced.
+    """
     try:
         raw_name = (file.filename or "").strip()
         if not raw_name:
-            raise ValidationError(message="Die hochgeladene Datei benötigt einen Dateinamen.")
+            raise ValidationError(message="The uploaded file needs a file name.")
         if not raw_name.lower().endswith(".dat"):
-            raise ValidationError(message="Nur Dateien mit der Endung .dat sind erlaubt.")
+            raise ValidationError(message="Only files ending in .dat are allowed.")
 
-        normalized_name = _normalize_dat_filename(raw_name)
+        name = _normalize_airfoil_name(raw_name)
         dat_bytes = await file.read()
-        result = _save_airfoil_dat(db, normalized_name, dat_bytes, overwrite=overwrite)
-        if result.overwritten:
+        result, existed = _save_airfoil_dat(
+            db, f"{name}.dat", dat_bytes, overwrite=overwrite, closed=closed
+        )
+        if existed:
             response.status_code = status.HTTP_200_OK
         return result
     except ServiceException as exc:
         _raise_http_from_domain(exc)
-    except Exception as exc:  # pragma: no cover - defensive fallback
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Unexpected error: {exc}",
-        ) from exc
+
+
+@router.post(
+    "/airfoils/{airfoil_name}/close",
+    status_code=status.HTTP_200_OK,
+    operation_id="close_airfoil",
+    tags=["airfoils"],
+)
+def close_airfoil(
+    airfoil_name: str, db: Annotated[Session, Depends(get_db)]
+) -> AirfoilStatusResponse:
+    """Close an airfoil for change (in work to closed). Idempotent; there is no way back."""
+    try:
+        row = airfoil_service.close_airfoil(db, _normalize_airfoil_name(airfoil_name))
+        db.commit()
+        return _status(row)
+    except ServiceException as exc:
+        _raise_http_from_domain(exc)
 
 
 @router.get(
     "/airfoils", status_code=status.HTTP_200_OK, operation_id="list_airfoils", tags=["airfoils"]
 )
-async def list_airfoils() -> AirfoilListResponse:
+async def list_airfoils(db: Annotated[Session, Depends(get_db)]) -> AirfoilListResponse:
+    """Every airfoil of the table with its contour hash and release state."""
     try:
-        available = _list_available_airfoil_files()
-        payload = [
-            AirfoilListEntryResponse(
-                airfoil_name=entry.stem,
-                file_name=entry.name,
-                relative_path=_relative_airfoil_path(entry.name),
-                size_bytes=entry.stat().st_size,
-            )
-            for entry in available
-        ]
-        payload += _table_only_list_entries({entry.stem.lower() for entry in available})
-        payload.sort(key=lambda entry: entry.file_name.lower())
-        return AirfoilListResponse(count=len(payload), airfoils=payload)
+        rows = db.query(AirfoilModel).all()
+        rows.sort(key=lambda row: row.name.lower())
+        return AirfoilListResponse(count=len(rows), airfoils=[_status(row) for row in rows])
     except ServiceException as exc:
         _raise_http_from_domain(exc)
-    except Exception as exc:  # pragma: no cover - defensive fallback
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Unexpected error: {exc}",
-        ) from exc
 
 
 @router.get(
@@ -870,31 +793,26 @@ async def list_airfoils() -> AirfoilListResponse:
 )
 async def download_airfoil_datfile(
     airfoil_name: str,
+    db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     request: Request = None,
 ) -> AirfoilDatDownloadResponse:
+    """A download URL of the airfoil as a Selig ``.dat`` file, rendered from the table row."""
     try:
-        file_name, source_path = _resolve_airfoil_file(airfoil_name)
+        row = airfoil_service.require_airfoil(db, _normalize_airfoil_name(airfoil_name))
+        source_path = airfoil_service.materialise_dat(db, row.name)
         target_dir = Path("tmp") / "airfoils" / "downloads"
         target_dir.mkdir(parents=True, exist_ok=True)
-        target_file = target_dir / f"{Path(file_name).stem}_{uuid4().hex}.dat"
+        target_file = target_dir / f"{row.name}_{uuid4().hex}.dat"
         shutil.copy2(source_path, target_file)
 
         return AirfoilDatDownloadResponse(
-            airfoil_name=Path(file_name).stem,
-            file_name=file_name,
-            relative_path=_relative_airfoil_path(file_name),
+            airfoil_name=row.name,
             url=_build_static_url_from_tmp_path(target_file, request, settings),
             mime_type="text/plain",
-            size_bytes=source_path.stat().st_size,
         )
     except ServiceException as exc:
         _raise_http_from_domain(exc)
-    except Exception as exc:  # pragma: no cover - defensive fallback
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Unexpected error: {exc}",
-        ) from exc
 
 
 @router.get(
@@ -904,14 +822,16 @@ async def download_airfoil_datfile(
     tags=["airfoils"],
     summary="Get airfoil geometry statistics (thickness, camber).",
 )
-async def get_airfoil_geometry_stats(airfoil_name: str) -> AirfoilGeometryStatsResponse:
-    """Compute max thickness and max camber from the .dat file coordinates."""
+async def get_airfoil_geometry_stats(
+    airfoil_name: str, db: Annotated[Session, Depends(get_db)]
+) -> AirfoilGeometryStatsResponse:
+    """Compute max thickness and max camber from the stored coordinates."""
     try:
-        file_name, file_path = _resolve_airfoil_file(airfoil_name)
-        upper, lower = _parse_selig_dat(file_path)
+        row = airfoil_service.require_airfoil(db, _normalize_airfoil_name(airfoil_name))
+        upper, lower = _split_surfaces(row.coordinates, row.name)
         t_pct, t_x, c_pct, c_x = _compute_geometry_stats(upper, lower)
         return AirfoilGeometryStatsResponse(
-            airfoil_name=Path(file_name).stem,
+            airfoil_name=row.name,
             max_thickness_pct=round(t_pct, 4),
             max_thickness_x=round(t_x, 4),
             max_camber_pct=round(c_pct, 4),
@@ -919,11 +839,6 @@ async def get_airfoil_geometry_stats(airfoil_name: str) -> AirfoilGeometryStatsR
         )
     except ServiceException as exc:
         _raise_http_from_domain(exc)
-    except Exception as exc:  # pragma: no cover - defensive fallback
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Unexpected error: {exc}",
-        ) from exc
 
 
 @router.get(
@@ -933,11 +848,11 @@ async def get_airfoil_geometry_stats(airfoil_name: str) -> AirfoilGeometryStatsR
     tags=["airfoils"],
     summary="Get airfoil profile coordinates as x/y arrays.",
 )
-async def get_airfoil_coordinates(airfoil_name: str):
-    """Return the parsed Selig-format coordinates as contour + upper/lower split."""
+async def get_airfoil_coordinates(airfoil_name: str, db: Annotated[Session, Depends(get_db)]):
+    """Return the stored coordinates as contour + upper/lower split."""
     try:
-        _file_name, file_path = _resolve_airfoil_file(airfoil_name)
-        upper, lower = _parse_selig_dat(file_path)
+        row = airfoil_service.require_airfoil(db, _normalize_airfoil_name(airfoil_name))
+        upper, lower = _split_surfaces(row.coordinates, row.name)
         # Concatenate: upper (TE→LE) + lower (LE→TE) = closed contour
         contour = np.concatenate([upper, lower[1:]], axis=0)
 
@@ -964,11 +879,6 @@ async def get_airfoil_coordinates(airfoil_name: str):
         }
     except ServiceException as exc:
         _raise_http_from_domain(exc)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Unexpected error: {exc}",
-        ) from exc
 
 
 @router.post(
@@ -980,12 +890,13 @@ async def get_airfoil_coordinates(airfoil_name: str):
 async def analyze_airfoil_neuralfoil(
     airfoil_name: str,
     request: Annotated[
-        AirfoilNeuralFoilRequest, Body(..., description="NeuralFoil Analyse-Konfiguration.")
+        AirfoilNeuralFoilRequest, Body(..., description="NeuralFoil analysis configuration.")
     ],
+    db: Annotated[Session, Depends(get_db)],
 ) -> AirfoilNeuralFoilAnalysisResponse:
     try:
-        file_name, file_path = _resolve_airfoil_file(airfoil_name)
-        alpha_deg, raw_results = _run_neuralfoil_analysis(file_path, request)
+        row = airfoil_service.require_airfoil(db, _normalize_airfoil_name(airfoil_name))
+        alpha_deg, raw_results = _run_neuralfoil_analysis(row.name, row.coordinates, request)
 
         reynolds_results = [
             AirfoilNeuralFoilReynoldsResult(
@@ -1004,8 +915,7 @@ async def analyze_airfoil_neuralfoil(
         ]
 
         return AirfoilNeuralFoilAnalysisResponse(
-            airfoil_name=Path(file_name).stem,
-            file_name=file_name,
+            airfoil_name=row.name,
             alpha_deg=[float(value) for value in alpha_deg],
             reynolds_results=reynolds_results,
         )
@@ -1027,14 +937,15 @@ async def analyze_airfoil_neuralfoil(
 async def analyze_airfoil_neuralfoil_diagrams(
     airfoil_name: str,
     request: Annotated[
-        AirfoilNeuralFoilRequest, Body(..., description="NeuralFoil Analyse-Konfiguration.")
+        AirfoilNeuralFoilRequest, Body(..., description="NeuralFoil analysis configuration.")
     ],
+    db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     http_request: Request = None,
 ) -> AirfoilNeuralFoilDiagramResponse:
     try:
-        file_name, file_path = _resolve_airfoil_file(airfoil_name)
-        alpha_deg, raw_results = _run_neuralfoil_analysis(file_path, request)
+        row = airfoil_service.require_airfoil(db, _normalize_airfoil_name(airfoil_name))
+        alpha_deg, raw_results = _run_neuralfoil_analysis(row.name, row.coordinates, request)
 
         cl_vs_alpha_figure = _plot_alpha_curve(
             alpha_deg=alpha_deg,
@@ -1067,39 +978,38 @@ async def analyze_airfoil_neuralfoil_diagrams(
         cd_vs_cl_figure = _plot_cd_vs_cl(raw_results)
 
         return AirfoilNeuralFoilDiagramResponse(
-            airfoil_name=Path(file_name).stem,
-            file_name=file_name,
+            airfoil_name=row.name,
             cl_vs_alpha_url=_save_figure_and_get_url(
                 cl_vs_alpha_figure,
-                airfoil_name=file_name,
+                airfoil_name=row.name,
                 filename_prefix="cl_vs_alpha",
                 request=http_request,
                 settings=settings,
             ),
             cd_vs_alpha_url=_save_figure_and_get_url(
                 cd_vs_alpha_figure,
-                airfoil_name=file_name,
+                airfoil_name=row.name,
                 filename_prefix="cd_vs_alpha",
                 request=http_request,
                 settings=settings,
             ),
             cm_vs_alpha_url=_save_figure_and_get_url(
                 cm_vs_alpha_figure,
-                airfoil_name=file_name,
+                airfoil_name=row.name,
                 filename_prefix="cm_vs_alpha",
                 request=http_request,
                 settings=settings,
             ),
             cd_vs_cl_url=_save_figure_and_get_url(
                 cd_vs_cl_figure,
-                airfoil_name=file_name,
+                airfoil_name=row.name,
                 filename_prefix="cd_vs_cl",
                 request=http_request,
                 settings=settings,
             ),
             cl_over_cd_vs_alpha_url=_save_figure_and_get_url(
                 cl_over_cd_vs_alpha_figure,
-                airfoil_name=file_name,
+                airfoil_name=row.name,
                 filename_prefix="cl_over_cd_vs_alpha",
                 request=http_request,
                 settings=settings,
