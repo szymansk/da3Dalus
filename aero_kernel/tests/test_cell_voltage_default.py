@@ -118,8 +118,9 @@ async def test_requested_directly_the_absent_cell_voltage_stays_not_given() -> N
     by = _by_slug(result)
     for slug in (SLUG, "battery-voltage"):
         assert by[slug].status is QuantityStatus.NOT_APPLICABLE, slug
-        assert by[slug].reason is not None
-        assert f"`{DATUM}`" in by[slug].reason.message
+        reason = by[slug].reason
+        assert reason is not None
+        assert f"`{DATUM}`" in reason.message
     assert result.provenance.defaults_used == ()
 
 
