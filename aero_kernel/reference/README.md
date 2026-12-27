@@ -894,3 +894,38 @@ The static-margin goldens of the aircraft that compute use the design CG of the 
 (`cg-for-target-margin`: x_cg = x_NP - SM_target c_MAC with SM_target = 0.10, the canon's start
 value) taken from the kernel, per neutral-point world; never a hand-chosen position. Where one CG
 is needed, it is that of the AVL world. It moves the static margin, never the neutral point.
+
+### Elevator trim against the simulation (gh-1619, 2026-12-27)
+
+A comparison of two calculations, **not a validation**: neither side is a measurement, and nothing here
+is a golden value. The kernel side is `elevator-deflection-trim-cruise-measured` (canon `elevator-trim`,
+AVL world: inviscid, linear in the deflection, thrust neglected, no stall), computed through `compute()`
+with `cruise-speed-target` set to the simulation's speed, `aircraft-mass` and `centre-of-gravity-measured`
+set to its mass and CG, and the altitude 179.75 m, which is the ISA density 1.204 kg/m³ the simulation
+used. The simulation side is the trim angle of the Simulations-Agent (szymansk/da3Dalus_simulation#2,
+comment of 2026-12-27 08:03 UTC). Degrees, trailing edge down positive. No model failed and no
+`trim_lift_coefficient_above_maximum` notice was declared. (At the slow speeds of the three tailless
+models the simulation finds no solution; those states are not in the table.)
+
+| model | mass kg | x_cg m | V m/s | kernel | simulation | reading |
+|---|---|---|---|---|---|---|
+| ME_163B | 3.18 | 0.3887 | 14.75 | +0.85 | −15.4 | disagree by 16°: AVL finds the wing nearly balanced at the plan's CG mark (C_m at rest +0.005, elevon C_m,δ −0.0065 /deg) |
+| RCM_FLYING_WING | 1.20 | 0.2803 | 11.44 | +0.26 | −8.3 | disagree by 9°; C_m at rest +0.002, C_m,δ −0.0070 /deg |
+| LITTLE_PLANK_III | 0.92 | 0.3312 | 7.63 | +0.23 | −4.9 | disagree by 5°; C_m at rest +0.002, C_m,δ −0.0092 /deg |
+| BARRACUDA | 1.54 | 0.3102 | 11.20 / 8.21 | +0.61 / −2.32 | −1.0 / −4.7 | same trend with speed (−2.9° against −3.7°), kernel 1.6–2.4° less nose-up |
+| ALBATROS_4 | 5.00 | 0.5519 | 12.03 / 8.82 | −1.51 / −5.05 | −1.9 / −5.8 | closest pair: kernel 0.4–0.75° less nose-up, trend −3.5° against −3.9° |
+| SNOOPY | 1.47 | 0.3957 | 8.99 / 6.59 | +4.27 / +2.87 | +3.5 / +1.3 | both nose-down (stabilator), kernel 0.8–1.6° more; trend −1.4° against −2.2° |
+| ULTRA_STICK_120 | 8.95 | 0.3020 | 19.34 / 14.19 | −2.64 / −5.67 | −4.5 / −10.2 | largest tailed gap: kernel about half the angle and half the change with speed (−3.0° against −5.7°) |
+
+On the tailed models the kernel's smaller magnitudes and flatter trend are in the direction its own
+notices declare (inviscid control effectiveness is higher than the real one; the thrust moment is not
+in the balance); how much of the gap each explains is not shown by this comparison. For the three
+tailless models an **unverified guess** of the da3Dalus agent: if the simulation's elevon is an
+effective-angle shift of the clean section without the camber moment of the deflected flap (as
+AeroBuildup's is), its control moment on a plank or a mildly swept wing is small and the trim angle
+large; this has not been checked against the simulation's code. The differences are explained as far
+as stated, not tuned away.
+
+Mesh sensitivity of the kernel side, measured once on the same eleven states (declared mesh against
+both counts doubled, no refinement run per call): 0.25° on ALBATROS_4, 0.17° on ME_163B, at most 0.04°
+on the other five.

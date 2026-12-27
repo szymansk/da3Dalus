@@ -839,6 +839,7 @@ inputs:
   i_0: motor-no-load-current
   r_m: motor-circuit-resistance
   u_bat: battery-voltage
+  u_cell: cell-voltage-nominal
   p_mot_max: motor-max-power
   d_prop: propeller-diameter
   eta_mot: motor-efficiency
@@ -858,7 +859,7 @@ embeds:
   - propeller-table-lookup
   - thrust-at-airspeed-from-coefficient
 variables: [aircraft-mass, flight-speed]
-optional: [r_m, i_0, p_mot_max, eta_mot]
+optional: [r_m, i_0, p_mot_max, eta_mot, u_bat, u_cell]
 cost: minutes
 preconditions:
   - {id: takeoff_speed_above_stall_speed, parameter: v_to, on_violation: error}

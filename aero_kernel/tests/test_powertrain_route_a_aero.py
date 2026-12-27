@@ -10,8 +10,8 @@ Two real drive trains from the maintainer's component library, each value as the
 - **(a) BRYAN's recommended drive train** (plan sheet 1): Pichler Pulsar Micro 1510 2000 KV (the
   library holds ``max_power_w`` 45 from the Pichler page; no ``R_m``, ``I_0``, current or efficiency),
   APC 6x4E, 2S 450 mAh LiPo (the library holds capacity, cells, chemistry and 30 g; **no cell
-  voltage**). The cell voltage by chemistry is slice 3 of #1575, so the battery voltage is absent and
-  the endurance is the declared ``missing_input`` naming ``components.battery.cell_voltage_v``.
+  voltage**). Slice 3 of #1575: the pack takes the cell voltage of its chemistry from the canon
+  (LiPo 3.7 V, SkyRC 2024), declared by the ``catalogue_default_used`` notice.
 
 The values are regression goldens (recorded 2026-12-25 on this branch), not a validation.
 """
@@ -46,6 +46,7 @@ LIPO_2S_450 = {"capacity_mah": 450.0, "cells": 2.0, "chemistry": "lipo", "mass_g
 ENDURANCE = "endurance-estimate"
 GOLDEN_AVISTAR_ENDURANCE_S = 4153.581391315709  # regression, recorded 2026-12-25
 GOLDEN_AVISTAR_RANGE_M = 59837.03578784993
+GOLDEN_BRYAN_ENDURANCE_S = 4992.5485371956565  # regression, recorded 2026-12-27 (gh-1575 slice 3)
 
 
 def _with(
@@ -100,19 +101,31 @@ async def test_a_motor_with_only_a_limit_computes_the_endurance_on_route_a() -> 
     assert close(range_.value, GOLDEN_AVISTAR_RANGE_M, 1e-6)
 
 
-async def test_bryans_recommended_drive_train_names_the_absent_cell_voltage() -> None:
-    aircraft = _with(
-        FleetMember.BRYAN, PULSAR_MICRO_1510, LIPO_2S_450, 6.0, apc_table_from_snapshot("APC 6x4E")
-    )
+async def test_bryans_lipo_pack_without_cell_voltage_computes_with_the_chemistry_default() -> None:
+    table = apc_table_from_snapshot("APC 6x4E")
+    aircraft = _with(FleetMember.BRYAN, PULSAR_MICRO_1510, LIPO_2S_450, 6.0, table)
     result = await _compute(aircraft, ENDURANCE, "battery-voltage", "motor-max-power")
     by = _by_slug(result)
     assert by["motor-max-power"].value == 45.0
-    voltage = by["battery-voltage"]
-    assert voltage.status is QuantityStatus.NOT_APPLICABLE
+    # requested directly, the voltage is still the datum that is not given (ARCHITECTURE ch. 8.5)
+    assert by["battery-voltage"].status is QuantityStatus.NOT_APPLICABLE
     endurance = by[ENDURANCE]
-    assert endurance.status is QuantityStatus.ERROR
-    assert endurance.error is not None
-    assert endurance.error.code == "missing_input"
-    assert endurance.error.input_path == "components.battery.cell_voltage_v"
-    # the endurance formula was not called, so it took no default (ARCHITECTURE ch. 8.11)
-    assert "motor-efficiency" not in {d.slug for d in result.provenance.defaults_used}
+    assert endurance.status is QuantityStatus.OK, endurance
+    assert endurance.value is not None
+    assert close(endurance.value, GOLDEN_BRYAN_ENDURANCE_S, 1e-6)
+    # the same pack with the datasheet value stated gives the same number: the default is 3.7 V (LiPo)
+    stated = _with(
+        FleetMember.BRYAN, PULSAR_MICRO_1510, LIPO_2S_450 | {"cell_voltage_v": 3.7}, 6.0, table
+    )
+    reference = _by_slug(await _compute(stated, ENDURANCE))[ENDURANCE]
+    assert reference.value is not None
+    assert close(endurance.value, reference.value, 1e-9)
+    [default] = [
+        w
+        for w in endurance.warnings
+        if w.code == "catalogue_default_used" and w.detail["quantity"] == "cell-voltage-nominal"
+    ]
+    assert default.detail["datum"] == "components.battery.cell_voltage_v"
+    assert (default.detail["key"], default.detail["value"]) == ("lipo", 3.7)
+    used = {d.slug: d.value for d in result.provenance.defaults_used}
+    assert used["cell-voltage-nominal"] == 3.7

@@ -29,6 +29,7 @@ inputs:
   i_0: motor-no-load-current
   r_m: motor-circuit-resistance
   u_bat: battery-voltage
+  u_cell: cell-voltage-nominal
   p_mot_max: motor-max-power
   d_prop: propeller-diameter
   eta_mot: motor-efficiency
@@ -48,7 +49,7 @@ embeds:
   - propeller-table-lookup
   - thrust-at-airspeed-from-coefficient
 variables: [aircraft-mass, flight-speed]
-optional: [r_m, i_0, p_mot_max, eta_mot]
+optional: [r_m, i_0, p_mot_max, eta_mot, u_bat, u_cell]
 cost: minutes
 preconditions:
   - {id: takeoff_speed_above_stall_speed, parameter: v_to, on_violation: error}
@@ -67,7 +68,7 @@ m_max,level:  maximize m   s.t.  exists V, alpha, n_prop:  L = m g,  T(V, n_prop
 m_max,TO:     maximize m   s.t.  at V_TO(m), take-off configuration:  L = m g,  T - D >= 0
 ```
 
-**Produces** [[speed-range-over-mass]] · [[climb-rate-over-mass]] · [[max-mass-level-flight]] · [[max-mass-lift-off]]  ·  **from** [[airplane]] · [[components]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[stall-speed-takeoff]] · [[takeoff-speed]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[motor-max-power]] · [[propeller-diameter]] · [[airplane-takeoff]] · [[aircraft-mass]] · [[motor-efficiency]]
+**Produces** [[speed-range-over-mass]] · [[climb-rate-over-mass]] · [[max-mass-level-flight]] · [[max-mass-lift-off]]  ·  **from** [[airplane]] · [[components]] · [[gravity]] · [[air-density]] · [[dynamic-viscosity]] · [[speed-of-sound]] · [[stall-speed-takeoff]] · [[takeoff-speed]] · [[motor-voltage-constant]] · [[motor-no-load-current]] · [[motor-circuit-resistance]] · [[battery-voltage]] · [[cell-voltage-nominal]] · [[motor-max-power]] · [[propeller-diameter]] · [[airplane-takeoff]] · [[aircraft-mass]] · [[motor-efficiency]]
 
 **Embeds** `stall-speed.clean` (the stall problem at each mass, where the speed scans start, gh-1419), `max-level-speed` and `best-rate-of-climb` (evaluated at the masses of the sweep, for `V_max(m)` and `ROC_max(m)`), and `stall-speed.takeoff` (the stall problem at each mass, for `V_TO(m)`), and the four propulsion relations; the level-flight drag and the full-throttle thrust are those of `max-level-speed`, evaluated at each mass.
 

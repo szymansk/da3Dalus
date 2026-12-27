@@ -34,6 +34,7 @@ from aero_kernel.formulas.motor_propeller_part_load import (
     forward_part_load_caveats,
     part_load_at,
 )
+from aero_kernel.formulas.propulsion import rated_energy_of
 from aero_kernel.formulas.values import number
 from aero_kernel.registry import formula
 from aero_kernel.solvers.regime import REGIME_RULE
@@ -247,7 +248,7 @@ async def endurance_and_range_optimum(x: Inputs, ctx: Context) -> dict[str, floa
     await domain.scan()
     endurance = await domain.optimum(_endurance_cost)
     best_range = await domain.optimum(_range_cost)
-    e_bat = number(x, "e_bat")
+    e_bat = rated_energy_of(x, ctx)
     t_max = energy_over_power(e_bat, endurance.speed.point.p_bat, endurance.speed.v)
     r_max = best_range.speed.v * energy_over_power(
         e_bat, best_range.speed.point.p_bat, best_range.speed.v

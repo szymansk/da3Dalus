@@ -16,6 +16,7 @@ from aero_kernel.formulas.motor_propeller_part_load import (
     forward_part_load_caveats,
     part_load_at,
 )
+from aero_kernel.formulas.propulsion import rated_energy_of
 from aero_kernel.formulas.values import number
 from aero_kernel.registry import formula
 
@@ -42,7 +43,7 @@ async def endurance_and_range(x: Inputs, ctx: Context) -> dict[str, float]:
             ``outside_propeller_table``, ``no_thrust_at_full_throttle`` of the part-load chain;
             ``non_positive_battery_power``.
     """
-    v_mp, v_md, e_bat = number(x, "v_mp"), number(x, "v_md"), number(x, "e_bat")
+    v_mp, v_md, e_bat = number(x, "v_mp"), number(x, "v_md"), rated_energy_of(x, ctx)
     at_mp = await part_load_at(x, ctx, v_mp)
     at_md = await part_load_at(x, ctx, v_md)
     t_est = energy_over_power(e_bat, at_mp.point.p_bat, v_mp)

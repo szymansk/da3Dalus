@@ -337,12 +337,20 @@ async def test_route_b_with_complete_data_is_unchanged_and_claims_no_default() -
 
 
 @pytest.mark.asyncio
-async def test_a_reader_that_needs_an_absent_battery_value_names_the_datum() -> None:
-    result = await _compute(_aircraft(battery=("cell_voltage_v",)), "static-thrust-to-weight")
-    error = result.quantities[0].error
-    assert error is not None
-    assert error.code == "missing_input"
-    assert error.input_path == "components.battery.cell_voltage_v"
+async def test_a_battery_without_cell_voltage_is_read_with_the_declared_chemistry_default() -> None:
+    # Superseded by gh-1575 slice 3: the reader no longer fails with missing_input; it takes the
+    # cell voltage of the pack's chemistry (here none stated: the plain LiPo 3.7 V, which is the
+    # fixture's stated value), declared by the notice. Other chemistries: test_cell_voltage_default.
+    got = await _compute(_aircraft(battery=("cell_voltage_v",)), "static-thrust-to-weight")
+    stated = await _compute(_aircraft(), "static-thrust-to-weight")
+    result = got.quantities[0]
+    assert result.status is QuantityStatus.OK, result
+    assert result.value is not None
+    assert stated.quantities[0].value is not None
+    assert close(result.value, stated.quantities[0].value, 1e-9)
+    [notice] = [w for w in result.warnings if w.code == "catalogue_default_used"]
+    assert notice.detail["datum"] == "components.battery.cell_voltage_v"
+    assert notice.detail["value"] == 3.7
 
 
 def test_the_offered_default_is_the_canon_value() -> None:

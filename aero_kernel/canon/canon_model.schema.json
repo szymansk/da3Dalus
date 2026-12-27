@@ -206,7 +206,7 @@
     },
     "Default": {
       "additionalProperties": false,
-      "description": "A value the canon states for a supplied quantity or a catalogue read, with its unit, basis, source and regime.\n\nAttributes:\n    value: The value, in ``unit``.\n    unit: The unit of ``value``; it must equal the unit of the quantity.\n    basis: ``definition`` (true by definition), ``standard`` (a published standard value),\n        ``sourced`` (taken from a cited source), ``convention`` (chosen, no published source,\n        adopted on the maintainer's word) or ``start`` (a defined starting value for a design,\n        expected to be changed by the designer; it may be sourced).\n    source: Citation of where the value comes from (ADR 0028).\n    regime: The flight regime the value is valid for (ADR 0028).",
+      "description": "A value the canon states for a supplied quantity or a catalogue read, with its unit, basis, source and regime.\n\nAttributes:\n    value: The value, in ``unit``.\n    unit: The unit of ``value``; it must equal the unit of the quantity.\n    basis: ``definition`` (true by definition), ``standard`` (a published standard value),\n        ``sourced`` (taken from a cited source), ``convention`` (chosen, no published source,\n        adopted on the maintainer's word) or ``start`` (a defined starting value for a design,\n        expected to be changed by the designer; it may be sourced).\n    source: Citation of where the value comes from (ADR 0028).\n    regime: The flight regime the value is valid for (ADR 0028).\n    keyed_by: For a keyed default, the name of the catalogue field that selects the value (for\n        example ``chemistry``); ``None`` for a plain default.\n    by_key: For a keyed default, the value per key, in ``unit``; the source and regime above\n        cover every key. ``value`` is then what an unkeyed take (the key is not given) gets.",
       "properties": {
         "basis": {
           "enum": [
@@ -218,6 +218,33 @@
           ],
           "title": "Basis",
           "type": "string"
+        },
+        "by_key": {
+          "default": {},
+          "patternProperties": {
+            "\\S": {
+              "type": "number"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "By Key",
+          "type": "object"
+        },
+        "keyed_by": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyed By"
         },
         "regime": {
           "minLength": 1,

@@ -20,7 +20,15 @@ from aero_kernel.cache import Entry, Lease, NodeCache, cache_key
 from aero_kernel.canon.model import Check, ConstBinding, Default, Formula
 from aero_kernel.canonical import spell_non_finite
 from aero_kernel.components import Components
-from aero_kernel.context import Absent, Context, Inputs, OfferedDefault, Solvers, Value
+from aero_kernel.context import (
+    KEY_MARK,
+    Absent,
+    Context,
+    Inputs,
+    OfferedDefault,
+    Solvers,
+    Value,
+)
 from aero_kernel.devices import devices_at_rest
 from aero_kernel.errors import (
     ErrorCategory,
@@ -989,7 +997,11 @@ class _Call:
     @staticmethod
     def _taken_slugs(call: _FormulaCall, ctx: Context) -> tuple[str, ...]:
         """The qualified slugs of the canon defaults the formula took through ``ctx.default``."""
-        return tuple(call.offered[parameter].slug for parameter in ctx.defaults_taken)
+        slugs: list[str] = []
+        for taken in ctx.defaults_taken:
+            parameter, mark, key = taken.partition(KEY_MARK)
+            slugs.append(f"{call.offered[parameter].slug}{mark}{key}")
+        return tuple(slugs)
 
     def _record_taken(self, slugs: Sequence[str]) -> None:
         """Record the canon defaults a formula took; each is logged once per call (ch. 8.11, 8.14)."""
@@ -1010,9 +1022,17 @@ class _Call:
             )
 
     def _default_of(self, slug: str) -> Default | None:
-        """The canon default of a supplied quantity, if the model states one."""
+        """The canon default of a supplied quantity, if the model states one.
+
+        A slug with a key mark (``calc:cell-voltage-nominal#lihv``) is a keyed take: the default
+        with the value of that key, so that provenance states the value actually taken.
+        """
+        slug, mark, key = slug.partition(KEY_MARK)
         namespace, _, name = slug.partition(":")
-        return self.build.model.namespaces[namespace].defaults.get(name)
+        default = self.build.model.namespaces[namespace].defaults.get(name)
+        if default is None or not mark:
+            return default
+        return default.model_copy(update={"value": default.by_key[key]})
 
     def _log_absent_optionals(self, node: Node, absent: Sequence[str]) -> None:
         """Log each absent optional parameter once per call, at INFO, with the route taken.
@@ -1077,9 +1097,11 @@ class _Call:
 
     def defaults_used(self) -> tuple[DefaultUsed, ...]:
         """The defaults taken by nodes that ran, sorted by display slug."""
+        # a keyed take is stored as ``<slug>#<key>``: the slug shown is the quantity's
+        rows = [(slug.partition(KEY_MARK), d) for slug, d in self.taken.items()]
         return tuple(
             DefaultUsed(slug=shown, value=d.value, unit=d.unit, source=d.source)
-            for shown, d in sorted((display_slug(slug), d) for slug, d in self.taken.items())
+            for shown, _, d in sorted((display_slug(parts[0]), parts[2], d) for parts, d in rows)
         )
 
     def _read(self, node: Node, slug: str, assignment: Mapping[str, str]) -> Value | None:
