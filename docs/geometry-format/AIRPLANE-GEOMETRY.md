@@ -1236,7 +1236,7 @@ verdict**.
   side, and the n/alpha source above. The `caveat` says that the position replaces neither the
   static margin nor trimmability. A placement, not a verdict.
 
-- **Fleet comparison (gh-1597).** Thirteen figures carry a `fleet` list (a `fleet_reason` instead
+- **Fleet comparison (gh-1597).** Fifteen figures carry a `fleet` list (a `fleet_reason` instead
   when the figure could not be compared; both empty or null for every other figure): the
   design's value after a normalisation (`T / sqrt(b/g)` for `dutch_roll_period`, `T / (V/g)` for
   `phugoid_period`, `tau / (V/g)` for `roll_time_constant`, `omega * sqrt(MAC/g)` for
@@ -1263,6 +1263,15 @@ verdict**.
   roll figures name them only among models within a factor of 1.5 of the design's V * MAC (a
   setting, not sourced) and say that their error probably depends on the Reynolds number. The
   `position` of an unconfirmed dutch-roll damping stays `no position: not confirmed`.
+  The two full-travel pitch accelerations of simulation scenario S2 (`full_pull_pitch_acceleration`,
+  pull positive, and `full_push_pitch_acceleration`, push negative; `rad/s2`) join the same way:
+  shown raw and as `a * MAC / g` (the design's mean aerodynamic chord from the kernel, g =
+  9.80665 m/s^2), compared unconfirmed against unconfirmed, with no nearest models because the
+  value follows the pitch inertia and the control travel, not the Reynolds number. Their notes say
+  that the figure depends on the pitch inertia (mostly estimated) and on the control travel in the
+  optional `conditions.elevator_deflection_deg` (trailing edge down positive; the design's value
+  is shown in the notes when given, the fleet is not normalised by it), and that a high value
+  together with a small static margin is a hint, not a verdict: neither number separates alone.
   No bound, no verdict.
 
 - **Directional stability (gh-1605).** The block `directional` shows the kernel's

@@ -185,6 +185,14 @@ class DynamicConditions(BaseModel):
     cg_x_m: float | None = Field(
         default=None, description="x of the centre of gravity in metres (aeroplane frame, x aft)."
     )
+    elevator_deflection_deg: float | None = Field(
+        default=None,
+        description=(
+            "Elevator deflection in degrees the figure was computed at (the largest one used for "
+            "the full-travel pitch accelerations; trailing edge down positive); null if not "
+            "applicable."
+        ),
+    )
 
 
 class DynamicSensitivity(BaseModel):
