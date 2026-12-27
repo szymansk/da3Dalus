@@ -1,0 +1,479 @@
+{
+  "$defs": {
+    "Checkable": {
+      "description": "Whether the geometry format can check a limit.",
+      "enum": [
+        "canon",
+        "information"
+      ],
+      "title": "Checkable",
+      "type": "string"
+    },
+    "ClassKind": {
+      "description": "What a class is.",
+      "enum": [
+        "competition",
+        "non_competition",
+        "record"
+      ],
+      "title": "ClassKind",
+      "type": "string"
+    },
+    "ClassLaunch": {
+      "additionalProperties": false,
+      "description": "How a model is launched in the class.",
+      "properties": {
+        "method": {
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "text"
+      ],
+      "title": "ClassLaunch",
+      "type": "object"
+    },
+    "ClassScoring": {
+      "additionalProperties": false,
+      "description": "How a class scores.",
+      "properties": {
+        "normalised_to": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Normalised To"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "ClassScoring",
+      "type": "object"
+    },
+    "ClassStatus": {
+      "description": "The standing of a class in its rule book.",
+      "enum": [
+        "official",
+        "provisional",
+        "none"
+      ],
+      "title": "ClassStatus",
+      "type": "string"
+    },
+    "ClassTask": {
+      "additionalProperties": false,
+      "description": "The task of a class; numbers are typed where the source gives them, the rest is text.\n\nAttributes:\n    working_time_s: The working times the tasks use, seconds.\n    landing_window_s: The time after the working time in which a landing still counts, seconds.\n    flight_test_time_s: The flight-testing time before a working time, seconds.\n    max_wind_m_s: The wind above which a round is stopped, m/s.\n    min_rounds: The rounds of different tasks needed, as the source states.\n    text: The task, in words, with its paragraphs.",
+      "properties": {
+        "working_time_s": {
+          "default": [],
+          "items": {
+            "type": "number"
+          },
+          "title": "Working Time S",
+          "type": "array"
+        },
+        "landing_window_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Landing Window S"
+        },
+        "flight_test_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flight Test Time S"
+        },
+        "max_wind_m_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Wind M S"
+        },
+        "min_rounds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Rounds"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "ClassTask",
+      "type": "object"
+    },
+    "Comparator": {
+      "description": "How a value is compared with a limit.",
+      "enum": [
+        "<=",
+        "<",
+        ">=",
+        ">",
+        "between"
+      ],
+      "title": "Comparator",
+      "type": "string"
+    },
+    "DocumentEntry": {
+      "additionalProperties": false,
+      "description": "A rule book edition.\n\nAttributes:\n    title: The document's title.\n    edition: The edition as the document states it.\n    effective: The date the edition takes effect.\n    extract: The extract file under ``docs/mission-classes/`` the entries were made from.",
+      "properties": {
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "edition": {
+          "minLength": 1,
+          "title": "Edition",
+          "type": "string"
+        },
+        "effective": {
+          "format": "date",
+          "title": "Effective",
+          "type": "string"
+        },
+        "extract": {
+          "minLength": 1,
+          "title": "Extract",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "edition",
+        "effective",
+        "extract"
+      ],
+      "title": "DocumentEntry",
+      "type": "object"
+    },
+    "Limit": {
+      "additionalProperties": false,
+      "description": "One limit of a class, as published.\n\nAttributes:\n    id: Short identifier, unique in the class.\n    title: What the limit is about.\n    quantity: Canon slug the limit is compared on; ``None`` for a limit the geometry cannot show.\n    comparator: How the value is compared; ``None`` for a statement without a number.\n    value: The limit for ``<=``, ``<``, ``>=``, ``>``, in ``unit``.\n    min: Lower end of a ``between`` limit.\n    max: Upper end of a ``between`` limit.\n    unit: The unit as the source states it.\n    stated: ``False`` where the rule book does not state this limit (then nothing else is set).\n    paragraph: The rule book paragraph.\n    page: The printed page (a range as ``42-43``).\n    quote: A short verbatim quote.\n    checkable: ``canon``: compared on a canon quantity; ``information``: reported only.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "comparator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Comparator"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "stated": {
+          "default": true,
+          "title": "Stated",
+          "type": "boolean"
+        },
+        "paragraph": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paragraph"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "checkable": {
+          "$ref": "#/$defs/Checkable"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "checkable"
+      ],
+      "title": "Limit",
+      "type": "object"
+    },
+    "MissionClassEntry": {
+      "additionalProperties": false,
+      "description": "One mission class.\n\nAttributes:\n    id: The class identifier (``F3K``), unique case-insensitively.\n    name: The class name.\n    kind: Competition, non-competition or record.\n    status: Official or provisional in its rule book; ``none`` for a non-competition class.\n    family: The ``MissionClass`` value whose bands apply, or ``None`` for no family.\n    document: Key of the rule book in ``documents``; ``None`` for a non-competition class.\n    limits: The published limits.\n    launch: The launch.\n    task: The task.\n    scoring: The scoring.\n    ambiguities: What the rule book leaves unclear.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ClassKind"
+        },
+        "status": {
+          "$ref": "#/$defs/ClassStatus"
+        },
+        "family": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "limits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Limit"
+          },
+          "title": "Limits",
+          "type": "array"
+        },
+        "launch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClassLaunch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "task": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClassTask"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scoring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClassScoring"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ambiguities": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Ambiguities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "status"
+      ],
+      "title": "MissionClassEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The documents and the classes.\n\nAttributes:\n    documents: The rule book editions by key.\n    classes: The classes; ids are unique ignoring case.",
+  "properties": {
+    "documents": {
+      "additionalProperties": {
+        "$ref": "#/$defs/DocumentEntry"
+      },
+      "propertyNames": {
+        "minLength": 1
+      },
+      "title": "Documents",
+      "type": "object"
+    },
+    "classes": {
+      "items": {
+        "$ref": "#/$defs/MissionClassEntry"
+      },
+      "minItems": 1,
+      "title": "Classes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "documents",
+    "classes"
+  ],
+  "title": "MissionClassTable",
+  "type": "object"
+}

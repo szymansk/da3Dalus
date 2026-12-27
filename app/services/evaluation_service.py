@@ -27,12 +27,24 @@ import math
 from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
+from aero_kernel.evaluation import class_rules
+from aero_kernel.evaluation.mission_classes import (
+    Checkable,
+    ClassKind,
+    ClassStatus,
+    MissionClassEntry,
+    MissionClassTable,
+    find_class,
+    shipped_mission_classes,
+)
 from aero_kernel.reference_fleet import MissionClass
 from sqlalchemy.orm import Session
 
 from app.schemas.agent_evaluation import (
+    AgentClassDocument,
+    AgentClassRules,
     AgentDynamic,
     DynamicFigure,
     DynamicFigures,
@@ -66,6 +78,7 @@ from app.services import (
     mission_objective_service,
 )
 from app.services import static_margin_sources as sources
+from app.services import canon_aeroplane_input
 from app.services.agent_interface_service import AgentInterfaceError
 from app.services.dynamic_damping_sources import (
     STATIC_N_PER_ALPHA,
@@ -113,6 +126,11 @@ PRESET_OF_MISSION: dict[str, str] = {
     MissionClass.FLYING_WING.value: "flying_wing",
 }
 
+NO_JUDGEMENT = (
+    "No judgement of the design is made; the limits of a competition class are compared as "
+    "published."
+)
+
 _NO_MISSION = (
     "No mission was given, so no position can be stated: evaluation is per mission (an aerobatic "
     "model may be neutrally stable, a trainer should not be). The values are given; pass `mission` "
@@ -123,15 +141,35 @@ _NO_MISSION = (
 # --- inputs --------------------------------------------------------------------------------------
 
 
-def checked_mission(mission: str | None) -> MissionClass | None:
-    """The mission as a :class:`MissionClass`, or an error listing the valid values."""
+class ChosenMission(NamedTuple):
+    """What ``mission`` resolved to: the family everything family-keyed uses, and the class if any."""
+
+    family: MissionClass | None
+    mission_class: MissionClassEntry | None
+
+
+def checked_mission(mission: str | None) -> ChosenMission:
+    """The mission as a family and, for a competition class, the class; or an error listing both vocabularies.
+
+    ``mission`` is a class id (``F3K``, any case) or a family value (``throw_glider``). A class
+    resolves to (class, family); a family alone has no class.
+    """
     if mission is None:
-        return None
+        return ChosenMission(None, None)
+    table = shipped_mission_classes()
+    entry = find_class(table, mission)
+    if entry is not None and entry.kind is not ClassKind.NON_COMPETITION:
+        family = None if entry.family is None else MissionClass(entry.family)
+        return ChosenMission(family, entry)
     try:
-        return MissionClass(mission)
+        return ChosenMission(MissionClass(mission), None)
     except ValueError as exc:
-        valid = ", ".join(m.value for m in MissionClass)
-        raise AgentInterfaceError(f"`{mission}` is no mission; use one of: {valid}.") from exc
+        classes = ", ".join(c.id for c in table.classes if c.kind is not ClassKind.NON_COMPETITION)
+        families = ", ".join(m.value for m in MissionClass)
+        raise AgentInterfaceError(
+            f"`{mission}` is no mission; use a class id (one of: {classes}) or a family (one of: "
+            f"{families})."
+        ) from exc
 
 
 def checked_target(target: float | None) -> float | None:
@@ -784,6 +822,91 @@ async def _design_geometry(
     return dynamic_fleet_comparison.design_geometry({r.slug: r for r in (*found, mac)})
 
 
+async def _class_values(
+    context: _Context, entry: MissionClassEntry, given: dict[str, float]
+) -> tuple[dict[str, class_rules.QuantityValue], dict[str, str], dict[str, str]]:
+    """The quantities a class's limits name: values in canon units, why one is missing, where the mass came from.
+
+    Only the quantities of the canon-checkable limits are requested. The mass is an input of the
+    canon, not a computed quantity: the request's `aircraft-mass`, else the aircraft's stored mass.
+    """
+    slugs = list(
+        dict.fromkeys(
+            limit.quantity
+            for limit in entry.limits
+            if limit.checkable is Checkable.CANON and limit.stated and limit.quantity is not None
+        )
+    )
+    values: dict[str, class_rules.QuantityValue] = {}
+    missing: dict[str, str] = {}
+    origin: dict[str, str] = {}
+    computed = [slug for slug in slugs if slug != canon_aeroplane_input.MASS_SLUG]
+    for result in await context.compute(computed, {}) if computed else []:
+        worlds = worlds_of(result)
+        if worlds and result.unit is not None:
+            values[result.slug] = class_rules.QuantityValue(
+                low=min(worlds.values()), high=max(worlds.values()), unit=result.unit
+            )
+            origin[result.slug] = "computed from the stored geometry by the calculation core"
+        else:
+            missing[result.slug] = (
+                result.error.message if result.error is not None else "the quantity has no value"
+            )
+    if canon_aeroplane_input.MASS_SLUG in slugs:
+        _add_mass(context, given, values, missing, origin)
+    return values, missing, origin
+
+
+def _add_mass(
+    context: _Context,
+    given: dict[str, float],
+    values: dict[str, class_rules.QuantityValue],
+    missing: dict[str, str],
+    origin: dict[str, str],
+) -> None:
+    """The mass for a class limit: the request's value, else the stored mass, else a reason."""
+    slug = canon_aeroplane_input.MASS_SLUG
+    if slug in given:
+        mass, said = given[slug], "the value passed in this request's `values` (aircraft-mass)"
+    else:
+        mass = agent_interface_service.stored_mass_kg(context.db, context.aircraft_id)
+        said = (
+            "the aircraft's stored mass (the `mass` design assumption, which put_geometry sets "
+            "from the document's `total_mass_kg`)"
+        )
+    if mass is None:
+        missing[slug] = (
+            "no aircraft-mass: the request gave none and the aircraft has no stored mass; pass "
+            "it in `values` or set total_mass_kg"
+        )
+        return
+    values[slug] = class_rules.QuantityValue(low=mass, high=mass, unit="kg")
+    origin[slug] = said
+
+
+async def _class_rules_block(
+    context: _Context, entry: MissionClassEntry, given: dict[str, float]
+) -> AgentClassRules:
+    """The limits of a competition class compared with the design, as published."""
+    table: MissionClassTable = shipped_mission_classes()
+    document = table.documents[entry.document] if entry.document is not None else None
+    if document is None or entry.status is ClassStatus.NONE:
+        raise AgentInterfaceError(f"`{entry.id}` is not a competition class with a rule book.")
+    values, missing, origin = await _class_values(context, entry, given)
+    return AgentClassRules(
+        class_id=entry.id,
+        name=entry.name,
+        kind=entry.kind.value,
+        status=entry.status.value,  # type: ignore[arg-type]
+        document=AgentClassDocument(
+            title=document.title, edition=document.edition, effective=document.effective.isoformat()
+        ),
+        rules=list(class_rules.check_class(entry, document, values, missing)),
+        value_origin=origin,
+        statement=NO_JUDGEMENT,
+    )
+
+
 async def evaluate(
     db: Session,
     aircraft_id: str,
@@ -801,7 +924,8 @@ async def evaluate(
             ``values``, or an invalid battery stroke or ballast position, or
             dynamic figures whose geometry_sha256 is not the aircraft's current one.
     """
-    chosen = checked_mission(mission)
+    chosen_mission = checked_mission(mission)
+    chosen = chosen_mission.family
     target = checked_target(static_margin_target)
     given = checked_values(values)
     document, state = agent_interface_service.geometry_state(db, aircraft_id)
@@ -834,15 +958,24 @@ async def evaluate(
         await _measure(context, t, points, origin, (battery_stroke_m, ballast_x_m))
         for t in measure_targets(chosen, start)
     ]
+    class_block = (
+        None
+        if chosen_mission.mission_class is None
+        else await _class_rules_block(context, chosen_mission.mission_class, given)
+    )
     return AgentEvaluation(
         aircraft_id=aircraft_id,
         state=state,
         mission=None if chosen is None else chosen.value,
+        mission_class_id=None
+        if chosen_mission.mission_class is None
+        else chosen_mission.mission_class.id,
+        class_rules=class_block,
         position_statement=_NO_MISSION
         if chosen is None
         else f"Static margin for the mission `{chosen.value}`: its start value, the published "
         "values and the fleet examples of this mission are shown next to the computed values. "
-        "Nothing here is a pass/fail verdict.",
+        f"{NO_JUDGEMENT}",
         neutral_point=neutral_point,
         mean_aerodynamic_chord=mac,
         conservative_world=None if np_values is None else np_values.conservative_world,

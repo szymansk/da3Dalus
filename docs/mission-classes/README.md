@@ -32,6 +32,20 @@ They are working extracts, not the rules. For a contest, the FAI documents thems
 - Manoeuvre descriptions, judging guides and organisational annexes were not transcribed.
 - Earlier editions read on mirror sites (F3 Soaring 2018, F5 Electric 2012) are superseded by these files.
 
+## Where the data lives (gh-1620, step 2)
+
+| What | Path |
+|---|---|
+| The one authority, written by hand from the extracts | `_reversa_sdd/calculations/evaluation/mission_classes.yaml` |
+| Generated, shipped with the kernel | `aero_kernel/evaluation/mission_classes.json` |
+| JSON schema of the table | `aero_kernel/evaluation/mission_classes.schema.json` |
+| Importer (`--check` runs in CI) | `python -m aero_kernel.importer.mission_classes` |
+
+The simulation project reads the JSON and the schema at a fixed da3Dalus commit; it never reads the
+YAML. Each competition class lists `limits` (quantity, comparator, value, unit, paragraph, page,
+quote; `stated: false` where the rule book is silent), `launch`, `task` and `scoring`. In this slice
+only F3K is entered, beside one plain entry per mission family; the other classes follow.
+
 ## Use
 
 - The mission classes of the kernel (`aero_kernel/reference_fleet.py::MissionClass`) and the class rules as

@@ -1,0 +1,277 @@
+{
+  "documents": {
+    "ciam-f3-soaring-2025": {
+      "title": "FAI Sporting Code Section 4, Volume F3 Radio Control Soaring",
+      "edition": "2025 Edition, Version 2",
+      "effective": "2025-06-01",
+      "extract": "f3_soaring_2025.md"
+    },
+    "ciam-general-rules-2025": {
+      "title": "FAI Sporting Code Section 4, CIAM General Rules",
+      "edition": "2025 Edition",
+      "effective": "2025-01-01",
+      "extract": "f3_soaring_2025.md"
+    }
+  },
+  "classes": [
+    {
+      "id": "F3K",
+      "name": "Hand Launch Gliders",
+      "kind": "competition",
+      "status": "official",
+      "family": "throw_glider",
+      "document": "ciam-f3-soaring-2025",
+      "limits": [
+        {
+          "id": "wingspan",
+          "title": "Wingspan",
+          "quantity": "wing-span",
+          "comparator": "<=",
+          "value": 1500.0,
+          "unit": "mm",
+          "stated": true,
+          "paragraph": "F3K.2.1",
+          "page": "42",
+          "quote": "Wingspan maximum 1500 mm",
+          "checkable": "canon"
+        },
+        {
+          "id": "mass",
+          "title": "Flying mass",
+          "quantity": "aircraft-mass",
+          "comparator": "<=",
+          "value": 600.0,
+          "unit": "g",
+          "stated": true,
+          "paragraph": "F3K.2.1",
+          "page": "42",
+          "quote": "Weight maximum 600 g",
+          "checkable": "canon"
+        },
+        {
+          "id": "surface-area",
+          "title": "Surface area",
+          "stated": false,
+          "paragraph": "F3K.2.1",
+          "page": "42",
+          "checkable": "information"
+        },
+        {
+          "id": "loading",
+          "title": "Wing loading",
+          "stated": false,
+          "paragraph": "F3K.2.1",
+          "page": "42",
+          "checkable": "information"
+        },
+        {
+          "id": "nose-radius",
+          "title": "Nose radius",
+          "comparator": ">=",
+          "value": 5.0,
+          "unit": "mm",
+          "stated": true,
+          "paragraph": "F3K.2.1",
+          "page": "42",
+          "quote": "a minimum of 5 mm in all orientations",
+          "checkable": "information"
+        },
+        {
+          "id": "onboard-gyros-variometers",
+          "title": "Gyros and variometers on board",
+          "stated": true,
+          "paragraph": "F3K.2.1",
+          "page": "42",
+          "quote": "The use of gyros and variometers onboard the model glider is not allowed.",
+          "checkable": "information"
+        },
+        {
+          "id": "ballast",
+          "title": "Ballast",
+          "stated": true,
+          "paragraph": "F3K.2.6",
+          "page": "43",
+          "quote": "Any ballast must be inside the model glider and must be fixed safely.",
+          "checkable": "information"
+        }
+      ],
+      "launch": {
+        "method": "hand",
+        "text": "By hand, from inside the start-and-landing field (F3K.2.1, p. 42). A launch before the start of the working time scores zero (F3K.2.4, p. 43). The rule book states no launch altitude rule."
+      },
+      "task": {
+        "working_time_s": [
+          420.0,
+          600.0,
+          900.0
+        ],
+        "landing_window_s": 30.0,
+        "flight_test_time_s": 45.0,
+        "max_wind_m_s": 8.0,
+        "min_rounds": 5,
+        "text": "Fourteen tasks A to N (F3K.11, p. 47-50), each with a working time of 7, 10 or 15 minutes and flight times capped per task (60 s to 599 s). The landing must be inside the start-and-landing field to be valid; it earns no points (F3K.6.2, F3K.7, p. 45). The landing window is 30 s after the working time (F3K.9.3, p. 45-46). Flight testing time 45 s (F3K.9.5, p. 46). Wind above 8 m/s stops a round (F3K.5, p. 44). At least five rounds of different tasks (F3K.10.1, p. 46-47)."
+      },
+      "scoring": {
+        "normalised_to": 1000.0,
+        "text": "Flight times up to the task cap are summed; per group the best competitor scores 1000 and the others score their share of it (F3K.9.1, p. 45). With six or more rounds the lowest round is dropped (F3K.10, p. 46)."
+      },
+      "ambiguities": [
+        "F3K.2.1 refers to the F3B nose definition for the measurement technique: the 5 mm radius is measured with the F3B template, whose figure (p. 8) shows r = 7.5 mm; the F3K template itself is not printed (extract section 9, point 11).",
+        "F3K.11.3 contains an unclear sentence on the working time of task C, and the working time of task E depends on the organiser's choice; the organiser may reduce the tasks (extract section 9, point 13)."
+      ]
+    },
+    {
+      "id": "trainer",
+      "name": "Trainer",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "trainer",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "aileron_trainer",
+      "name": "Aileron trainer",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "aileron_trainer",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "sport",
+      "name": "Sport",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "sport",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "aerobatic",
+      "name": "Aerobatic",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "aerobatic",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "3d",
+      "name": "3D",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "3d",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "speed",
+      "name": "Speed",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "speed",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "electric_glider",
+      "name": "Electric glider",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "electric_glider",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "scale",
+      "name": "Scale",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "scale",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "slow_flyer",
+      "name": "Slow flyer",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "slow_flyer",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "glider_trainer",
+      "name": "Glider trainer",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "glider_trainer",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "thermal",
+      "name": "Thermal",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "thermal",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "slope",
+      "name": "Slope",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "slope",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "throw_glider",
+      "name": "Throw glider",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "throw_glider",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "scale_glider",
+      "name": "Scale glider",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "scale_glider",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "racer",
+      "name": "Racer",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "racer",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "launch_glider",
+      "name": "Launch glider",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "launch_glider",
+      "limits": [],
+      "ambiguities": []
+    },
+    {
+      "id": "fpv",
+      "name": "FPV",
+      "kind": "non_competition",
+      "status": "none",
+      "family": "fpv",
+      "limits": [],
+      "ambiguities": []
+    }
+  ]
+}
