@@ -88,7 +88,7 @@ One body `fuselage` (role `fuselage`), round sections (superellipse n = 2):
 
 | part | choice | data used | basis |
 |---|---|---|---|
-| motor | T-Motor AT2308 KV1450, 47 g | K_v 1450 rpm/V, R_m 0.09 ohm, I_0 0.8 A, max power 250 W | repository snapshot `data/cots` (catalogue). `efficiency_pct` = 80 is **NOT published** for any motor of the snapshot; the kernel's powertrain chain refuses without it, so 80 % is a declared assumption (the kernel's own tests use the same test value) |
+| motor | T-Motor AT2308 KV1450, 47 g | K_v 1450 rpm/V, R_m 0.09 ohm, I_0 0.8 A, max power 250 W | repository snapshot `data/cots` (catalogue). `efficiency_pct` = 80 is **NOT published** for any motor of the snapshot; it is a declared assumption (the kernel's own tests use the same test value). Checked afterwards with a variant without it: thrust, climb, top speed and endurance come out the same (the kernel's route B uses R_m and I_0), only `motor-efficiency` then has no value; the format guide §10.1/§10.6 says the chain needs all five motor fields, which this run did not confirm |
 | battery | Generic LiPo 3S 1300 mAh 30C, 110 g | 3 cells, 3.7 V per cell, 1300 mAh, 30C | `data/cots/generic_batteries.json` (a generic entry, not a product). The snapshot has no smaller pack (the brief asked for a few hundred mAh); a hand-specified 3S 450 mAh pack was considered and dropped because it is not a catalogue entry |
 | propeller | APC 7x4F (folding), 12 g assumed | diameter 7 in, APC's PER3 table (C_T, C_P over J per rpm) | `data/cots/apc_props.json.gz`; the table is in the document. A folded propeller's drag in the glide is not modelled |
 | ESC | Antares 12A BEC, 10 g | not read by the kernel | `data/cots/dpower.json` |
@@ -137,7 +137,7 @@ Sum 768 g = `total_mass_kg`. `balance` says complete, CG x = 221.1 mm.
 
 ## 10. What is assumed without basis (summary)
 
-Flying mass and every single mass and position; motor efficiency 80 %; all deflection stops; dihedral 2 deg; washout 1 deg; winglet size, cant and section; boom diameter; pod cross-section; z of the CG; the design loads; propeller mass. The airfoil choice is by reputation, not by a comparison in the tool.
+Flying mass and every single mass and position; motor efficiency 80 % (not used by the results); all deflection stops; dihedral 2 deg; washout 1 deg; winglet size, cant and section; boom diameter; pod cross-section; z of the CG; the design loads; propeller mass. The airfoil choice is by reputation, not by a comparison in the tool.
 
 ## 11. Warnings the kernel attaches to this design (see REPORT.md for all)
 
@@ -155,6 +155,7 @@ Flying mass and every single mass and position; motor efficiency 80 %; all defle
 - `notice:powered_speeds_skipped` (first seen at `max-rate-of-climb`): 2 speeds from 5.366 to 6 m/s were skipped by the upward scan, below the first speed with a value: the wing cannot carry the lift of the state before its first lift peak.
 - `notice:powertrain_route_winding_resistance` (first seen at `static-thrust-to-weight`): Route B ran (Q-PT-6): the manufacturer's winding resistance R_m and no-load current I_0 balance the torque. R_m is the winding only; ESC and cable resistance are not in it, so the voltage loss is slightly under-estimated, and the nominal pack voltage is used (no sag under load).
 - `notice:reynolds_bubble_sensitive` (first seen at `max-lift-coefficient`): Wing 'v_tail': the Reynolds number at the mean aerodynamic chord is 53294, below 70000: laminar separation bubbles dominate and the result is sensitive to transition (lowest 45290 at x_secs[1], 0% of the area below 30000).
+- `notice:spanwise_loads_scope` (first seen at `spanwise-bending-moment`): The loads are those of the right half of the main wing from one vortex lattice solution at L = n m g with the controls undeflected: aerodynamic load only (no inertial relief, which is conservative for upward load and not for downward load or heavy masses near the tip), normal force only, attached flow. The pitch is not trimmed, so the share of the load the wing carries depends on the lift coefficient: the tail load i
 - `notice:spiral_halving_time_reported` (first seen at `dihedral-effect-app`): The spiral is stable: a bank halves and never doubles. The reported time is the time to halve, ln 2 / |lambda_s|, with a negative sign.
 - `notice:world_outside_validity` (first seen at `roll-rate-cruise`): The AVL world gives p b / 2V = 0.27705, outside AVL's stated range of |p b / 2V| <= 0.1 (AVL is linear in the deflection). It is not used: the interval is the AeroBuildup world alone.
 - `warning:avl_mesh_not_converged` (first seen at `neutral-point`): The neutral point changes by more than the tolerance when the vortex lattice is refined; the value is mesh-dependent.
