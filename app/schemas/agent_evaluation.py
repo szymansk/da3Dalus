@@ -110,7 +110,12 @@ class AgentFleetExample(BaseModel):
     """A flown plan model of the same mission, with the designer's CG marks."""
 
     member: str
-    class_basis: str | None = Field(description="plan: the plan's words; published: outside words.")
+    class_basis: str | None = Field(
+        description=(
+            "plan: the plan's words; published: outside words; assessed: a reasoned assessment "
+            "after research (wording is the reasoning, where names the sources)."
+        )
+    )
     wording: str | None
     where: str | None
     mean_aerodynamic_chord_m: float

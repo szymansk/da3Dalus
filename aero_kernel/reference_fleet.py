@@ -1114,8 +1114,8 @@ class MissionClass(Enum):
     """The mission of a plan model, in the vocabulary of the selection graph's bands.
 
     The first fifteen are the missions of ``_reversa_sdd/calculations/auswahl/BAENDER.md`` (section
-    2, with the German name); the last ones are named by plans and have **no band** in the selection
-    graph (``has_band`` is false), they are not forced onto one.
+    2, with the German name); the last ones are named by plans or by the maintainer and have **no
+    band** in the selection graph (``has_band`` is false), they are not forced onto one.
     """
 
     TRAINER = "trainer"  # Trainer
@@ -1126,23 +1126,27 @@ class MissionClass(Enum):
     SPEED = "speed"  # Speed
     ELECTRIC_GLIDER = "electric_glider"  # Elektrosegler
     SCALE = "scale"  # Scale
-    PARK = "park"  # Park
+    SLOW_FLYER = "slow_flyer"  # Park (maintainer, 2026-12-27: "Park ist slow flyer")
     GLIDER_TRAINER = "glider_trainer"  # Segelflug-Trainer
     THERMAL = "thermal"  # Thermik
     SLOPE = "slope"  # Hang
     THROW_GLIDER = "throw_glider"  # Wurf
     SCALE_GLIDER = "scale_glider"  # Scale-Segler
+    # Maintainer, 2026-12-27: a flying wing is a layout, not a mission (it carries the mission it
+    # flies: WINDFREAK thermal, ME_163B scale). No plan model is assigned this value; the selection
+    # bands still use it. Removing it from the mission classes is step 2 of gh-1620.
     FLYING_WING = "flying_wing"  # Nurfluegel (alle)
-    # Named by plans, no band in the selection graph:
+    # Named by plans or decided by the maintainer, no band in the selection graph:
     RACER = "racer"  # ESTRELA: "TYPE : RACER"; BAENDER's Speed is pylon/F5B, not asserted to be the same
     LAUNCH_GLIDER = (
         "launch_glider"  # KASTAWAY: "GRENADE LAUNCH GLIDER"; not asserted to be BAENDER's Wurf
     )
+    FPV = "fpv"  # first-person-view flying and racing (maintainer, 2026-12-27); no band yet
 
     @property
     def has_band(self) -> bool:
         """Whether the selection graph has a band for this mission."""
-        return self not in (MissionClass.RACER, MissionClass.LAUNCH_GLIDER)
+        return self not in (MissionClass.RACER, MissionClass.LAUNCH_GLIDER, MissionClass.FPV)
 
 
 READ_THROUGH_A_SUMMARISING_TOOL = (
@@ -1158,10 +1162,15 @@ class ClassBasis(Enum):
         PUBLISHED: The plan is silent and published wording (``PlanMission.published_text``: the
             magazine article, the kit maker, the designer's page, a plan archive's description) gives
             the class.
+        ASSESSED: A reasoned assessment after research (gh-1620): ``PlanMission.reasoning`` leads
+            from the evidence to the class and ``PlanMission.sources`` name what was read. The
+            maintainer's rule (2026-12-27): "Ihr dürft Einschätzungen zu Missionen von Plan
+            Modellen machen. Diese aber begründen und eine Recherche vorher durchführen".
     """
 
     PLAN = "plan"
     PUBLISHED = "published"
+    ASSESSED = "assessed"
 
 
 class PublishedSource(BaseModel):
@@ -1178,6 +1187,20 @@ class PublishedSource(BaseModel):
     url: str
     publication: str
     read_through: str = READ_THROUGH_A_SUMMARISING_TOOL
+
+
+class AssessmentSource(BaseModel):
+    """What was read for an assessed class (gh-1620).
+
+    Attributes:
+        url: The page, or the plan file where the evidence is the plan itself.
+        read: What was read there, in a sentence.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    url: str
+    read: str
 
 
 class PlanMission(BaseModel):
@@ -1200,6 +1223,11 @@ class PlanMission(BaseModel):
             one; it is not a statement of the plan.
         mission_class: The mission, only where it follows unambiguously from the words of one tier.
         class_basis: The tier ``mission_class`` rests on; ``None`` with no class.
+        reasoning: English, one to three sentences from the evidence to the class; required with
+            ``ClassBasis.ASSESSED``, otherwise ``None``.
+        sources: What was read for the assessed class, at least one with ``ClassBasis.ASSESSED``.
+        nearest_competition_class: Hint only: the nearest present competition class (e.g. ``"F3J"``)
+            of an assessed class, free text; step 2 of gh-1620 will type it.
         note: What else the sources have near the topic, or why ``mission_class`` is left ``None``.
     """
 
@@ -1212,11 +1240,14 @@ class PlanMission(BaseModel):
     assessment: str | None = None
     mission_class: MissionClass | None = None
     class_basis: ClassBasis | None = None
+    reasoning: str | None = None
+    sources: tuple[AssessmentSource, ...] = ()
+    nearest_competition_class: str | None = None
     note: str | None = None
 
     @model_validator(mode="after")
     def _a_class_needs_words_of_one_tier(self) -> Self:
-        """A mission class rests on the plan's words or on published words, never on an assessment."""
+        """A mission class rests on the plan's words, on published words or on a reasoned assessment."""
         if (self.plan_text is None) != (self.location is None):
             raise ValueError("plan_text and location come together")
         if (self.published_text is None) != (self.published_source is None):
@@ -1224,9 +1255,19 @@ class PlanMission(BaseModel):
         if self.mission_class is None:
             if self.class_basis is not None:
                 raise ValueError("a class basis belongs to a mission class")
-            return self
-        if self.class_basis is None:
+        elif self.class_basis is None:
             raise ValueError("a mission class names the tier of wording it rests on")
+        if self.class_basis is not ClassBasis.ASSESSED:
+            if self.reasoning is not None or self.sources or self.nearest_competition_class:
+                raise ValueError(
+                    "reasoning, sources and a competition class hint belong to an assessed class"
+                )
+        elif self.reasoning is None or not self.reasoning.strip():
+            raise ValueError("an assessed class needs its reasoning")
+        elif not self.sources:
+            raise ValueError("an assessed class needs at least one source")
+        if self.mission_class is None:
+            return self
         if self.class_basis is ClassBasis.PLAN and self.plan_text is None:
             raise ValueError("a class on the plan's words needs the plan's words")
         if self.class_basis is ClassBasis.PUBLISHED:
@@ -1237,10 +1278,40 @@ class PlanMission(BaseModel):
         return self
 
 
+_SCALE_BY_USE_RULE = (
+    "Maintainer rule (2026-12-27): use takes precedence over prototype, and a model of a real aircraft "
+    "is a scale model unless another use is evidenced; none is evidenced here."
+)
+
+
+def _scale_warbird(plan_file: str, aircraft: str, note: str | None = None) -> PlanMission:
+    """A small warbird of the plan series, assessed as scale (gh-1620)."""
+    return PlanMission(
+        assessment=_SCALE_WARBIRD,
+        mission_class=MissionClass.SCALE,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            f"The plan reproduces the {aircraft}, a real aircraft, in a series of 0.75 m warbird "
+            f"plans. {_SCALE_BY_USE_RULE}"
+        ),
+        sources=(
+            AssessmentSource(
+                url=plan_file,
+                read=f"the plan itself: a {aircraft} model in the plan series, with no other use named",
+            ),
+        ),
+        note="the research found no page for the plan series" if note is None else note,
+    )
+
+
 PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
-    FleetMember.A6M2_ZERO: PlanMission(
-        assessment="scale warbird, park/sport model",
-        note='the plan has only "Powered Electric" and "Channels 3"',
+    FleetMember.A6M2_ZERO: _scale_warbird(
+        "A6m_Plans.pdf",
+        "Mitsubishi A6M2 Zero",
+        note=(
+            'the plan has only "Powered Electric" and "Channels 3"; the research found no page '
+            "for the plan series"
+        ),
     ),
     FleetMember.AERONCA_CHAMP: PlanMission(
         plan_text="PROFILE SINGLE CHANNEL R/C SPORT",
@@ -1253,14 +1324,32 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         note='page 2 has "TOW SYSTEM ... (Remolcador ...)"',
     ),
     FleetMember.BARRACUDA: PlanMission(assessment="sailplane, V-tail"),
-    FleetMember.BF109_E: PlanMission(assessment=_SCALE_WARBIRD),
-    FleetMember.D520_DEWOITINE: PlanMission(assessment=_SCALE_WARBIRD),
+    FleetMember.BF109_E: _scale_warbird("BF109_Plans.pdf", "Messerschmitt Bf 109 E"),
+    FleetMember.D520_DEWOITINE: _scale_warbird("D520_Plans.pdf", "Dewoitine D.520"),
     FleetMember.DARDO: PlanMission(
         plan_text="F3F-ACROBATICO",
         location="Plano-Dardo-Modelhob.pdf, title block",
+        mission_class=MissionClass.SLOPE,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            "The plan names the contest class F3F, which the DAeC describes as the slope class "
+            "(ten runs of 100 m as fast as possible, hand launch from 3 m/s of wind). "
+            "'Acrobatico' is read as a style of flying on the slope, not as a second site."
+        ),
+        sources=(
+            AssessmentSource(
+                url="https://www.modellflugimdaec.de/f3-fernlenkflug/f3-segelflug/f3f-segelflug_am_hang/",
+                read=(
+                    'DAeC class page "F3F - Segelflug am Hang": "10 x 100 m, das ist die '
+                    'F3F-Formel", "10 Strecken so schnell wie moeglich geflogen"'
+                ),
+            ),
+        ),
+        nearest_competition_class="F3F",
         note=(
-            "two missions in one word: F3F is slope racing, 'acrobatico' aerobatics; neither "
-            "follows alone, the selection graph has no band for the combination"
+            "the earlier note read the combination as two missions (F3F racing, aerobatics) with no "
+            "band; the F3F reading was missing. No second source exists for the plan's "
+            "'ACROBATICO', so the class is an assessment"
         ),
     ),
     FleetMember.ESTRELA: PlanMission(
@@ -1284,6 +1373,28 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
     ),
     FleetMember.F3A_COMPETICION: PlanMission(
         assessment="F3A aerobatics",
+        mission_class=MissionClass.AEROBATIC,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            "The plan file is named for F3A, the precision aerobatics programme of the DAeC "
+            "(prescribed figures presented to a jury, 2 m span and length, at most 5.5 kg). The "
+            "model's 1.95 m span fits that format."
+        ),
+        sources=(
+            AssessmentSource(
+                url="https://www.modellflugimdaec.de/f3-fernlenkflug/f3-motorkunstflug/",
+                read=(
+                    'DAeC class page F3A: "vorgegebene Kunstflugfiguren in einer bestimmten '
+                    'Reihenfolge (sog. Kunstflugprogramm) einer Jury zu praesentieren", '
+                    '"Laenge und Spannweite sind auf 2 m begrenzt"'
+                ),
+            ),
+            AssessmentSource(
+                url="f3a_competicion.pdf",
+                read='the plan file name; "F3A" is not on the sheet',
+            ),
+        ),
+        nearest_competition_class="F3A",
         note='"F3A" only from the file name (f3a_competicion.pdf), not on the sheet',
     ),
     FleetMember.FORCE_5: PlanMission(
@@ -1306,9 +1417,23 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
             "slope soarer'"
         ),
     ),
-    FleetMember.FW190_A8: PlanMission(assessment=_SCALE_WARBIRD),
+    FleetMember.FW190_A8: _scale_warbird("Fw190_A8_Plan-A0.pdf", "Focke-Wulf Fw 190 A-8"),
     FleetMember.GEE_BEE_R3: PlanMission(
-        assessment="large scale/sport model", note='the plan has "Engine range: 80 - 110cc"'
+        assessment="large scale/sport model",
+        mission_class=MissionClass.SCALE,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            "The plan reproduces the Gee Bee R-3, a real 1932 racer, at 2.64 m span with an 80 to "
+            "110 cc engine. The model is a scale model, not a RACER (that class is the plan-worded "
+            "one of ESTRELA); " + _SCALE_BY_USE_RULE
+        ),
+        sources=(
+            AssessmentSource(
+                url="geebee-r3_redbull_2640mm.pdf",
+                read='the plan itself: a Gee Bee R-3 replica, "Engine range: 80 - 110cc"',
+            ),
+        ),
+        note='the plan has "Engine range: 80 - 110cc"; "sport" follows from no words',
     ),
     FleetMember.KASTAWAY: PlanMission(
         plan_text="GRENADE LAUNCH GLIDER",
@@ -1322,15 +1447,42 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
         class_basis=ClassBasis.PLAN,
         note="the published wording confirms the plan's",
     ),
-    FleetMember.MILES_MAGISTER: PlanMission(assessment="scale model of a trainer prototype"),
+    FleetMember.MILES_MAGISTER: PlanMission(
+        assessment="scale model of a trainer prototype",
+        mission_class=MissionClass.SCALE,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            "The plan reproduces the Miles Magister, a real aircraft. That the prototype was a "
+            "trainer does not make the model a TRAINER (the pilot's trainer class); "
+            + _SCALE_BY_USE_RULE
+        ),
+        sources=(
+            AssessmentSource(
+                url="Miles_Magister_Plans.pdf",
+                read="the plan itself: a Miles Magister model in the 0.75 m plan series",
+            ),
+        ),
+    ),
     FleetMember.MINI_FUNTANA: PlanMission(
         plan_text='"Balance Point for Precision" / "for 3D", "Extreme 3D Wing & Tube Location"',
         location="Mini_Funtana_Plans_R3.pdf, side view",
         note="names two missions (precision aerobatics and 3D) with a balance point each; not one class",
     ),
-    FleetMember.P36_HAWK: PlanMission(assessment=_SCALE_WARBIRD),
+    FleetMember.P36_HAWK: _scale_warbird("P36_Plans.pdf", "Curtiss P-36 Hawk"),
     FleetMember.P39: PlanMission(
         assessment="scale warbird P-39",
+        mission_class=MissionClass.SCALE,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            "The plan reproduces the Bell P-39, a real warbird, at 2.32 m span. "
+            + _SCALE_BY_USE_RULE
+        ),
+        sources=(
+            AssessmentSource(
+                url="full_size_pdf_plans.pdf",
+                read='the plan itself: a P-39 model, "Wingspan : 2320mm (91")"',
+            ),
+        ),
         note='the plan has only "Wingspan : 2320mm (91")" (full_size_pdf_plans.pdf)',
     ),
     FleetMember.SNOOPY: PlanMission(
@@ -1340,12 +1492,38 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
             publication="Outerzone plan page ID=7972: Otto Heithecker, RCMplans ref 498, Nov 1972, 125 in, type 'Glider R/C'",
         ),
         assessment="competition thermal sailplane",
+        mission_class=MissionClass.THERMAL,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            "Duration and precision events are the thermal contest task (a fixed time aloft and a "
+            "spot landing, as in F3J). The page adds a light wing loading to 'work marginal lift' "
+            "and a contest purpose, and the plan has a tow hook for the launch of that class."
+        ),
+        sources=(
+            AssessmentSource(
+                url="https://outerzone.co.uk/plan_details.asp?ID=7972",
+                read=(
+                    '"Snoopy is a high performance sailplane designed for duration and precision '
+                    'events"; "The light wing loading allows me to work marginal lift to the best '
+                    'ad-vantage"; "to be competitive in contests"'
+                ),
+            ),
+            AssessmentSource(
+                url="https://www.modellflugimdaec.de/f3-fernlenkflug/f3-segelflug/f3j-thermik-segelflug/",
+                read=(
+                    'DAeC class page "F3J - Thermik Segelflug": a flight of as long as possible '
+                    'within a 10-minute window, then "zielgenau auf einem Punkt zu landen", '
+                    "launched by electric winch or hand tow"
+                ),
+            ),
+        ),
+        nearest_competition_class="F3J",
         note=(
             'no type word on the plan; "CONTEST PERFORMANCE 1971 NATIONALS ..." and the tow hook '
-            '"TOWHOOK". No class from the published wording: "duration" (time aloft) is a task of '
-            "thermal and of slope contests alike, and BAENDER (auswahl/BAENDER.md) has no sentence "
-            "that ties duration events to its mission Thermik; the team's assessment stays an "
-            "assessment (the page also gives a wing loading of 8 oz per sq ft at most)"
+            '"TOWHOOK" are the plan\'s (the page itself does not mention a tow). The earlier note '
+            'held that "duration" is a task of thermal and slope contests alike; the maintainer\'s '
+            "fact (duration plus precision landing is the thermal task) and the page's own "
+            "thermal wording (marginal lift) answer it"
         ),
     ),
     FleetMember.SONAS_40: PlanMission(
@@ -1400,11 +1578,32 @@ PLAN_MISSIONS: dict[FleetMember, PlanMission] = {
             url="https://outerzone.co.uk/plan_details.asp?ID=5725",
             publication="Outerzone plan page ID=5725: Rodger Sanders, RCM 11-78 (ref 743), 100 in",
         ),
-        assessment="slope plank",
+        mission_class=MissionClass.THERMAL,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning=(
+            "The design goals are duration and glide ratio measured against a conventional "
+            "sailplane (the Olympic II) and a tow launch to at least the same altitude, which is the "
+            "thermal duration task. The flying wing is the layout, not a second mission."
+        ),
+        sources=(
+            AssessmentSource(
+                url="https://outerzone.co.uk/plan_details.asp?ID=5725",
+                read=(
+                    '"an advanced flying wing sailplane design that will match the duration of the '
+                    'best conventional designs"; "Behavior on tow must be stable, predictable, and '
+                    'result in launch altitude at least equal to an Olympic II"; "The glide slope '
+                    'must be as good as, or better than, an Olympic II"; a builder comment: '
+                    '"Thermals well and has an amazing speed range"'
+                ),
+            ),
+        ),
+        nearest_competition_class="F3J",
         note=(
-            "no class from the published wording: it says sailplane and duration, not slope and not "
-            "thermal (the page is not slope-specific), and BAENDER has no sentence that ties duration "
-            "to its mission Thermik; the team's assessment 'slope plank' stays an assessment"
+            "the recorded assessment was 'slope plank'; the sources give no support for slope (the "
+            "page has no word about slope flying, wind or a hill: 'glide slope' is the glide ratio, "
+            "and the launch is a tow). The page does not say 'thermal' either, so the class is an "
+            "assessment; a plank can also be flown on a slope, which is not excluded, only not "
+            "evidenced"
         ),
     ),
     FleetMember.WRISTOCRAT: PlanMission(

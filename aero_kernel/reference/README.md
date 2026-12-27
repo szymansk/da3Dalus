@@ -395,26 +395,51 @@ mission (#1565); no mass and no golden changed.
   no rule on record: F3A_COMPETICION, ULTRA_MINI_STICK). The fleet's `mass_kg` lies inside every stated
   weight (0.5 % rounding tolerance); the mass column above quotes the plan where it states one.
 - **`PLAN_MISSIONS`** (35 rows): the plan's words about its type or mission with their place, the team's
-  assessment where the plan says nothing, and a `mission_class` only where the words of one of two tiers give it
-  unambiguously. `MissionClass` takes the missions of the selection graph's bands
-  (`_reversa_sdd/calculations/auswahl/BAENDER.md`) and, without a band, `RACER` and `LAUNCH_GLIDER`.
+  assessment where the plan says nothing, and a `mission_class` where the words of one of two tiers give it
+  unambiguously or (gh-1620) where a reasoned assessment after research does. `MissionClass` takes the missions of
+  the selection graph's bands (`_reversa_sdd/calculations/auswahl/BAENDER.md`) and, without a band, `RACER`,
+  `LAUNCH_GLIDER` and `FPV`. `PARK` is now `SLOW_FLYER` (value `slow_flyer`; maintainer 2026-12-27: "Park ist slow
+  flyer"; no alias for the old value). `FLYING_WING` stays in the enum for the selection bands but is assigned to no
+  plan model: a flying wing is a layout, not a mission (decided 2026-12-27; removing it from the mission classes is
+  step 2 of gh-1620).
   **Two tiers of wording, kept apart (2026-12-25):** the plan's own words (`plan_text`, `location`) and **published
   wording** from outside the plan (`published_text`, `published_source` with URL, publication and the reading note:
   the magazine article, the kit maker, the designer's page, a plan archive's description). `class_basis` says which
   tier a class rests on: `plan`, or `published` (only where the plan is silent). The validator is strict: a class
-  needs wording of one tier and names it; an assessment alone never gives a class. All published entries come from
+  needs wording of one tier and names it. The third basis is `assessed` (gh-1620): the maintainer's rule of
+  2026-12-27 is "Ihr dürft Einschätzungen zu Missionen von Plan Modellen machen. Diese aber begründen und eine
+  Recherche vorher durchführen". A class on this basis needs a non-empty `reasoning` (English, one to three
+  sentences from the evidence to the class) and at least one `sources` entry (URL or plan file, and what was read
+  there); `nearest_competition_class` is a free-text hint (step 2 types it and adds the competition classes with
+  their rules). The team's own `assessment` field is not that basis. Evidence read on 2026-12-27 by fetching the
+  original pages (DAeC class pages for F3J, F3F and F3A; Outerzone pages 7972 and 5725). All published entries come from
   two web-research reports of 2026-12-25 (Outerzone plan pages, one maker's manual); every page was **read through a
   summarising fetch tool, the wording not checked against a scan**. Classes on published wording: CLOUD_NINER (SPORT,
   ".60 - .65 powered sport flier with old-timer appeal"), ME_163B (SCALE, "Scale IC R/C Military Fighter"),
   LITTLE_PLANK_III (SLOPE, "Radio control slope soarer, for electric power"; the page's span 60 in = 1524 mm is the
   document's, its 812 sq in = 52.4 dm2 against the document's 51.7 dm2, 1.3 % less) and WRISTOCRAT (GLIDER_TRAINER, the
   maker's manual "recommends the Wristocrat as a first R/C aircraft"). Published wording **without** a class, with the
-  reason in the row's note: STING_RAY ("sport aerobatic": two missions, no combined band, as DARDO), EXTRA_300_EP
-  ("scale aerobatic": the same), SPECTRE (a glow-powered glider: BAENDER's Elektrosegler is electric), WINDFREAK and
-  SNOOPY ("duration": BAENDER has no sentence tying duration events to Thermik; neither "thermal" nor "slope" is
-  stated), SPIRIT_100 (names no mission). KASTAWAY and FORCE_FOUR carry published wording that confirms the plan's
+  reason in the row's note: STING_RAY ("sport aerobatic": two missions, no combined band), EXTRA_300_EP
+  ("scale aerobatic": the same; the research rated an aerobatic class low-medium, so none was entered), SPECTRE (a
+  glow-powered glider: BAENDER's Elektrosegler is electric), SPIRIT_100 (names no mission; the research's thermal
+  proposal rested on two manual quotes that the manual page does not contain, and the review on the Outerzone page
+  says "slope soaring, and thermal soaring"). KASTAWAY and FORCE_FOUR carry published wording that confirms the plan's
   (basis stays `plan`). Open question: RCM_FLYING_WING's published page gives the plan as RCMplans 1258, the export
   says 1259 (its wing loading of about 13 oz per sq ft supports the mass estimate, mass cell above).
+  **Assessed classes (gh-1620, `class_basis` `assessed`):**
+
+  | model | class | hint | what was read |
+  |---|---|---|---|
+  | SNOOPY | THERMAL | F3J | Outerzone 7972: "designed for duration and precision events", "work marginal lift", "competitive in contests"; DAeC F3J page (10-minute window, point landing, winch or hand tow) |
+  | WINDFREAK | THERMAL | F3J | Outerzone 5725: duration goal, tow launch to an Olympic II's altitude, glide ratio; no support for the recorded "slope plank" |
+  | DARDO | SLOPE | F3F | plan "F3F-ACROBATICO"; DAeC F3F page ("10 x 100 m", slope) |
+  | F3A_COMPETICION | AEROBATIC | F3A | file name; DAeC F3A page (jury programme, 2 m, 5.5 kg) |
+  | MILES_MAGISTER, P39, GEE_BEE_R3 | SCALE | - | the plan itself: a real aircraft, no other use evidenced (maintainer: use before prototype) |
+  | A6M2_ZERO, BF109_E, D520_DEWOITINE, FW190_A8, P36_HAWK | SCALE | - | the plan series itself (A6m_Plans.pdf and the like) |
+
+  Researched and not entered (note in the row): FORCE_5, SUPER_TRIDENT, MINI_FUNTANA, STING_RAY (below medium),
+  BARRACUDA, ALBATROS_4, MAGNUM_60, ULTRA_MINI_STICK (low, no web source), SPECTRE (no class fits), SPIRIT_100 and
+  EXTRA_300_EP (see above). Evaluation examples and the per-mission fleet statistics now include the assessed models.
   Not entered: the Outerzone hits "Sprite" and "Voodoo" (different aircraft of the same name) and every model
   for which nothing was found.
 - **`PlanCgMark`** gained: `model_specific` (false for A6M2_ZERO, BF109_E, D520_DEWOITINE, FW190_A8 and

@@ -1160,8 +1160,10 @@ verdict**.
 
 - **A mission is required for a position.** Evaluation is per mission: an aerobatic model may be
   neutrally stable, a trainer should not be. Without `mission` the answer gives the values and says
-  that no position can be stated. The missions are those of the selection graph plus `racer` and
-  `launch_glider`; an unknown one is refused with the list.
+  that no position can be stated. The missions are those of the selection graph (with `slow_flyer`
+  for the former `park`) plus `racer`, `launch_glider` and `fpv`; an unknown one is refused with the list.
+  A fleet example's `class_basis` is `plan`, `published` or `assessed` (a reasoned assessment: `wording` is the
+  reasoning, `where` names the sources).
 - **Values.** The neutral point per neutral-point world (`compute`'s `neutral-point`), the
   conservative world (the most forward neutral point; first-flight statements use it, nothing is
   added on top) and the static margin at the current CG per world (`static-margin-measured`). The
