@@ -184,7 +184,9 @@ def stand_in_mac_and_centre(wing: Wing) -> tuple[float, float]:
 
     Per panel (ASB, ``Wing.aerodynamic_center``): taper ratio ``l``, ``c_MAC = 2/3 c1 (1 + l + l^2) /
     (1 + l)``, MAC leading edge at ``x1 + (x2 - x1) (1 + 2 l) / (3 + 3 l)``, centre at a quarter of the
-    panel MAC behind it, panels weighted by their (here: y-z) area. A stand-in for the fast tier.
+    panel MAC behind it, panels weighted by their area: mean chord times the y-z distance between the
+    quarter-chord points of the twisted section frames (:func:`_quarter_chord_yz`, gh-1603). A
+    stand-in for the fast tier.
     """
     chain = (
         oriented_chain(wing, 1)
@@ -201,12 +203,13 @@ def stand_in_mac_and_centre(wing: Wing) -> tuple[float, float]:
             for s in wing.x_secs
         ]
     )
+    quarter = _quarter_chord_yz(chain)
     total = moment = mac_sum = 0.0
-    for a, b in pairwise(chain):
+    for (a, qa), (b, qb) in pairwise(zip(chain, quarter, strict=True)):
         taper = b.chord / a.chord
         mac = (2.0 / 3.0) * a.chord * (1.0 + taper + taper**2) / (1.0 + taper)
         mac_le = a.x + (b.x - a.x) * (1.0 + 2.0 * taper) / (3.0 + 3.0 * taper)
-        area = (a.chord + b.chord) / 2.0 * math.hypot(b.y - a.y, b.z - a.z)
+        area = (a.chord + b.chord) / 2.0 * math.hypot(qb[0] - qa[0], qb[1] - qa[1])
         total += area
         moment += area * (mac_le + 0.25 * mac)
         mac_sum += area * mac
@@ -477,3 +480,28 @@ class RecordingBoundary:
         return types.SimpleNamespace(
             Opti=self._opti, OperatingPoint=self._operating_point, AeroBuildup=self._aero_buildup
         )
+
+
+def _quarter_chord_yz(chain: Sequence[ChainPoint]) -> list[tuple[float, float]]:
+    """``(y, z)`` of each section's quarter-chord point, as ASB's ``Wing.span`` measures it.
+
+    ASB (``Wing._compute_frame_of_WingXSec``) takes the local span axis in the y-z plane (the
+    direction to the neighbour at the ends, the normalised mean of the two directions in
+    between) and rotates the chord direction ``(1, 0, 0)`` about it by the twist. With the span
+    axis ``(0, a, b)`` the chord direction becomes ``(cos t, b sin t, -a sin t)``, so the
+    quarter-chord point leaves the leading edge by ``0.25 c`` times that. Without twist it is
+    the leading edge's y and z.
+    """
+    directions: list[tuple[float, float]] = []
+    for p, q in pairwise(chain):
+        length = math.hypot(q.y - p.y, q.z - p.z)
+        directions.append(((q.y - p.y) / length, (q.z - p.z) / length))
+    points: list[tuple[float, float]] = []
+    for index, point in enumerate(chain):
+        before = directions[max(index - 1, 0)]
+        after = directions[min(index, len(directions) - 1)]
+        norm = math.hypot(before[0] + after[0], before[1] + after[1])
+        a, b = (before[0] + after[0]) / norm, (before[1] + after[1]) / norm
+        reach = 0.25 * point.chord * math.sin(math.radians(point.twist))
+        points.append((point.y + b * reach, point.z - a * reach))
+    return points

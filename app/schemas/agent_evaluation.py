@@ -225,21 +225,158 @@ class DynamicFigures(BaseModel):
     figures: list[DynamicFigure]
 
 
-class LabelledDynamicFigure(DynamicFigure):
-    """A passed-through figure with the label that says how far it can be trusted."""
+class DampingBoundShown(BaseModel):
+    """The published Level 1 bound of a damping ratio for one flight-phase category."""
 
-    label: str = Field(
-        description="`value only`, `based on estimated inputs: ...` and/or `not confirmed`. "
-        "No classification against a criterion is made."
+    category: Literal["A", "B", "C"]
+    lower: float | None = Field(description="Lower bound, or null when it is open.")
+    upper: float | None = Field(description="Upper bound, or null when it is open.")
+
+
+class DampingPosition(BaseModel):
+    """Where a damping ratio stands relative to a published bound; a statement, not a verdict."""
+
+    bounds: list[DampingBoundShown] = Field(
+        description="The bound of the assumed category, or of all categories when none is assumed."
+    )
+    source: str
+    assumed_category: Literal["A", "B", "C"] | None = Field(
+        description="The flight-phase category da3Dalus assumes for the mission; an assumption."
+    )
+    category_basis: str = Field(description="Why that category: stated as an assumption.")
+    statement: str = Field(
+        description="`within` / `above` / `below the Level 1 band for manned aircraft "
+        "(MIL-F-8785C)`; for a bound that is only a minimum `meets` / `below the Level 1 minimum "
+        "...`; or `no position: ...` with the reason."
     )
 
 
+class FleetNeighbour(BaseModel):
+    """One of the flown plan models nearest to the design in a normalised figure."""
+
+    name: str
+    value: float = Field(description="The model's value in the same normalisation.")
+    mission_class: str | None = Field(
+        description="The model's mission class where one is on record (PLAN_MISSIONS), else null."
+    )
+
+
+class FleetComparison(BaseModel):
+    """A figure of the design among the figures of the flown plan models; no verdict."""
+
+    shown_as: str = Field(
+        description="The normalisation, e.g. `T / sqrt(b/g)`; `as supplied` or `raw` for none."
+    )
+    value: float = Field(description="The design's figure in this normalisation.")
+    median: float
+    minimum: float
+    maximum: float
+    count: int = Field(
+        description="Fleet models in the statistics: those whose figure is confirmed, or, for the "
+        "four lateral figures no fleet record confirms, the unconfirmed ones (see `notes`)."
+    )
+    nearest: list[FleetNeighbour] = Field(
+        description="Up to three models nearest by absolute difference of the normalised value; "
+        "empty or restricted for an unconfirmed comparison (see `notes`)."
+    )
+    notes: list[str] = Field(
+        default_factory=list,
+        description="Comparability notes: a lift coefficient off the fleet's 0.49, the flare "
+        "reserve's condition, `unconfirmed against unconfirmed ...`, a differing core version.",
+    )
+
+
+class LabelledDynamicFigure(DynamicFigure):
+    """A passed-through figure with its trust label and, for three damping ratios, a position."""
+
+    label: str = Field(
+        description="`value only`, `based on estimated inputs: ...` and/or `not confirmed`. "
+        "It says how far the figure can be trusted; it is not a classification."
+    )
+    position: DampingPosition | None = Field(
+        default=None,
+        description="Only for `phugoid_damping_ratio`, `short_period_damping_ratio` and "
+        "`dutch_roll_damping_ratio`: the published bound and where the value stands against it. "
+        "Null for every other figure.",
+    )
+    fleet: list[FleetComparison] = Field(
+        default_factory=list,
+        description="Where the figure stands among the flown plan models (gh-1597): one entry per "
+        "normalisation (two for `steady_roll_rate`: raw and p*b/(2V)). Empty for a figure outside "
+        "the comparison table and where `fleet_reason` says why there is none.",
+    )
+    fleet_reason: str | None = Field(
+        default=None,
+        description="`no fleet comparison: ...` with the reason, for a figure of the table that "
+        "could not be compared; null otherwise.",
+    )
+
+
+class FleetSource(BaseModel):
+    """Where the fleet figures come from and what limits them; stated once per block."""
+
+    repository: str
+    commit: str
+    core_version: str
+    model_count: int
+    normalisation_caveat: str
+    inertia_caveat: str
+    speed_rule: str = Field(description="The flight condition every fleet record was computed at.")
+
+
 class AgentDynamic(BaseModel):
-    """The dynamic figures of the caller, passed through unchanged; neither computed nor judged."""
+    """The dynamic figures of the caller, passed through unchanged; neither computed nor judged.
+
+    Three damping ratios additionally carry a position relative to a published bound
+    (a statement, not a verdict).
+    """
 
     source: str
     geometry_sha256: str
     figures: list[LabelledDynamicFigure]
+    fleet_source: FleetSource | None = Field(
+        default=None, description="The source and caveats of every `fleet` entry (gh-1597)."
+    )
+
+
+class AgentDirectionalFleet(BaseModel):
+    """The flown plan models' value of the quantity in one world; statistics, no bound."""
+
+    median: float
+    minimum: float
+    minimum_model: str = Field(description="The plan model with the smallest value in this world.")
+    maximum: float
+    maximum_model: str = Field(description="The plan model with the largest value in this world.")
+    count: int = Field(description="Plan models with a value in this world.")
+    nearest: list[FleetNeighbour] = Field(
+        description="Up to three models nearest to the design's value in this world by absolute "
+        "difference; empty when the design has no value in this world."
+    )
+
+
+class AgentDirectional(BaseModel):
+    """The weathercock stability of the design among the flown plan models (gh-1605).
+
+    A value and a comparison, no bound and no verdict: no sourced threshold for model size exists.
+    The block is the same with and without a mission.
+    """
+
+    quantity: str = Field(description="The canon quantity, `weathercock-stability-md`.")
+    unit: str
+    speed: str = Field(description="The flight condition the value is computed at.")
+    axes: str = Field(description="The axis system of the derivative; compare only like with like.")
+    status: str = Field(description="The kernel's status: ok, not_applicable, skipped or error.")
+    design: AgentWorldValues | None = Field(
+        description="The design's value per world; null when the kernel did not compute it."
+    )
+    message: AgentMessage | None = Field(
+        default=None, description="The kernel's reason or error when `design` is null."
+    )
+    fleet: dict[str, AgentDirectionalFleet] = Field(
+        description="Per world (keyed as compute keys an interval): the plan models' statistics."
+    )
+    source: str
+    caveat: str
 
 
 class AgentEvaluation(BaseModel):
@@ -270,4 +407,9 @@ class AgentEvaluation(BaseModel):
     dynamic: AgentDynamic | None = Field(
         default=None,
         description="The caller's dynamic figures with labels; null when none were supplied.",
+    )
+    directional: AgentDirectional | None = Field(
+        default=None,
+        description="The weathercock stability per world with the flown plan models' values "
+        "(gh-1605); null only when the reference fleet carries no such values.",
     )

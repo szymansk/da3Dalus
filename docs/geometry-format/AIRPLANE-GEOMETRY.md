@@ -1191,6 +1191,64 @@ verdict**.
   `value only`, `based on estimated inputs: ...` and/or `not confirmed`. da3Dalus neither computes
   nor classifies them; nothing is stored.
 
+- **Damping positions (gh-1594).** Three figures, `phugoid_damping_ratio`,
+  `short_period_damping_ratio` and `dutch_roll_damping_ratio`, carry an extra `position`:
+  the Level 1 bound (MIL-F-8785C as reproduced in Sadraey, *Aircraft Design* (2013), Tables
+  12.10 / 12.11 / 12.16; Class I for the dutch roll) as `bounds` per flight-phase category, its
+  `source`, the `assumed_category`, the `category_basis` and a `statement`. With a `mission` the
+  category is an assumption of da3Dalus (no source maps RC missions to categories): `aerobatic`
+  is Category A, `trainer` is Category B, and the statement reads `within`, `above` or `below`
+  `the Level 1 band for manned aircraft (MIL-F-8785C)`; where the bound is only a minimum
+  (phugoid, dutch roll) it reads `meets` or `below` `the Level 1 minimum for manned aircraft
+  (MIL-F-8785C)`. A figure that is `not_confirmed`, a mission
+  without an assumed category and a call without a mission give `no position: ...` with the
+  reason; the bounds of all categories are then shown. Every other figure has `position: null`.
+  The statement is a placement, not a verdict. Dimensional bounds (roll time constant, spiral,
+  time to bank) are not used: no read source scales them to model size (ADR 0028).
+
+- **Fleet comparison (gh-1597).** Thirteen figures carry a `fleet` list (a `fleet_reason` instead
+  when the figure could not be compared; both empty or null for every other figure): the
+  design's value after a normalisation (`T / sqrt(b/g)` for `dutch_roll_period`, `T / (V/g)` for
+  `phugoid_period`, `tau / (V/g)` for `roll_time_constant`, `omega * sqrt(MAC/g)` for
+  `short_period_frequency`, `dh / (V^2/g)` for `dive_recovery_height_loss`; the damping ratios and
+  `flare_elevator_reserve` as supplied, likewise `trim_elevator_share` (elevator for level flight
+  as a share of full travel; only as good as the travel when `control_travel` is among the
+  figure's estimated inputs); `time_to_60_deg_bank` and `gust_yaw_rate_scatter` raw;
+  `steady_roll_rate` raw and as `p*b/(2V)`), the median, minimum, maximum and count of the
+  flown plan models in `app/data/dynamic_fleet_reference.json` (Simulations-Agent, pinned commit),
+  and the three nearest models with their mission class where one is on record. V is the figure's
+  `conditions.speed_m_s`; the design's b, MAC and S come from the kernel (`wing-span`,
+  `mean-aerodynamic-chord`, `wing-reference-area`), never a substitute. A `not_confirmed` figure
+  of the design gets no comparison; one of a fleet model stays out of the statistics. A design
+  figure at a C_L more than 5 % from the fleet's 0.49 (rho 1.225) carries the note `not directly
+  comparable`. `dynamic.fleet_source` states once the repository, commit, core version and the
+  two caveats (the normalisation was chosen empirically on these records; nearly all inertias come
+  from one estimating rule) and the speed rule (every record at 1.5 V_S with V_S set from
+  C_L,max = 1.1). In the pinned records four figures have no confirmed fleet value at all
+  (`dutch_roll_damping_ratio`, `gust_yaw_rate_scatter`, `steady_roll_rate`,
+  `time_to_60_deg_bank`). They are compared on the unconfirmed records (gh-1599), the design's
+  own figure may be `not_confirmed`, and every such entry carries the note `unconfirmed against
+  unconfirmed, same method: shows a tendency within the fleet, not an absolute value`; a core
+  version differing from the fleet's is named. The first two name no nearest models; the two
+  roll figures name them only among models within a factor of 1.5 of the design's V * MAC (a
+  setting, not sourced) and say that their error probably depends on the Reynolds number. The
+  `position` of an unconfirmed dutch-roll damping stays `no position: not confirmed`.
+  No bound, no verdict.
+
+- **Directional stability (gh-1605).** The block `directional` shows the kernel's
+  `weathercock-stability-md` (C_n_beta per rad at the minimum-drag speed, in stability axes: `axes`) per neutral-point world
+  (`neutral-point=<world>`, the key the kernel uses) next to the same quantity of the flown plan
+  models: median, minimum, maximum and count per world, and the three nearest models with their
+  mission class where one is on record (only for a world in which the design has a value). The
+  plan models' values are the kernel's golden values of the plan documents as delivered
+  (`aero_kernel/tests/test_plan_batch_fleet.py`, read by `scripts/build_evaluation_reference.py`
+  into `app/data/evaluation_reference.json`): regression values, not measurements; a model without
+  a value in a world is not counted there. When the kernel does not compute the quantity the block
+  gives its `status` and `message`, no value and no nearest models; the statistics stay. The block
+  is the same with and without a mission and carries no bound and no verdict: flown models with a
+  value near zero exist (`minimum_model` names the smallest per world) and no sourced threshold
+  for model size exists.
+
 ---
 
 ## Herkunft

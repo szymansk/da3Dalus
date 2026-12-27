@@ -226,8 +226,8 @@ class FleetMember(Enum):
     )
     SPECTRE = (
         "spectre/spectre.airplane.json",
-        1.41,  # estimate, not from the plan: 21.5 g/dm2 x S (README, ESTIMATED_MASS_SOURCE)
-        (0.6552897179635295, 2.333430867691835, 0.2892140603289751),
+        1.42,  # estimate, not from the plan: 21.5 g/dm2 x S (README, ESTIMATED_MASS_SOURCE)
+        (0.6583739512267627, 2.347317225007702, 0.28896086089469425),
     )
     STING_RAY = (
         "sting_ray/sting_ray.airplane.json",

@@ -46,6 +46,7 @@ from aero_kernel.tests.test_plan_batch_fleet import GOLDEN, neutral_point_worlds
 
 OUT_PATH = REPO / "app" / "data" / "evaluation_reference.json"
 NEUTRAL_POINT = "neutral-point"
+WEATHERCOCK = "weathercock-stability-md"
 
 SOURCES = {
     "mission": "aero_kernel/reference_fleet.py PLAN_MISSIONS (mission_class, class_basis)",
@@ -57,6 +58,11 @@ SOURCES = {
     "mean_aerodynamic_chord_m": (
         "aero_kernel/reference_fleet.py FleetMember.asb_reference[2]: AeroSandbox's "
         "mean_aerodynamic_chord() of the main wing, frozen"
+    ),
+    "weathercock_stability_md": (
+        "aero_kernel/tests/test_plan_batch_fleet.py GOLDEN['weathercock-stability-md']: kernel "
+        "regression values of the plan documents as delivered, not measurements; a member whose "
+        "golden is not a value per world (not applicable, failed) is left out"
     ),
     "static_margin": (
         "canon formula static-margin (aero_kernel/formulas/static_margin.py), "
@@ -143,6 +149,35 @@ def example(member: FleetMember, mission: PlanMission, mark: PlanCgMark) -> dict
     }
 
 
+def weathercock_members() -> list[dict[str, Any]]:
+    """The plan models' ``weathercock-stability-md`` per world, in fleet order (gh-1605).
+
+    The worlds are the neutral-point worlds the kernel keys the quantity by; a member without a
+    value per world in the goldens carries no entry.
+    """
+    found = []
+    for member, golden in GOLDEN.items():
+        value = golden.get(WEATHERCOCK)
+        if not isinstance(value, tuple):
+            continue
+        mission = PLAN_MISSIONS.get(member)
+        mission_class = (
+            None if mission is None or mission.mission_class is None else mission.mission_class
+        )
+        worlds = {
+            world_key(world): float(number)
+            for world, number in zip(neutral_point_worlds(member), value, strict=True)
+        }
+        found.append(
+            {
+                "member": member.name,
+                "mission_class": None if mission_class is None else mission_class.value,
+                "worlds": worlds,
+            }
+        )
+    return found
+
+
 def build() -> dict[str, Any]:
     """The file's content: examples per mission, members in fleet order."""
     examples: dict[str, list[dict[str, Any]]] = {}
@@ -155,6 +190,7 @@ def build() -> dict[str, Any]:
         "generated_by": "scripts/build_evaluation_reference.py",
         "sources": SOURCES,
         "examples": dict(sorted(examples.items())),
+        "weathercock_stability_md": {"unit": "1/rad", "members": weathercock_members()},
     }
 
 

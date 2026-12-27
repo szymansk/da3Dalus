@@ -94,3 +94,35 @@ stall 5 to 8 deg later, and its lift curve slope about 20 % steeper. The wing se
 cause: with NACA 0015 as a stand-in (#1392) the kernel gave 1.30 at 21 deg and 4.79 per rad; with
 the section fitted to the plan (#1394) the difference grew. For comparison, lifting-line theory
 gives 2 pi / (1 + 2 / AR) = 4.42 per rad for the wing alone at AR = 4.76.
+
+## Cross-checks reported by the simulation agent
+
+Reported on szymansk/da3Dalus_simulation#2 (2026-12-26) from that agent's own flight core
+(`v0.14.1`); not computed and not re-checked by the kernel. They are recorded because they bear on
+how far the measurements above can be used.
+
+**Dutch roll against I_xz.** With the measured I_x, I_y, I_z (0.6725, 0.8894, 1.5782 kg m2) at the
+simulation's cruise speed, 8.95 kg:
+
+| I_xz taken as | zeta | omega |
+|---|---|---|
+| 0 | 0.119 | 4.13 rad/s |
+| 0.056 slug ft2 | 0.096 | 4.08 rad/s |
+| 0.560 slug ft2 (as printed) | -0.031 | 3.89 rad/s |
+
+The table assumes the printed I_xz is the product of inertia (integral of x z dm), so the tensor
+entry has the opposite sign; with the other reading zeta rises to 0.144 at 0.056. With the printed
+0.560 the aircraft would be unstable in the first reading, which fits the suspicion of a misprint
+and does not prove it.
+
+**Aileron rolling moment against the wind tunnel.** Rolling-moment coefficient at 17 m/s (Re about
+450 000), converted to the reference area of the table above, assuming "5 deg" means each aileron:
+
+| deflection | wind tunnel | simulation at alpha 0 / 5 deg | difference |
+|---|---|---|---|
+| 5 deg | 0.0155 | 0.0125 / 0.0126 | -19 % |
+| 25 deg | 0.0634 | 0.0499 / 0.0484 | -21 / -24 % |
+
+One aircraft at one speed; at a Reynolds number around 50 000 the kernel's and the simulation's
+aileron models differ by a factor of two (BRYAN, roll rate 166 to 493 deg/s). The simulation keeps
+its roll figures `not_confirmed`.

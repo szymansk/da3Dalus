@@ -1,0 +1,2765 @@
+{
+  "generated_by": "scripts/build_dynamic_fleet_reference.py",
+  "models": [
+    {
+      "document_sha256": "c6380c96857de22995d547d34bb1f1f8da0b6fa7474bc1c1b3aaf447d96a3aac",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 4.095
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 0.1432
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.9232
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 18.68
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.03092
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 5.309
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.03736
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.525
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 17.61
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 77.86
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 1.39
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.5013
+        }
+      },
+      "mass_kg": 0.36,
+      "mean_chord_m": 0.1341,
+      "mission_class": null,
+      "name": "A6M2_ZERO",
+      "span_m": 0.746,
+      "speed_m_s": 11.15,
+      "wing_area_m2": 0.09479
+    },
+    {
+      "document_sha256": "070c6e4ace48a35b6b3ecb635029bd685d96dba5fe58daedcad455eb3e9cfd5e",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 8.8
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.03,
+          "value": 0.2511
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 2.347
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.824,
+          "value": 0.6137
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.03,
+          "value": 14.79
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 0.006368
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 7.593
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 0.03267
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 0.7595
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 10.22
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.03,
+          "value": 38.24
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.03,
+          "value": 2.23
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.03,
+          "value": 0.1238
+        }
+      },
+      "mass_kg": 5.0,
+      "mean_chord_m": 0.2942,
+      "mission_class": null,
+      "name": "ALBATROS_4",
+      "span_m": 4.063,
+      "speed_m_s": 12.03,
+      "wing_area_m2": 1.131
+    },
+    {
+      "document_sha256": "caf84a6423b14a7d614b4458b91e093d26bb61ad966839945a6dbb8f2f04952e",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 18.0
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.94,
+          "value": 0.1644
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 1.266
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 13.157,
+          "value": 0.5307
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.94,
+          "value": 21.05
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 0.05667
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 10.38
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 0.06515
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 0.6284
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 11.29
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.94,
+          "value": 122.8
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.94,
+          "value": 0.665
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 17.94,
+          "value": 0.02069
+        }
+      },
+      "mass_kg": 3.7,
+      "mean_chord_m": 0.2371,
+      "mission_class": null,
+      "name": "AVISTAR_ELITE",
+      "span_m": 1.587,
+      "speed_m_s": 17.94,
+      "wing_area_m2": 0.3764
+    },
+    {
+      "document_sha256": "51c203ce2edc4ac9da08962d35909b82dc441fa6d80da2f4538749e7f2a061f0",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 8.473
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.2,
+          "value": 0.2146
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 1.417
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.211,
+          "value": 0.689
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.2,
+          "value": 19.49
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 0.012
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 6.668
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 0.03074
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 0.7217
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 12.16
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.2,
+          "value": 0.06398
+        }
+      },
+      "mass_kg": 1.54,
+      "mean_chord_m": 0.1642,
+      "mission_class": null,
+      "name": "BARRACUDA",
+      "span_m": 2.445,
+      "speed_m_s": 11.2,
+      "wing_area_m2": 0.4022
+    },
+    {
+      "document_sha256": "eec109275e1b52c75614673211020079d17cc091856dffa0cbde9025f6b10306",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 4.352
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.1,
+          "value": 0.1321
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 0.8937
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.1,
+          "value": 17.41
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 0.05307
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 5.478
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 0.03818
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 0.5514
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 17.08
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.1,
+          "value": 72.7
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.1,
+          "value": 1.52
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.1,
+          "value": 0.4572
+        }
+      },
+      "mass_kg": 0.36,
+      "mean_chord_m": 0.1341,
+      "mission_class": null,
+      "name": "BF109_E",
+      "span_m": 0.7477,
+      "speed_m_s": 11.1,
+      "wing_area_m2": 0.09572
+    },
+    {
+      "document_sha256": "c79c84b3e3af551076439a55331d6469bc237cc42a732eb5fb7bcc71f40885b7",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "mass",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 12.59
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.87,
+          "value": 0.208
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 1.268
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 9.437,
+          "value": 0.6594
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.87,
+          "value": 18.66
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 0.04601
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 7.971
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 0.05253
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 0.7235
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 12.24
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.87,
+          "value": 103.0
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.87,
+          "value": 0.9
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.87,
+          "value": 0.07622
+        }
+      },
+      "mass_kg": 2.95,
+      "mean_chord_m": 0.3262,
+      "mission_class": "sport",
+      "name": "CLOUD_NINER",
+      "span_m": 1.797,
+      "speed_m_s": 12.87,
+      "wing_area_m2": 0.5834
+    },
+    {
+      "document_sha256": "42d4b578b21e99f4b875f31e363a87666e7528864614e96f32fc3440f823cf0c",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 4.844
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 0.1669
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.7914
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.18,
+          "value": 0.1688
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 16.94
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.03826
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 5.396
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.03787
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.5456
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 17.96
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 72.78
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 1.355
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.15,
+          "value": 0.2865
+        }
+      },
+      "mass_kg": 0.36,
+      "mean_chord_m": 0.134,
+      "mission_class": null,
+      "name": "D520_DEWOITINE",
+      "span_m": 0.746,
+      "speed_m_s": 11.15,
+      "wing_area_m2": 0.09476
+    },
+    {
+      "document_sha256": "ab6e450d7685e75c5a447fa44c3bc28841e8595ca37d5eac70df92f4cf2c26f9",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 11.7
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 0.2077
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 1.571
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.022,
+          "value": 0.9115
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 22.51
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.0439
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 8.289
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.03434
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.8244
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 10.94
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 58.5
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 1.325
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": -0.06821
+        }
+      },
+      "mass_kg": 1.35,
+      "mean_chord_m": 0.1958,
+      "mission_class": null,
+      "name": "DARDO",
+      "span_m": 1.927,
+      "speed_m_s": 10.94,
+      "wing_area_m2": 0.3694
+    },
+    {
+      "document_sha256": "5a73e608c60ccbbc45076ec0b22a4ab9ad02f0703da2884085bd0304ddbc2ead",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 16.61
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.51,
+          "value": 0.1709
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 0.8716
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.51,
+          "value": 17.47
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 0.05217
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 9.038
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 0.07921
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 0.6578
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 8.175
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.51,
+          "value": 133.4
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.51,
+          "value": 0.67
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 15.51,
+          "value": 0.07898
+        }
+      },
+      "mass_kg": 1.7,
+      "mean_chord_m": 0.2273,
+      "mission_class": "racer",
+      "name": "ESTRELA",
+      "span_m": 1.018,
+      "speed_m_s": 15.51,
+      "wing_area_m2": 0.2315
+    },
+    {
+      "document_sha256": "2f1476183e43411e714c7e31399e98507c322093ee39148773f278c7e661a8d2",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 10.56
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.31,
+          "value": 0.2542
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 0.8016
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.295,
+          "value": 0.6739
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.31,
+          "value": 18.89
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 0.05964
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 6.664
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 0.05466
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 0.6954
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 13.45
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.31,
+          "value": 183.5
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.31,
+          "value": 0.425
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.31,
+          "value": 0.1427
+        }
+      },
+      "mass_kg": 0.75,
+      "mean_chord_m": 0.1899,
+      "mission_class": null,
+      "name": "EXTRA_300_EP",
+      "span_m": 1.041,
+      "speed_m_s": 11.31,
+      "wing_area_m2": 0.192
+    },
+    {
+      "document_sha256": "899f619f911aa17a7faa3fef8483ecac66b2f99e2eb88624fdfa93ef038c86ec",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 17.02
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.09,
+          "value": 0.2984
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 1.12
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 11.066,
+          "value": 0.6545
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.09,
+          "value": 15.28
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 0.04065
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 8.736
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 0.06305
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 0.8074
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 8.423
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.09,
+          "value": 178.8
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.09,
+          "value": 0.465
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 15.09,
+          "value": 0.159
+        }
+      },
+      "mass_kg": 4.7,
+      "mean_chord_m": 0.3734,
+      "mission_class": null,
+      "name": "F3A_COMPETICION",
+      "span_m": 1.948,
+      "speed_m_s": 15.09,
+      "wing_area_m2": 0.676
+    },
+    {
+      "document_sha256": "e9606282a9af213aa342714a3d079bee8f6ec3e01300a52523939617526a341b",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 6.416
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.357,
+          "value": 0.204
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 1.786
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 6.129,
+          "value": 0.4792
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.357,
+          "value": 18.87
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 0.0787
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 7.151
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 0.02697
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 0.8639
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 17.18
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.357,
+          "value": 0.1749
+        }
+      },
+      "mass_kg": 1.22,
+      "mean_chord_m": 0.23,
+      "mission_class": null,
+      "name": "FORCE_5",
+      "span_m": 2.493,
+      "speed_m_s": 8.357,
+      "wing_area_m2": 0.572
+    },
+    {
+      "document_sha256": "d2c127480884a18496b78ab87f9ca8ed9546aabdac65fbc9acd5035aa1f7f03d",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": 5.057
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.13,
+          "value": 0.1683
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": 1.348
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.163,
+          "value": 0.6952
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.13,
+          "value": 21.01
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": 0.03047
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": 6.253
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": 0.03046
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": 0.6577
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": 16.42
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.13,
+          "value": -0.3342
+        }
+      },
+      "mass_kg": 0.68,
+      "mean_chord_m": 0.1176,
+      "mission_class": "slope",
+      "name": "FORCE_FOUR",
+      "span_m": 1.547,
+      "speed_m_s": 11.13,
+      "wing_area_m2": 0.1797
+    },
+    {
+      "document_sha256": "fd9aea8b1c70e9c7f963cd3b89a1c8ffed1c2d1c5db630e2ecbe4b3ba4e97310",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 4.66
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 0.1665
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.8021
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.022,
+          "value": 0.1686
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 18.14
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.03428
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 5.387
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.03733
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.5474
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 18.3
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 74.75
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 1.29
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 10.94,
+          "value": 0.3127
+        }
+      },
+      "mass_kg": 0.35,
+      "mean_chord_m": 0.1342,
+      "mission_class": null,
+      "name": "FW190_A8",
+      "span_m": 0.7482,
+      "speed_m_s": 10.94,
+      "wing_area_m2": 0.09578
+    },
+    {
+      "document_sha256": "4a2355d6948cb9670e914efafb7cd0d5aba261d6b21670d1ed70db16014b653b",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 25.73
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.47,
+          "value": 0.2662
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 1.436
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 12.814,
+          "value": 0.6821
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.47,
+          "value": 13.77
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 0.05066
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 11.09
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 0.06766
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 0.7349
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 8.036
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.47,
+          "value": 212.6
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.47,
+          "value": 0.435
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 17.47,
+          "value": 0.1716
+        }
+      },
+      "mass_kg": 12.0,
+      "mean_chord_m": 0.5167,
+      "mission_class": null,
+      "name": "GEE_BEE_R3",
+      "span_m": 2.64,
+      "speed_m_s": 17.47,
+      "wing_area_m2": 1.287
+    },
+    {
+      "document_sha256": "5e73c15b0e2112514a96a1776fdd7a2fa6315d827d5b9924e582acde16825739",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 5.892
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.34,
+          "value": 0.1783
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 1.05
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 6.849,
+          "value": 0.435
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.34,
+          "value": 16.72
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 0.01653
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 5.712
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 0.03116
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 0.7299
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 13.03
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.34,
+          "value": 0.1238
+        }
+      },
+      "mass_kg": 0.65,
+      "mean_chord_m": 0.1671,
+      "mission_class": "launch_glider",
+      "name": "KASTAWAY",
+      "span_m": 1.449,
+      "speed_m_s": 9.34,
+      "wing_area_m2": 0.244
+    },
+    {
+      "document_sha256": "2c01b78937e9c1899fbb304f2170ca9ec960fd917fc74eb63ebdeb65280d34dd",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "mass",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 13.99
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.53,
+          "value": 0.208
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 1.319
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 9.919,
+          "value": 0.4014
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.53,
+          "value": 18.97
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 0.05533
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 8.905
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 0.05781
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 0.7481
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 8.086
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.53,
+          "value": 100.3
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.53,
+          "value": 0.735
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 13.53,
+          "value": 0.2476
+        }
+      },
+      "mass_kg": 2.95,
+      "mean_chord_m": 0.2986,
+      "mission_class": null,
+      "name": "MAGNUM_60",
+      "span_m": 1.785,
+      "speed_m_s": 13.53,
+      "wing_area_m2": 0.5281
+    },
+    {
+      "document_sha256": "427f78548046a2dd1e218d1d19c9de8521e316f41949bb583917bc2701772ae0",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "control_travel",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.75,
+          "value": 0.1349
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 1.235
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.75,
+          "value": 18.16
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 0.0126
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 5.973
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 0.06113
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 0.3925
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 10.27
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.75,
+          "value": 84.33
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.75,
+          "value": 0.97
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 14.75,
+          "value": 0.7692
+        }
+      },
+      "mass_kg": 3.18,
+      "mean_chord_m": 0.3285,
+      "mission_class": "scale",
+      "name": "ME_163B",
+      "span_m": 1.551,
+      "speed_m_s": 14.75,
+      "wing_area_m2": 0.4789
+    },
+    {
+      "document_sha256": "c2e6ebf35b846bc0630ca119110645e8ffe15e862760060934ddb5368b68ff9b",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": 5.755
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.02,
+          "value": 0.1513
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": 0.7109
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.816,
+          "value": 0.6048
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.02,
+          "value": 17.76
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": 0.05268
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": 5.558
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": 0.04887
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": 0.606
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": 14.79
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.02,
+          "value": 135.1
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.02,
+          "value": 0.77
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.02,
+          "value": -0.004279
+        }
+      },
+      "mass_kg": 0.36,
+      "mean_chord_m": 0.1123,
+      "mission_class": null,
+      "name": "MILES_MAGISTER",
+      "span_m": 0.7446,
+      "speed_m_s": 12.02,
+      "wing_area_m2": 0.08157
+    },
+    {
+      "document_sha256": "060a764fdffd54a06712463672a87768d45d1ad0bb30d91df6243926bb00a97f",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 11.96
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.175,
+          "value": 0.2932
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 0.7848
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.175,
+          "value": 21.59
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 0.05967
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 6.51
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 0.0485
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 0.8307
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 11.45
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.175,
+          "value": 272.8
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.175,
+          "value": 0.325
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.175,
+          "value": 0.07618
+        }
+      },
+      "mass_kg": 0.539,
+      "mean_chord_m": 0.2281,
+      "mission_class": null,
+      "name": "MINI_FUNTANA",
+      "span_m": 0.9398,
+      "speed_m_s": 9.175,
+      "wing_area_m2": 0.2097
+    },
+    {
+      "document_sha256": "bb3c9777abfe06af7072e130d7c43914d75c3abba62c0d3311a73d7f479bd6a7",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 4.087
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.12,
+          "value": 0.1563
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 0.7066
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.12,
+          "value": 16.95
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 0.05644
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 5.357
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 0.03573
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 0.5148
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 19.28
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.12,
+          "value": 69.64
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.12,
+          "value": 1.275
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.12,
+          "value": 0.4694
+        }
+      },
+      "mass_kg": 0.36,
+      "mean_chord_m": 0.1333,
+      "mission_class": null,
+      "name": "P36_HAWK",
+      "span_m": 0.7624,
+      "speed_m_s": 11.12,
+      "wing_area_m2": 0.09531
+    },
+    {
+      "document_sha256": "2e05cedbb16e64830bb708f3245ab87308cdb1e1a1e5fa601ba645ecc6d20f21",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 18.7
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.59,
+          "value": 0.2043
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 1.357
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 12.898,
+          "value": 0.7736
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.59,
+          "value": 15.36
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 0.04134
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 10.06
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 0.06603
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 0.7045
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 8.958
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.59,
+          "value": 87.26
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.59,
+          "value": 1.335
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 17.59,
+          "value": 0.08735
+        }
+      },
+      "mass_kg": 9.5,
+      "mean_chord_m": 0.4594,
+      "mission_class": null,
+      "name": "P39",
+      "span_m": 2.32,
+      "speed_m_s": 17.59,
+      "wing_area_m2": 1.006
+    },
+    {
+      "document_sha256": "35e9d6306ba0a033ea6103e318ad30aa570d0624d27ad9b3e5f430fb1aa4c333",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "mass"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 2.231
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.44,
+          "value": 0.102
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 1.028
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.44,
+          "value": 16.23
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": -0.05503
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 5.187
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 0.06853
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 0.5501
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 5.726
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.44,
+          "value": 79.61
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.44,
+          "value": 1.315
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 11.44,
+          "value": 0.4771
+        }
+      },
+      "mass_kg": 1.2,
+      "mean_chord_m": 0.2764,
+      "mission_class": "sport",
+      "name": "RCM_FLYING_WING",
+      "span_m": 1.109,
+      "speed_m_s": 11.44,
+      "wing_area_m2": 0.3004
+    },
+    {
+      "document_sha256": "9d414b559fa29617ec57fa5056fc0a5e79a238e7310538648c71bf7a6789262c",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "mass",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 8.063
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.45,
+          "value": 0.3023
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 0.5658
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 7.66,
+          "value": 0.5779
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.45,
+          "value": 14.79
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 0.03911
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 5.793
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 0.05629
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 0.6797
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 9.764
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.45,
+          "value": 175.7
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.45,
+          "value": 0.515
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 10.45,
+          "value": 0.0316
+        }
+      },
+      "mass_kg": 0.5,
+      "mean_chord_m": 0.183,
+      "mission_class": null,
+      "name": "RV-7",
+      "span_m": 0.8183,
+      "speed_m_s": 10.45,
+      "wing_area_m2": 0.1501
+    },
+    {
+      "document_sha256": "e31fb1d39556768c708558c199e4c713772b4c8b21b6280a304828f91880399b",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": 7.555
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.992,
+          "value": 0.2838
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": 2.14
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 6.594,
+          "value": 1.134
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.992,
+          "value": 18.43
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": 0.09949
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": 8.349
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": 0.02003
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": 0.9063
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": 14.5
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.992,
+          "value": -0.355
+        }
+      },
+      "mass_kg": 1.47,
+      "mean_chord_m": 0.1906,
+      "mission_class": null,
+      "name": "SNOOPY",
+      "span_m": 3.184,
+      "speed_m_s": 8.992,
+      "wing_area_m2": 0.597
+    },
+    {
+      "document_sha256": "85d688da73d37d72de584b1e3064490974ca1cba7815487841a4bd9c8e746ccf",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 13.34
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.75,
+          "value": 0.1908
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 1.144
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 10.084,
+          "value": 0.4911
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.75,
+          "value": 19.61
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 0.0616
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 8.389
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 0.06317
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 0.713
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 10.25
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.75,
+          "value": 140.8
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.75,
+          "value": 0.575
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 13.75,
+          "value": 0.182
+        }
+      },
+      "mass_kg": 2.1,
+      "mean_chord_m": 0.2594,
+      "mission_class": "sport",
+      "name": "SONAS_40",
+      "span_m": 1.416,
+      "speed_m_s": 13.75,
+      "wing_area_m2": 0.3637
+    },
+    {
+      "document_sha256": "09c944b62175ccbbd527a55815248f407fdb5756547befcfbb90a530d4fc05fc",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": 6.216
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.194,
+          "value": 0.2469
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": 1.865
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 6.009,
+          "value": 0.7658
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.194,
+          "value": 19.39
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": 0.06066
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": 6.771
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": 0.02488
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": 0.88
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": 14.56
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.194,
+          "value": 29.82
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.194,
+          "value": -0.02446
+        }
+      },
+      "mass_kg": 1.26,
+      "mean_chord_m": 0.2451,
+      "mission_class": null,
+      "name": "SPIRIT_100",
+      "span_m": 2.532,
+      "speed_m_s": 8.194,
+      "wing_area_m2": 0.6146
+    },
+    {
+      "document_sha256": "193cbad81f3e3350bca97006c0ac4fb43e31e5135e0633c0dba1d70584902712",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 10.8
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.14,
+          "value": 0.124
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 0.8858
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 9.634,
+          "value": 0.7529
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.14,
+          "value": 21.2
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 0.03094
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 7.43
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 0.06255
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 0.694
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 7.978
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.14,
+          "value": 161.7
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.14,
+          "value": 0.51
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 13.14,
+          "value": 0.1115
+        }
+      },
+      "mass_kg": 1.0,
+      "mean_chord_m": 0.1933,
+      "mission_class": "aerobatic",
+      "name": "SPRITE",
+      "span_m": 0.9904,
+      "speed_m_s": 13.14,
+      "wing_area_m2": 0.1898
+    },
+    {
+      "document_sha256": "1263ecb8ba1a232cc01e2ad5f430a5fb5839ed9b8df8d1b618e93fb15d29ff0e",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "control_travel",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 11.03
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.02,
+          "value": 0.2092
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 1.176
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 10.281,
+          "value": 0.2988
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.02,
+          "value": 18.09
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 0.04294
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 8.045
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 0.05559
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 0.6948
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 11.11
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.02,
+          "value": 101.7
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.02,
+          "value": 0.77
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 14.02,
+          "value": 0.3573
+        }
+      },
+      "mass_kg": 2.95,
+      "mean_chord_m": 0.2943,
+      "mission_class": null,
+      "name": "STING_RAY",
+      "span_m": 1.721,
+      "speed_m_s": 14.02,
+      "wing_area_m2": 0.4912
+    },
+    {
+      "document_sha256": "4ffa6612c01404d32ce73fc9ec9a9dc6a8d0da08f90c2416d73e0de3b877f4ff",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.034,
+          "value": 0.1831
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": 2.166
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 6.625,
+          "value": 0.08282
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.034,
+          "value": 17.72
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": 0.05
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": 5.769
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": 0.02601
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": 0.8273
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": 19.84
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.034,
+          "value": -0.1474
+        }
+      },
+      "mass_kg": 1.05,
+      "mean_chord_m": 0.1677,
+      "mission_class": null,
+      "name": "SUPER_TRIDENT",
+      "span_m": 2.494,
+      "speed_m_s": 9.034,
+      "wing_area_m2": 0.4213
+    },
+    {
+      "document_sha256": "f18354d5c4abaf277dfae5365ac040279266d11f9cd0dc1a3749a4d24cc52810",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 4.161
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.73,
+          "value": 0.2039
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 0.8846
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.73,
+          "value": 21.49
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 0.04115
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 4.7
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 0.04597
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 0.6657
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 18.15
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.73,
+          "value": 125.8
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.73,
+          "value": 0.75
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 8.73,
+          "value": 0.4338
+        }
+      },
+      "mass_kg": 0.35,
+      "mean_chord_m": 0.1859,
+      "mission_class": null,
+      "name": "ULTRA_MINI_STICK",
+      "span_m": 0.8313,
+      "speed_m_s": 8.73,
+      "wing_area_m2": 0.1504
+    },
+    {
+      "document_sha256": "9c473d2dcb01208173e66de4faa8bff4814500011d0bb2a0eb1efe887e9bdcb9",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "control_travel",
+        "landing_gear"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 18.27
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 19.34,
+          "value": 0.1185
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 1.533
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 14.186,
+          "value": 0.4885
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 19.34,
+          "value": 15.99
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 0.04841
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 9.98
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 0.1037
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 0.5636
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 9.652
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 19.34,
+          "value": 108.2
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 19.34,
+          "value": 0.83
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 19.34,
+          "value": 0.2272
+        }
+      },
+      "mass_kg": 8.95,
+      "mean_chord_m": 0.4057,
+      "mission_class": null,
+      "name": "ULTRA_STICK_120",
+      "span_m": 1.93,
+      "speed_m_s": 19.34,
+      "wing_area_m2": 0.7833
+    },
+    {
+      "document_sha256": "ca57dd9eccfd7fe4d24f89fa6c70a691f874b233243587c5cd4f91c5c8a12188",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "landing_gear",
+        "mass",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 11.22
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.07,
+          "value": 0.1281
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 0.9383
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 8.851,
+          "value": 0.7715
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.07,
+          "value": 17.56
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 0.05522
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 7.303
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 0.05031
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 0.7527
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 10.82
+        },
+        "steady_roll_rate": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.07,
+          "value": 187.6
+        },
+        "time_to_60_deg_bank": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.07,
+          "value": 0.47
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 12.07,
+          "value": 0.07848
+        }
+      },
+      "mass_kg": 0.625,
+      "mean_chord_m": 0.1626,
+      "mission_class": null,
+      "name": "WIESEL",
+      "span_m": 0.9098,
+      "speed_m_s": 12.07,
+      "wing_area_m2": 0.1405
+    },
+    {
+      "document_sha256": "bddfe00c24461e4c7afda01c724a81ad83fd9395b2ab46b45de45bf21324abc4",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 6.651
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.69,
+          "value": 0.2048
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 1.763
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.69,
+          "value": 18.45
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": -0.1295
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 4.696
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 0.04056
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 0.7833
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 6.503
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 9.69,
+          "value": 0.09329
+        }
+      },
+      "mass_kg": 2.6,
+      "mean_chord_m": 0.3651,
+      "mission_class": null,
+      "name": "WINDFREAK",
+      "span_m": 2.485,
+      "speed_m_s": 9.69,
+      "wing_area_m2": 0.9068
+    },
+    {
+      "document_sha256": "cc783acd552f59ab909715b48e000fcde030743e5ecc4cccef72b01988fb842d",
+      "estimated_inputs": [
+        "control_effectiveness",
+        "inertia",
+        "propulsion"
+      ],
+      "figures": {
+        "dive_recovery_height_loss": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 5.04
+        },
+        "dutch_roll_damping_ratio": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 7.236,
+          "value": 0.2005
+        },
+        "dutch_roll_period": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 1.245
+        },
+        "flare_elevator_reserve": {
+          "confidence": "ok",
+          "speed_m_s": 5.306,
+          "value": 0.5977
+        },
+        "gust_yaw_rate_scatter": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 7.236,
+          "value": 18.1
+        },
+        "phugoid_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 0.04638
+        },
+        "phugoid_period": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 5.402
+        },
+        "roll_time_constant": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 0.02025
+        },
+        "short_period_damping_ratio": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 0.8698
+        },
+        "short_period_frequency": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 16.98
+        },
+        "trim_elevator_share": {
+          "confidence": "ok",
+          "speed_m_s": 7.236,
+          "value": 0.01311
+        }
+      },
+      "mass_kg": 0.34,
+      "mean_chord_m": 0.1476,
+      "mission_class": "glider_trainer",
+      "name": "WRISTOCRAT",
+      "span_m": 1.426,
+      "speed_m_s": 7.236,
+      "wing_area_m2": 0.2127
+    }
+  ],
+  "source": {
+    "commit": "51566aa3e1ce138d28ba5fded2e6e523e6bd8057",
+    "core_version": "v0.14.2-3-gfded1e3, v0.14.2-6-ge6cb3a0",
+    "repository": "szymansk/da3Dalus_simulation"
+  }
+}

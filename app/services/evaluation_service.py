@@ -36,6 +36,8 @@ from app.schemas.agent_evaluation import (
     AgentDynamic,
     DynamicFigure,
     DynamicFigures,
+    DampingBoundShown,
+    DampingPosition,
     LabelledDynamicFigure,
     AgentCgPoint,
     AgentCgShift,
@@ -53,9 +55,23 @@ from app.schemas.agent_evaluation import (
     AgentWorldValues,
 )
 from app.schemas.agent_interface import AgentBalance, AgentMessage, AgentQuantityResult
-from app.services import agent_interface_service, balance_service, mission_objective_service
+from app.services import (
+    agent_interface_service,
+    balance_service,
+    directional_stability,
+    dynamic_fleet_comparison,
+    mission_objective_service,
+)
 from app.services import static_margin_sources as sources
 from app.services.agent_interface_service import AgentInterfaceError
+from app.services.dynamic_damping_sources import (
+    ASSUMED_CATEGORY,
+    BAND_NAME,
+    CATEGORIES,
+    CATEGORY_BASIS,
+    DAMPING_BOUNDS,
+    MINIMUM_NAME,
+)
 
 NEUTRAL_POINT = "neutral-point"
 MAC = "mean-aerodynamic-chord"
@@ -502,8 +518,8 @@ def _single_margin(points: list[AgentCgPoint]) -> float | None:
 DYNAMIC_SOURCE = "supplied by the caller; not computed by da3Dalus"
 
 
-def dynamic_block(figures: DynamicFigures, state_sha256: str) -> AgentDynamic:
-    """The caller's dynamic figures with labels, refused unless they belong to this state.
+def check_dynamic_state(figures: DynamicFigures, state_sha256: str) -> None:
+    """Refuse dynamic figures that do not belong to the aircraft's current state.
 
     Raises:
         AgentInterfaceError: When the set's hash is missing or differs from the aircraft's.
@@ -515,10 +531,82 @@ def dynamic_block(figures: DynamicFigures, state_sha256: str) -> AgentDynamic:
             "as stale: recompute them on the document from get_geometry and pass its "
             "`state.geometry_sha256` (an opaque value, copy it unchanged)."
         )
+
+
+def dynamic_block(
+    figures: DynamicFigures,
+    state_sha256: str,
+    mission: MissionClass | None = None,
+    geometry: dynamic_fleet_comparison.DesignGeometry | None = None,
+) -> AgentDynamic:
+    """The caller's dynamic figures with labels, refused unless they belong to this state.
+
+    Three damping ratios also get a position against a published bound (gh-1594); the figures of
+    the comparison table also get their place among the flown plan models (gh-1597).
+
+    Args:
+        figures: The caller's figures.
+        state_sha256: The aircraft's current ``geometry_sha256``.
+        mission: The chosen mission, if any.
+        geometry: The design's span, chord and area from the kernel; without it no fleet
+            comparison is made and the reason says so.
+
+    Raises:
+        AgentInterfaceError: When the set's hash is missing or differs from the aircraft's.
+    """
+    check_dynamic_state(figures, state_sha256)
+    data = dynamic_fleet_comparison.reference()
+    design = geometry or dynamic_fleet_comparison.DesignGeometry(None, None, None)
     return AgentDynamic(
         source=DYNAMIC_SOURCE,
         geometry_sha256=state_sha256,
-        figures=[LabelledDynamicFigure(**f.model_dump(), label=_label(f)) for f in figures.figures],
+        figures=[_labelled(f, mission, data, design) for f in figures.figures],
+        fleet_source=dynamic_fleet_comparison.source_of(data),
+    )
+
+
+def _labelled(
+    figure: DynamicFigure,
+    mission: MissionClass | None,
+    data: dict[str, Any],
+    design: dynamic_fleet_comparison.DesignGeometry,
+) -> LabelledDynamicFigure:
+    comparisons, reason = dynamic_fleet_comparison.compare(data, figure, design)
+    return LabelledDynamicFigure(
+        **figure.model_dump(),
+        label=_label(figure),
+        position=_position(figure, mission),
+        fleet=comparisons,
+        fleet_reason=reason,
+    )
+
+
+def _position(figure: DynamicFigure, mission: MissionClass | None) -> DampingPosition | None:
+    """The figure against its published bound, or ``None`` when it has none (gh-1594)."""
+    bound = DAMPING_BOUNDS.get(figure.name)
+    if bound is None:
+        return None
+    category = None if mission is None else ASSUMED_CATEGORY.get(mission)
+    shown = [category] if category else list(CATEGORIES)
+    if mission is None:
+        statement = "no position: no mission given"
+    elif category is None:
+        statement = (
+            f"no position: no flight-phase category is assumed for mission `{mission.value}`"
+        )
+    elif figure.confidence == "not_confirmed":
+        statement = "no position: not confirmed"
+    else:
+        statement = _relative(figure.value, bound.limits[category])
+    return DampingPosition(
+        bounds=[
+            DampingBoundShown(category=c, lower=bound.limits[c][0], upper=bound.limits[c][1])
+            for c in shown
+        ],
+        source=bound.source,
+        assumed_category=category,
+        category_basis=CATEGORY_BASIS,
+        statement=statement,
     )
 
 
@@ -530,6 +618,27 @@ def _label(figure: DynamicFigure) -> str:
     if figure.confidence == "not_confirmed":
         parts.append("not confirmed")
     return "; ".join(parts) or "value only"
+
+
+def _relative(value: float, limits: tuple[float | None, float | None]) -> str:
+    """Where a value stands against a bound: a minimum is met or not, a band has three sides."""
+    lower, upper = limits
+    if upper is None:
+        met = lower is None or value >= lower
+        return f"{'meets' if met else 'below'} {MINIMUM_NAME}"
+    if lower is not None and value < lower:
+        return f"below {BAND_NAME}"
+    return f"{'above' if value > upper else 'within'} {BAND_NAME}"
+
+
+async def _design_geometry(
+    context: _Context, mac: AgentQuantityResult
+) -> dynamic_fleet_comparison.DesignGeometry:
+    """Span and reference area from the kernel; the chord is the one already computed."""
+    found = await context.compute(
+        [dynamic_fleet_comparison.SPAN, dynamic_fleet_comparison.AREA], {}
+    )
+    return dynamic_fleet_comparison.design_geometry({r.slug: r for r in (*found, mac)})
 
 
 async def evaluate(
@@ -553,12 +662,23 @@ async def evaluate(
     target = checked_target(static_margin_target)
     given = checked_values(values)
     document, state = agent_interface_service.geometry_state(db, aircraft_id)
-    dynamic = (
-        None if dynamic_figures is None else dynamic_block(dynamic_figures, state.geometry_sha256)
-    )
+    if dynamic_figures is not None:
+        check_dynamic_state(dynamic_figures, state.geometry_sha256)
     balance = await balance_service.balance(db, aircraft_id, battery_stroke_m, ballast_x_m)
     context = _Context(db, aircraft_id, given, document)
-    neutral_point, mac = await context.compute([NEUTRAL_POINT, MAC], {})
+    neutral_point, mac, weathercock = await context.compute(
+        [NEUTRAL_POINT, MAC, directional_stability.QUANTITY], {}
+    )
+    dynamic = (
+        None
+        if dynamic_figures is None
+        else dynamic_block(
+            dynamic_figures,
+            state.geometry_sha256,
+            chosen,
+            await _design_geometry(context, mac),
+        )
+    )
     np_values = world_values(worlds_of(neutral_point))
     origin, located, statement = current_cg_points(given, balance, document)
     points = [await _cg_point(context, label, x) for label, x in located]
@@ -597,4 +717,7 @@ async def evaluate(
         notices=_distinct(context.notices + cg_notices(origin, balance) + [_power_notice()]),
         warnings=_distinct(context.warnings),
         dynamic=dynamic,
+        directional=directional_stability.directional_block(
+            weathercock, world_values(worlds_of(weathercock)), reference()
+        ),
     )
