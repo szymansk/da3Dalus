@@ -142,13 +142,20 @@ class AgentMessage(BaseModel):
         description="Where the message applies, when the same message holds for several places; "
         "the message then writes <key> where the place goes.",
     )
+    detail: dict[str, float] | None = Field(
+        default=None,
+        description="The numeric facts of an error, by name (e.g. outside_propeller_table: "
+        "`v_table_end_m_s`, the last speed the propeller table covers, and `thrust_excess_n`, "
+        "the thrust minus the drag there). Only numbers; the message stays the full account.",
+    )
 
     @model_serializer(mode="wrap")
-    def _omit_absent_locations(self, handler: Any) -> dict[str, Any]:
-        """Leave `locations` out of an answer when the message has no places."""
+    def _omit_absent_optionals(self, handler: Any) -> dict[str, Any]:
+        """Leave `locations` and `detail` out of an answer when the message has none."""
         data = handler(self)
-        if data.get("locations") is None:
-            data.pop("locations", None)
+        for key in ("locations", "detail"):
+            if data.get(key) is None:
+                data.pop(key, None)
         return data
 
 

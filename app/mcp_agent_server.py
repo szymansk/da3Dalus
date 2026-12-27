@@ -102,6 +102,13 @@ async def compute(
     quantity lists `inputs_used`: the scalar inputs it was computed with, each with value, unit
     and origin (caller, aircraft or canon_default); the geometry itself is not listed.
 
+    An `error` has `code`, `message`, `hint` and, when the failure has numeric facts, `detail`: a
+    map of name to number (only numbers). Example: `max-level-speed` with a propeller table that
+    ends below the top speed answers `outside_propeller_table` with
+    `detail: {"v_table_end_m_s": 19.5, "thrust_excess_n": 1.25}`, the last speed the table covers
+    and the thrust minus the drag there. The quantity still has no value; the bound is
+    information only.
+
     The aircraft's installed motor, battery and propeller (format version 5, `installations`)
     and its spar materials are given to the calculation core (format guide section 10.6). What
     it cannot take, e.g. two motors, is left out and named in `warnings` of the answer; the
