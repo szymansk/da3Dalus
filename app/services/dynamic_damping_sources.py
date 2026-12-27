@@ -70,3 +70,41 @@ DAMPING_BOUNDS: dict[str, DampingBound] = {
         ),
     )
 }
+
+
+# --- the short-period frequency (gh-1610) -------------------------------------------------------
+#
+# MIL-F-8785C (5 Nov 1980), 3.2.2.1.1 and Figure 2 (Category B flight phases), p. 15: lines of
+# constant omega_nSP^2 / (n/alpha), read from the scan at everyspec.com. The lower bound of Level 1
+# is 0.085, the lower bound of Levels 2 and 3 is 0.038 (Figure 2 makes no class distinction). The
+# upper bounds (3.6 and 10.0) are not used: they depend strongly on the reference span.
+#
+# Foster (2004) shifts the lower limits for small aircraft by dynamic scaling, omega_small =
+# omega_large * sqrt(N), from the span of a Boeing 747 (60 m) against 0.75 m, Category B only; the
+# flight-test transitions of two aircraft lie at the shifted Level 2 limit. Foster calls the span
+# as scaling parameter "somewhat arbitrary" (p. 72). N = 60 m / b of each design is a
+# generalisation of da3Dalus: Foster used the fixed N = 80.
+LEVEL_1_LOWER = 0.085
+LEVEL_2_LOWER = 0.038
+REFERENCE_SPAN_M = 60.0
+FREQUENCY_CATEGORY = "B"
+FOSTER_SOURCE = (
+    "MIL-F-8785C (1980), 3.2.2.1.1 and Figure 2 (Category B), lower limits of "
+    "omega^2 / (n/alpha) 0.085 (Level 1) and 0.038 (Level 2), scaled with N = 60 m / b after "
+    "Foster, T. M. (2004), Dynamic Stability and Handling Qualities of Small Unmanned-Aerial-"
+    "Vehicles, MSc thesis, Brigham Young University, ch. 5.4-5.5 (N = 80 there, from b = 0.75 m); "
+    "N per design is da3Dalus's generalisation"
+)
+FREQUENCY_ASSUMPTIONS = (
+    "the span is the scale (Foster calls this choice somewhat arbitrary)",
+    "a similar mass distribution (Froude similarity)",
+    "Foster's flight tests rest on two aircraft",
+    "the inertia is mostly estimated on the simulation side",
+    "C_L_alpha is the kernel's lift-curve slope at the minimum-drag speed (the only one the "
+    "kernel computes), n/alpha = q C_L_alpha / (W/S) with q at the figure's speed and ISA "
+    "sea-level density",
+)
+FREQUENCY_CAVEAT = (
+    "The position replaces neither the static margin nor trimmability: a design can meet the "
+    "minimum and still not be flyable."
+)

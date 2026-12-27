@@ -251,6 +251,49 @@ class DampingPosition(BaseModel):
     )
 
 
+class FrequencyBoundShown(BaseModel):
+    """One lower bound of omega^2 / (n/alpha): as published and scaled with the span."""
+
+    level: Literal[1, 2]
+    unscaled_lower: float = Field(description="The MIL-F-8785C Category B bound.")
+    lower: float = Field(description="The bound times N = 60 m / b of the design.")
+
+
+class FrequencyInputs(BaseModel):
+    """The numbers n/alpha was computed from; each has one producer."""
+
+    speed_m_s: float
+    mass_kg: float
+    dynamic_pressure_pa: float = Field(description="0.5 rho V^2, ISA sea-level rho.")
+    wing_loading_n_m2: float = Field(description="m g / S with the kernel's reference area.")
+    wing_reference_area_m2: float
+    span_m: float
+    lift_curve_slope_per_rad: float = Field(description="The kernel's C_L_alpha.")
+
+
+class FrequencyPosition(BaseModel):
+    """Where the short-period frequency stands against span-scaled lower bounds; no verdict."""
+
+    value: float | None = Field(description="omega^2 / (n/alpha), or null with no position.")
+    n_per_alpha_g_per_rad: float | None = Field(
+        description="n/alpha computed statically as q C_L_alpha / (W/S), not the simulation's."
+    )
+    scale_n: float | None = Field(description="N = 60 m / b of the design.")
+    bounds: list[FrequencyBoundShown]
+    inputs: FrequencyInputs | None
+    source: str
+    assumed_category: Literal["B"] | None = Field(
+        description="Foster examined Category B only; null where the mission is not Category B."
+    )
+    category_basis: str
+    assumptions: list[str]
+    caveat: str
+    statement: str = Field(
+        description="`meets` / `below the span-scaled Level 1 minimum` / `below the span-scaled "
+        "Level 2 minimum (Foster 2004, phase B, N = 60 m / b)`, or `no position: ...`."
+    )
+
+
 class FleetNeighbour(BaseModel):
     """One of the flown plan models nearest to the design in a normalised figure."""
 
@@ -298,6 +341,12 @@ class LabelledDynamicFigure(DynamicFigure):
         description="Only for `phugoid_damping_ratio`, `short_period_damping_ratio` and "
         "`dutch_roll_damping_ratio`: the published bound and where the value stands against it. "
         "Null for every other figure.",
+    )
+    frequency_position: FrequencyPosition | None = Field(
+        default=None,
+        description="Only for `short_period_frequency` (gh-1610): omega^2 / (n/alpha) against the "
+        "span-scaled MIL-F-8785C Category B lower bounds (Foster 2004). Null for every other "
+        "figure.",
     )
     fleet: list[FleetComparison] = Field(
         default_factory=list,
