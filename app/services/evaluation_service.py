@@ -68,6 +68,7 @@ from app.services import (
 from app.services import static_margin_sources as sources
 from app.services.agent_interface_service import AgentInterfaceError
 from app.services.dynamic_damping_sources import (
+    STATIC_N_PER_ALPHA,
     ASSUMED_CATEGORY,
     BAND_NAME,
     CATEGORIES,
@@ -570,13 +571,14 @@ def dynamic_block(
     return AgentDynamic(
         source=DYNAMIC_SOURCE,
         geometry_sha256=state_sha256,
-        figures=[_labelled(f, mission, data, design) for f in figures.figures],
+        figures=[_labelled(f, figures.figures, mission, data, design) for f in figures.figures],
         fleet_source=dynamic_fleet_comparison.source_of(data),
     )
 
 
 def _labelled(
     figure: DynamicFigure,
+    figures: Sequence[DynamicFigure],
     mission: MissionClass | None,
     data: dict[str, Any],
     design: dynamic_fleet_comparison.DesignGeometry,
@@ -586,7 +588,7 @@ def _labelled(
         **figure.model_dump(),
         label=_label(figure),
         position=_position(figure, mission),
-        frequency_position=frequency_position(figure, mission, design),
+        frequency_position=frequency_position(figure, figures, mission, design),
         fleet=comparisons,
         fleet_reason=reason,
     )
@@ -622,13 +624,11 @@ def _position(figure: DynamicFigure, mission: MissionClass | None) -> DampingPos
 
 
 SHORT_PERIOD_FREQUENCY = "short_period_frequency"
-
-
-def needs_lift_curve_slope(figures: Sequence[DynamicFigure], mission: MissionClass | None) -> bool:
-    """Whether a figure will be placed against the span-scaled bounds (the kernel is asked once)."""
-    return ASSUMED_CATEGORY.get(mission) == FREQUENCY_CATEGORY and any(  # type: ignore[arg-type]
-        f.name == SHORT_PERIOD_FREQUENCY for f in figures
-    )
+STATIC_N_PER_ALPHA_UNIT = "g/rad"
+# Two figures belong to the same state when speed and mass agree within this relative tolerance;
+# the simulation writes both from one scenario, so only float round-off is allowed (no other
+# comparison of conditions exists in the code, gh-1613).
+STATE_RELATIVE_TOLERANCE = 1e-6
 
 
 def _no_frequency_position(reason: str) -> FrequencyPosition:
@@ -667,39 +667,61 @@ def _frequency_refusal(
     for name in ("speed_m_s", "mass_kg"):
         if getattr(figure.conditions, name) is None:
             return f"the figure has no {name} in its conditions"
-    for slug, value in (
-        (dynamic_fleet_comparison.SPAN, design.span_m),
-        (dynamic_fleet_comparison.AREA, design.area_m2),
-        (dynamic_fleet_comparison.CL_ALPHA, design.cl_alpha_per_rad),
-    ):
-        if value is None:
-            return design.reasons.get(slug, f"{slug} unavailable")
+    if design.span_m is None:
+        return design.reasons.get(dynamic_fleet_comparison.SPAN, "wing-span unavailable")
     return None
+
+
+def _same_state(a: DynamicFigure, b: DynamicFigure) -> bool:
+    """Whether two figures' speed and mass agree within ``STATE_RELATIVE_TOLERANCE``."""
+    for name in ("speed_m_s", "mass_kg"):
+        x, y = getattr(a.conditions, name), getattr(b.conditions, name)
+        if x is None or y is None or not math.isclose(x, y, rel_tol=STATE_RELATIVE_TOLERANCE):
+            return False
+    return True
+
+
+def _static_n_per_alpha(
+    frequency: DynamicFigure, figures: Sequence[DynamicFigure]
+) -> tuple[float | None, str | None]:
+    """n/alpha of the frequency's own figure set, or the reason there is none."""
+    found = next((f for f in figures if f.name == STATIC_N_PER_ALPHA), None)
+    if found is None:
+        return None, "the figure set carries no static n/alpha"
+    name = f"`{STATIC_N_PER_ALPHA}`"
+    if found.confidence == "not_confirmed":
+        return None, f"{name} is not confirmed"
+    if found.unit != STATIC_N_PER_ALPHA_UNIT:
+        return None, f"{name} has unit `{found.unit}` instead of `{STATIC_N_PER_ALPHA_UNIT}`"
+    if not _same_state(frequency, found):
+        return None, f"{name} and the frequency belong to different states (speed or mass differ)"
+    if found.value <= 0 or not math.isfinite(found.value):
+        return None, f"{name} is not a positive number"
+    return found.value, None
 
 
 def frequency_position(
     figure: DynamicFigure,
+    figures: Sequence[DynamicFigure],
     mission: MissionClass | None,
     design: dynamic_fleet_comparison.DesignGeometry,
 ) -> FrequencyPosition | None:
     """omega^2 / (n/alpha) against the span-scaled lower bounds, or ``None`` for another figure.
 
-    n/alpha = q C_L_alpha / (W/S) is computed statically from the figure's speed and mass, the
-    kernel's reference area and lift-curve slope and the density of the fleet comparison; the
-    simulation's flown value is not used (gh-1610).
+    n/alpha is the simulation's static value from the same figure set (``STATIC_N_PER_ALPHA``), at
+    the frequency's own speed and mass; no lift-curve slope is taken from the kernel (gh-1613).
+    The kernel supplies the span only.
     """
     if figure.name != SHORT_PERIOD_FREQUENCY:
         return None
     refusal = _frequency_refusal(figure, mission, design)
     if refusal is not None:
         return _no_frequency_position(refusal)
-    speed, mass = figure.conditions.speed_m_s, figure.conditions.mass_kg
-    span, area, slope = design.span_m, design.area_m2, design.cl_alpha_per_rad
-    assert speed is not None and mass is not None  # for the type checker; refused above
-    assert span is not None and area is not None and slope is not None
-    q = 0.5 * dynamic_fleet_comparison.RHO * speed**2
-    loading = mass * dynamic_fleet_comparison.G / area
-    n_per_alpha = q * slope / loading
+    n_per_alpha, refusal = _static_n_per_alpha(figure, figures)
+    if refusal is not None or n_per_alpha is None:
+        return _no_frequency_position(refusal or "no static n/alpha")
+    speed, mass, span = figure.conditions.speed_m_s, figure.conditions.mass_kg, design.span_m
+    assert speed is not None and mass is not None and span is not None  # refused above
     scale = REFERENCE_SPAN_M / span
     value = figure.value**2 / n_per_alpha
     level_1, level_2 = LEVEL_1_LOWER * scale, LEVEL_2_LOWER * scale
@@ -720,11 +742,8 @@ def frequency_position(
         inputs=FrequencyInputs(
             speed_m_s=speed,
             mass_kg=mass,
-            dynamic_pressure_pa=q,
-            wing_loading_n_m2=loading,
-            wing_reference_area_m2=area,
             span_m=span,
-            lift_curve_slope_per_rad=slope,
+            n_per_alpha_figure=STATIC_N_PER_ALPHA,
         ),
         source=FOSTER_SOURCE,
         assumed_category=FREQUENCY_CATEGORY,  # type: ignore[arg-type]
@@ -757,15 +776,10 @@ def _relative(value: float, limits: tuple[float | None, float | None]) -> str:
 
 
 async def _design_geometry(
-    context: _Context, mac: AgentQuantityResult, with_slope: bool = False
+    context: _Context, mac: AgentQuantityResult
 ) -> dynamic_fleet_comparison.DesignGeometry:
-    """Span and reference area from the kernel; the chord is the one already computed.
-
-    The lift-curve slope (an optimisation solve) is asked for only when ``with_slope``.
-    """
+    """Span and reference area from the kernel; the chord is the one already computed."""
     slugs = [dynamic_fleet_comparison.SPAN, dynamic_fleet_comparison.AREA]
-    if with_slope:
-        slugs.append(dynamic_fleet_comparison.CL_ALPHA)
     found = await context.compute(slugs, {})
     return dynamic_fleet_comparison.design_geometry({r.slug: r for r in (*found, mac)})
 
@@ -805,9 +819,7 @@ async def evaluate(
             dynamic_figures,
             state.geometry_sha256,
             chosen,
-            await _design_geometry(
-                context, mac, needs_lift_curve_slope(dynamic_figures.figures, chosen)
-            ),
+            await _design_geometry(context, mac),
         )
     )
     np_values = world_values(worlds_of(neutral_point))

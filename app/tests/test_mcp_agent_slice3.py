@@ -271,10 +271,10 @@ def _table_end_error() -> KernelError:
     return KernelError(
         code="outside_propeller_table",
         category=ErrorCategory.UNSUPPORTED_CONFIGURATION,
-        message="max-level-speed: the propeller table ends before 19.5 m/s.",
+        message="max-level-speed: the propeller table ends above 19.5 m/s.",
         hint="Use a propeller whose table covers the speeds of this flight.",
         detail={
-            "v_table_end_m_s": 19.5,
+            "v_last_covered_m_s": 19.5,
             "thrust_excess_n": 1.25,
             "wing": "Main Wing",  # a plain string: not a numeric fact, stays out
             "inputs": ["a", "b"],  # a structure: stays out
@@ -292,7 +292,7 @@ def test_agent_error_carries_the_numeric_facts_of_the_kernel_detail(plane, monke
     assert result["status"] == "error"
     assert result["value"] is None  # ADR 0020: nothing substituted, the bound is information only
     assert result["error"]["code"] == "outside_propeller_table"
-    assert result["error"]["detail"] == {"v_table_end_m_s": 19.5, "thrust_excess_n": 1.25}
+    assert result["error"]["detail"] == {"v_last_covered_m_s": 19.5, "thrust_excess_n": 1.25}
 
 
 def test_agent_error_without_numeric_detail_has_no_detail_key(plane, monkeypatch):

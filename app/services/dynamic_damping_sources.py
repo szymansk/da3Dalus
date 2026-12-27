@@ -95,14 +95,17 @@ FOSTER_SOURCE = (
     "Vehicles, MSc thesis, Brigham Young University, ch. 5.4-5.5 (N = 80 there, from b = 0.75 m); "
     "N per design is da3Dalus's generalisation"
 )
+# The simulation's static n/alpha at the frequency's state; the name may still change
+# (szymansk/da3Dalus_simulation#2, gh-1613).
+STATIC_N_PER_ALPHA = "static_load_factor_per_alpha"
 FREQUENCY_ASSUMPTIONS = (
     "the span is the scale (Foster calls this choice somewhat arbitrary)",
     "a similar mass distribution (Froude similarity)",
     "Foster's flight tests rest on two aircraft",
     "the inertia is mostly estimated on the simulation side",
-    "C_L_alpha is the kernel's lift-curve slope at the minimum-drag speed (the only one the "
-    "kernel computes), n/alpha = q C_L_alpha / (W/S) with q at the figure's speed and ISA "
-    "sea-level density",
+    f"n/alpha is the simulation's static value (`{STATIC_N_PER_ALPHA}`) at the figure's "
+    "speed and mass, taken from the same figure set as the frequency; the kernel supplies the "
+    "span only",
 )
 FREQUENCY_CAVEAT = (
     "The position replaces neither the static margin nor trimmability: a design can meet the "
