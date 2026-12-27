@@ -6,6 +6,10 @@ from cad_designer.airplane.aircraft_topology.wing import (
 )
 from cad_designer.airplane.aircraft_topology.wing import Airfoil
 from cad_designer.airplane.aircraft_topology.wing.Turbulator import Turbulator
+import os
+from pathlib import Path
+
+from app.core.config import settings
 from app.core.exceptions import NotFoundError
 from app.schemas.wing import Wing as WingModel
 from app.services import airfoil_service
@@ -17,6 +21,40 @@ from app.schemas.wing import Servo as ServoModel
 from app.schemas.wing import Spare as SpareModel
 
 
+def _is_cache_file(reference: str) -> bool:
+    """Whether ``reference`` is an existing file of the airfoil cache (already materialised).
+
+    Such a path needs no table lookup, so a CAD worker process, which has no session on the
+    request's database, can be handed the paths the request process resolved.
+    """
+    path = Path(reference)
+    if not path.is_absolute() or not path.is_file():
+        return False
+    return Path(settings.AIRFOIL_CACHE_DIR).resolve() in path.resolve().parents
+
+
+def resolve_wing_airfoils(wing_schema):
+    """A copy of an ASB wing schema with every airfoil reference resolved to its file path.
+
+    For a task that leaves the process (CAD, tessellation): resolved here, where the request's
+    database is, so the worker is handed paths and never the table.
+
+    Raises:
+        NotFoundError: If a reference resolves to no file (nothing is substituted, ADR 0020).
+    """
+    resolved = wing_schema.model_copy(deep=True)
+    for x_sec in resolved.x_secs:
+        path = _resolve_airfoil_reference(str(x_sec.airfoil))
+        if "://" not in path and not os.path.isfile(path):
+            raise NotFoundError(
+                message=f"Airfoil '{x_sec.airfoil}' is not in the airfoil table.",
+                entity="Airfoil",
+                resource_id=str(x_sec.airfoil),
+            )
+        x_sec.airfoil = path
+    return resolved
+
+
 def _resolve_airfoil_reference(airfoil_reference: str) -> str:
     """The path of a ``.dat`` file for an airfoil reference: the one resolver (gh-1583).
 
@@ -26,6 +64,8 @@ def _resolve_airfoil_reference(airfoil_reference: str) -> str:
     The session is opened here, as the ``cad_designer`` reader does for its lookup.
     """
     if not airfoil_reference or "://" in airfoil_reference:
+        return airfoil_reference
+    if _is_cache_file(airfoil_reference):
         return airfoil_reference
     name = airfoil_service.airfoil_reference_name(airfoil_reference)
     with airfoil_service.reader_session() as db:

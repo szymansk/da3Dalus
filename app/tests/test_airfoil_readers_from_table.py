@@ -256,3 +256,87 @@ def test_aircraft_whose_airfoils_are_all_in_the_table_converts_with_an_empty_dir
     airplane = aeroplane_schema_to_asb_airplane_async(schema)
     coordinates = [xsec.airfoil.coordinates.tolist() for xsec in airplane.wings[0].xsecs]
     assert coordinates == [MH32, DOTTED]
+
+
+# --- the worker process has no table (gh-1583, nightly failure) ------------------------------------
+
+
+@pytest.fixture
+def worker_without_table(tmp_path, monkeypatch):
+    """What a spawned CAD worker sees: a ``SessionLocal`` on a database with no ``airfoils`` table."""
+    engine = create_engine(f"sqlite:///{tmp_path / 'empty.db'}")
+    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine))
+
+
+def test_cache_path_resolves_to_itself_in_a_worker_without_a_table(table, monkeypatch):
+    path = _resolve("mh32")
+    engine = create_engine("sqlite://")
+    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine))
+    assert _resolve(path) == path
+
+
+def test_a_bare_name_still_needs_the_table(table, worker_without_table):
+    from sqlalchemy.exc import OperationalError
+
+    with pytest.raises(OperationalError):
+        _resolve("mh32")
+
+
+def test_wing_airfoils_are_resolved_to_cache_paths_before_a_task_leaves_the_process(table):
+    from app.schemas.aeroplaneschema import AsbWingSchema
+    from app.services.create_wing_configuration import resolve_wing_airfoils
+
+    wing = AsbWingSchema.model_validate(
+        {
+            "name": "w",
+            "symmetric": True,
+            "surface_type": "main_wing",
+            "x_secs": [
+                {"xyz_le": [0, 0, 0], "chord": 0.2, "twist": 0, "airfoil": "mh32"},
+                {
+                    "xyz_le": [0, 1, 0],
+                    "chord": 0.1,
+                    "twist": 0,
+                    "airfoil": "./components/airfoils/naca23013.5.dat",
+                },
+            ],
+        }
+    )
+    resolved = resolve_wing_airfoils(wing)
+    assert [x.airfoil for x in resolved.x_secs] == [_resolve("mh32"), _resolve("naca23013.5")]
+    assert [x.airfoil for x in wing.x_secs] == ["mh32", "./components/airfoils/naca23013.5.dat"]
+
+
+def test_unresolvable_wing_airfoil_is_refused_in_the_parent_naming_it(table):
+    from app.schemas.aeroplaneschema import AsbWingSchema
+    from app.services.create_wing_configuration import resolve_wing_airfoils
+
+    wing = AsbWingSchema.model_validate(
+        {
+            "name": "w",
+            "symmetric": True,
+            "surface_type": "main_wing",
+            "x_secs": [
+                {"xyz_le": [0, 0, 0], "chord": 0.2, "twist": 0, "airfoil": "nosuch"},
+                {"xyz_le": [0, 1, 0], "chord": 0.1, "twist": 0, "airfoil": "mh32"},
+            ],
+        }
+    )
+    with pytest.raises(NotFoundError, match="nosuch"):
+        resolve_wing_airfoils(wing)
+
+
+def test_cad_task_pickle_carries_cache_paths_so_the_worker_needs_no_table(
+    table, plane_session, worker_without_table, monkeypatch
+):
+    import pickle
+
+    from app.services import cad_service
+
+    # The parent resolves with the table; only afterwards does the worker's view apply.
+    monkeypatch.setattr(session_module, "SessionLocal", table)
+    plane = _plane_with(plane_session, "p", ["mh32", "naca23013.5"])
+    wing = plane.wings[0]
+    payload = cad_service._convert_wing_to_pickle(wing, "main_wing", "id")
+    schema = pickle.loads(payload)["main_wing"]
+    assert [x.airfoil for x in schema.x_secs] == [_resolve("mh32"), _resolve("naca23013.5")]
