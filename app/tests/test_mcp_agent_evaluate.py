@@ -108,6 +108,9 @@ FUSELAGE = KernelWarning.of(
 )
 
 
+BATTERY_MASS = 0.3
+
+
 class Kernel:
     """Stands in for compute_canon: the canon formulas over fixed neutral points and chord."""
 
@@ -128,6 +131,8 @@ class Kernel:
             return _ok(slug, "m", value=MAC)
         if slug == "wing-span":
             return _ok(slug, "m", value=SPAN)
+        if slug == "battery-mass":
+            return _ok(slug, "kg", value=BATTERY_MASS)
         if slug == "wing-reference-area":
             return _ok(slug, "m2", value=AREA)
         if slug == "static-margin-measured":
