@@ -540,23 +540,39 @@ class Optimum:
     on_wing_limit: bool
 
 
-def table_failure(speed: float, what: str, thrust_excess_n: float | None = None) -> FormulaError:
-    """The declared failure of a search whose answer lies at or beyond the end of the propeller table.
-
-    The detail names ``v_table_end_m_s``, the speed the search reached at the end of the table, and,
-    where the search knows it, ``thrust_excess_n``, the full-throttle thrust minus the drag there. Both
-    are information only: the quantity has no value (ADR 0020).
-    """
-    detail: dict[str, JsonValue] = {"v_table_end_m_s": speed}
-    if thrust_excess_n is not None:
-        detail["thrust_excess_n"] = thrust_excess_n
+def _table_failure(message: str, detail: dict[str, JsonValue]) -> FormulaError:
     return FormulaError(
         ErrorCategory.UNSUPPORTED_CONFIGURATION,
         TABLE_FAILURE,
-        f"{what}: the propeller table ends before {speed:.4g} m/s, so the full-throttle thrust is not "
-        "available there (no extrapolation).",
+        f"{message}, so the full-throttle thrust is not available there (no extrapolation).",
         "Use a propeller whose table covers the speeds of this flight; the kernel does not extrapolate.",
         detail=detail,
+    )
+
+
+def table_ends_above(
+    last_covered: float, what: str, thrust_excess_n: float | None = None
+) -> FormulaError:
+    """The declared failure of a search that stopped at the last speed the table still covers.
+
+    ``last_covered`` is a speed the table covers; the table ends somewhere above it, before the next
+    speed of the search. The detail names ``v_last_covered_m_s`` and, where the search knows it,
+    ``thrust_excess_n``, the full-throttle thrust minus the drag there. Both are information only: the
+    quantity has no value (ADR 0020).
+    """
+    detail: dict[str, JsonValue] = {"v_last_covered_m_s": last_covered}
+    if thrust_excess_n is not None:
+        detail["thrust_excess_n"] = thrust_excess_n
+    return _table_failure(f"{what}: the propeller table ends above {last_covered:.4g} m/s", detail)
+
+
+def table_does_not_cover(speed: float, what: str) -> FormulaError:
+    """The declared failure at a speed whose table lookup failed: the table does not cover ``speed``.
+
+    The detail names ``v_not_covered_m_s``. Information only: the quantity has no value (ADR 0020).
+    """
+    return _table_failure(
+        f"{what}: the propeller table does not cover {speed:.4g} m/s", {"v_not_covered_m_s": speed}
     )
 
 
@@ -605,10 +621,10 @@ async def maximise_over_speed(f: Objective, flight: PoweredFlight, start: float)
     low = max(speeds[best] - step, start)
     result = await golden_maximum(guarded, low, speeds[best] + step)
     if result.above is Unflyable.TABLE:
-        raise table_failure(
-            table_edge if table_edge is not None else result.v,
-            f"the optimum lies on the end of the table (best value at {result.v:.4g} m/s)",
-        )
+        what = f"the optimum lies on the end of the table (best value at {result.v:.4g} m/s)"
+        if table_edge is not None:  # the scan speed whose lookup failed
+            raise table_does_not_cover(table_edge, what)
+        raise table_ends_above(result.v, what)  # the refinement met the table above a covered speed
     return Optimum(result.v, result.value, below[speeds[best]] is Unflyable.WING)
 
 

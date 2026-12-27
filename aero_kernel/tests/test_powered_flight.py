@@ -199,6 +199,46 @@ async def test_an_optimum_on_the_table_edge_is_the_declared_table_failure() -> N
     assert "optimum lies on the end of the table" in caught.value.message
 
 
+async def test_a_scan_that_leaves_the_table_names_the_speed_the_table_does_not_cover() -> None:
+    """gh-1617: the scan speed whose lookup failed is not covered; the number equals the detail."""
+
+    async def f(v: float) -> float:
+        if v > 10.0:
+            raise table_end(v)
+        return v
+
+    with pytest.raises(FormulaError) as caught:
+        await pf.maximise_over_speed(f, flight(), START)
+    detail = caught.value.detail
+    assert set(detail) == {"v_not_covered_m_s"}  # type: ignore[arg-type]
+    uncovered = detail["v_not_covered_m_s"]  # type: ignore[index]
+    assert uncovered > 10.0  # type: ignore[operator]
+    assert f"the propeller table does not cover {uncovered:.4g} m/s" in caught.value.message
+    assert "ends above" not in caught.value.message
+
+
+async def test_a_refinement_against_the_table_names_the_last_covered_speed() -> None:
+    """gh-1617: where only the refinement meets the table, the evaluated speed is covered: it ends above."""
+    scan = set(pf.scan_speeds(START))
+    peak = sorted(scan)[2]
+
+    async def f(v: float) -> float | pf.Unflyable:
+        if v <= peak:
+            return -((v - peak) ** 2)
+        if v in scan:
+            return pf.Unflyable.WING  # ends the scan without a table failure
+        raise table_end(v)
+
+    with pytest.raises(FormulaError) as caught:
+        await pf.maximise_over_speed(f, flight(), START)
+    detail = caught.value.detail
+    assert set(detail) == {"v_last_covered_m_s"}  # type: ignore[arg-type]
+    covered = detail["v_last_covered_m_s"]  # type: ignore[index]
+    assert covered <= peak  # type: ignore[operator]
+    assert f"the propeller table ends above {covered:.4g} m/s" in caught.value.message
+    assert "does not cover" not in caught.value.message
+
+
 async def test_an_optimum_bracketed_below_the_table_edge_is_returned() -> None:
     async def f(v: float) -> float:
         if v > 10.0:

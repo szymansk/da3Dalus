@@ -24,7 +24,7 @@ from aero_kernel.formulas.powered_flight import (
     illinois_root,
     no_feasible_speed,
     scan_speeds,
-    table_failure,
+    table_does_not_cover,
 )
 from aero_kernel.registry import formula
 
@@ -46,7 +46,7 @@ async def _surplus(flight: PoweredFlight, v: float) -> float:
     except FormulaError as error:
         if error.code != TABLE_FAILURE:
             raise
-        raise table_failure(
+        raise table_does_not_cover(
             v,
             f"the dive left the propeller table at {v:.4g} m/s before the zero-lift drag "
             f"({drag:.4g} N) reached the weight ({flight.weight:.4g} N) plus the thrust",

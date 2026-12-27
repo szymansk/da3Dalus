@@ -25,7 +25,7 @@ from aero_kernel.formulas.powered_flight import (
     illinois_root,
     never_flyable,
     scan_speeds,
-    table_failure,
+    table_ends_above,
 )
 from aero_kernel.registry import formula
 
@@ -92,7 +92,7 @@ async def highest_level_speed(flight: PoweredFlight) -> float:
         raise never_flyable(reasons, flight.v_s)
     if crossing is None or last[1] > 0.0:
         if edge is not None:
-            raise table_failure(
+            raise table_ends_above(
                 last[0],
                 "the thrust is still above the drag at the last speed the table covers",
                 thrust_excess_n=last[1],

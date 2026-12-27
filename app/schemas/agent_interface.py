@@ -145,7 +145,7 @@ class AgentMessage(BaseModel):
     detail: dict[str, float] | None = Field(
         default=None,
         description="The numeric facts of an error, by name (e.g. outside_propeller_table: "
-        "`v_table_end_m_s`, the last speed the propeller table covers, and `thrust_excess_n`, "
+        "`v_last_covered_m_s`, the last speed the propeller table covers, and `thrust_excess_n`, "
         "the thrust minus the drag there). Only numbers; the message stays the full account.",
     )
 
