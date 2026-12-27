@@ -29,10 +29,14 @@ __all__ = [
     "ClassStatus",
     "ClassTask",
     "Comparator",
+    "DiscardRule",
     "DocumentEntry",
+    "LandingBonusStep",
     "Limit",
     "MissionClassEntry",
     "MissionClassTable",
+    "Needs",
+    "StartHeightDeduction",
     "check_mission_classes",
     "find_class",
     "from_canon_unit",
@@ -88,6 +92,24 @@ class Checkable(StrEnum):
 
     CANON = "canon"
     INFORMATION = "information"
+
+
+class Needs(StrEnum):
+    """What a limit that cannot be checked yet would need that the kernel does not have.
+
+    ``none`` marks a limit no kernel quantity corresponds to (a statement or a rule about
+    something other than the design's numbers).
+    """
+
+    FAI_SURFACE_AREA = "fai_surface_area"
+    FAI_LOADING = "fai_loading"
+    MASS_WITHOUT_BATTERY = "mass_without_battery"
+    CELL_COUNT = "cell_count"
+    NO_LOAD_VOLTAGE = "no_load_voltage"
+    LENGTH = "length"
+    FUSELAGE_SECTION = "fuselage_section"
+    WING_THICKNESS = "wing_thickness"
+    NONE = "none"
 
 
 def _factor(source_unit: str, canon_unit: str) -> float:
@@ -162,6 +184,7 @@ class Limit(BaseModel):
         page: The printed page (a range as ``42-43``).
         quote: A short verbatim quote.
         checkable: ``canon``: compared on a canon quantity; ``information``: reported only.
+        needs: For an ``information`` limit, what the kernel would need to check it (``Needs``).
     """
 
     model_config = _FROZEN
@@ -179,10 +202,14 @@ class Limit(BaseModel):
     page: _NonBlank | None = None
     quote: _Quote | None = None
     checkable: Checkable
+    needs: Needs | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Self:
         """Require the source of a stated limit, the numbers its comparator needs, and nothing else."""
+        if self.needs is not None and self.checkable is not Checkable.INFORMATION:
+            msg = f"limit {self.id}: only an information limit names what it needs"
+            raise ValueError(msg)
         if not self.stated:
             self._check_not_stated()
             return self
@@ -229,11 +256,22 @@ class Limit(BaseModel):
 
 
 class ClassLaunch(BaseModel):
-    """How a model is launched in the class."""
+    """How a model is launched in the class.
+
+    Attributes:
+        method: How the model is launched.
+        motor_run_max_s: The longest motor run, seconds.
+        start_height_limit_m: The highest start height the rule book allows, metres.
+        energy_limit_wmin: The energy the motor may use, watt-minutes.
+        text: The launch, in words, with its paragraphs.
+    """
 
     model_config = _FROZEN
 
     method: _NonBlank
+    motor_run_max_s: FiniteNumber | None = None
+    start_height_limit_m: FiniteNumber | None = None
+    energy_limit_wmin: FiniteNumber | None = None
     text: _NonBlank
 
 
@@ -242,9 +280,14 @@ class ClassTask(BaseModel):
 
     Attributes:
         working_time_s: The working times the tasks use, seconds.
+        target_time_s: The flight time up to which a flight scores, seconds.
+        course_length_m: The length of the course (the distance between its bases), metres.
+        legs: The legs flown on the course.
+        laps: The laps flown.
         landing_window_s: The time after the working time in which a landing still counts, seconds.
         flight_test_time_s: The flight-testing time before a working time, seconds.
         max_wind_m_s: The wind above which a round is stopped, m/s.
+        min_wind_m_s: The wind below which a round is stopped, m/s.
         min_rounds: The rounds of different tasks needed, as the source states.
         text: The task, in words, with its paragraphs.
     """
@@ -252,19 +295,95 @@ class ClassTask(BaseModel):
     model_config = _FROZEN
 
     working_time_s: tuple[FiniteNumber, ...] = ()
+    target_time_s: FiniteNumber | None = None
+    course_length_m: FiniteNumber | None = None
+    legs: int | None = None
+    laps: int | None = None
     landing_window_s: FiniteNumber | None = None
     flight_test_time_s: FiniteNumber | None = None
     max_wind_m_s: FiniteNumber | None = None
+    min_wind_m_s: FiniteNumber | None = None
     min_rounds: int | None = None
     text: _NonBlank
 
 
+class LandingBonusStep(BaseModel):
+    """One step of a landing bonus table: a landing up to a distance earns the points.
+
+    Attributes:
+        up_to_m: The distance of the nose at rest from the spot, up to and including, metres.
+        points: The bonus points.
+    """
+
+    model_config = _FROZEN
+
+    up_to_m: FiniteNumber
+    points: FiniteNumber
+
+
+class StartHeightDeduction(BaseModel):
+    """The points deducted per metre of start height.
+
+    Attributes:
+        unit: What the deduction is counted in, as the source states it (points or seconds).
+        points_per_m: Points per metre up to ``breakpoint_m`` (or at all, without a breakpoint).
+        breakpoint_m: The start height above which ``points_per_m_above`` is used, metres.
+        points_per_m_above: Points per metre above the breakpoint.
+    """
+
+    model_config = _FROZEN
+
+    unit: _NonBlank
+    points_per_m: FiniteNumber
+    breakpoint_m: FiniteNumber | None = None
+    points_per_m_above: FiniteNumber | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        """The breakpoint and the rate above it come together."""
+        if (self.breakpoint_m is None) != (self.points_per_m_above is None):
+            msg = "a start height deduction names the breakpoint and the rate above it together"
+            raise ValueError(msg)
+        return self
+
+
+class DiscardRule(BaseModel):
+    """Rounds dropped from the total once enough rounds are flown.
+
+    Attributes:
+        rounds_at_least: The number of rounds flown from which the rule applies.
+        dropped: The lowest rounds dropped.
+    """
+
+    model_config = _FROZEN
+
+    rounds_at_least: int
+    dropped: int
+
+
 class ClassScoring(BaseModel):
-    """How a class scores."""
+    """How a class scores.
+
+    Attributes:
+        normalised_to: The points the best competitor of a group scores.
+        points_per_second: The flight points per second, as the source states them.
+        landing_bonus_max: The largest landing bonus.
+        landing_bonus: The landing bonus table, by increasing distance.
+        landing_bonus_beyond_points: The bonus for a landing beyond the last step.
+        start_height_deduction: The deduction for the start height.
+        discards: The rounds dropped, by the rounds flown.
+        text: The scoring, in words, with its paragraphs.
+    """
 
     model_config = _FROZEN
 
     normalised_to: FiniteNumber | None = None
+    points_per_second: FiniteNumber | None = None
+    landing_bonus_max: FiniteNumber | None = None
+    landing_bonus: tuple[LandingBonusStep, ...] = ()
+    landing_bonus_beyond_points: FiniteNumber | None = None
+    start_height_deduction: StartHeightDeduction | None = None
+    discards: tuple[DiscardRule, ...] = ()
     text: _NonBlank
 
 

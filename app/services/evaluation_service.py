@@ -907,6 +907,19 @@ async def _class_rules_block(
     )
 
 
+def _position_statement(
+    chosen: MissionClass | None, mission_class: MissionClassEntry | None
+) -> str:
+    """The position statement of a call without a family: a class without one, or no mission."""
+    if chosen is None and mission_class is not None:
+        return (
+            f"Class `{mission_class.id}` has no mission family, so no start value, published "
+            f"static margins or fleet examples apply; the class limits are compared below. "
+            f"{NO_JUDGEMENT}"
+        )
+    return _NO_MISSION
+
+
 async def evaluate(
     db: Session,
     aircraft_id: str,
@@ -958,6 +971,16 @@ async def evaluate(
         await _measure(context, t, points, origin, (battery_stroke_m, ballast_x_m))
         for t in measure_targets(chosen, start)
     ]
+    mission_class = chosen_mission.mission_class
+    no_family = mission_class is not None and chosen is None
+    if mission_class is not None and no_family:
+        context.notices.append(
+            AgentMessage(
+                code="notice:class_without_family",
+                message=f"class {mission_class.id} has no mission family; statistical bands and "
+                "mission-specific sources are not applied.",
+            )
+        )
     class_block = (
         None
         if chosen_mission.mission_class is None
@@ -971,7 +994,7 @@ async def evaluate(
         if chosen_mission.mission_class is None
         else chosen_mission.mission_class.id,
         class_rules=class_block,
-        position_statement=_NO_MISSION
+        position_statement=_position_statement(chosen, mission_class)
         if chosen is None
         else f"Static margin for the mission `{chosen.value}`: its start value, the published "
         "values and the fleet examples of this mission are shown next to the computed values. "

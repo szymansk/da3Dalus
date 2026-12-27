@@ -140,3 +140,49 @@ def test_the_tool_description_names_the_classes():
     tool = next(t for t in run(go()) if t.name == "evaluate")
     assert "F3K" in tool.description
     assert "class_rules" in tool.description
+
+
+FAMILY_LESS = ["F3B", "F5B", "F5A", "F5E", "F5F", "F3P"]
+
+
+@pytest.mark.parametrize("class_id", FAMILY_LESS)
+def test_a_class_without_a_family_gets_its_block_and_a_notice(
+    class_id, airfoils_dir, factory, session, kernel
+):
+    out = evaluate_f3k(session, mission=class_id)
+    assert out["mission_class_id"] == class_id
+    assert out["class_rules"]["class_id"] == class_id
+    assert out["class_rules"]["rules"]
+    assert out["mission"] is None
+    assert out["mission_position"] is None
+    notices = {n["code"]: n["message"] for n in out["notices"]}
+    expected = (
+        f"class {class_id} has no mission family; statistical bands and mission-specific "
+        "sources are not applied."
+    )
+    assert notices["notice:class_without_family"] == expected
+
+
+@pytest.mark.parametrize("class_id", FAMILY_LESS)
+def test_a_class_without_a_family_says_so_in_the_position_statement(
+    class_id, airfoils_dir, factory, session, kernel
+):
+    out = evaluate_f3k(session, mission=class_id)
+    assert f"`{class_id}` has no mission family" in out["position_statement"]
+    assert NO_JUDGEMENT in out["position_statement"]
+    assert "No mission was given" not in out["position_statement"]
+
+
+def test_a_class_with_a_family_has_no_such_notice(airfoils_dir, factory, session, kernel):
+    out = evaluate_f3k(session, mission="F5J")
+    assert out["mission"] == "thermal"
+    assert "notice:class_without_family" not in {n["code"] for n in out["notices"]}
+
+
+def test_a_battery_mass_limit_is_compared_in_the_unit_of_the_rule_book(
+    airfoils_dir, factory, session, kernel
+):
+    rules = rules_by_id(evaluate_f3k(session, mission="F5B"))
+    assert rules["battery-mass-min"]["status"] == "not_met"
+    assert math.isclose(rules["battery-mass-min"]["value"], 300.0)
+    assert rules["battery-mass-min"]["unit"] == "g"
