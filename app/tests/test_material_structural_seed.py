@@ -27,11 +27,7 @@ _STRUCTURAL_FIELDS = {"allowable_bending_stress_mpa", "youngs_modulus_gpa"}
 
 
 def _materials(db):
-    return (
-        db.query(ComponentModel)
-        .filter(ComponentModel.component_type == "material")
-        .all()
-    )
+    return db.query(ComponentModel).filter(ComponentModel.component_type == "material").all()
 
 
 def test_structural_materials_seeded_with_specs(client_and_db):
@@ -67,11 +63,7 @@ def test_material_type_has_structural_fields(client_and_db):
     _, SessionLocal = client_and_db
     db = SessionLocal()
     try:
-        row = (
-            db.query(ComponentTypeModel)
-            .filter(ComponentTypeModel.name == "material")
-            .first()
-        )
+        row = db.query(ComponentTypeModel).filter(ComponentTypeModel.name == "material").first()
         names = {p["name"] for p in row.schema_def if isinstance(p, dict)}
         assert _STRUCTURAL_FIELDS.issubset(names)
     finally:
@@ -83,11 +75,7 @@ def test_patch_adds_missing_structural_fields_to_legacy_material_type(client_and
     _, SessionLocal = client_and_db
     db = SessionLocal()
     try:
-        row = (
-            db.query(ComponentTypeModel)
-            .filter(ComponentTypeModel.name == "material")
-            .first()
-        )
+        row = db.query(ComponentTypeModel).filter(ComponentTypeModel.name == "material").first()
         full_schema = list(row.schema_def)
         # Strip the gh-1008 fields to mimic a legacy schema.
         legacy = [
@@ -105,11 +93,7 @@ def test_patch_adds_missing_structural_fields_to_legacy_material_type(client_and
         _patch_material_structural_fields(db, full_schema)
         db.commit()
 
-        row2 = (
-            db.query(ComponentTypeModel)
-            .filter(ComponentTypeModel.name == "material")
-            .first()
-        )
+        row2 = db.query(ComponentTypeModel).filter(ComponentTypeModel.name == "material").first()
         names = {p["name"] for p in row2.schema_def if isinstance(p, dict)}
         assert _STRUCTURAL_FIELDS.issubset(names)
     finally:
@@ -127,11 +111,7 @@ def test_reseed_default_types_patches_existing_material_type(client_and_db):
         db.commit()
         # No duplicate types created.
         assert db.query(ComponentTypeModel).count() == type_count_before
-        row = (
-            db.query(ComponentTypeModel)
-            .filter(ComponentTypeModel.name == "material")
-            .first()
-        )
+        row = db.query(ComponentTypeModel).filter(ComponentTypeModel.name == "material").first()
         names = {p["name"] for p in row.schema_def if isinstance(p, dict)}
         assert _STRUCTURAL_FIELDS.issubset(names)
     finally:
@@ -142,9 +122,7 @@ def test_patch_is_noop_when_no_material_type(client_and_db):
     _, SessionLocal = client_and_db
     db = SessionLocal()
     try:
-        db.query(ComponentTypeModel).filter(
-            ComponentTypeModel.name == "material"
-        ).delete()
+        db.query(ComponentTypeModel).filter(ComponentTypeModel.name == "material").delete()
         db.flush()
         # Must return cleanly without raising when there is no material type.
         _patch_material_structural_fields(db, [{"name": "youngs_modulus_gpa"}])

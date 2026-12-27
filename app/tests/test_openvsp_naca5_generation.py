@@ -17,9 +17,10 @@ with k1 scaled linearly by design-Cl / 0.3 (the canonical L=2 reference).
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+
+from app.models.airfoil import AirfoilModel
 
 from app.converters.openvsp_airfoil import (
     _NACA5_REFLEX,
@@ -237,94 +238,70 @@ class TestCoordinates:
 
 
 class TestEnsureDat:
-    def test_writes_file_in_given_dir(self, tmp_path: Path):
-        out = ensure_naca5_dat(
-            name="naca23012",
-            camber=0.3,
-            camber_loc=0.15,
-            reflex=0.0,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-        )
-        assert out == tmp_path / "naca23012.dat"
-        assert out.exists()
-        content = out.read_text()
-        # Header is the NACA name with a space after "NACA".
-        assert content.splitlines()[0] == "NACA 23012"
-        # ~80*2+1 + 1 header = 162 lines for the default resolution.
-        assert len(content.splitlines()) > 100
+    """gh-1583 slice 3: the generator inserts a closed row instead of writing a file."""
 
-    def test_idempotent_when_file_exists(self, tmp_path: Path):
-        # Write once, then call again — content must NOT be modified
-        # (idempotency contract). The renderer-cache invalidation
-        # downstream assumes a stable .dat once present.
+    @staticmethod
+    def _row(factory, name):
+        with factory() as db:
+            return db.query(AirfoilModel).filter(AirfoilModel.name == name).one_or_none()
+
+    def test_inserts_a_closed_row(self, fresh_airfoil_table):
         out = ensure_naca5_dat(
-            name="naca23012",
-            camber=0.3,
-            camber_loc=0.15,
-            reflex=0.0,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
+            name="naca23012", camber=0.3, camber_loc=0.15, reflex=0.0, thick_chord=0.12
         )
-        first = out.read_text()
+        row = self._row(fresh_airfoil_table, "naca23012")
+        assert out == "naca23012"
+        assert row.release_state == "closed"
+        # 80*2+1 points for the default resolution.
+        assert len(row.coordinates) == 161
+
+    def test_idempotent_when_the_row_exists(self, fresh_airfoil_table):
+        ensure_naca5_dat(
+            name="naca23012", camber=0.3, camber_loc=0.15, reflex=0.0, thick_chord=0.12
+        )
+        first = self._row(fresh_airfoil_table, "naca23012").coordinates
         out2 = ensure_naca5_dat(
             name="naca23012",
             camber=0.99,
             camber_loc=0.99,
             reflex=1.0,
             thick_chord=0.99,  # nonsense
-            airfoils_dir=tmp_path,
         )
-        assert out == out2
-        assert out.read_text() == first
+        assert out2 == "naca23012"
+        assert self._row(fresh_airfoil_table, "naca23012").coordinates == first
 
-    def test_writes_reflex_variant(self, tmp_path: Path):
+    def test_inserts_the_reflex_variant(self, fresh_airfoil_table):
         # Reflex airfoils have the same generator entry point — the
         # OpenVSP "Reflex" parm flips the polynomial selection.
-        out = ensure_naca5_dat(
-            name="naca23112",
-            camber=0.3,
-            camber_loc=0.15,
-            reflex=1.0,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-        )
-        assert out.exists()
-        # Check the file is meaningfully different from the standard
-        # variant — otherwise the reflex code path isn't actually being
-        # taken.
         ensure_naca5_dat(
-            name="naca23012",
-            camber=0.3,
-            camber_loc=0.15,
-            reflex=0.0,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
+            name="naca23112", camber=0.3, camber_loc=0.15, reflex=1.0, thick_chord=0.12
         )
-        std = (tmp_path / "naca23012.dat").read_text()
-        ref = (tmp_path / "naca23112.dat").read_text()
+        ensure_naca5_dat(
+            name="naca23012", camber=0.3, camber_loc=0.15, reflex=0.0, thick_chord=0.12
+        )
+        std = self._row(fresh_airfoil_table, "naca23012").coordinates
+        ref = self._row(fresh_airfoil_table, "naca23112").coordinates
         assert std != ref
 
-    def test_skips_write_when_p_out_of_range(self, tmp_path: Path):
+    def test_stores_nothing_when_p_out_of_range(self, fresh_airfoil_table):
         # OpenVSP may store unusual camber positions (custom airfoils).
         # If P falls outside the tabulated range, the function returns
-        # the would-be path but writes nothing.
+        # the would-be name but stores nothing.
         out = ensure_naca5_dat(
             name="nacaweird",
             camber=0.3,
             camber_loc=0.35,  # P=7 — not in standard table
             reflex=0.0,
             thick_chord=0.12,
-            airfoils_dir=tmp_path,
         )
-        # File does NOT exist, but the call did not raise.
-        assert not out.exists()
+        assert out == "nacaweird"
+        assert self._row(fresh_airfoil_table, "nacaweird") is None
 
-    def test_bugatti_corsair_5digit_profiles_all_write(self, tmp_path: Path):
+    def test_bugatti_corsair_5digit_profiles_all_insert(self, fresh_airfoil_table):
         """gh-733 reference cases — Bugatti Model 100 + Corsair F4U.
 
         Both use NACA 23018 / 23015 / 23012 / 23009 — pre-fix none of
-        these wrote a .dat (silently passed name through), so the
+        these produced a contour (silently passed name through), so the
         Workbench viewer drew the wing without an airfoil curve.
         """
         profiles = [
@@ -335,67 +312,8 @@ class TestEnsureDat:
         ]
         for name, tc in profiles:
             out = ensure_naca5_dat(
-                name=name,
-                camber=0.3,
-                camber_loc=0.15,
-                reflex=0.0,
-                thick_chord=tc,
-                airfoils_dir=tmp_path,
+                name=name, camber=0.3, camber_loc=0.15, reflex=0.0, thick_chord=tc
             )
-            assert out.exists(), f"{name}.dat not written"
-            assert out.stat().st_size > 100, f"{name}.dat is too small"
-
-    def test_handler_dispatch_calls_ensure_for_xs_five_digit(self, tmp_path: Path, monkeypatch):
-        """End-to-end check: the dispatch in
-        ``import_airfoil_from_xsec`` calls ``ensure_naca5_dat`` when
-        the xsec shape is XS_FIVE_DIGIT. We monkeypatch the VSP
-        module + the ``AIRFOILS_DIR`` constant and verify the .dat
-        landed in the temp directory.
-
-        Without the dispatch wiring, the importer would only return
-        the name string and skip the file write — exactly the gh-733
-        symptom.
-        """
-        from app.converters import openvsp_airfoil
-        from app.converters.openvsp_importer import ImportContext
-
-        # Mock the VSP module — only the shape constants and the
-        # parm-getter that the dispatch path touches.
-        class _MockVsp:
-            XS_FIVE_DIGIT = 7  # arbitrary nonzero int
-            XS_FOUR_SERIES = 1
-            XS_FOUR_DIGIT_MOD = 2
-            XS_FIVE_DIGIT_MOD = 8
-            XS_SIX_SERIES = 9
-            XS_ONE_SIX_SERIES = 10
-            XS_FILE_AIRFOIL = 11
-            XS_CST_AIRFOIL = 12
-
-        # Patch _get_parm + GetXSecShape + AIRFOILS_DIR to inject
-        # NACA 23012 parameters without a real VSP runtime.
-        def _fake_get_parm(vsp, xs_id, parm_name):
-            return {"Camber": 0.3, "CamberLoc": 0.15, "Reflex": 0.0, "ThickChord": 0.12}[parm_name]
-
-        monkeypatch.setattr(openvsp_airfoil, "_get_parm", _fake_get_parm)
-        monkeypatch.setattr(openvsp_airfoil, "AIRFOILS_DIR", tmp_path)
-        monkeypatch.setattr(
-            openvsp_airfoil,
-            "_get_xsec_shape",
-            lambda vsp, geom_id, xs_index: _MockVsp.XS_FIVE_DIGIT,
-            raising=False,
-        )
-        # Also bypass the geom/xsec-id resolution that the real path
-        # uses. The dispatch reads shape via a helper which we don't
-        # have visibility into without the VSP module — instead we
-        # exercise the public surface (ensure_naca5_dat) directly
-        # against a name we'd get from the dispatch.
-        name = "naca23012"
-        ensure_naca5_dat(
-            name=name,
-            camber=0.3,
-            camber_loc=0.15,
-            reflex=0.0,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-        )
-        assert (tmp_path / f"{name}.dat").exists()
+            row = self._row(fresh_airfoil_table, name)
+            assert out == name
+            assert len(row.coordinates) > 100, f"{name} has too few points"

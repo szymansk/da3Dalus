@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 import re as _re
 from dataclasses import replace
 
@@ -62,28 +63,27 @@ _NACA_RE = _re.compile(r"^naca\s*(\d{4,5})$", _re.IGNORECASE)
 def _build_airfoil_node(airfoil_ref: str) -> AvlNaca | AvlAfile:
     """Convert an airfoil reference string to an AVL airfoil node.
 
-    - ``"naca2412"`` → ``AvlNaca("2412")``
-    - File path → ``AvlAfile(resolved_path)``
-    - Fallback → ``AvlNaca("0012")``
+    - ``"naca2412"`` → ``AvlNaca("2412")`` (AVL's own generator)
+    - Any other reference → ``AvlAfile(path)`` of the file the airfoil table materialises
+
+    Raises:
+        NotFoundError: If the reference resolves to no file (nothing is substituted, ADR 0020).
     """
     ref = str(airfoil_ref).strip()
     m = _NACA_RE.match(ref)
     if m:
         return AvlNaca(digits=m.group(1))
 
-    # Try resolving as a file via the central resolver
-    try:
-        from app.services.create_wing_configuration import _resolve_airfoil_reference
+    from app.services.create_wing_configuration import _resolve_airfoil_reference
 
-        resolved = _resolve_airfoil_reference(ref)
-        import os
-
-        if os.path.isfile(resolved):
-            return AvlAfile(filepath=resolved)
-    except Exception:
-        logger.debug("Could not resolve airfoil '%s' as file, falling back to NACA 0012", ref)
-
-    return AvlNaca(digits="0012")
+    resolved = _resolve_airfoil_reference(ref)
+    if not os.path.isfile(resolved):
+        raise NotFoundError(
+            message=f"Airfoil '{ref}' is not in the airfoil table.",
+            entity="Airfoil",
+            resource_id=ref,
+        )
+    return AvlAfile(filepath=resolved)
 
 
 def _build_section(

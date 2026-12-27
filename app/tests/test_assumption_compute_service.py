@@ -1300,7 +1300,9 @@ class TestTurbulatorCd0FitDecoupling:
         # MAJOR 2 fix: the polar fit must have been called with RAW cd0 (0.025),
         # NOT the turbulator-adjusted cd0 (0.020).  Passing 0.020 would cause
         # |0.025 - 0.020| / 0.020 = 25% > 20% → spurious cd0_stability_mismatch.
-        assert len(fit_calls_cd0_stability) >= 1, "Expected _fit_parabolic_polar_with_refinement to be called"
+        assert len(fit_calls_cd0_stability) >= 1, (
+            "Expected _fit_parabolic_polar_with_refinement to be called"
+        )
         assert fit_calls_cd0_stability[0] == pytest.approx(raw_cd0, abs=1e-6), (
             f"Polar fit should receive raw_cd0={raw_cd0}, got cd0_stability={fit_calls_cd0_stability[0]:.5f}. "
             "The turbulator-adjusted cd0 must be applied AFTER the fit, not before."

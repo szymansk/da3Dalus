@@ -54,10 +54,13 @@ def test_upgrade_adds_the_column_and_downgrade_removes_it(tmp_db) -> None:
     assert _query(tmp_db, "SELECT name, total_mass_kg FROM aeroplanes") == [("plane", 1.25)]
 
 
-def test_the_migration_is_the_single_head_and_chains_on_the_previous_one() -> None:
+def test_the_migration_is_in_the_single_head_chain_and_chains_on_the_previous_one() -> None:
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
     script = ScriptDirectory.from_config(Config(str(ALEMBIC_CFG)))
-    assert script.get_heads() == [THIS_REVISION]
+    heads = script.get_heads()
+    assert len(heads) == 1
+    # later migrations may sit on top of this one; it must stay inside the single chain
+    assert THIS_REVISION in {r.revision for r in script.iterate_revisions(heads[0], "base")}
     assert script.get_revision(THIS_REVISION).down_revision == PREV_REVISION

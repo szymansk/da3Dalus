@@ -917,7 +917,12 @@ class TestEndpointErrors:
             aeroplane = make_aeroplane(db)
 
             # Add main wing
-            main_wing = WingModel(name="main_wing", symmetric=True, aeroplane_id=aeroplane.id, surface_type="main_wing")
+            main_wing = WingModel(
+                name="main_wing",
+                symmetric=True,
+                aeroplane_id=aeroplane.id,
+                surface_type="main_wing",
+            )
             db.add(main_wing)
             db.flush()
             _add_xsec(
@@ -940,7 +945,12 @@ class TestEndpointErrors:
             )
 
             # Add horizontal tail
-            htail = WingModel(name="horizontal_tail", symmetric=True, aeroplane_id=aeroplane.id, surface_type="horizontal_tail")
+            htail = WingModel(
+                name="horizontal_tail",
+                symmetric=True,
+                aeroplane_id=aeroplane.id,
+                surface_type="horizontal_tail",
+            )
             db.add(htail)
             db.flush()
             _add_xsec(

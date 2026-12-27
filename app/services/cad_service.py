@@ -48,7 +48,7 @@ from app.models.aeroplanemodel import (
 )
 from app.schemas import AsbWingSchema, FuselageSchema
 from app.schemas.AeroplaneRequest import CreatorUrlType, ExporterUrlType, AeroplaneSettings
-from app.services.create_wing_configuration import create_servo
+from app.services.create_wing_configuration import create_servo, resolve_wing_airfoils
 from cad_designer.airplane import ConstructionStepNode, GeneralJSONDecoder
 from cad_designer.airplane.aircraft_topology.components import ServoInformation
 from cad_designer.airplane.aircraft_topology.wing import WingConfiguration
@@ -440,8 +440,10 @@ def _convert_wing_to_pickle(wing: WingModel, wing_name: str, aeroplane_id_str: s
     """
     try:
         wing_schemas: Dict[str, Any] = {
-            wing_name: wing_model_to_asb_wing_schema(wing),
+            wing_name: resolve_wing_airfoils(wing_model_to_asb_wing_schema(wing)),
         }
+    except NotFoundError:
+        raise
     except Exception as exc:
         logger.error("Failed to convert wing to schema: %s", type(exc).__name__)
         raise InternalError(

@@ -169,6 +169,130 @@ def client_and_db() -> Tuple[TestClient, sessionmaker]:
     Base.metadata.drop_all(bind=engine)
 
 
+_GENERATED_NACA4 = ("naca0012",)
+
+
+def _naca4_contour(name: str, points_per_side: int = 60) -> list[list[float]]:
+    """A NACA 4-digit contour (closed trailing edge, cosine spacing), Selig order, chord 1."""
+    import math
+
+    digits = name.removeprefix("naca")
+    m, p, t = int(digits[0]) / 100.0, int(digits[1]) / 10.0, int(digits[2:]) / 100.0
+    xs = [(1.0 - math.cos(math.pi * i / points_per_side)) / 2.0 for i in range(points_per_side + 1)]
+
+    def thickness(x: float) -> float:
+        return (
+            5
+            * t
+            * (0.2969 * math.sqrt(x) - 0.1260 * x - 0.3516 * x**2 + 0.2843 * x**3 - 0.1036 * x**4)
+        )
+
+    def camber(x: float) -> float:
+        if not m or not p:
+            return 0.0
+        if x < p:
+            return m / p**2 * (2 * p * x - x**2)
+        return m / (1 - p) ** 2 * ((1 - 2 * p) + 2 * p * x - x**2)
+
+    upper = [[x, camber(x) + thickness(x)] for x in reversed(xs)]
+    lower = [[x, camber(x) - thickness(x)] for x in xs[1:]]
+    return upper + lower
+
+
+@pytest.fixture(scope="session", autouse=True)
+def airfoil_table(tmp_path_factory):
+    """The airfoil table the readers resolve from (gh-1583), seeded once per session.
+
+    Airfoils live in the database; the readers that hold no session of their own open
+    ``app.db.session.SessionLocal``. This points it at a file database that holds every tracked
+    ``components/airfoils/*.dat`` (closed), so aircraft the fixtures seed with ``naca2412`` or
+    ``sd7037`` resolve as in production. A test that needs another table patches ``SessionLocal``
+    itself. Cost: about 0.5 s per worker for 1639 airfoils.
+    """
+    from app.core.config import AIRFOILS_DIR
+    from app.db import session as session_module
+    from app.models.airfoil import AirfoilModel
+    from app.services import airfoil_service
+
+    engine = create_engine(
+        f"sqlite:///{tmp_path_factory.mktemp('airfoil_table') / 'airfoils.db'}",
+        connect_args={"check_same_thread": False},
+    )
+    AirfoilModel.__table__.create(bind=engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    with factory() as seed:
+        for path in sorted(AIRFOILS_DIR.glob("*.dat")):
+            try:
+                name, coordinates = airfoil_service._parse_dat_file(path)
+            except ValueError:
+                continue
+            airfoil_service.create_airfoil(seed, name, coordinates, closed=True)
+        # Names the fixtures use that have no tracked file; before gh-1583 the application took
+        # them from AeroSandbox's own library, which it no longer does.
+        for name in _GENERATED_NACA4:
+            airfoil_service.create_airfoil(seed, name, _naca4_contour(name), closed=True)
+        seed.commit()
+    original = session_module.SessionLocal
+    session_module.SessionLocal = factory
+    yield factory
+    session_module.SessionLocal = original
+    engine.dispose()
+
+
+@pytest.fixture
+def fresh_airfoil_table(tmp_path, monkeypatch):
+    """An EMPTY airfoil table for one test (gh-1583 slice 3: writers insert rows).
+
+    ``SessionLocal`` and the cache directory point at it and the tracked-file stop-gap directory
+    is empty; returns its session factory, so a test reads back what a writer inserted.
+    """
+    from app.core.config import settings
+    from app.db import session as session_module
+    from app.models.airfoil import AirfoilModel
+
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    AirfoilModel.__table__.create(bind=engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    monkeypatch.setattr(session_module, "SessionLocal", factory)
+    monkeypatch.setattr(settings, "AIRFOIL_CACHE_DIR", tmp_path / "airfoil_cache")
+    # The tracked seed files are the stop-gap source until slice 5; an empty directory keeps
+    # them out of the way, so only the table decides.
+    empty = tmp_path / "no_tracked_airfoils"
+    empty.mkdir()
+    from app.services import airfoil_service
+
+    monkeypatch.setattr(airfoil_service, "AIRFOILS_DIR", empty)
+    yield factory
+    engine.dispose()
+
+
+@pytest.fixture
+def airfoils_not_in_table(airfoil_table):
+    """Call ``airfoils_not_in_table("naca0009", ...)`` to take airfoils out of the table for one
+    test; they are put back afterwards. For tests whose premise is a reference that resolves
+    nowhere in the application (a NACA designation the kernel resolves on its own)."""
+    from app.models.airfoil import AirfoilModel
+    from app.services import airfoil_service
+
+    removed: list[tuple[str, list]] = []
+
+    def remove(*names: str) -> None:
+        with airfoil_table() as db:
+            for name in names:
+                row = db.query(AirfoilModel).filter(AirfoilModel.name == name).one()
+                removed.append((row.name, row.coordinates))
+                db.delete(row)
+            db.commit()
+
+    yield remove
+    with airfoil_table() as db:
+        for name, coordinates in removed:
+            airfoil_service.create_airfoil(db, name, coordinates, closed=True)
+        db.commit()
+
+
 @pytest.fixture(autouse=True)
 def clean_cad_task_state():
     """Clear cad_service task state + process pool around every test.
@@ -356,7 +480,9 @@ def seed_integration_aeroplane(session: Session) -> AeroplaneModel:
     session.flush()
 
     # --- main wing ---
-    main_wing = WingModel(name="main_wing", symmetric=True, aeroplane_id=aeroplane.id, surface_type="main_wing")
+    main_wing = WingModel(
+        name="main_wing", symmetric=True, aeroplane_id=aeroplane.id, surface_type="main_wing"
+    )
     session.add(main_wing)
     session.flush()
     _add_xsec(
@@ -390,7 +516,12 @@ def seed_integration_aeroplane(session: Session) -> AeroplaneModel:
     )
 
     # --- horizontal tail ---
-    htail = WingModel(name="horizontal_tail", symmetric=True, aeroplane_id=aeroplane.id, surface_type="horizontal_tail")
+    htail = WingModel(
+        name="horizontal_tail",
+        symmetric=True,
+        aeroplane_id=aeroplane.id,
+        surface_type="horizontal_tail",
+    )
     session.add(htail)
     session.flush()
     _add_xsec(
@@ -424,7 +555,12 @@ def seed_integration_aeroplane(session: Session) -> AeroplaneModel:
     )
 
     # --- vertical tail ---
-    vtail = WingModel(name="vertical_tail", symmetric=False, aeroplane_id=aeroplane.id, surface_type="vertical_tail")
+    vtail = WingModel(
+        name="vertical_tail",
+        symmetric=False,
+        aeroplane_id=aeroplane.id,
+        surface_type="vertical_tail",
+    )
     session.add(vtail)
     session.flush()
     _add_xsec(
@@ -533,7 +669,9 @@ def _smoke_main_wing(
     sec1_ted: dict | None = None,
 ) -> WingModel:
     """3-section symmetric main wing (sd7037). sec2 never has a TED."""
-    wing = WingModel(name="main_wing", symmetric=True, aeroplane_id=aeroplane_id, surface_type="main_wing")
+    wing = WingModel(
+        name="main_wing", symmetric=True, aeroplane_id=aeroplane_id, surface_type="main_wing"
+    )
     session.add(wing)
     session.flush()
 
@@ -576,7 +714,12 @@ def _smoke_htail(
     ted_kwargs: dict | None = None,
 ) -> WingModel:
     """Symmetric horizontal tail (naca0010). TED on root section if provided."""
-    htail = WingModel(name="horizontal_tail", symmetric=True, aeroplane_id=aeroplane_id, surface_type="horizontal_tail")
+    htail = WingModel(
+        name="horizontal_tail",
+        symmetric=True,
+        aeroplane_id=aeroplane_id,
+        surface_type="horizontal_tail",
+    )
     session.add(htail)
     session.flush()
 
@@ -608,7 +751,12 @@ def _smoke_vtail(
     ted_kwargs: dict | None = None,
 ) -> WingModel:
     """Non-symmetric vertical tail (naca0010). TED on root section if provided."""
-    vtail = WingModel(name="vertical_tail", symmetric=False, aeroplane_id=aeroplane_id, surface_type="vertical_tail")
+    vtail = WingModel(
+        name="vertical_tail",
+        symmetric=False,
+        aeroplane_id=aeroplane_id,
+        surface_type="vertical_tail",
+    )
     session.add(vtail)
     session.flush()
 
@@ -656,7 +804,9 @@ def seed_smoke_vtail_ruddervator(session: Session) -> AeroplaneModel:
     _smoke_main_wing(session, aeroplane.id, sec1_ted=_AILERON)
 
     # V-tail: symmetric wing with dihedral simulated via z at tip
-    vtail = WingModel(name="v_tail", symmetric=True, aeroplane_id=aeroplane.id, surface_type="v_tail")
+    vtail = WingModel(
+        name="v_tail", symmetric=True, aeroplane_id=aeroplane.id, surface_type="v_tail"
+    )
     session.add(vtail)
     session.flush()
 

@@ -441,3 +441,88 @@ def test_the_static_n_alpha_figure_compares_to_nothing_and_raises_nothing():
     """gh-1613: a figure with no rule gives no comparison and no reason; it is not an error."""
     figure = design_figure("static_load_factor_per_alpha", 14.0)
     assert fleet.compare(synthetic(), figure, DESIGN) == ([], None)
+
+
+# --- full-travel pitch acceleration (gh-1597) ----------------------------------------------------
+
+PITCH_FIGURES = ("full_pull_pitch_acceleration", "full_push_pitch_acceleration")
+PITCH_UNIT = "rad/s2"
+
+
+def pitch_figure(name, value, *, deflection=None, confidence="not_confirmed"):
+    base = design_figure(name, value, confidence=confidence, unit=PITCH_UNIT)
+    conditions = base.conditions.model_copy(update={"elevator_deflection_deg": deflection})
+    return base.model_copy(update={"conditions": conditions})
+
+
+@pytest.mark.parametrize("name", PITCH_FIGURES)
+def test_pitch_acceleration_is_raw_and_times_mac_over_g(name):
+    raw, dimensionless = fleet.rules_of(name)
+    assert raw.shown_as == "raw"
+    assert raw.apply(40.0, None, None, None) == pytest.approx(40.0)
+    assert dimensionless.shown_as == "a * MAC / g"
+    assert dimensionless.apply(40.0, None, None, 0.34) == pytest.approx(40.0 * 0.34 / 9.80665)
+    assert dimensionless.missing(None, None, None) == [fleet.MAC]
+
+
+@pytest.mark.parametrize("name", PITCH_FIGURES)
+def test_pitch_acceleration_is_compared_unconfirmed_without_nearest_models(name):
+    ref = unconfirmed(name, [10.0, 20.0, 40.0])
+    raw, scaled = fleet.compare(ref, pitch_figure(name, 25.0), DESIGN)[0]
+    assert (raw.shown_as, raw.median, raw.count) == ("raw", 20.0, 3)
+    assert scaled.shown_as == "a * MAC / g"
+    assert scaled.value == pytest.approx(25.0 * 0.2 / 9.80665)
+    assert scaled.median == pytest.approx(20.0 * 0.2 / 9.80665)
+    assert raw.nearest == []
+    assert scaled.nearest == []
+    assert UNCONFIRMED in raw.notes
+
+
+def test_pitch_acceleration_notes_name_inertia_travel_and_the_stability_hint():
+    ref = unconfirmed(PITCH_FIGURES[0], [10.0, 20.0])
+    (raw, _), _ = fleet.compare(ref, pitch_figure(PITCH_FIGURES[0], 25.0), DESIGN)
+    assert any("pitch inertia" in n and "elevator_deflection_deg" in n for n in raw.notes)
+    assert (
+        "a high value together with a small static margin is a hint, not a verdict: "
+        "neither number separates alone"
+    ) in raw.notes
+
+
+def test_pitch_acceleration_shows_the_design_deflection_when_given():
+    ref = unconfirmed(PITCH_FIGURES[1], [-10.0, -20.0])
+    with_it, _ = fleet.compare(ref, pitch_figure(PITCH_FIGURES[1], -25.0, deflection=15.0), DESIGN)
+    without, _ = fleet.compare(ref, pitch_figure(PITCH_FIGURES[1], -25.0), DESIGN)
+    assert "design elevator deflection 15.0 deg (trailing edge down positive)" in with_it[0].notes
+    assert not any("design elevator deflection" in n for n in without[0].notes)
+
+
+def test_pitch_acceleration_conditions_accept_the_deflection_and_default_to_none():
+    assert DynamicConditions().elevator_deflection_deg is None
+    assert DynamicConditions(elevator_deflection_deg=-15.0).elevator_deflection_deg == -15.0
+
+
+def test_pitch_acceleration_without_a_chord_compares_nothing_and_says_why():
+    design = fleet.DesignGeometry(0.547, None, 0.2, {fleet.MAC: "mean-aerodynamic-chord: error"})
+    ref = unconfirmed(PITCH_FIGURES[0], [10.0, 20.0])
+    assert fleet.compare(ref, pitch_figure(PITCH_FIGURES[0], 25.0), design) == (
+        [],
+        "no fleet comparison: mean-aerodynamic-chord: error",
+    )
+
+
+def test_a_fleet_from_a_simulation_without_the_pitch_figures_breaks_nothing():
+    ref = reference(model("A", figures={"dutch_roll_period": entry(1.0)}))
+    got, reason = fleet.compare(ref, pitch_figure(PITCH_FIGURES[0], 25.0), DESIGN)
+    assert got == []
+    assert reason == "no fleet comparison: no fleet record of this figure is confirmed"
+
+
+def test_the_committed_fleet_carries_both_pitch_figures_for_every_model():
+    data = fleet.reference()
+    for name in PITCH_FIGURES:
+        found = [m for m in data["models"] if name in m["figures"]]
+        assert len(found) == len(data["models"])
+        assert all(m["figures"][name]["confidence"] == "not_confirmed" for m in found)
+        got, reason = fleet.compare(data, pitch_figure(name, 20.0), DESIGN)
+        assert reason is None
+        assert len(got) == 2

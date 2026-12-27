@@ -94,9 +94,7 @@ def _call_optimizer(
     asb_airplane = aeroplane_schema_to_asb_airplane_async(plane_schema=plane_schema)
 
     if not asb_airplane.wings:
-        raise ValidationDomainError(
-            message="Cannot optimize turbulator: aircraft has no wings."
-        )
+        raise ValidationDomainError(message="Cannot optimize turbulator: aircraft has no wings.")
 
     # --- Pick main wing (surface_type == main_wing, gh-1187) -----------------
     main_wing = main_asb_wing(asb_airplane)
@@ -122,9 +120,7 @@ def _call_optimizer(
         ) from exc
 
     if not section_entries:
-        raise ValidationDomainError(
-            message="No spanwise sections could be computed for this wing."
-        )
+        raise ValidationDomainError(message="No spanwise sections could be computed for this wing.")
 
     # --- Build WingSectionData list (shared helper, MINOR 4/5) --------------
     wing_data = build_wing_section_data(

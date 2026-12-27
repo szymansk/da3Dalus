@@ -2,48 +2,341 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import os
+import tempfile
+from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ConflictError, InternalError, NotFoundError, ValidationError
+from app.core.config import AIRFOILS_DIR, settings
+from app.core.exceptions import (
+    ConflictError,
+    InternalError,
+    NotFoundError,
+    ValidationDomainError,
+    ValidationError,
+)
 from app.models.airfoil import AirfoilModel
 from app.schemas.airfoil import AirfoilImportResult, AirfoilRead, AirfoilSummary
 
 logger = logging.getLogger(__name__)
 
 
-def save_airfoil_dat(directory: Path, file_name: str, content: bytes, overwrite: bool) -> bool:
-    """Store a Selig ``.dat`` file in the airfoil directory.
+def content_hash(coordinates) -> str:
+    """The hash of a contour: sha256 hex of ``";".join(f"{x:.6f},{y:.6f}")``.
 
-    Args:
-        directory: The airfoil directory.
-        file_name: A bare file name ending in ``.dat`` (no path segments).
-        content: The file content.
-        overwrite: Replace a file of that name; otherwise an existing file is a conflict.
+    Over the stored points in stored order; ``-0.000000`` is written as ``0.000000``. The one
+    producer of ``airfoils.content_hash`` (ADR 0022). The migration that backfilled the column
+    carries a frozen copy of this rule; a test pins that both agree.
+    """
 
-    Returns:
-        Whether a file of that name existed before.
+    def fmt(value: float) -> str:
+        text = f"{float(value):.6f}"
+        return "0.000000" if text == "-0.000000" else text
+
+    joined = ";".join(f"{fmt(p[0])},{fmt(p[1])}" for p in coordinates)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def _find_by_name(db: Session, name: str) -> AirfoilModel | None:
+    return db.query(AirfoilModel).filter(func.lower(AirfoilModel.name) == name.lower()).first()
+
+
+def create_airfoil(
+    db: Session,
+    name: str,
+    coordinates: list[list[float]],
+    *,
+    closed: bool,
+    source: str | None = None,
+    overwrite: bool = False,
+) -> AirfoilModel:
+    """Insert an airfoil, idempotently by name (case-insensitive) and content hash.
+
+    A new name inserts a row (``closed`` or in work). The same name with the same hash returns
+    the row unchanged. The same name with another hash is refused when the row is closed; when it
+    is in work it is refused unless ``overwrite`` replaces the coordinates.
 
     Raises:
-        ValidationError: If the content is empty.
-        ConflictError: If the file exists and ``overwrite`` is false.
+        ConflictError: For a name that exists with other coordinates, as described above.
+        ValidationError: If ``coordinates`` has fewer than 3 points.
+    """
+    if len(coordinates) < 3:
+        raise ValidationError(message=f"Airfoil '{name}' needs at least 3 coordinates.")
+    new_hash = content_hash(coordinates)
+    existing = _find_by_name(db, name)
+    if existing is not None:
+        if existing.content_hash == new_hash:
+            return existing
+        if existing.release_state == "closed":
+            raise ConflictError(
+                message=(
+                    f"Airfoil '{existing.name}' is closed for change and has other coordinates. "
+                    "Store the changed contour under a new name."
+                ),
+                details={"name": existing.name},
+            )
+        if not overwrite:
+            raise ConflictError(
+                message=(
+                    f"Airfoil '{existing.name}' exists in work with other coordinates. "
+                    "Pass overwrite to replace it."
+                ),
+                details={"name": existing.name},
+            )
+        existing.coordinates = [list(p) for p in coordinates]
+        existing.content_hash = new_hash
+        if source is not None:
+            existing.source_file = source
+        db.flush()
+        return existing
+    now = datetime.now(timezone.utc)
+    row = AirfoilModel(
+        name=name,
+        coordinates=[list(p) for p in coordinates],
+        source_file=source,
+        content_hash=new_hash,
+        release_state="closed" if closed else "in_work",
+        closed_at=now if closed else None,
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def close_airfoil(db: Session, name: str) -> AirfoilModel:
+    """Close an airfoil for change; idempotent on a closed one. There is no way back.
+
+    Raises:
+        NotFoundError: If no airfoil of that name exists.
+    """
+    row = _find_by_name(db, name)
+    if row is None:
+        raise NotFoundError(entity="Airfoil", resource_id=name)
+    if row.release_state != "closed":
+        row.release_state = "closed"
+        row.closed_at = datetime.now(timezone.utc)
+        db.flush()
+    return row
+
+
+def airfoil_reference_name(reference: str) -> str:
+    """The bare airfoil name of a stored reference: no folder, no trailing ``.dat``."""
+    base = reference.replace("\\", "/").rsplit("/", 1)[-1]
+    return base[:-4] if base.lower().endswith(".dat") else base
+
+
+@contextmanager
+def reader_session():
+    """A short-lived session for readers that hold no session of their own.
+
+    The same way ``cad_designer``'s airfoil reader opens one: ``SessionLocal`` looked up at call
+    time, closed on exit.
+    """
+    from app.db import session as session_module
+
+    db = session_module.SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@contextmanager
+def writer_session():
+    """A short-lived session for writers that hold no session of their own, committed on success.
+
+    For importers that run below the request layer (the OpenVSP importer, a callback of
+    ``cad_designer``'s segment split). Airfoil rows are idempotent and content-keyed, so a row left
+    behind by a failed outer operation is harmless (as the file it replaces was).
+    """
+    from app.db import session as session_module
+
+    db = session_module.SessionLocal()
+    try:
+        yield db
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+def dat_text(row: AirfoilModel) -> str:
+    """The text of a ``.dat`` file for a row: the name, then one ``repr``-exact ``x y`` per point."""
+    lines = [row.name] + [f"{x!r} {y!r}" for x, y in row.coordinates]
+    return "\n".join(lines) + "\n"
+
+
+def materialise_dat(db: Session, name: str) -> Path:
+    """The path of a ``.dat`` file holding an airfoil of the table (the only writer of the cache).
+
+    ``<AIRFOIL_CACHE_DIR>/<content_hash[:16]>/<name>.dat``: one header line with the name, then one
+    ``x y`` line per point, each float written with ``repr`` so it reads back bit-exactly. The hash
+    is in the path, so a changed airfoil is a new file and nothing is ever invalidated. Written to
+    a temporary file in the same directory and moved with ``os.replace``; an existing file is
+    returned as it is.
+
+    Raises:
+        NotFoundError: If no airfoil of that name exists.
+    """
+    row = _find_by_name(db, name)
+    if row is None:
+        raise NotFoundError(
+            message=f"Airfoil '{name}' is not in the airfoil table.",
+            entity="Airfoil",
+            resource_id=name,
+        )
+    directory = Path(settings.AIRFOIL_CACHE_DIR) / row.content_hash[:16]
+    target = directory / f"{row.name}.dat"
+    if target.is_file():
+        return target
+    directory.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(dir=directory, prefix=".tmp-", suffix=".dat")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(dat_text(row))
+        os.replace(temp_name, target)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
+    return target
+
+
+def reference_for_storage(db: Session, reference: str) -> str:
+    """The reference a writer stores for an airfoil: its bare name (gh-1583).
+
+    A path form (``./components/airfoils/x.dat``) or a name with ``.dat`` becomes the bare name,
+    in the spelling of the table row where one exists. A URL is passed through unchanged.
+    """
+    if "://" in reference:
+        return reference
+    name = airfoil_reference_name(reference)
+    row = _find_by_name(db, name) if name else None
+    return row.name if row is not None else name
+
+
+def missing_airfoils(db: Session, aeroplane) -> list[str]:
+    """The names an aeroplane's cross-sections reference that have no airfoil row.
+
+    Accepts today's path form (``./components/airfoils/x.dat``) and bare names. Sorted, unique
+    (case-insensitive, first spelling kept).
+    """
+    known = {name.lower() for (name,) in db.query(AirfoilModel.name).all()}
+    missing: dict[str, str] = {}
+    for wing in aeroplane.wings:
+        for xsec in wing.x_secs:
+            name = airfoil_reference_name(xsec.airfoil or "")
+            if name and name.lower() not in known:
+                missing.setdefault(name.lower(), name)
+    return sorted(missing.values())
+
+
+def legacy_dat_file(reference: str) -> Path | None:
+    """A tracked seed ``.dat`` file for a reference that has no row in the table.
+
+    Stop-gap until the folder is switched off as a source (gh-1583 slice 5). Since slice 3 no
+    writer produces files; what remains is a fresh clone, whose tracked files under
+    ``components/airfoils`` have no rows until the seed command ran. A file that exists as given,
+    else ``AIRFOILS_DIR/<name>.dat``. Never a substitute: ``None`` when neither exists.
+    """
+    if not reference:
+        return None
+    given = Path(reference)
+    if given.is_file():
+        return given.resolve()
+    candidate = AIRFOILS_DIR / f"{airfoil_reference_name(reference)}.dat"
+    return candidate if candidate.is_file() else None
+
+
+def stored_airfoil_name(db: Session, reference: str) -> str | None:
+    """The name of an airfoil as stored, for a reference in any case; ``None`` if it has none.
+
+    The table row first, else the stop-gap file of :func:`legacy_dat_file`.
+    """
+    name = airfoil_reference_name(reference)
+    row = _find_by_name(db, name) if name else None
+    if row is not None:
+        return row.name
+    legacy = legacy_dat_file(reference)
+    return legacy.stem if legacy is not None else None
+
+
+def require_airfoils(db: Session, aeroplane) -> None:
+    """Refuse an aeroplane whose airfoil references resolve neither in the table nor to a file.
+
+    Raises:
+        ValidationDomainError: Naming the aircraft and the unresolved airfoils (ADR 0020: nothing
+            is substituted).
+    """
+    unresolved = [n for n in missing_airfoils(db, aeroplane) if legacy_dat_file(n) is None]
+    if unresolved:
+        raise ValidationDomainError(
+            message=(
+                f"Aircraft '{aeroplane.name}' cannot be computed: airfoil(s) "
+                f"{', '.join(unresolved)} are not in the airfoil table."
+            ),
+            details={"aeroplane": aeroplane.name, "airfoils": unresolved},
+        )
+
+
+def parse_dat_bytes(content: bytes) -> list[list[float]]:
+    """The ``[x, y]`` points of Selig ``.dat`` content: a header line is skipped, bad lines too.
+
+    Raises:
+        ValidationError: If fewer than 3 points can be read.
+    """
+    coords: list[list[float]] = []
+    for line in content.decode("utf-8", errors="replace").splitlines():
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        try:
+            coords.append([float(parts[0]), float(parts[1])])
+        except ValueError:
+            continue
+    if len(coords) < 3:
+        raise ValidationError(
+            message="The DAT file holds fewer than 3 readable coordinate lines.",
+            details={"coordinate_count": len(coords)},
+        )
+    return coords
+
+
+def save_airfoil_dat(db: Session, file_name: str, content: bytes, overwrite: bool) -> bool:
+    """Store the contour of a Selig ``.dat`` upload as an airfoil row, in work (gh-1583).
+
+    The name is the file name without ``.dat``. The same name with the same contour is a no-op;
+    another contour replaces an airfoil in work only with ``overwrite``, and is refused for a
+    closed airfoil (see :func:`create_airfoil`).
+
+    Args:
+        db: The session; the caller commits.
+        file_name: A bare file name ending in ``.dat`` (no path segments).
+        content: The file content.
+        overwrite: Replace the contour of an airfoil in work.
+
+    Returns:
+        Whether an airfoil of that name existed before.
+
+    Raises:
+        ValidationError: If the content is empty or has fewer than 3 readable points.
+        ConflictError: If the name exists with another contour that may not be replaced.
     """
     if not content:
         raise ValidationError(message="The DAT file must not be empty.")
-    directory.mkdir(parents=True, exist_ok=True)
-    target = directory / file_name
-    exists = target.exists()
-    if exists and not overwrite:
-        raise ConflictError(
-            message=f"Airfoil '{file_name}' exists already.",
-            details={"file_name": file_name},
-        )
-    target.write_bytes(content)
-    return exists
+    name = airfoil_reference_name(file_name)
+    coordinates = parse_dat_bytes(content)
+    existed = _find_by_name(db, name) is not None
+    create_airfoil(db, name, coordinates, closed=False, source=file_name, overwrite=overwrite)
+    return existed
 
 
 def list_airfoils(db: Session) -> list[AirfoilSummary]:
@@ -159,13 +452,7 @@ def import_directory(db: Session, directory: str) -> AirfoilImportResult:
             continue
 
         try:
-            model = AirfoilModel(
-                name=airfoil_name,
-                coordinates=coords,
-                source_file=dat_file.name,
-            )
-            db.add(model)
-            db.flush()
+            create_airfoil(db, airfoil_name, coords, closed=True, source=dat_file.name)
             existing_names.add(airfoil_name.lower())
             result.imported += 1
             result.imported_names.append(airfoil_name)

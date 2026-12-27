@@ -60,7 +60,9 @@ class TestStabilityEventsWing:
     def test_wing_insert_marks_dirty(self, db_session):
         a = _make_aeroplane(db_session)
         _seed_stability_result(db_session, a.id)
-        wing = WingModel(name="new_wing", aeroplane_id=a.id, symmetric=True, surface_type="main_wing")
+        wing = WingModel(
+            name="new_wing", aeroplane_id=a.id, symmetric=True, surface_type="main_wing"
+        )
         db_session.add(wing)
         db_session.commit()
         row = db_session.query(StabilityResultModel).first()

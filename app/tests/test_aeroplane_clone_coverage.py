@@ -23,6 +23,7 @@ import app.models.aeroplanemodel  # noqa: F401
 import app.models.airfoil  # noqa: F401
 import app.models.airfoil_low_re  # noqa: F401
 import app.models.analysismodels  # noqa: F401
+
 # avl_geometry_events is event-listener code, not a model with its own table
 import app.models.avl_geometry_file  # noqa: F401
 import app.models.component  # noqa: F401
@@ -57,9 +58,7 @@ def _build_fk_graph(metadata: MetaData) -> dict[str, set[str]]:
     return graph
 
 
-def _tables_with_transitive_fk_to(
-    root: str, fk_graph: dict[str, set[str]]
-) -> set[str]:
+def _tables_with_transitive_fk_to(root: str, fk_graph: dict[str, set[str]]) -> set[str]:
     """BFS/DFS: collect all tables that can reach *root* via FK edges.
 
     We walk the graph in the direction «this table has an FK that points to
@@ -144,9 +143,7 @@ class TestCloneCoverage:
     def test_cloned_and_excluded_are_disjoint(self):
         """A table cannot be in both CLONED_TABLES and EXCLUDED_TABLES."""
         overlap = set(CLONED_TABLES) & set(EXCLUDED_TABLES.keys())
-        assert not overlap, (
-            f"Tables appear in both CLONED_TABLES and EXCLUDED_TABLES: {overlap}"
-        )
+        assert not overlap, f"Tables appear in both CLONED_TABLES and EXCLUDED_TABLES: {overlap}"
 
     def test_excluded_tables_have_non_empty_reasons(self):
         """Every entry in EXCLUDED_TABLES must have a non-empty reason string."""

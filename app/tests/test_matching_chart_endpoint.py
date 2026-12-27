@@ -417,12 +417,15 @@ class TestResolveAircraftParamsOswald:
         _client, SessionLocal = client_and_db
         with SessionLocal() as db:
             # Context without e_oswald
-            plane = self._make_plane_with_context(db, {
-                "s_ref_m2": 1.5,
-                "aspect_ratio": 7.0,
-                "v_md_mps": 20.0,
-                # deliberately no e_oswald
-            })
+            plane = self._make_plane_with_context(
+                db,
+                {
+                    "s_ref_m2": 1.5,
+                    "aspect_ratio": 7.0,
+                    "v_md_mps": 20.0,
+                    # deliberately no e_oswald
+                },
+            )
             aircraft = _resolve_aircraft_params(db, plane, v_cruise_override=None)
 
         assert "e_oswald" not in aircraft, (
@@ -436,12 +439,15 @@ class TestResolveAircraftParamsOswald:
 
         _client, SessionLocal = client_and_db
         with SessionLocal() as db:
-            plane = self._make_plane_with_context(db, {
-                "s_ref_m2": 1.5,
-                "aspect_ratio": 7.0,
-                "e_oswald": 0.62,
-                "v_md_mps": 20.0,
-            })
+            plane = self._make_plane_with_context(
+                db,
+                {
+                    "s_ref_m2": 1.5,
+                    "aspect_ratio": 7.0,
+                    "e_oswald": 0.62,
+                    "v_md_mps": 20.0,
+                },
+            )
             aircraft = _resolve_aircraft_params(db, plane, v_cruise_override=None)
 
         assert "e_oswald" in aircraft, "e_oswald must be present when context provides it"
@@ -453,12 +459,15 @@ class TestResolveAircraftParamsOswald:
 
         _client, SessionLocal = client_and_db
         with SessionLocal() as db:
-            plane = self._make_plane_with_context(db, {
-                "s_ref_m2": 1.5,
-                "aspect_ratio": 7.0,
-                "e_oswald": 0.0,  # invalid / uncomputed
-                "v_md_mps": 20.0,
-            })
+            plane = self._make_plane_with_context(
+                db,
+                {
+                    "s_ref_m2": 1.5,
+                    "aspect_ratio": 7.0,
+                    "e_oswald": 0.0,  # invalid / uncomputed
+                    "v_md_mps": 20.0,
+                },
+            )
             aircraft = _resolve_aircraft_params(db, plane, v_cruise_override=None)
 
         assert "e_oswald" not in aircraft, (
@@ -474,20 +483,22 @@ class TestResolveAircraftParamsOswald:
         """
         client, SessionLocal = client_and_db
         with SessionLocal() as db:
-            plane = self._make_plane_with_context(db, {
-                "s_ref_m2": 1.5,
-                "aspect_ratio": 7.0,
-                "v_cruise_mps": 20.0,
-                # no e_oswald
-            })
+            plane = self._make_plane_with_context(
+                db,
+                {
+                    "s_ref_m2": 1.5,
+                    "aspect_ratio": 7.0,
+                    "v_cruise_mps": 20.0,
+                    # no e_oswald
+                },
+            )
             aeroplane_uuid = str(plane.uuid)
 
         resp = client.get(f"/aeroplanes/{aeroplane_uuid}/matching-chart")
         assert resp.status_code == 200, resp.text
         data = resp.json()
         oswald_warnings = [
-            w for w in data.get("warnings", [])
-            if "oswald" in w.lower() or "0.8" in w
+            w for w in data.get("warnings", []) if "oswald" in w.lower() or "0.8" in w
         ]
         assert len(oswald_warnings) >= 1, (
             f"Expected an Oswald design warning in response; got warnings: {data.get('warnings')}"
@@ -497,24 +508,26 @@ class TestResolveAircraftParamsOswald:
         """GET matching-chart on a plane with e_oswald=0.75 → no Oswald fallback warning."""
         client, SessionLocal = client_and_db
         with SessionLocal() as db:
-            plane = self._make_plane_with_context(db, {
-                "s_ref_m2": 1.5,
-                "aspect_ratio": 7.0,
-                "e_oswald": 0.75,
-                "v_cruise_mps": 20.0,
-            })
+            plane = self._make_plane_with_context(
+                db,
+                {
+                    "s_ref_m2": 1.5,
+                    "aspect_ratio": 7.0,
+                    "e_oswald": 0.75,
+                    "v_cruise_mps": 20.0,
+                },
+            )
             aeroplane_uuid = str(plane.uuid)
 
         resp = client.get(f"/aeroplanes/{aeroplane_uuid}/matching-chart")
         assert resp.status_code == 200, resp.text
         data = resp.json()
         oswald_warnings = [
-            w for w in data.get("warnings", [])
-            if "oswald" in w.lower() or (
-                "0.8" in w and ("default" in w.lower() or "using" in w.lower())
-            )
+            w
+            for w in data.get("warnings", [])
+            if "oswald" in w.lower()
+            or ("0.8" in w and ("default" in w.lower() or "using" in w.lower()))
         ]
         assert len(oswald_warnings) == 0, (
-            f"No Oswald warning expected when e_oswald=0.75 is in context; "
-            f"got: {oswald_warnings}"
+            f"No Oswald warning expected when e_oswald=0.75 is in context; got: {oswald_warnings}"
         )

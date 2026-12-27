@@ -28,7 +28,7 @@ AeroPlaneID = UUID4
 
 _DESC_AEROPLANE_ID = "The ID of the aeroplane"
 _DESC_WING_NAME = "The name of the wing"
-_DEFAULT_AIRFOIL_MH32 = "../components/airfoils/mh32.dat"
+_DEFAULT_AIRFOIL_MH32 = "mh32"
 _DESC_XSEC_INDEX = "The index of the cross section"
 
 
@@ -1066,8 +1066,8 @@ async def delete_wing_cross_section_turbulator(
     db: Annotated[Session, Depends(get_db)],
 ) -> OperationStatusResponse:
     """Deletes the turbulator on the given cross-section."""
-    _call_service(
-        wing_service.delete_turbulator, db, aeroplane_id, wing_name, cross_section_index
-    )
+    _call_service(wing_service.delete_turbulator, db, aeroplane_id, wing_name, cross_section_index)
     on_wing_changed(db, aeroplane_id, wing_name)
-    return OperationStatusResponse(status="deleted", operation="delete_wing_cross_section_turbulator")
+    return OperationStatusResponse(
+        status="deleted", operation="delete_wing_cross_section_turbulator"
+    )

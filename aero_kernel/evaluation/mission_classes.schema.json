@@ -1,0 +1,750 @@
+{
+  "$defs": {
+    "Checkable": {
+      "description": "Whether the geometry format can check a limit.",
+      "enum": [
+        "canon",
+        "information"
+      ],
+      "title": "Checkable",
+      "type": "string"
+    },
+    "ClassKind": {
+      "description": "What a class is.",
+      "enum": [
+        "competition",
+        "non_competition",
+        "record"
+      ],
+      "title": "ClassKind",
+      "type": "string"
+    },
+    "ClassLaunch": {
+      "additionalProperties": false,
+      "description": "How a model is launched in the class.\n\nAttributes:\n    method: How the model is launched.\n    motor_run_max_s: The longest motor run, seconds.\n    start_height_limit_m: The highest start height the rule book allows, metres.\n    energy_limit_wmin: The energy the motor may use, watt-minutes.\n    text: The launch, in words, with its paragraphs.",
+      "properties": {
+        "method": {
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "motor_run_max_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Motor Run Max S"
+        },
+        "start_height_limit_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Height Limit M"
+        },
+        "energy_limit_wmin": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Energy Limit Wmin"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "text"
+      ],
+      "title": "ClassLaunch",
+      "type": "object"
+    },
+    "ClassScoring": {
+      "additionalProperties": false,
+      "description": "How a class scores.\n\nAttributes:\n    normalised_to: The points the best competitor of a group scores.\n    points_per_second: The flight points per second, as the source states them.\n    landing_bonus_max: The largest landing bonus.\n    landing_bonus: The landing bonus table, by increasing distance.\n    landing_bonus_beyond_points: The bonus for a landing beyond the last step.\n    start_height_deduction: The deduction for the start height.\n    discards: The rounds dropped, by the rounds flown.\n    text: The scoring, in words, with its paragraphs.",
+      "properties": {
+        "normalised_to": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Normalised To"
+        },
+        "points_per_second": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Points Per Second"
+        },
+        "landing_bonus_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Landing Bonus Max"
+        },
+        "landing_bonus": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LandingBonusStep"
+          },
+          "title": "Landing Bonus",
+          "type": "array"
+        },
+        "landing_bonus_beyond_points": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Landing Bonus Beyond Points"
+        },
+        "start_height_deduction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StartHeightDeduction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "discards": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DiscardRule"
+          },
+          "title": "Discards",
+          "type": "array"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "ClassScoring",
+      "type": "object"
+    },
+    "ClassStatus": {
+      "description": "The standing of a class in its rule book.",
+      "enum": [
+        "official",
+        "provisional",
+        "none"
+      ],
+      "title": "ClassStatus",
+      "type": "string"
+    },
+    "ClassTask": {
+      "additionalProperties": false,
+      "description": "The task of a class; numbers are typed where the source gives them, the rest is text.\n\nAttributes:\n    working_time_s: The working times the tasks use, seconds.\n    target_time_s: The flight time up to which a flight scores, seconds.\n    course_length_m: The length of the course (the distance between its bases), metres.\n    legs: The legs flown on the course.\n    laps: The laps flown.\n    landing_window_s: The time after the working time in which a landing still counts, seconds.\n    flight_test_time_s: The flight-testing time before a working time, seconds.\n    max_wind_m_s: The wind above which a round is stopped, m/s.\n    min_wind_m_s: The wind below which a round is stopped, m/s.\n    min_rounds: The rounds of different tasks needed, as the source states.\n    text: The task, in words, with its paragraphs.",
+      "properties": {
+        "working_time_s": {
+          "default": [],
+          "items": {
+            "type": "number"
+          },
+          "title": "Working Time S",
+          "type": "array"
+        },
+        "target_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Time S"
+        },
+        "course_length_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Course Length M"
+        },
+        "legs": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Legs"
+        },
+        "laps": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Laps"
+        },
+        "landing_window_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Landing Window S"
+        },
+        "flight_test_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flight Test Time S"
+        },
+        "max_wind_m_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Wind M S"
+        },
+        "min_wind_m_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Wind M S"
+        },
+        "min_rounds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Rounds"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "ClassTask",
+      "type": "object"
+    },
+    "Comparator": {
+      "description": "How a value is compared with a limit.",
+      "enum": [
+        "<=",
+        "<",
+        ">=",
+        ">",
+        "between"
+      ],
+      "title": "Comparator",
+      "type": "string"
+    },
+    "DiscardRule": {
+      "additionalProperties": false,
+      "description": "Rounds dropped from the total once enough rounds are flown.\n\nAttributes:\n    rounds_at_least: The number of rounds flown from which the rule applies.\n    dropped: The lowest rounds dropped.",
+      "properties": {
+        "rounds_at_least": {
+          "title": "Rounds At Least",
+          "type": "integer"
+        },
+        "dropped": {
+          "title": "Dropped",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rounds_at_least",
+        "dropped"
+      ],
+      "title": "DiscardRule",
+      "type": "object"
+    },
+    "DocumentEntry": {
+      "additionalProperties": false,
+      "description": "A rule book edition.\n\nAttributes:\n    title: The document's title.\n    edition: The edition as the document states it.\n    effective: The date the edition takes effect.\n    extract: The extract file under ``docs/mission-classes/`` the entries were made from.",
+      "properties": {
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "edition": {
+          "minLength": 1,
+          "title": "Edition",
+          "type": "string"
+        },
+        "effective": {
+          "format": "date",
+          "title": "Effective",
+          "type": "string"
+        },
+        "extract": {
+          "minLength": 1,
+          "title": "Extract",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "edition",
+        "effective",
+        "extract"
+      ],
+      "title": "DocumentEntry",
+      "type": "object"
+    },
+    "LandingBonusStep": {
+      "additionalProperties": false,
+      "description": "One step of a landing bonus table: a landing up to a distance earns the points.\n\nAttributes:\n    up_to_m: The distance of the nose at rest from the spot, up to and including, metres.\n    points: The bonus points.",
+      "properties": {
+        "up_to_m": {
+          "title": "Up To M",
+          "type": "number"
+        },
+        "points": {
+          "title": "Points",
+          "type": "number"
+        }
+      },
+      "required": [
+        "up_to_m",
+        "points"
+      ],
+      "title": "LandingBonusStep",
+      "type": "object"
+    },
+    "Limit": {
+      "additionalProperties": false,
+      "description": "One limit of a class, as published.\n\nAttributes:\n    id: Short identifier, unique in the class.\n    title: What the limit is about.\n    quantity: Canon slug the limit is compared on; ``None`` for a limit the geometry cannot show.\n    comparator: How the value is compared; ``None`` for a statement without a number.\n    value: The limit for ``<=``, ``<``, ``>=``, ``>``, in ``unit``.\n    min: Lower end of a ``between`` limit.\n    max: Upper end of a ``between`` limit.\n    unit: The unit as the source states it.\n    stated: ``False`` where the rule book does not state this limit (then nothing else is set).\n    paragraph: The rule book paragraph.\n    page: The printed page (a range as ``42-43``).\n    quote: A short verbatim quote.\n    checkable: ``canon``: compared on a canon quantity; ``information``: reported only.\n    needs: For an ``information`` limit, what the kernel would need to check it (``Needs``).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "comparator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Comparator"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "stated": {
+          "default": true,
+          "title": "Stated",
+          "type": "boolean"
+        },
+        "paragraph": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paragraph"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "checkable": {
+          "$ref": "#/$defs/Checkable"
+        },
+        "needs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Needs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "checkable"
+      ],
+      "title": "Limit",
+      "type": "object"
+    },
+    "MissionClassEntry": {
+      "additionalProperties": false,
+      "description": "One mission class.\n\nAttributes:\n    id: The class identifier (``F3K``), unique case-insensitively.\n    name: The class name.\n    kind: Competition, non-competition or record.\n    status: Official or provisional in its rule book; ``none`` for a non-competition class.\n    family: The ``MissionClass`` value whose bands apply, or ``None`` for no family.\n    document: Key of the rule book in ``documents``; ``None`` for a non-competition class.\n    limits: The published limits.\n    launch: The launch.\n    task: The task.\n    scoring: The scoring.\n    ambiguities: What the rule book leaves unclear.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ClassKind"
+        },
+        "status": {
+          "$ref": "#/$defs/ClassStatus"
+        },
+        "family": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "limits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Limit"
+          },
+          "title": "Limits",
+          "type": "array"
+        },
+        "launch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClassLaunch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "task": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClassTask"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scoring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClassScoring"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ambiguities": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Ambiguities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "status"
+      ],
+      "title": "MissionClassEntry",
+      "type": "object"
+    },
+    "Needs": {
+      "description": "What a limit that cannot be checked yet would need that the kernel does not have.\n\n``none`` marks a limit no kernel quantity corresponds to (a statement or a rule about\nsomething other than the design's numbers).",
+      "enum": [
+        "fai_surface_area",
+        "fai_loading",
+        "mass_without_battery",
+        "cell_count",
+        "no_load_voltage",
+        "length",
+        "fuselage_section",
+        "wing_thickness",
+        "none"
+      ],
+      "title": "Needs",
+      "type": "string"
+    },
+    "StartHeightDeduction": {
+      "additionalProperties": false,
+      "description": "The points deducted per metre of start height.\n\nAttributes:\n    unit: What the deduction is counted in, as the source states it (points or seconds).\n    points_per_m: Points per metre up to ``breakpoint_m`` (or at all, without a breakpoint).\n    breakpoint_m: The start height above which ``points_per_m_above`` is used, metres.\n    points_per_m_above: Points per metre above the breakpoint.",
+      "properties": {
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "points_per_m": {
+          "title": "Points Per M",
+          "type": "number"
+        },
+        "breakpoint_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Breakpoint M"
+        },
+        "points_per_m_above": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Points Per M Above"
+        }
+      },
+      "required": [
+        "unit",
+        "points_per_m"
+      ],
+      "title": "StartHeightDeduction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The documents and the classes.\n\nAttributes:\n    documents: The rule book editions by key.\n    classes: The classes; ids are unique ignoring case.",
+  "properties": {
+    "documents": {
+      "additionalProperties": {
+        "$ref": "#/$defs/DocumentEntry"
+      },
+      "propertyNames": {
+        "minLength": 1
+      },
+      "title": "Documents",
+      "type": "object"
+    },
+    "classes": {
+      "items": {
+        "$ref": "#/$defs/MissionClassEntry"
+      },
+      "minItems": 1,
+      "title": "Classes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "documents",
+    "classes"
+  ],
+  "title": "MissionClassTable",
+  "type": "object"
+}

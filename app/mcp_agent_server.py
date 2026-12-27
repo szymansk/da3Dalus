@@ -206,7 +206,7 @@ async def evaluate(
     ballast_x_m: float | None = None,
     dynamic_figures: DynamicFigures | None = None,
 ) -> dict[str, Any]:
-    """Set a stored aircraft's static margin (fraction of the MAC, 0.10 = 10 %) beside what is known for its mission; read-only, no pass/fail verdict.
+    """Set a stored aircraft's static margin (fraction of the MAC, 0.10 = 10 %) beside what is known for its mission; read-only, no judgement of the design.
 
     Evaluation is always per mission: without `mission` the answer gives the values only and says
     that no position can be stated. Returned: the neutral point per neutral-point world and the
@@ -223,11 +223,22 @@ async def evaluate(
     CG is the complete balance, what the battery and ballast can deliver (balance). Notices name
     what the worlds do not contain (fuselage, propeller). The final CG is found in flight.
 
+    `mission` is a family or a competition class id (today F3K, any case). A class runs as its
+    family and adds `mission_class_id` and `class_rules`: each published limit of the class with
+    paragraph and page, compared with the design (wing span, mass) as met, not_met, partly,
+    not_checkable, or information where the geometry cannot show it. No judgement of the design is
+    made; the limits are compared as published.
+
     Args:
         aircraft_id: Id from list_aircraft.
-        mission: One of trainer, aileron_trainer, sport, aerobatic, 3d, speed, electric_glider,
-            scale, slow_flyer, glider_trainer, thermal, slope, throw_glider, scale_glider, flying_wing,
-            racer, launch_glider, fpv. Required for a position.
+        mission: A competition class id (case-insensitive; today F3K) or a family: one of
+            trainer, aileron_trainer, sport, aerobatic, 3d, speed, electric_glider, scale,
+            slow_flyer, glider_trainer, thermal, slope, throw_glider, scale_glider, flying_wing,
+            racer, launch_glider, fpv. A class runs as its family (F3K as throw_glider) and adds
+            `mission_class_id` and `class_rules`: each published limit of the class (paragraph and
+            page) compared with the design (span, mass), met / not_met / partly / not_checkable, or
+            information where the geometry cannot show it; no judgement of the design is made.
+            Required for a position.
         static_margin_target: Optional target margin (fraction of the MAC); replaces the mission's
             start value, and the answer says so.
         values: Optional input values by slug as for compute (e.g. centre-of-gravity-measured in

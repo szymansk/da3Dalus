@@ -5,7 +5,7 @@ from app.schemas.wing import Wing
 from app.schemas.AeroplaneRequest import AeroplaneSettings
 
 # --- Shared literal constant (S1192) ---
-_DEFAULT_AIRFOIL_MH32 = "./components/airfoils/mh32.dat"
+_DEFAULT_AIRFOIL_MH32 = "mh32"
 
 
 class WingAnalysisRequest(BaseModel):

@@ -10,6 +10,7 @@ import pytest
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _fresh_settings(**env_overrides):
     """
     Import (or re-import) app.core.config with the given env vars injected,
@@ -27,6 +28,7 @@ def _fresh_settings(**env_overrides):
 # ---------------------------------------------------------------------------
 # Default values
 # ---------------------------------------------------------------------------
+
 
 class TestCopilotDefaults:
     def test_api_key_default_is_none(self):
@@ -57,6 +59,7 @@ class TestCopilotDefaults:
 # ---------------------------------------------------------------------------
 # Values loaded from environment variables
 # ---------------------------------------------------------------------------
+
 
 class TestCopilotFromEnv:
     def test_api_key_from_env(self, monkeypatch):
@@ -93,6 +96,7 @@ class TestCopilotFromEnv:
 # SecretStr masking
 # ---------------------------------------------------------------------------
 
+
 class TestSecretStrMasking:
     def test_api_key_masked_in_str(self, monkeypatch):
         monkeypatch.setenv("COPILOT_API_KEY", "sk-supersecret")
@@ -122,6 +126,7 @@ class TestSecretStrMasking:
 # ---------------------------------------------------------------------------
 # Existing fields still work (non-regression)
 # ---------------------------------------------------------------------------
+
 
 class TestExistingFields:
     def test_project_name(self):
@@ -188,8 +193,7 @@ class TestArtifactsDirResolution:
 
         s = Settings()
         assert s.ARTIFACTS_BASE_DIR.is_absolute(), (
-            f"Relative ARTIFACTS_BASE_DIR env override was not resolved: "
-            f"{s.ARTIFACTS_BASE_DIR}"
+            f"Relative ARTIFACTS_BASE_DIR env override was not resolved: {s.ARTIFACTS_BASE_DIR}"
         )
 
     def test_absolute_env_override_stays_absolute(self, monkeypatch):

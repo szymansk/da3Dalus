@@ -482,6 +482,13 @@ def create_wing_from_wing_configuration(
         raise InternalError(message=f"Database error: {e}")
 
 
+def _airfoil_name(reference: str) -> str:
+    """The airfoil name of a live configuration's reference (a resolved cache file, or a name)."""
+    from app.converters.model_schema_converters import _normalize_airfoil_reference_for_schema
+
+    return _normalize_airfoil_reference_for_schema(reference)
+
+
 def get_wing_as_wingconfig(db: Session, aeroplane_uuid, wing_name: str) -> dict:
     """Return the wing converted back to WingConfiguration format.
 
@@ -512,14 +519,14 @@ def _wing_config_to_dict(wc) -> dict:
     for seg in wc.segments:
         seg_dict: dict = {
             "root_airfoil": {
-                "airfoil": seg.root_airfoil.airfoil,
+                "airfoil": _airfoil_name(seg.root_airfoil.airfoil),
                 "chord": seg.root_airfoil.chord,
                 "dihedral_as_rotation_in_degrees": seg.root_airfoil.dihedral_as_rotation_in_degrees
                 or 0,
                 "incidence": seg.root_airfoil.incidence or 0,
             },
             "tip_airfoil": {
-                "airfoil": seg.tip_airfoil.airfoil,
+                "airfoil": _airfoil_name(seg.tip_airfoil.airfoil),
                 "chord": seg.tip_airfoil.chord,
                 "dihedral_as_rotation_in_degrees": seg.tip_airfoil.dihedral_as_rotation_in_degrees
                 or 0,
@@ -974,7 +981,7 @@ def update_cross_section(
         xsec.xyz_le = xsec_data.xyz_le
         xsec.chord = xsec_data.chord
         xsec.twist = xsec_data.twist
-        xsec.airfoil = str(xsec_data.airfoil)
+        xsec.airfoil = str(xsec_data.airfoil)  # the model stores the bare name
 
         # Optional segment metadata — only write if the client
         # sent something, so that a geometry-only PUT doesn't

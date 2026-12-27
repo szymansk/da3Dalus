@@ -131,18 +131,48 @@ class TestRecomputePublishesDesignSpeed:
             "polar_re_table_degenerate": True,
             "polar_re_table_top_band_fallback": False,
             "polar_by_config": {
-                "clean": {"cd0": 0.03, "e_oswald": 0.85, "cl_max": 1.4, "flap_deflection_deg": 0.0,
-                          "provenance": "aerobuildup", "rejection": None, "ld_max": 18.0,
-                          "cl_at_ld_max": 0.55, "e_oswald_r2": 0.98, "e_oswald_quality": "good",
-                          "e_oswald_provenance": "aerobuildup_trefftz", "auto_refined": False},
-                "takeoff": {"cd0": 0.03, "e_oswald": 0.85, "cl_max": 1.4, "flap_deflection_deg": 0.0,
-                            "provenance": "no_flap_geometry", "rejection": None, "ld_max": 18.0,
-                            "cl_at_ld_max": 0.55, "e_oswald_r2": 0.98, "e_oswald_quality": "good",
-                            "e_oswald_provenance": "aerobuildup_trefftz", "auto_refined": False},
-                "landing": {"cd0": 0.03, "e_oswald": 0.85, "cl_max": 1.4, "flap_deflection_deg": 0.0,
-                            "provenance": "no_flap_geometry", "rejection": None, "ld_max": 18.0,
-                            "cl_at_ld_max": 0.55, "e_oswald_r2": 0.98, "e_oswald_quality": "good",
-                            "e_oswald_provenance": "aerobuildup_trefftz", "auto_refined": False},
+                "clean": {
+                    "cd0": 0.03,
+                    "e_oswald": 0.85,
+                    "cl_max": 1.4,
+                    "flap_deflection_deg": 0.0,
+                    "provenance": "aerobuildup",
+                    "rejection": None,
+                    "ld_max": 18.0,
+                    "cl_at_ld_max": 0.55,
+                    "e_oswald_r2": 0.98,
+                    "e_oswald_quality": "good",
+                    "e_oswald_provenance": "aerobuildup_trefftz",
+                    "auto_refined": False,
+                },
+                "takeoff": {
+                    "cd0": 0.03,
+                    "e_oswald": 0.85,
+                    "cl_max": 1.4,
+                    "flap_deflection_deg": 0.0,
+                    "provenance": "no_flap_geometry",
+                    "rejection": None,
+                    "ld_max": 18.0,
+                    "cl_at_ld_max": 0.55,
+                    "e_oswald_r2": 0.98,
+                    "e_oswald_quality": "good",
+                    "e_oswald_provenance": "aerobuildup_trefftz",
+                    "auto_refined": False,
+                },
+                "landing": {
+                    "cd0": 0.03,
+                    "e_oswald": 0.85,
+                    "cl_max": 1.4,
+                    "flap_deflection_deg": 0.0,
+                    "provenance": "no_flap_geometry",
+                    "rejection": None,
+                    "ld_max": 18.0,
+                    "cl_at_ld_max": 0.55,
+                    "e_oswald_r2": 0.98,
+                    "e_oswald_quality": "good",
+                    "e_oswald_provenance": "aerobuildup_trefftz",
+                    "auto_refined": False,
+                },
             },
             "computed_at": "2026-01-01T00:00:00+00:00",
             "landing_field_length_m": None,
@@ -195,11 +225,15 @@ class TestRecomputePublishesDesignSpeed:
             db.commit()
 
         with SessionLocal() as db:
-            aeroplane_reloaded = db.query(
-                __import__(
-                    "app.models.aeroplanemodel", fromlist=["AeroplaneModel"]
-                ).AeroplaneModel
-            ).filter_by(uuid=str(aeroplane.uuid)).first()
+            aeroplane_reloaded = (
+                db.query(
+                    __import__(
+                        "app.models.aeroplanemodel", fromlist=["AeroplaneModel"]
+                    ).AeroplaneModel
+                )
+                .filter_by(uuid=str(aeroplane.uuid))
+                .first()
+            )
             row = (
                 db.query(
                     __import__(
@@ -228,8 +262,14 @@ class TestRecomputePublishesDesignSpeed:
         with SessionLocal() as db:
             aeroplane = make_aeroplane(db)
             svc.seed_defaults(db, aeroplane.uuid)
-            update_calculated_value(db, aeroplane.uuid, "design_speed_mps", 13.5,
-                                    "best_glide_v_md", auto_switch_source=True)
+            update_calculated_value(
+                db,
+                aeroplane.uuid,
+                "design_speed_mps",
+                13.5,
+                "best_glide_v_md",
+                auto_switch_source=True,
+            )
             db.commit()
 
         with SessionLocal() as db:
@@ -249,16 +289,27 @@ class TestRecomputePublishesDesignSpeed:
         with SessionLocal() as db:
             aeroplane = make_aeroplane(db)
             svc.seed_defaults(db, aeroplane.uuid)
-            update_calculated_value(db, aeroplane.uuid, "design_speed_mps", 13.5,
-                                    "best_glide_v_md", auto_switch_source=True)
+            update_calculated_value(
+                db,
+                aeroplane.uuid,
+                "design_speed_mps",
+                13.5,
+                "best_glide_v_md",
+                auto_switch_source=True,
+            )
             db.commit()
 
         with SessionLocal() as db:
             # User sets estimate to 20.0 m/s and switches to ESTIMATE
-            svc.update_assumption(db, aeroplane.uuid, "design_speed_mps",
-                                  AssumptionWrite(estimate_value=20.0))
-            svc.switch_source(db, aeroplane.uuid, "design_speed_mps",
-                              AssumptionSourceSwitch(active_source="ESTIMATE"))
+            svc.update_assumption(
+                db, aeroplane.uuid, "design_speed_mps", AssumptionWrite(estimate_value=20.0)
+            )
+            svc.switch_source(
+                db,
+                aeroplane.uuid,
+                "design_speed_mps",
+                AssumptionSourceSwitch(active_source="ESTIMATE"),
+            )
             db.commit()
 
         with SessionLocal() as db:

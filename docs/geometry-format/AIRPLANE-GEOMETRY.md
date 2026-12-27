@@ -1155,13 +1155,17 @@ answers, in metres and kilograms:
 
 `evaluate(aircraft_id, mission=None, static_margin_target=None, values=None, battery_stroke_m=None,
 ballast_x_m=None)` sets the aircraft's static margin (a fraction of the main wing's MAC,
-0.10 = 10 %) beside what is known for its mission. It writes nothing and gives **no pass/fail
-verdict**.
+0.10 = 10 %) beside what is known for its mission. It writes nothing. **No judgement of the design is made; the limits of a competition class are
+compared as published.**
 
 - **A mission is required for a position.** Evaluation is per mission: an aerobatic model may be
   neutrally stable, a trainer should not be. Without `mission` the answer gives the values and says
   that no position can be stated. The missions are those of the selection graph (with `slow_flyer`
   for the former `park`) plus `racer`, `launch_glider` and `fpv`; an unknown one is refused with the list.
+  `mission` also takes a **competition class id** (case-insensitive; today `F3K`): the class runs as
+  its family (`F3K` as `throw_glider`: start value, sources, fleet examples) and the answer adds
+  `mission_class_id` and `class_rules`. An unknown mission is refused with both lists, the class
+  ids and the families.
   A fleet example's `class_basis` is `plan`, `published` or `assessed` (a reasoned assessment: `wording` is the
   reasoning, `where` names the sources).
 - **Values.** The neutral point per neutral-point world (`compute`'s `neutral-point`), the
@@ -1176,6 +1180,34 @@ verdict**.
   disagree, all are shown, and a mission that no source names says so. The flown plan models of
   that mission with the designer's CG marks and each mark's margin per world are **examples**, not
   a range.
+- **Class rules (gh-1620).** With a competition class as `mission`, `class_rules` gives the
+  class (`class_id`, `name`, `kind`, `status` `official` or `provisional`, `document` with title,
+  edition and effective date) and one entry per published limit: `rule_id`, a self-contained `text`,
+  `value` and `limit` in the rule book's unit (the comparison is made in canon units), `status`
+  `met | not_met | partly` (an interval over method worlds that straddles the limit) `|
+  not_checkable` (with `reason`) `| information` (the geometry cannot show it, or the rule book
+  states no limit), and `source` (document, edition, paragraph, page). `value_origin` says where
+  each compared value came from (the `aircraft-mass` of `values`, else the stored mass). The block
+  is null for a family alone. The limits are data (`aero_kernel/evaluation/mission_classes.json`,
+  see `docs/mission-classes/README.md`). Example, F3K, a design of 1.0 m span and 0.7 kg:
+
+  ```json
+  "mission": "throw_glider", "mission_class_id": "F3K",
+  "class_rules": {
+    "class_id": "F3K", "name": "Hand Launch Gliders", "status": "official",
+    "document": {"title": "FAI Sporting Code Section 4, Volume F3 Radio Control Soaring",
+                 "edition": "2025 Edition, Version 2", "effective": "2025-06-01"},
+    "rules": [
+      {"rule_id": "wingspan", "status": "met", "value": 1000.0, "limit": 1500.0, "unit": "mm",
+       "source": {"paragraph": "F3K.2.1", "page": "42", "edition": "2025 Edition, Version 2", "...": "..."}},
+      {"rule_id": "mass", "status": "not_met", "value": 700.0, "limit": 600.0, "unit": "g", "...": "..."},
+      {"rule_id": "nose-radius", "status": "information", "...": "..."}
+    ],
+    "value_origin": {"aircraft-mass": "the value passed in this request's `values` (aircraft-mass)",
+                     "wing-span": "computed from the stored geometry by the calculation core"}
+  }
+  ```
+
 - **Measures.** For the target and for each first-flight value: the CG per world and in the
   conservative world, in m and in mm behind the main wing's root leading edge (first section,
   y = 0), the shift from the current CG (positive aft) and, when the current CG is the complete
@@ -1236,7 +1268,7 @@ verdict**.
   side, and the n/alpha source above. The `caveat` says that the position replaces neither the
   static margin nor trimmability. A placement, not a verdict.
 
-- **Fleet comparison (gh-1597).** Thirteen figures carry a `fleet` list (a `fleet_reason` instead
+- **Fleet comparison (gh-1597).** Fifteen figures carry a `fleet` list (a `fleet_reason` instead
   when the figure could not be compared; both empty or null for every other figure): the
   design's value after a normalisation (`T / sqrt(b/g)` for `dutch_roll_period`, `T / (V/g)` for
   `phugoid_period`, `tau / (V/g)` for `roll_time_constant`, `omega * sqrt(MAC/g)` for
@@ -1263,6 +1295,15 @@ verdict**.
   roll figures name them only among models within a factor of 1.5 of the design's V * MAC (a
   setting, not sourced) and say that their error probably depends on the Reynolds number. The
   `position` of an unconfirmed dutch-roll damping stays `no position: not confirmed`.
+  The two full-travel pitch accelerations of simulation scenario S2 (`full_pull_pitch_acceleration`,
+  pull positive, and `full_push_pitch_acceleration`, push negative; `rad/s2`) join the same way:
+  shown raw and as `a * MAC / g` (the design's mean aerodynamic chord from the kernel, g =
+  9.80665 m/s^2), compared unconfirmed against unconfirmed, with no nearest models because the
+  value follows the pitch inertia and the control travel, not the Reynolds number. Their notes say
+  that the figure depends on the pitch inertia (mostly estimated) and on the control travel in the
+  optional `conditions.elevator_deflection_deg` (trailing edge down positive; the design's value
+  is shown in the notes when given, the fleet is not normalised by it), and that a high value
+  together with a small static margin is a hint, not a verdict: neither number separates alone.
   No bound, no verdict.
 
 - **Directional stability (gh-1605).** The block `directional` shows the kernel's

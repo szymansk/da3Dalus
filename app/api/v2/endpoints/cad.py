@@ -166,7 +166,9 @@ async def start_wing_tessellation(
 
         from app.converters.model_schema_converters import wing_model_to_asb_wing_schema
 
-        wing_schema = wing_model_to_asb_wing_schema(wing)
+        from app.services.create_wing_configuration import resolve_wing_airfoils
+
+        wing_schema = resolve_wing_airfoils(wing_model_to_asb_wing_schema(wing))
         wing_schema_pickle = pickle.dumps(wing_schema)
 
         tessellation_service.start_tessellation_task(

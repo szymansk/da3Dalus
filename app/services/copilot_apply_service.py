@@ -456,13 +456,13 @@ def apply_edits(
                 seg_before_idx = effective_at_index - 1  # 0-based segment index before the new xsec
                 if seg_before_idx < n and segs[seg_before_idx].get("tip_airfoil"):
                     prev_tip_airfoil_str = segs[seg_before_idx]["tip_airfoil"].get(
-                        "airfoil", "./components/airfoils/rg15.dat"
+                        "airfoil", "rg15"
                     )
                 else:
                     prev_tip_airfoil_str = (
-                        segs[-1]["tip_airfoil"].get("airfoil", "./components/airfoils/rg15.dat")
+                        segs[-1]["tip_airfoil"].get("airfoil", "rg15")
                         if segs and segs[-1].get("tip_airfoil")
-                        else "./components/airfoils/rg15.dat"
+                        else "rg15"
                     )
 
                 new_airfoil = op.airfoil if op.airfoil is not None else prev_tip_airfoil_str

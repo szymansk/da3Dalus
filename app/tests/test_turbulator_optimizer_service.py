@@ -280,14 +280,28 @@ class TestComputeTurbulatorDeltaCd0:
 
         results = [
             SectionOptimizerResult(
-                y_m=0.1, chord_m=0.2, re_local=200_000, cl=0.6,
-                xtr_opt=0.4, cd_clean=0.030, cd_tripped=0.020, delta_cd=-0.010,
-                warnings=[], section_area_m2=0.1,
+                y_m=0.1,
+                chord_m=0.2,
+                re_local=200_000,
+                cl=0.6,
+                xtr_opt=0.4,
+                cd_clean=0.030,
+                cd_tripped=0.020,
+                delta_cd=-0.010,
+                warnings=[],
+                section_area_m2=0.1,
             ),
             SectionOptimizerResult(
-                y_m=0.3, chord_m=0.15, re_local=150_000, cl=0.5,
-                xtr_opt=0.4, cd_clean=0.025, cd_tripped=0.018, delta_cd=-0.007,
-                warnings=[], section_area_m2=0.08,
+                y_m=0.3,
+                chord_m=0.15,
+                re_local=150_000,
+                cl=0.5,
+                xtr_opt=0.4,
+                cd_clean=0.025,
+                cd_tripped=0.018,
+                delta_cd=-0.007,
+                warnings=[],
+                section_area_m2=0.08,
             ),
         ]
         s_ref = 0.4
@@ -304,15 +318,28 @@ class TestComputeTurbulatorDeltaCd0:
 
         results = [
             SectionOptimizerResult(
-                y_m=0.1, chord_m=0.2, re_local=200_000, cl=0.6,
-                xtr_opt=0.4, cd_clean=0.030, cd_tripped=0.020, delta_cd=-0.010,
-                warnings=[], section_area_m2=0.1,
+                y_m=0.1,
+                chord_m=0.2,
+                re_local=200_000,
+                cl=0.6,
+                xtr_opt=0.4,
+                cd_clean=0.030,
+                cd_tripped=0.020,
+                delta_cd=-0.010,
+                warnings=[],
+                section_area_m2=0.1,
             ),
             SectionOptimizerResult(
-                y_m=0.3, chord_m=0.15, re_local=150_000, cl=0.5,
-                xtr_opt=float("nan"), cd_clean=float("nan"), cd_tripped=float("nan"),
+                y_m=0.3,
+                chord_m=0.15,
+                re_local=150_000,
+                cl=0.5,
+                xtr_opt=float("nan"),
+                cd_clean=float("nan"),
+                cd_tripped=float("nan"),
                 delta_cd=float("nan"),
-                warnings=["NaN cd"], section_area_m2=0.08,
+                warnings=["NaN cd"],
+                section_area_m2=0.08,
             ),
         ]
         s_ref = 0.4
@@ -342,14 +369,28 @@ class TestComputeTurbulatorDeltaCd0:
         s_ref = 0.40
         results = [
             SectionOptimizerResult(
-                y_m=0.1, chord_m=0.2, re_local=200_000, cl=0.6,
-                xtr_opt=0.4, cd_clean=0.030, cd_tripped=0.020, delta_cd=-0.010,
-                warnings=[], section_area_m2=0.12,
+                y_m=0.1,
+                chord_m=0.2,
+                re_local=200_000,
+                cl=0.6,
+                xtr_opt=0.4,
+                cd_clean=0.030,
+                cd_tripped=0.020,
+                delta_cd=-0.010,
+                warnings=[],
+                section_area_m2=0.12,
             ),
             SectionOptimizerResult(
-                y_m=0.3, chord_m=0.15, re_local=150_000, cl=0.5,
-                xtr_opt=0.4, cd_clean=0.025, cd_tripped=0.018, delta_cd=-0.007,
-                warnings=[], section_area_m2=0.08,
+                y_m=0.3,
+                chord_m=0.15,
+                re_local=150_000,
+                cl=0.5,
+                xtr_opt=0.4,
+                cd_clean=0.025,
+                cd_tripped=0.018,
+                delta_cd=-0.007,
+                warnings=[],
+                section_area_m2=0.08,
             ),
         ]
         # half-sum = (-0.010 * 0.12 + -0.007 * 0.08) / 0.40
@@ -359,7 +400,7 @@ class TestComputeTurbulatorDeltaCd0:
 
         # Symmetric wing: result must equal 2 × the half-span sum
         assert delta_sym == pytest.approx(2.0 * half_sum, rel=1e-9), (
-            f"Symmetric ΔCD0={delta_sym:.6f} should be 2×{half_sum:.6f}={2*half_sum:.6f}"
+            f"Symmetric ΔCD0={delta_sym:.6f} should be 2×{half_sum:.6f}={2 * half_sum:.6f}"
         )
         # Non-symmetric: unchanged (turbulator on one side only)
         assert delta_asym == pytest.approx(half_sum, rel=1e-9)
@@ -376,9 +417,16 @@ class TestComputeTurbulatorDeltaCd0:
         s_ref = 0.40
         results = [
             SectionOptimizerResult(
-                y_m=0.2, chord_m=0.2, re_local=200_000, cl=0.6,
-                xtr_opt=0.4, cd_clean=0.030, cd_tripped=0.020, delta_cd=-0.010,
-                warnings=[], section_area_m2=0.20,
+                y_m=0.2,
+                chord_m=0.2,
+                re_local=200_000,
+                cl=0.6,
+                xtr_opt=0.4,
+                cd_clean=0.030,
+                cd_tripped=0.020,
+                delta_cd=-0.010,
+                warnings=[],
+                section_area_m2=0.20,
             ),
         ]
         expected = -0.010 * 0.20 / s_ref
@@ -395,9 +443,16 @@ class TestComputeTurbulatorDeltaCd0:
         s_ref = 0.40
         results = [
             SectionOptimizerResult(
-                y_m=0.2, chord_m=0.2, re_local=200_000, cl=0.6,
-                xtr_opt=0.4, cd_clean=0.030, cd_tripped=0.020, delta_cd=-0.010,
-                warnings=[], section_area_m2=0.20,
+                y_m=0.2,
+                chord_m=0.2,
+                re_local=200_000,
+                cl=0.6,
+                xtr_opt=0.4,
+                cd_clean=0.030,
+                cd_tripped=0.020,
+                delta_cd=-0.010,
+                warnings=[],
+                section_area_m2=0.20,
             ),
         ]
         # Default (no wing_symmetric kwarg) must behave as wing_symmetric=False
@@ -438,9 +493,7 @@ class TestTurbulatorLdSummary:
         from app.services.turbulator_optimizer_service import compute_ld_summary
 
         summary = compute_ld_summary(cl=0.55, cd_clean=0.03, delta_cd0=-0.005)
-        assert summary.delta_l_d == pytest.approx(
-            summary.l_d_tripped - summary.l_d_clean, abs=1e-9
-        )
+        assert summary.delta_l_d == pytest.approx(summary.l_d_tripped - summary.l_d_clean, abs=1e-9)
 
 
 # ---------------------------------------------------------------------------
@@ -504,9 +557,7 @@ class TestRunOptimizerSectionScope:
 
         sections = self._make_section_data()
         result = run_turbulator_optimizer(sections=sections, s_ref=0.30, scope="whole")
-        xtr_opts = [
-            s.xtr_opt for s in result.sections if not math.isnan(s.xtr_opt)
-        ]
+        xtr_opts = [s.xtr_opt for s in result.sections if not math.isnan(s.xtr_opt)]
         # All sections should get the same xtr_opt under 'whole' scope
         if xtr_opts:
             assert all(abs(x - xtr_opts[0]) < 1e-9 for x in xtr_opts)
@@ -542,8 +593,7 @@ class TestOptimizerRealNeuralFoil:
 
         if math.isnan(result.xtr_opt):
             pytest.skip(
-                f"NeuralFoil convergence failure (NaN xtr_opt). "
-                f"Warnings: {result.warnings}"
+                f"NeuralFoil convergence failure (NaN xtr_opt). Warnings: {result.warnings}"
             )
 
         assert 0.2 <= result.xtr_opt <= 0.9, f"xtr_opt={result.xtr_opt} out of grid range"

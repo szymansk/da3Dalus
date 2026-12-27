@@ -60,9 +60,7 @@ def _run_alembic(db_url: str, command: str) -> None:
     )
     if result.returncode != 0:
         raise RuntimeError(
-            f"alembic {command!r} failed:\n"
-            f"STDOUT:\n{result.stdout}\n"
-            f"STDERR:\n{result.stderr}"
+            f"alembic {command!r} failed:\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
         )
 
 
@@ -170,7 +168,9 @@ class TestGh903Migration:
                 "provenance_message_id",
                 "preview_png",
             ):
-                assert expected in cols, f"Column '{expected}' missing from aeroplanes after upgrade"
+                assert expected in cols, (
+                    f"Column '{expected}' missing from aeroplanes after upgrade"
+                )
         finally:
             conn.close()
 
@@ -201,9 +201,7 @@ class TestGh903Migration:
             )
             branch_root_ids = {b[0] for b in branches}
             for ap_id in ap_ids:
-                assert ap_id in branch_root_ids, (
-                    f"Aeroplane {ap_id} has no main branch"
-                )
+                assert ap_id in branch_root_ids, f"Aeroplane {ap_id} has no main branch"
             for root_id, head_id, name, is_main in branches:
                 assert name == "main", f"Branch name should be 'main', got {name!r}"
                 assert root_id == head_id, "root_id and head_id should both be the aeroplane id"
@@ -223,9 +221,7 @@ class TestGh903Migration:
             ).fetchall()
             assert len(rows) == len(ap_ids)
             for ap_id, root_id, branch_id, is_immutable in rows:
-                assert root_id == ap_id, (
-                    f"Aeroplane {ap_id}: root_id should be self, got {root_id}"
-                )
+                assert root_id == ap_id, f"Aeroplane {ap_id}: root_id should be self, got {root_id}"
                 assert branch_id is not None, (
                     f"Aeroplane {ap_id}: branch_id must not be null after backfill"
                 )

@@ -22,23 +22,51 @@ import hashlib
 import math
 import os
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from types import ModuleType
-from typing import Optional
+from typing import Iterator, Optional
+
+from sqlalchemy.orm import Session
 
 from app.converters.openvsp_importer import ImportContext
-from app.core.config import AIRFOILS_DIR as _CANONICAL_AIRFOILS_DIR
+from app.services import airfoil_service
 
-
-# Absolute, CWD-independent (single source of truth in app.core.config).
-# Must match the read-side dir in create_wing_configuration so airfoils
-# written during import are found by analysis/UI regardless of working
-# directory. Tests monkeypatch this module attribute to a tmp directory.
-AIRFOILS_DIR: Path = _CANONICAL_AIRFOILS_DIR
-
-# Cosine-spaced default resolution for generated NACA .dat files.
+# Cosine-spaced default resolution for generated NACA contours.
 # Matches the density of the hand-curated files in components/airfoils.
 _NACA_DAT_HALF_POINTS = 80
+
+# Imported airfoils are rows of the airfoil table (gh-1583), closed: a contour read from a plan
+# or generated from a NACA designation is not edited afterwards.
+_IMPORT_SOURCE = "openvsp-import"
+
+
+@contextmanager
+def _writing_session(db: Session | None) -> Iterator[Session]:
+    """The caller's session (its transaction commits), else an own session committed on exit."""
+    if db is not None:
+        yield db
+        return
+    with airfoil_service.writer_session() as own:
+        yield own
+
+
+def _store_closed(name: str, coordinates: "CoordList", *, db: Session | None = None) -> str:
+    """Insert a closed airfoil (points rounded to 6 decimals, as the files were); return its name.
+
+    Idempotent: the same name with the same contour is a no-op.
+    """
+    rounded = [[round(float(x), 6), round(float(y), 6)] for x, y in coordinates]
+    with _writing_session(db) as session:
+        return airfoil_service.create_airfoil(
+            session, name, rounded, closed=True, source=_IMPORT_SOURCE
+        ).name
+
+
+def _known_name(name: str, db: Session | None) -> str | None:
+    """The stored name of an airfoil that already exists (row, or tracked seed file), else None."""
+    with _writing_session(db) as session:
+        return airfoil_service.stored_airfoil_name(session, name)
 
 
 # ---------------------------------------------------------------------------
@@ -179,32 +207,18 @@ def ensure_naca4_dat(
     camber: float,
     camber_loc: float,
     thick_chord: float,
-    airfoils_dir: Path | None = None,
-) -> Path:
-    """Write ``{airfoils_dir}/{name}.dat`` if it doesn't already exist.
+    db: Session | None = None,
+) -> str:
+    """Insert the NACA 4-digit contour as a closed airfoil ``name``, unless that name exists.
 
-    Idempotent: returns the path either way. Never raises — on write
-    failure (e.g. read-only fs) it logs nothing and returns the path
-    the caller should record; the downstream renderer will degrade
-    gracefully when the file is missing.
+    Idempotent: returns the stored name either way. ``db`` is the caller's session; without
+    one the row is committed in a session of its own.
     """
-    target_dir = airfoils_dir if airfoils_dir is not None else AIRFOILS_DIR
-    target = target_dir / f"{name}.dat"
-    if target.exists():
-        return target
-    try:
-        target_dir.mkdir(parents=True, exist_ok=True)
-        coords = naca4_coordinates(camber=camber, camber_loc=camber_loc, thick_chord=thick_chord)
-        # Header: airfoil name on its own line (XFOIL / Selig convention).
-        header = name.upper().replace("NACA", "NACA ") if name.lower().startswith("naca") else name
-        lines = [header.strip()]
-        for x, y in coords:
-            lines.append(f"{x:.6f}  {y:.6f}")
-        target.write_text("\n".join(lines) + "\n")
-    except OSError:
-        # Read-only fs / permission error — don't crash the import.
-        pass
-    return target
+    known = _known_name(name, db)
+    if known is not None:
+        return known
+    coords = naca4_coordinates(camber=camber, camber_loc=camber_loc, thick_chord=thick_chord)
+    return _store_closed(name, coords, db=db)
 
 
 # ---------------------------------------------------------------------------
@@ -360,19 +374,18 @@ def ensure_naca5_dat(
     camber_loc: float,
     reflex: float,
     thick_chord: float,
-    airfoils_dir: Path | None = None,
+    db: Session | None = None,
     ctx: Optional["ImportContext"] = None,
     component_name: str = "",
-) -> Path:
-    """Write ``{airfoils_dir}/{name}.dat`` for a NACA 5-digit airfoil.
+) -> str:
+    """Insert a NACA 5-digit contour as a closed airfoil ``name``, unless that name exists.
 
-    Idempotent (skips when the file already exists). When the
+    Idempotent (skips when the airfoil exists). When the
     OpenVSP-supplied camber-position is out of the tabulated range
     (P ∉ {1..5} standard, {2..5} reflex), the function emits an
-    import warning via ``ctx`` (when provided) and returns the path
-    that would have been written without writing anything — the
-    schema's ``airfoil`` reference becomes dangling, which the
-    downstream renderer falls back on a curved default.
+    import warning via ``ctx`` (when provided) and returns the name
+    that would have been stored without storing anything — the
+    schema's ``airfoil`` reference becomes dangling and is reported as missing.
 
     Parameters
     ----------
@@ -390,10 +403,9 @@ def ensure_naca5_dat(
     thick_chord
         Thickness-to-chord ratio (0.12 for the canonical TT=12).
     """
-    target_dir = airfoils_dir if airfoils_dir is not None else AIRFOILS_DIR
-    target = target_dir / f"{name}.dat"
-    if target.exists():
-        return target
+    known = _known_name(name, db)
+    if known is not None:
+        return known
 
     # Recover the P digit from CamberLoc (P × 0.05 = camber_loc).
     p_digit = max(0, min(9, round(camber_loc * 20)))
@@ -414,18 +426,9 @@ def ensure_naca5_dat(
                 reason=str(exc),
                 severity="warning",
             )
-        return target
+        return name
 
-    try:
-        target_dir.mkdir(parents=True, exist_ok=True)
-        header = name.upper().replace("NACA", "NACA ") if name.lower().startswith("naca") else name
-        lines = [header.strip()]
-        for x, y in coords:
-            lines.append(f"{x:.6f}  {y:.6f}")
-        target.write_text("\n".join(lines) + "\n")
-    except OSError:
-        pass
-    return target
+    return _store_closed(name, coords, db=db)
 
 
 # ---------------------------------------------------------------------------
@@ -562,12 +565,12 @@ def ensure_naca_a_family_dat(
     a: float,
     design_cl: float,
     thick_chord: float,
-    airfoils_dir: Path | None = None,
+    db: Session | None = None,
     ctx: Optional["ImportContext"] = None,
     component_name: str = "",
-) -> Path:
-    """Write ``{airfoils_dir}/{name}.dat`` for an "a"-family-mean-line
-    airfoil. Idempotent, never raises.
+) -> str:
+    """Insert an "a"-family-mean-line contour as a closed airfoil ``name``,
+    unless that name exists. Idempotent.
 
     Used by:
     * NACA 6-series xsecs (``XS_SIX_SERIES``) — VSP carries
@@ -581,10 +584,9 @@ def ensure_naca_a_family_dat(
     importer warning is emitted; OpenVSP enforces the range upstream
     but the clamp prevents log-of-negative crashes on corrupt input.
     """
-    target_dir = airfoils_dir if airfoils_dir is not None else AIRFOILS_DIR
-    target = target_dir / f"{name}.dat"
-    if target.exists():
-        return target
+    known = _known_name(name, db)
+    if known is not None:
+        return known
 
     if a < 0.0 or a > 1.0:
         if ctx is not None:
@@ -609,27 +611,9 @@ def ensure_naca_a_family_dat(
                 reason=f"a-family mean-line generation failed: {exc}",
                 severity="warning",
             )
-        return target
+        return name
 
-    try:
-        target_dir.mkdir(parents=True, exist_ok=True)
-        # Header convention: uppercase digits/series ID, lowercase ``a``
-        # in the mean-line suffix to match the canonical NACA designation
-        # ("NACA 65-410, a=0.5"). The body uppercases the bare name but
-        # preserves the ``-a`` token verbatim.
-        if name.lower().startswith("naca"):
-            head, _, suffix = name.partition("-a")
-            head_up = head.upper().replace("NACA", "NACA ")
-            header = f"{head_up}-a{suffix}" if suffix else head_up
-        else:
-            header = name
-        lines = [header.strip()]
-        for x, y in coords:
-            lines.append(f"{x:.6f}  {y:.6f}")
-        target.write_text("\n".join(lines) + "\n")
-    except OSError:
-        pass
-    return target
+    return _store_closed(name, coords, db=db)
 
 
 # ---------------------------------------------------------------------------
@@ -703,12 +687,6 @@ def _read_dat_coords(path: Path) -> CoordList:
     return coords
 
 
-def _write_selig_dat(target: Path, coordinates: CoordList, *, name: str) -> None:
-    lines = [name]
-    lines += [f"{float(x):.6f} {float(y):.6f}" for x, y in coordinates]
-    target.write_text("\n".join(lines) + "\n")
-
-
 def _dedup_consecutive_points(coordinates: CoordList, *, tol: float = 1e-9) -> CoordList:
     """Drop consecutive duplicate (within ``tol``) coordinate pairs (gh-789).
 
@@ -728,34 +706,33 @@ def _dedup_consecutive_points(coordinates: CoordList, *, tol: float = 1e-9) -> C
     return out
 
 
-def write_imported_airfoil_dat(coordinates: CoordList, *, tag: str = "vsp_imported") -> str:
-    """Store an imported/derived airfoil under a **content-hash** filename
-    and return its relative path (gh-795).
+def write_imported_airfoil_dat(
+    coordinates: CoordList, *, tag: str = "vsp_imported", db: Session | None = None
+) -> str:
+    """Store an imported/derived airfoil as a closed row under a **content-hash** name
+    and return that name (gh-795, gh-1583).
 
-    Re-import of the same geometry maps to the same ``{tag}_{hash}.dat``
-    and the write is skipped (dedup). Used both for VSP-exported anchor
-    profiles and for morphed intermediate profiles (gh-796).
+    Re-import of the same geometry maps to the same ``{tag}_{hash}`` and the insert is a
+    no-op (dedup). Used both for VSP-exported anchor profiles and for morphed intermediate
+    profiles (gh-796). ``db`` is the caller's session; without one the row is committed in
+    a session of its own.
 
-    Consecutive duplicate points are removed before hashing/writing so the
-    stored ``.dat`` never trips AeroSandbox's repanel duplicate-point guard
-    (gh-789).
+    Consecutive duplicate points are removed before hashing/storing so the stored contour
+    never trips AeroSandbox's repanel duplicate-point guard (gh-789).
     """
     coordinates = _dedup_consecutive_points(coordinates)
-    AIRFOILS_DIR.mkdir(parents=True, exist_ok=True)
-    fname = f"{tag}_{_coords_hash(coordinates)}.dat"
-    target = AIRFOILS_DIR / fname
-    if not target.exists():
-        _write_selig_dat(target, coordinates, name=fname[:-4])
-    return f"./components/airfoils/{fname}"
+    return _store_closed(f"{tag}_{_coords_hash(coordinates)}", coordinates, db=db)
 
 
 def _resolve_coords(ref: str) -> Optional[CoordList]:
     """Resolve an airfoil reference (NACA name or ``.dat`` path) to
-    coordinates (gh-796). Tries the path as-is, under ``AIRFOILS_DIR``,
-    and as ``<name>.dat``; falls back to AeroSandbox's named library for
-    bare NACA names. Returns ``None`` if nothing resolves."""
-    for cand in (Path(ref), AIRFOILS_DIR / Path(ref).name, AIRFOILS_DIR / f"{ref}.dat"):
-        if cand.exists():
+    coordinates (gh-796). Reads the file the airfoil table materialises for the
+    reference (gh-1583), else the file the reference names; falls back to AeroSandbox's
+    named library for bare NACA names. Returns ``None`` if nothing resolves."""
+    from app.services.create_wing_configuration import _resolve_airfoil_reference
+
+    for cand in (Path(_resolve_airfoil_reference(ref)), Path(ref)):
+        if cand.is_file():
             coords = _read_dat_coords(cand)
             if coords:
                 return coords
@@ -765,7 +742,7 @@ def _resolve_coords(ref: str) -> Optional[CoordList]:
         af = asb.Airfoil(name=ref)
         if af.coordinates is not None:
             return [(float(x), float(y)) for x, y in af.coordinates]
-    except (ImportError, ModuleNotFoundError, ValueError, KeyError, TypeError):
+    except ImportError, ModuleNotFoundError, ValueError, KeyError, TypeError:
         # asb absent or the name isn't in its library — expected misses.
         pass
     return None
@@ -774,7 +751,7 @@ def _resolve_coords(ref: str) -> Optional[CoordList]:
 # Content-keyed cache of Kulfan fits: the SLSQP fit is the expensive part
 # of morphing, and the augmenter morphs every insert of a pair from the
 # same two anchors. Keyed by coordinate-content hash (not file path), so
-# it's correct regardless of AIRFOILS_DIR and safe across imports/tests.
+# it's correct regardless of where an airfoil is stored and safe across imports/tests.
 _KULFAN_FIT_CACHE: dict[str, Optional[tuple]] = {}
 
 
@@ -873,12 +850,12 @@ def _raw_blend(ca: CoordList, cb: CoordList, t: float) -> Optional[CoordList]:
     return [(float(x), float(y)) for x, y in upper + lower[1:]]
 
 
-def morph_airfoils(ref_a: str, ref_b: str, t: float) -> Optional[str]:
+def morph_airfoils(ref_a: str, ref_b: str, t: float, *, db: Session | None = None) -> Optional[str]:
     """Morph between two airfoil references at fraction ``t`` and store the
-    result under a content-hash ``vsp_morph_*.dat`` (gh-796).
+    result as a closed airfoil under a content-hash ``vsp_morph_*`` name (gh-796).
 
     Kulfan/CST interpolation first (smooth, always-valid); raw coordinate
-    blend as fallback. Returns the relative ``.dat`` path, or ``None`` if
+    blend as fallback. Returns the airfoil name, or ``None`` if
     neither anchor resolves / both methods fail — the caller then assigns
     the nearer anchor's airfoil so the geometric form is still captured.
     """
@@ -897,7 +874,23 @@ def morph_airfoils(ref_a: str, ref_b: str, t: float) -> Optional[str]:
             return None
     if not coords:
         return None
-    return write_imported_airfoil_dat(coords, tag="vsp_morph")
+    return write_imported_airfoil_dat(coords, tag="vsp_morph", db=db)
+
+
+def _vsp_export_coords(vsp: ModuleType, geom_id: str, u: float) -> CoordList:
+    """Export an XSec's contour with ``vsp.WriteSeligAirfoil`` through a throwaway temp file."""
+    # Collision-safe OS temp name (geom_id may contain unsafe chars).
+    fd, tmp_name = tempfile.mkstemp(prefix="_tmp_export_", suffix=".dat")
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        vsp.WriteSeligAirfoil(str(tmp), geom_id, float(u))
+        return _read_dat_coords(tmp) if tmp.exists() else []
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
 
 
 def _export_selig(
@@ -908,44 +901,28 @@ def _export_selig(
     tag: str = "vsp_imported",
 ) -> str:
     """Export an XSec's airfoil via ``vsp.WriteSeligAirfoil`` and store it
-    under a content-hash filename (gh-795).
+    as a closed airfoil under a content-hash name (gh-795, gh-1583).
 
     VSP writes by path, so we export to a throwaway temp file, read the
-    coordinates back, and re-store them under ``{tag}_{hash}.dat`` so
-    identical geometry dedups across re-imports. Returns a relative path
-    the WingXSecSchema can store.
+    coordinates back, and store them as ``{tag}_{hash}`` so identical
+    geometry dedups across re-imports. Returns the airfoil name the
+    WingXSecSchema stores.
     """
-    AIRFOILS_DIR.mkdir(parents=True, exist_ok=True)
     u = foilsurf_u_for_xs(vsp, xsurf, xs_index)
     if u is None:
         # End-cap — call with 0.0 to keep behaviour deterministic.
         u = 0.0
-    # Collision-safe OS temp name (geom_id may contain unsafe chars).
-    fd, tmp_name = tempfile.mkstemp(prefix="_tmp_export_", suffix=".dat", dir=AIRFOILS_DIR)
-    os.close(fd)
-    tmp = Path(tmp_name)
-    vsp.WriteSeligAirfoil(str(tmp), geom_id, float(u))
-    coords = _read_dat_coords(tmp) if tmp.exists() else []
-    try:
-        tmp.unlink()
-    except OSError:
-        pass
+    coords = _vsp_export_coords(vsp, geom_id, u)
     if coords:
         return write_imported_airfoil_dat(coords, tag=tag)
-    # Defensive fallback (should not happen for valid geometry): re-export
-    # to a sanitized name and still route through the content-hash sink so
-    # the result dedups like every other imported airfoil.
+    # Defensive fallback (should not happen for valid geometry): export once more and still
+    # route through the content-hash sink so the result dedups like every other imported airfoil.
+    retry = _vsp_export_coords(vsp, geom_id, u)
+    if retry:
+        return write_imported_airfoil_dat(retry, tag=tag)
+    # Nothing readable: a name without a row, which the application reports as missing.
     safe_id = "".join(c if c.isalnum() else "_" for c in str(geom_id))
-    fallback = AIRFOILS_DIR / f"{tag}_{safe_id}_xsec{xs_index}.dat"
-    vsp.WriteSeligAirfoil(str(fallback), geom_id, float(u))
-    fb_coords = _read_dat_coords(fallback) if fallback.exists() else []
-    if fb_coords:
-        try:
-            fallback.unlink()
-        except OSError:
-            pass
-        return write_imported_airfoil_dat(fb_coords, tag=tag)
-    return f"./components/airfoils/{fallback.name}"
+    return f"{tag}_{safe_id}_xsec{xs_index}"
 
 
 # ---------------------------------------------------------------------------
@@ -971,8 +948,8 @@ def import_airfoil_from_xsec(
 ) -> str:
     """Resolve a single XSec's airfoil to a string the schema accepts.
 
-    Returns either a NACA name (``"naca2412"``) or a relative path
-    to a Selig ``.dat`` file written under :data:`AIRFOILS_DIR`.
+    Returns the name of an airfoil (``"naca2412"``, ``"vsp_imported_<hash>"``); the importer
+    has inserted it into the airfoil table as a closed airfoil.
     Never raises; on unknown shapes it falls back to a Selig export
     and adds a warning to ``ctx``.
     """
@@ -1177,4 +1154,4 @@ def import_airfoil_from_xsec(
     except Exception:
         # As an absolute last resort, return a placeholder so the
         # schema stays valid.
-        return "./components/airfoils/naca0012.dat"
+        return "naca0012"

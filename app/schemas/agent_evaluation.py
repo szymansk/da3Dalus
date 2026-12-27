@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from aero_kernel.evaluation.class_rules import ClassRuleResult
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.agent_interface import (
@@ -184,6 +185,14 @@ class DynamicConditions(BaseModel):
     )
     cg_x_m: float | None = Field(
         default=None, description="x of the centre of gravity in metres (aeroplane frame, x aft)."
+    )
+    elevator_deflection_deg: float | None = Field(
+        default=None,
+        description=(
+            "Elevator deflection in degrees the figure was computed at (the largest one used for "
+            "the full-travel pitch accelerations; trailing edge down positive); null if not "
+            "applicable."
+        ),
     )
 
 
@@ -432,12 +441,49 @@ class AgentDirectional(BaseModel):
     caveat: str
 
 
+class AgentClassDocument(BaseModel):
+    """The rule book edition a class is taken from."""
+
+    title: str
+    edition: str
+    effective: str = Field(description="The date the edition takes effect, ISO 8601.")
+
+
+class AgentClassRules(BaseModel):
+    """The limits of a competition class compared with the design, as published (gh-1620).
+
+    No judgement of the design is made: each limit is compared as the rule book states it, and what
+    the geometry cannot show is given as information.
+    """
+
+    class_id: str = Field(description="The class identifier, e.g. `F3K`.")
+    name: str
+    kind: str
+    status: Literal["official", "provisional"]
+    document: AgentClassDocument
+    rules: list[ClassRuleResult] = Field(
+        description="One result per limit: value and limit in the rule book's unit, the status "
+        "(met, not_met, partly, not_checkable, information) and the source with paragraph and page."
+    )
+    value_origin: dict[str, str] = Field(
+        description="Where each compared value came from, by canon slug."
+    )
+    statement: str
+
+
 class AgentEvaluation(BaseModel):
     """The static margin of a stored aircraft, per neutral-point world, for a mission."""
 
     aircraft_id: str
     state: AgentState
-    mission: str | None
+    mission: str | None = Field(
+        description="The mission family the answer is computed for (the vocabulary of the bands); "
+        "for a competition class given as `mission`, the class's family."
+    )
+    mission_class_id: str | None = Field(
+        default=None,
+        description="The competition class given as `mission` (e.g. `F3K`); null for a family only.",
+    )
     position_statement: str
     neutral_point: AgentQuantityResult
     mean_aerodynamic_chord: AgentQuantityResult
@@ -456,6 +502,11 @@ class AgentEvaluation(BaseModel):
     )
     warnings: list[AgentMessage] = Field(
         default_factory=list, description="Caveats about the aircraft's input, from compute."
+    )
+    class_rules: AgentClassRules | None = Field(
+        default=None,
+        description="The limits of the competition class given as `mission`, compared as "
+        "published; null for a family only.",
     )
     dynamic: AgentDynamic | None = Field(
         default=None,

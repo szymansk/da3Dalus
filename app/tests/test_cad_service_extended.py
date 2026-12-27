@@ -558,8 +558,9 @@ class TestConvertWingToPickle:
         with pytest.raises(InternalError, match="Wing data conversion failed"):
             cad_service._convert_wing_to_pickle(wing, "w1", "plane-1")
 
+    @patch("app.services.cad_service.resolve_wing_airfoils", side_effect=lambda schema: schema)
     @patch("app.services.cad_service.wing_model_to_asb_wing_schema")
-    def test_successful_conversion_returns_bytes(self, mock_convert):
+    def test_successful_conversion_returns_bytes(self, mock_convert, _resolve):
         # Use a picklable object (a plain string) as the schema stand-in
         mock_convert.return_value = "fake-wing-schema"
         result = cad_service._convert_wing_to_pickle(MagicMock(), "w1", "plane-1")
