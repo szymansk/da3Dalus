@@ -34,6 +34,7 @@ from app.core.exceptions import (
     ValidationError,
 )
 from app.db.session import get_db
+from app.models.airfoil import AirfoilModel
 from app.schemas.airfoil import (
     AirfoilImportResult,
     AirfoilRead,
@@ -183,18 +184,38 @@ def _normalize_dat_filename(file_name: str) -> str:
 
 
 def _find_airfoil_filename(file_name: str) -> str | None:
-    if not AIRFOILS_DIR.exists():
-        return None
-
+    """The file name of an airfoil: a tracked file of the folder, else its row in the table."""
     wanted = file_name.lower()
-    for entry in AIRFOILS_DIR.iterdir():
-        if entry.is_file() and entry.suffix.lower() == ".dat" and entry.name.lower() == wanted:
-            return entry.name
-    return None
+    if AIRFOILS_DIR.exists():
+        for entry in AIRFOILS_DIR.iterdir():
+            if entry.is_file() and entry.suffix.lower() == ".dat" and entry.name.lower() == wanted:
+                return entry.name
+    with airfoil_service.reader_session() as db:
+        stored = airfoil_service.stored_airfoil_name(db, wanted)
+    return f"{stored}.dat" if stored is not None else None
 
 
 def _relative_airfoil_path(file_name: str) -> str:
     return (AIRFOILS_DIR / file_name).as_posix()
+
+
+def _table_only_list_entries(file_stems: set[str]) -> list[AirfoilListEntryResponse]:
+    """List entries for airfoils that exist as rows only (written since gh-1583 slice 3).
+
+    ``relative_path`` is the path a file of that name would have: nothing is written there.
+    """
+    with airfoil_service.reader_session() as db:
+        rows = db.query(AirfoilModel).all()
+        return [
+            AirfoilListEntryResponse(
+                airfoil_name=row.name,
+                file_name=f"{row.name}.dat",
+                relative_path=_relative_airfoil_path(f"{row.name}.dat"),
+                size_bytes=len(airfoil_service.dat_text(row).encode("utf-8")),
+            )
+            for row in rows
+            if row.name.lower() not in file_stems
+        ]
 
 
 def _resolve_base_url(request: Request | None, settings: Settings) -> str:
@@ -221,6 +242,14 @@ def _resolve_airfoil_file(airfoil_name: str) -> tuple[str, Path]:
         )
     file_path = AIRFOILS_DIR / known_file_name
     if not file_path.is_file():
+        # Airfoils written since gh-1583 slice 3 exist only as rows; read them through the cache.
+        with airfoil_service.reader_session() as db:
+            try:
+                return known_file_name, airfoil_service.materialise_dat(
+                    db, airfoil_service.airfoil_reference_name(known_file_name)
+                )
+            except NotFoundError:
+                pass
         raise NotFoundError(
             message=f"Airfoil-Datei '{known_file_name}' existiert nicht.",
             details={"file_name": known_file_name},
@@ -435,10 +464,13 @@ def _plot_cd_vs_cl(results: list[dict[str, Any]]) -> plt.Figure:
     return figure
 
 
-def _save_airfoil_dat(file_name: str, dat_bytes: bytes, overwrite: bool) -> AirfoilUploadResponse:
-    exists = airfoil_service.save_airfoil_dat(AIRFOILS_DIR, file_name, dat_bytes, overwrite)
+def _save_airfoil_dat(
+    db: Session, file_name: str, dat_bytes: bytes, overwrite: bool
+) -> AirfoilUploadResponse:
+    exists = airfoil_service.save_airfoil_dat(db, file_name, dat_bytes, overwrite)
+    db.commit()
     return AirfoilUploadResponse(
-        airfoil_name=Path(file_name).stem,
+        airfoil_name=airfoil_service.airfoil_reference_name(file_name),
         file_name=file_name,
         relative_path=_relative_airfoil_path(file_name),
         size_bytes=len(dat_bytes),
@@ -447,13 +479,13 @@ def _save_airfoil_dat(file_name: str, dat_bytes: bytes, overwrite: bool) -> Airf
 
 
 def upload_airfoil_dat_content(
-    file_name: str, dat_content: str, overwrite: bool = False
+    db: Session, file_name: str, dat_content: str, overwrite: bool = False
 ) -> AirfoilUploadResponse:
     normalized_name = _normalize_dat_filename(file_name)
     payload = (dat_content or "").strip()
     if not payload:
         raise ValidationError(message="Der DAT-Inhalt darf nicht leer sein.")
-    return _save_airfoil_dat(normalized_name, payload.encode("utf-8"), overwrite=overwrite)
+    return _save_airfoil_dat(db, normalized_name, payload.encode("utf-8"), overwrite=overwrite)
 
 
 def _raise_http_from_domain(exc: ServiceException) -> None:
@@ -773,6 +805,7 @@ async def is_airfoil_known(airfoil_name: str) -> AirfoilKnownResponse:
 async def upload_airfoil_datfile(
     response: Response,
     file: Annotated[UploadFile, File(..., description="DAT-Datei mit Airfoil-Koordinaten.")],
+    db: Annotated[Session, Depends(get_db)],
     overwrite: Annotated[bool, Query(description="Bestehende Datei überschreiben.")] = False,
 ) -> AirfoilUploadResponse:
     try:
@@ -784,7 +817,7 @@ async def upload_airfoil_datfile(
 
         normalized_name = _normalize_dat_filename(raw_name)
         dat_bytes = await file.read()
-        result = _save_airfoil_dat(normalized_name, dat_bytes, overwrite=overwrite)
+        result = _save_airfoil_dat(db, normalized_name, dat_bytes, overwrite=overwrite)
         if result.overwritten:
             response.status_code = status.HTTP_200_OK
         return result
@@ -812,6 +845,8 @@ async def list_airfoils() -> AirfoilListResponse:
             )
             for entry in available
         ]
+        payload += _table_only_list_entries({entry.stem.lower() for entry in available})
+        payload.sort(key=lambda entry: entry.file_name.lower())
         return AirfoilListResponse(count=len(payload), airfoils=payload)
     except ServiceException as exc:
         _raise_http_from_domain(exc)

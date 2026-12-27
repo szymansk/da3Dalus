@@ -149,11 +149,10 @@ class TestSweepAtC4:
 
 
 class TestAirfoilPlaceholder:
-    def test_returns_valid_path(self):
+    def test_returns_a_valid_airfoil_name(self):
         p = _airfoil_placeholder()
-        # Must be a string that the WingXSecSchema accepts (file path).
-        assert isinstance(p, str)
-        assert p.endswith(".dat")
+        # Must be a string that the WingXSecSchema accepts: an airfoil name (gh-1583).
+        assert p == "naca0012"
 
 
 # ---------------------------------------------------------------------------

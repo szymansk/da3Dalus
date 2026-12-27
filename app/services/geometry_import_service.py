@@ -32,7 +32,6 @@ from pathlib import Path
 from typing import Any
 
 import jsonschema
-from aero_kernel.reference_fleet import read_selig_coordinates
 from aero_kernel.schema import KernelWarning
 from aero_kernel.validate import validate_aircraft
 from jsonschema.exceptions import best_match
@@ -40,10 +39,10 @@ from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy.orm import Session
 
 from app import schemas
-from app.core.config import AIRFOILS_DIR
-from app.core.exceptions import ConflictError, ValidationError
+from app.core.exceptions import ValidationError
 from app.models.aeroplanemodel import AeroplaneModel
 from app.schemas.agent_interface import AgentViolation
+from app.models.airfoil import AirfoilModel
 from app.services import (
     aeroplane_service,
     airfoil_service,
@@ -59,7 +58,6 @@ logger = logging.getLogger(__name__)
 FORMAT_SCHEMA = (
     Path(__file__).resolve().parents[2] / "docs/geometry-format/airplane-geometry.schema.json"
 )
-AIRFOIL_REFERENCE_PREFIX = "./components/airfoils/"
 INLINE_AIRFOIL_STEM = "airfoil"
 _HASH_DIGITS = 12
 _KERNEL_ROOT = canon_aeroplane_input.AIRPLANE_PATH
@@ -85,9 +83,9 @@ class CreatedAircraft:
 
 @dataclass
 class _AirfoilFile:
-    """An inline airfoil and the file it is stored in."""
+    """An inline airfoil and the name it is stored under."""
 
-    file_name: str
+    name: str
     coordinates: list[list[float]]
 
 
@@ -111,21 +109,15 @@ def _float_coordinates(coordinates: Sequence[Sequence[float]]) -> list[list[floa
     return [[float(x), float(y)] for x, y in coordinates]
 
 
-def inline_airfoil_file_name(coordinates: Sequence[Sequence[float]]) -> str:
-    """The file an inline contour is stored in: ``airfoil-<12 hex of the contour's SHA-256>.dat``.
+def inline_airfoil_name(coordinates: Sequence[Sequence[float]]) -> str:
+    """The name an inline contour is stored under: ``airfoil-<12 hex of the contour's SHA-256>``.
 
     The hash is taken over the compact JSON of the points as floats, so ``1`` and ``1.0`` name the
-    same file. The inline form carries no name, so the stem is always ``airfoil``.
+    same airfoil. The inline form carries no name, so the stem is always ``airfoil``.
     """
     canonical = json.dumps(_float_coordinates(coordinates), separators=(",", ":"))
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:_HASH_DIGITS]
-    return f"{INLINE_AIRFOIL_STEM}-{digest}.dat"
-
-
-def _dat_content(file_name: str, coordinates: list[list[float]]) -> bytes:
-    """A Selig file whose points read back exactly (``repr`` of each float)."""
-    lines = [Path(file_name).stem] + [f"{x!r} {y!r}" for x, y in coordinates]
-    return ("\n".join(lines) + "\n").encode("utf-8")
+    return f"{INLINE_AIRFOIL_STEM}-{digest}"
 
 
 def _x_secs(document: dict[str, Any]) -> Iterator[tuple[str, int, dict[str, Any]]]:
@@ -200,24 +192,24 @@ def _refused_field_violations(document: dict[str, Any]) -> list[AgentViolation]:
 
 
 def _planned_airfoils(document: dict[str, Any]) -> dict[tuple[str, int], _AirfoilFile]:
-    """The file each inline airfoil will be stored in, by (wing key, section index)."""
+    """The name each inline airfoil will be stored under, by (wing key, section index)."""
     planned = {}
     for key, index, x_sec in _x_secs(document):
         airfoil = x_sec.get("airfoil")
         if isinstance(airfoil, dict):
             coordinates = _float_coordinates(airfoil["coordinates"])
-            planned[(key, index)] = _AirfoilFile(inline_airfoil_file_name(coordinates), coordinates)
+            planned[(key, index)] = _AirfoilFile(inline_airfoil_name(coordinates), coordinates)
     return planned
 
 
 def _stored_form(
     document: dict[str, Any], planned: dict[tuple[str, int], _AirfoilFile]
 ) -> dict[str, Any]:
-    """The document as it will be stored: each inline airfoil replaced by its file reference."""
+    """The document as it will be stored: each inline airfoil replaced by its name."""
     stored = copy.deepcopy(document)
     for key, index, x_sec in _x_secs(stored):
         if (key, index) in planned:
-            x_sec["airfoil"] = AIRFOIL_REFERENCE_PREFIX + planned[(key, index)].file_name
+            x_sec["airfoil"] = planned[(key, index)].name
     return stored
 
 
@@ -283,21 +275,33 @@ def _with_airfoil_advice(code: str, message: str, hint: str | None) -> str:
 # --- writing -------------------------------------------------------------------------------------
 
 
-def _write_airfoils(planned: dict[tuple[str, int], _AirfoilFile], created: list[Path]) -> None:
-    """Store each distinct inline contour; add each file this call creates to ``created``."""
-    for entry in {p.file_name: p for p in planned.values()}.values():
-        target = AIRFOILS_DIR / entry.file_name
-        if target.is_file():
-            if read_selig_coordinates(target) != entry.coordinates:
-                raise ConflictError(
-                    message=f"The airfoil file {entry.file_name} exists with another contour.",
-                    details={"file_name": entry.file_name},
-                )
-            continue
-        airfoil_service.save_airfoil_dat(
-            AIRFOILS_DIR, entry.file_name, _dat_content(entry.file_name, entry.coordinates), False
+def _write_airfoils(planned: dict[tuple[str, int], _AirfoilFile]) -> list[str]:
+    """Insert each distinct inline contour as a closed airfoil (a plan-read contour is closed).
+
+    Committed in a session of its own, before the aircraft is written: the readers that resolve
+    the airfoils while the aircraft is built use sessions of their own and see only committed
+    rows. The same name with the same contour is a no-op; the same name with another contour is a
+    conflict. Returns the names this call inserted, for :func:`_remove_airfoils`.
+    """
+    created: list[str] = []
+    with airfoil_service.writer_session() as session:
+        for entry in {p.name: p for p in planned.values()}.values():
+            if airfoil_service.get_airfoil_coordinates(session, entry.name) is None:
+                created.append(entry.name)
+            airfoil_service.create_airfoil(
+                session, entry.name, entry.coordinates, closed=True, source="geometry-import"
+            )
+    return created
+
+
+def _remove_airfoils(names: list[str]) -> None:
+    """Delete the airfoil rows a failed call inserted (they are committed before the write)."""
+    if not names:
+        return
+    with airfoil_service.writer_session() as session:
+        session.query(AirfoilModel).filter(AirfoilModel.name.in_(names)).delete(
+            synchronize_session=False
         )
-        created.append(target)
 
 
 def _parents_first(fuselages: dict[str, schemas.FuselageSchema]) -> list[str]:
@@ -339,8 +343,8 @@ def create_aircraft(db: Session, document: dict[str, Any]) -> CreatedAircraft:
 
     Raises:
         GeometryRefused: If the document breaks a rule; nothing was written.
-        Exception: Whatever failed while writing; the transaction is rolled back and the airfoil
-            files this call created are removed.
+        Exception: Whatever failed while writing; the transaction is rolled back, airfoil rows
+            of this call included.
     """
     stage_one = (
         _schema_violations(document)
@@ -356,18 +360,16 @@ def create_aircraft(db: Session, document: dict[str, Any]) -> CreatedAircraft:
     plane = _application_schema(_stored_form(geometry, planned))
     warnings = _kernel_check(geometry)
 
-    created: list[Path] = []
+    created = _write_airfoils(planned)
     try:
-        _write_airfoils(planned, created)
         aeroplane = _write(db, plane)
         installation_document_service.write(db, aeroplane, document)
         uuid = aeroplane.uuid
         db.commit()
     except Exception:
         db.rollback()
-        for path in created:
-            path.unlink(missing_ok=True)
-        logger.warning("put_geometry rolled back; removed %d new airfoil files", len(created))
+        _remove_airfoils(created)
+        logger.warning("put_geometry rolled back; removed %d new airfoils", len(created))
         raise
     logger.info("Created aircraft %s from a geometry document", uuid)
     return CreatedAircraft(uuid=uuid, warnings=warnings)

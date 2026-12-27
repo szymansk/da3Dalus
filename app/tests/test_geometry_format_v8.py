@@ -46,7 +46,6 @@ def airfoils_dir(client_and_db, tmp_path, monkeypatch) -> Path:
     directory = tmp_path / "components" / "airfoils"
     directory.mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(geometry_import_service, "AIRFOILS_DIR", directory)
     monkeypatch.setattr(airfoil_service, "AIRFOILS_DIR", directory)
     write_dat(directory / "testfoil.dat", naca00xx(0.12))
     return directory

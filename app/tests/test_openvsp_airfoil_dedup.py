@@ -5,7 +5,7 @@ OpenVSP exports can emit consecutive identical coordinates. AeroSandbox's
 ``Airfoil.repanel()`` (called during VLM section subdivision) raises
 "It looks like your Airfoil has a duplicate point" and crashes the solve.
 The importer must de-duplicate consecutive points when writing
-``vsp_imported_*.dat``.
+``vsp_imported_*`` airfoils.
 
 These tests are pure-Python (no aerosandbox / cadquery) so they run in the
 PR-fast / coverage tier.
@@ -13,24 +13,13 @@ PR-fast / coverage tier.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
-from app.converters import openvsp_airfoil
+from app.models.airfoil import AirfoilModel
 from app.converters.openvsp_airfoil import (
     _dedup_consecutive_points,
-    _read_dat_coords,
     write_imported_airfoil_dat,
 )
-
-
-@pytest.fixture
-def airfoils_dir(tmp_path, monkeypatch):
-    d = tmp_path / "airfoils"
-    d.mkdir(parents=True)
-    monkeypatch.setattr(openvsp_airfoil, "AIRFOILS_DIR", d)
-    return d
 
 
 def _has_consecutive_duplicates(coords, tol: float = 1e-9) -> bool:
@@ -70,19 +59,21 @@ class TestDedupConsecutivePoints:
 
 
 class TestWriteImportedAirfoilDatDedups:
-    def test_written_file_has_no_adjacent_duplicates(self, airfoils_dir):
+    def test_stored_row_has_no_adjacent_duplicates(self, fresh_airfoil_table):
         dirty = [(1.0, 0.0), (0.5, 0.05), (0.5, 0.05), (0.0, 0.0), (0.5, -0.05), (1.0, 0.0)]
-        rel = write_imported_airfoil_dat(dirty)
-        written = _read_dat_coords(airfoils_dir / Path(rel).name)
+        name = write_imported_airfoil_dat(dirty)
+        with fresh_airfoil_table() as db:
+            written = db.query(AirfoilModel).filter(AirfoilModel.name == name).one().coordinates
         assert not _has_consecutive_duplicates(written), written
         # the one duplicated point was dropped
         assert len(written) == len(dirty) - 1
 
-    def test_dirty_and_clean_map_to_same_hash_file(self, airfoils_dir):
+    def test_dirty_and_clean_map_to_same_hash_row(self, fresh_airfoil_table):
         clean = [(1.0, 0.0), (0.5, 0.05), (0.0, 0.0), (0.5, -0.05), (1.0, 0.0)]
         dirty = [(1.0, 0.0), (0.5, 0.05), (0.5, 0.05), (0.0, 0.0), (0.5, -0.05), (1.0, 0.0)]
         r_clean = write_imported_airfoil_dat(clean)
         r_dirty = write_imported_airfoil_dat(dirty)
-        # de-dup happens before hashing → both resolve to one file
+        # de-dup happens before hashing → both resolve to one row
         assert r_clean == r_dirty
-        assert len(list(airfoils_dir.glob("vsp_imported_*.dat"))) == 1
+        with fresh_airfoil_table() as db:
+            assert db.query(AirfoilModel).count() == 1

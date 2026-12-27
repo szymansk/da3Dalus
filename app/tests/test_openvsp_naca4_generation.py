@@ -9,9 +9,8 @@ NACA 4-digit equation.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
+
 
 from app.converters.openvsp_airfoil import (
     _naca4_camber_line,
@@ -19,6 +18,8 @@ from app.converters.openvsp_airfoil import (
     ensure_naca4_dat,
     naca4_coordinates,
 )
+from app.models.airfoil import AirfoilModel
+from app.services.airfoil_service import create_airfoil
 
 
 # ---------------------------------------------------------------------------
@@ -139,78 +140,40 @@ class TestCoordinates:
 
 
 class TestEnsureDat:
-    def test_writes_dat_when_missing(self, tmp_path: Path):
-        path = ensure_naca4_dat(
-            name="naca0212",
-            camber=0.0,
-            camber_loc=0.2,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-        )
-        assert path == tmp_path / "naca0212.dat"
-        assert path.exists()
-        text = path.read_text()
-        # Header + many coord lines.
-        assert text.splitlines()[0].startswith("NACA")
-        assert len(text.splitlines()) > 50
+    """gh-1583 slice 3: the generator inserts a closed row instead of writing a file."""
 
-    def test_idempotent_does_not_overwrite(self, tmp_path: Path):
-        target = tmp_path / "naca0012.dat"
-        target.write_text("HAND-WRITTEN\n0 0\n1 0\n")
-        original = target.read_text()
-        ensure_naca4_dat(
-            name="naca0012",
-            camber=0,
-            camber_loc=0,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-        )
-        # File unchanged.
-        assert target.read_text() == original
+    @staticmethod
+    def _row(factory, name):
+        with factory() as db:
+            return db.query(AirfoilModel).filter(AirfoilModel.name == name).one_or_none()
 
-    def test_creates_airfoils_dir_if_missing(self, tmp_path: Path):
-        nested = tmp_path / "nested" / "airfoils"
-        ensure_naca4_dat(
-            name="naca0008",
-            camber=0,
-            camber_loc=0,
-            thick_chord=0.08,
-            airfoils_dir=nested,
-        )
-        assert (nested / "naca0008.dat").exists()
+    def test_inserts_a_closed_row_when_missing(self, fresh_airfoil_table):
+        stored = ensure_naca4_dat(name="naca0212", camber=0.0, camber_loc=0.2, thick_chord=0.12)
+        row = self._row(fresh_airfoil_table, "naca0212")
+        assert stored == "naca0212"
+        assert row.release_state == "closed"
+        assert len(row.coordinates) > 50
 
-    def test_silent_on_readonly_filesystem(self, tmp_path: Path, monkeypatch):
-        # Simulate OSError on write — function must not raise.
-        def boom(*_a, **_kw):  # noqa: ANN002,ANN003
-            raise OSError("read-only")
+    def test_idempotent_does_not_overwrite(self, fresh_airfoil_table):
+        with fresh_airfoil_table() as db:
+            create_airfoil(db, "naca0012", [[1.0, 0.0], [0.0, 0.0], [1.0, 0.0]], closed=False)
+            db.commit()
+        ensure_naca4_dat(name="naca0012", camber=0, camber_loc=0, thick_chord=0.12)
+        row = self._row(fresh_airfoil_table, "naca0012")
+        assert row.coordinates == [[1.0, 0.0], [0.0, 0.0], [1.0, 0.0]]
+        assert row.release_state == "in_work"
 
-        target = tmp_path / "naca0010.dat"
-        monkeypatch.setattr(Path, "write_text", boom)
-        # Should not raise; returns the planned path.
-        result = ensure_naca4_dat(
-            name="naca0010",
-            camber=0,
-            camber_loc=0,
-            thick_chord=0.10,
-            airfoils_dir=tmp_path,
-        )
-        assert result == target
-        assert not target.exists()
+    def test_second_call_inserts_nothing_new(self, fresh_airfoil_table):
+        ensure_naca4_dat(name="naca0008", camber=0, camber_loc=0, thick_chord=0.08)
+        ensure_naca4_dat(name="naca0008", camber=0, camber_loc=0, thick_chord=0.08)
+        with fresh_airfoil_table() as db:
+            assert db.query(AirfoilModel).count() == 1
 
-    def test_dat_lines_well_formed(self, tmp_path: Path):
-        """Generated file is readable as plain text — header + coord pairs."""
-        path = ensure_naca4_dat(
-            name="naca0012",
-            camber=0,
-            camber_loc=0,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-        )
-        lines = path.read_text().splitlines()
-        assert lines[0].startswith("NACA")
-        # Every non-header line is "x  y" with two floats.
-        for line in lines[1:]:
-            parts = line.split()
-            assert len(parts) == 2
-            float(parts[0])  # raises ValueError on garbage
-            float(parts[1])
+    def test_stored_points_are_rounded_to_six_decimals_like_the_files_were(
+        self, fresh_airfoil_table
+    ):
+        ensure_naca4_dat(name="naca0010", camber=0, camber_loc=0, thick_chord=0.10)
+        row = self._row(fresh_airfoil_table, "naca0010")
+        for x, y in row.coordinates:
+            assert x == round(x, 6)
+            assert y == round(y, 6)

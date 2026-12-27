@@ -108,7 +108,7 @@ def test_wing_config_to_asb_wing_schema():
     assert result.x_secs[0].xyz_le[0] == pytest.approx(0.0, abs=1e-3)
     assert result.x_secs[1].xyz_le[1] == pytest.approx(0.5, abs=1e-3)
     assert result.x_secs[0].chord == pytest.approx(0.18)
-    assert result.x_secs[0].airfoil == "./components/airfoils/mh32.dat"
+    assert result.x_secs[0].airfoil == "mh32"
 
     assert result.x_secs[0].x_sec_type == "root"
     assert result.x_secs[0].number_interpolation_points == 123
@@ -138,8 +138,11 @@ def test_wing_config_to_wing_model_and_back_preserves_details():
     segment = reconstructed.segments[0]
     assert segment.wing_segment_type == "root"
     assert segment.number_interpolation_points == 123
-    assert segment.root_airfoil.airfoil == "./components/airfoils/mh32.dat"
-    assert segment.tip_airfoil.airfoil == "./components/airfoils/mh32.dat"
+    # The live configuration carries a file the CAD reader opens (the table's cache file).
+    assert os.path.basename(segment.root_airfoil.airfoil) == "mh32.dat"
+    assert os.path.isfile(segment.root_airfoil.airfoil)
+    assert os.path.basename(segment.tip_airfoil.airfoil) == "mh32.dat"
+    assert os.path.isfile(segment.tip_airfoil.airfoil)
 
     assert segment.spare_list is not None
     assert len(segment.spare_list) == 1

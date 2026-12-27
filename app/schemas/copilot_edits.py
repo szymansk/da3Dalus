@@ -60,7 +60,7 @@ class SetXsec(BaseModel):
     )
     airfoil: Optional[str] = Field(
         None,
-        description="Airfoil file path (e.g. './components/airfoils/rg15.dat').",
+        description="Airfoil name (e.g. 'rg15'); an old path form is accepted and stored as the name.",
     )
     dihedral: Optional[float] = Field(
         None,

@@ -114,37 +114,20 @@ def _build_asb_airfoil(airfoil_ref) -> asb.Airfoil:
 
 
 def _normalize_airfoil_reference_for_schema(airfoil_ref: asb.Airfoil | str) -> str:
-    """Return a stable airfoil reference string for API/database schemas.
+    """Return the stored form of an airfoil reference for API/database schemas: the bare name.
 
-    Converts absolute paths, bare names ("ag10"), and names with extension
-    ("ag10.dat") into portable relative paths like "./components/airfoils/ag10.dat"
-    so that worker subprocesses with a different CWD can resolve them.
+    Path forms (``./components/airfoils/ag10.dat``, absolute paths) and names with ``.dat``
+    become the bare name (gh-1583); the spelling of the airfoil row is used where one exists.
+    A URL is passed through unchanged.
     """
     raw_reference = str(getattr(airfoil_ref, "name", airfoil_ref) or "")
     if not raw_reference:
         return raw_reference
 
-    # Already a portable relative path -- keep as-is.
-    normalized = raw_reference.replace("\\", "/")
-    if normalized.startswith("./components/airfoils/"):
-        return raw_reference
-
-    # Convert absolute paths inside ".../components/airfoils/..." back to a portable relative path.
-    parts = [part for part in normalized.split("/") if part]
-    for index in range(len(parts) - 1):
-        if parts[index].lower() == "components" and parts[index + 1].lower() == "airfoils":
-            relative = "/".join(parts[index:])
-            return f"./{relative}"
-
-    # Bare name or name.dat -- try to resolve via case-insensitive lookup.
     from app.services import airfoil_service
 
     with airfoil_service.reader_session() as db:
-        stored_name = airfoil_service.stored_airfoil_name(db, raw_reference)
-    if stored_name:
-        return f"./components/airfoils/{stored_name}.dat"
-
-    return raw_reference
+        return airfoil_service.reference_for_storage(db, raw_reference)
 
 
 def _wing_configuration_sections(wing_config: WingConfiguration):
@@ -682,8 +665,11 @@ def _hydrate_segment_from_xsec(
     segment, root_x_sec: schemas.WingXSecSchema, tip_x_sec: schemas.WingXSecSchema
 ) -> None:
     """Copy schema-level details (airfoils, TED, spares, metadata) onto a WingConfiguration segment."""
-    segment.root_airfoil.airfoil = str(root_x_sec.airfoil)
-    segment.tip_airfoil.airfoil = str(tip_x_sec.airfoil)
+    # The schema holds airfoil names; the live configuration needs a file the CAD reader opens.
+    from app.services.create_wing_configuration import _resolve_airfoil_reference
+
+    segment.root_airfoil.airfoil = _resolve_airfoil_reference(str(root_x_sec.airfoil))
+    segment.tip_airfoil.airfoil = _resolve_airfoil_reference(str(tip_x_sec.airfoil))
 
     # Prefer the explicitly persisted dihedral over the value
     # WingConfiguration.from_asb reconstructs from xyz_le geometry. The

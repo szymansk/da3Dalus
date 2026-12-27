@@ -668,9 +668,9 @@ class WingXSecSchema(BaseModel):
     )
     airfoil: str | HttpUrl = Field(
         ...,
-        description="Airfoil dat file location of the cross-section (file or URL)",
+        description="Airfoil of the cross-section: its name (an old path form is accepted and stored as the name) or a URL",
         examples=[
-            "./components/airfoils/naca0015.dat",
+            "naca0015",
             "https://m-selig.ae.illinois.edu/ads/coord/naca0015.dat",
         ],
     )
@@ -725,7 +725,7 @@ class WingXSecGeometryWriteSchema(BaseModel):
     )
     airfoil: str | HttpUrl = Field(
         ...,
-        description="Airfoil dat file location of the cross-section (file or URL)",
+        description="Airfoil of the cross-section: its name (an old path form is accepted and stored as the name) or a URL",
     )
     x_sec_type: Optional[WingXSecType] = Field(
         default=None,

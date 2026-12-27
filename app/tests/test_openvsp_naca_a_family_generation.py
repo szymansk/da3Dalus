@@ -20,10 +20,10 @@ airfoil curve. This module pins:
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
 import pytest
 
+from app.models.airfoil import AirfoilModel
 from app.converters.openvsp_airfoil import (
     _naca_a_family_g,
     _naca_a_family_h,
@@ -167,64 +167,43 @@ class TestCoordinates:
 
 
 # ---------------------------------------------------------------------------
-# File-on-disk contract
+# Table-row contract (gh-1583 slice 3: a closed row, no file)
 # ---------------------------------------------------------------------------
 
 
-class TestEnsureDat:
-    def test_writes_a_family_dat_with_lowercase_a_in_header(self, tmp_path: Path):
-        # The canonical NACA designation uses lowercase ``a`` in the
-        # mean-line suffix (e.g. "NACA 65-410, a=0.5"). The header
-        # uppercases the digits/series ID but preserves the
-        # ``-a<value>`` token verbatim — the reviewer of #750 flagged
-        # an earlier draft that returned ``NACA 4-923-A0.6`` as
-        # non-standard.
-        out = ensure_naca_a_family_dat(
-            name="naca65-410-a0.5",
-            a=0.5,
-            design_cl=0.4,
-            thick_chord=0.10,
-            airfoils_dir=tmp_path,
-        )
-        assert out.exists()
-        assert out.stat().st_size > 200
-        first_line = out.read_text().splitlines()[0]
-        assert first_line == "NACA 65-410-a0.5", (
-            f"header capitalisation regression — got {first_line!r}"
-        )
+def _row(factory, name):
+    with factory() as db:
+        return db.query(AirfoilModel).filter(AirfoilModel.name == name).one_or_none()
 
-    def test_writes_stratos_a10(self, tmp_path: Path):
+
+class TestEnsureDat:
+    def test_inserts_a_closed_row_under_the_designation(self, fresh_airfoil_table):
+        # The canonical designation (lowercase ``a`` in the mean-line suffix) is the airfoil
+        # name now; the old file header ("NACA 65-410-a0.5") is gone with the file.
+        out = ensure_naca_a_family_dat(
+            name="naca65-410-a0.5", a=0.5, design_cl=0.4, thick_chord=0.10
+        )
+        row = _row(fresh_airfoil_table, "naca65-410-a0.5")
+        assert out == "naca65-410-a0.5"
+        assert row.release_state == "closed"
+        assert len(row.coordinates) > 100
+
+    def test_inserts_stratos_a10(self, fresh_airfoil_table):
         # Stratos_UL ``naca0-414-a1.0``: a=1.0 uniform-load mean line.
         out = ensure_naca_a_family_dat(
-            name="naca0-414-a1.0",
-            a=1.0,
-            design_cl=0.4,
-            thick_chord=0.14,
-            airfoils_dir=tmp_path,
+            name="naca0-414-a1.0", a=1.0, design_cl=0.4, thick_chord=0.14
         )
-        assert out.exists()
-        assert out.stat().st_size > 200
+        assert out == "naca0-414-a1.0"
+        assert len(_row(fresh_airfoil_table, "naca0-414-a1.0").coordinates) > 100
 
-    def test_idempotent_when_file_exists(self, tmp_path: Path):
-        out = ensure_naca_a_family_dat(
-            name="naca6series",
-            a=0.5,
-            design_cl=0.4,
-            thick_chord=0.10,
-            airfoils_dir=tmp_path,
-        )
-        first = out.read_text()
+    def test_idempotent_when_the_row_exists(self, fresh_airfoil_table):
+        ensure_naca_a_family_dat(name="naca6series", a=0.5, design_cl=0.4, thick_chord=0.10)
+        first = _row(fresh_airfoil_table, "naca6series").coordinates
         # Subsequent call with nonsense parms must NOT overwrite.
-        ensure_naca_a_family_dat(
-            name="naca6series",
-            a=0.99,
-            design_cl=0.99,
-            thick_chord=0.99,
-            airfoils_dir=tmp_path,
-        )
-        assert out.read_text() == first
+        ensure_naca_a_family_dat(name="naca6series", a=0.99, design_cl=0.99, thick_chord=0.99)
+        assert _row(fresh_airfoil_table, "naca6series").coordinates == first
 
-    def test_out_of_range_a_clamps_and_emits_warning(self, tmp_path: Path):
+    def test_out_of_range_a_clamps_and_emits_warning(self, fresh_airfoil_table):
         # Defensive: if the upstream stores a corrupt a=1.5, the
         # writer must clamp + warn rather than raise log-of-negative.
         warnings_seen = []
@@ -234,14 +213,10 @@ class TestEnsureDat:
                 warnings_seen.append(kw)
 
         out = ensure_naca_a_family_dat(
-            name="naca-clamped",
-            a=1.5,
-            design_cl=0.3,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-            ctx=_MockCtx(),
+            name="naca-clamped", a=1.5, design_cl=0.3, thick_chord=0.12, ctx=_MockCtx()
         )
-        assert out.exists()
+        assert out == "naca-clamped"
+        assert _row(fresh_airfoil_table, "naca-clamped") is not None
         assert any("outside the physical range" in w["reason"] for w in warnings_seen)
 
 
@@ -251,28 +226,22 @@ class TestEnsureDat:
 
 
 class TestSeriesNamingRoundTrip:
-    """The dispatch in ``import_airfoil_from_xsec`` writes
-    .dat with the name returned by ``naca_6series_name`` /
-    ``naca_16series_name``. Pin those names so the schema's
-    ``airfoil="naca65-410-a0.5"`` reference resolves to a real file."""
+    """The dispatch in ``import_airfoil_from_xsec`` stores an airfoil under
+    the name returned by ``naca_6series_name`` / ``naca_16series_name``. Pin
+    those names so the schema's ``airfoil="naca65-410-a0.5"`` reference
+    resolves to a real row."""
 
-    def test_6series_canonical_name_matches_writer(self, tmp_path: Path):
+    def test_6series_canonical_name_matches_writer(self, fresh_airfoil_table):
         from app.converters.openvsp_airfoil import naca_6series_name
 
         name = naca_6series_name(series=65, ideal_cl=0.4, thick_chord=0.10, a=0.5)
         assert name == "naca65-410-a0.5"
 
-        out = ensure_naca_a_family_dat(
-            name=name,
-            a=0.5,
-            design_cl=0.4,
-            thick_chord=0.10,
-            airfoils_dir=tmp_path,
-        )
-        assert out.exists()
-        assert out.name == "naca65-410-a0.5.dat"
+        out = ensure_naca_a_family_dat(name=name, a=0.5, design_cl=0.4, thick_chord=0.10)
+        assert out == "naca65-410-a0.5"
+        assert _row(fresh_airfoil_table, name) is not None
 
-    def test_16series_canonical_name_matches_writer(self, tmp_path: Path):
+    def test_16series_canonical_name_matches_writer(self, fresh_airfoil_table):
         # 16-series nomenclature is ``naca16-CTT`` where C=design_Cl×10
         # and TT=thick_chord×100. Per the OpenVSP API the parm is
         # ``IdealCl``, not ``Camber`` — verified in the PR #750 review
@@ -283,11 +252,6 @@ class TestSeriesNamingRoundTrip:
 
         name = naca_16series_name(design_cl=0.4, thick_chord=0.12)
         assert name == "naca16-412"
-        out = ensure_naca_a_family_dat(
-            name=name,
-            a=1.0,
-            design_cl=0.4,
-            thick_chord=0.12,
-            airfoils_dir=tmp_path,
-        )
-        assert out.exists()
+        out = ensure_naca_a_family_dat(name=name, a=1.0, design_cl=0.4, thick_chord=0.12)
+        assert out == "naca16-412"
+        assert _row(fresh_airfoil_table, name) is not None

@@ -489,7 +489,7 @@ async def set_aeroplane_total_mass_tool(
 # Airfoil tools
 @mcp_tool(
     name="is_airfoil_known",
-    description="Check whether a DAT airfoil file is available in components/airfoils.",
+    description="Check whether an airfoil is available (airfoil table or tracked DAT file).",
 )
 async def is_airfoil_known_tool(airfoil_name: str) -> Any:
     return await _call_endpoint(airfoils.is_airfoil_known, airfoil_name=airfoil_name)
@@ -497,7 +497,7 @@ async def is_airfoil_known_tool(airfoil_name: str) -> Any:
 
 @mcp_tool(
     name="upload_airfoil_datfile",
-    description="Upload a DAT airfoil definition into components/airfoils.",
+    description="Upload a DAT airfoil definition; it is stored in the airfoil table, in work.",
 )
 async def upload_airfoil_datfile_tool(
     file_name: str, dat_content: str, overwrite: bool = False

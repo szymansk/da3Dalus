@@ -103,7 +103,7 @@ def _airfoil_placeholder() -> str:
     Pointing at a known-good NACA 0012 keeps the schema valid; #642
     will replace it with per-section detection.
     """
-    return "./components/airfoils/naca0012.dat"
+    return "naca0012"
 
 
 def _read_section_parm(vsp: ModuleType, wing_gid: str, section_idx: int, parm: str) -> float:

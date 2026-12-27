@@ -5,29 +5,26 @@ no lifespan), so every write passes the same validation as the frontend.
 Run from the repo root: the app's DB URL is relative (./db/test.db).
 
     poetry run python scripts/canon_checks/reference_fleet/import_to_db.py bryan
-    poetry run python scripts/canon_checks/reference_fleet/import_to_db.py snack --no-airfoil-table
 
 Battery: from <key>.konstruktion.json (komponenten.akku.typ, e.g. "2S 450 mAh") or, if that file
 is absent, from <key>.zusatz.json ("akku": "2S 600-800 mAh ..."; the upper capacity is taken and
 reported as an assumption).
---no-airfoil-table: copy the .dat files but do not register them in the airfoil catalogue — for
-models whose format needs one file per station (absolute thickness), which would flood it.
-
 Writes: aeroplane, wings (geometry, spars, trailing-edge devices, servos),
 fuselages, total mass, design assumptions (mass, cg_x, battery energy), and
-copies the referenced .dat airfoils into components/airfoils/.
+inserts the referenced .dat airfoils into the airfoil table as closed airfoils (gh-1583: airfoils
+live in the database; nothing is copied into components/airfoils/). A wing references its
+airfoils by name.
 """
 
 import json
 import pathlib
 import re
-import shutil
 import sys
 from fastapi.testclient import TestClient
 from app.main import app
+from app.services import airfoil_service
 
 key = sys.argv[1]
-AIRFOIL_TABLE = "--no-airfoil-table" not in sys.argv
 SRC = pathlib.Path(__file__).parent / key
 geo = json.loads((SRC / f"{key}.airplane.json").read_text())
 kon_p, zus_p = SRC / f"{key}.konstruktion.json", SRC / f"{key}.zusatz.json"
@@ -37,7 +34,6 @@ else:
     akku = json.loads(zus_p.read_text())["akku"]  # e.g. "2S 600-800 mAh ..."
 _m = re.match(r"\s*(\d+)S\s+(?:\d+\s*-\s*)?(\d+)\s*mAh", akku)
 CELLS, MAH = int(_m.group(1)), float(_m.group(2))
-AF_DIR = pathlib.Path("components/airfoils")
 c = TestClient(app)
 
 
@@ -47,30 +43,19 @@ def ok(r, what):
     return r
 
 
-# airfoils: copy the .dat files and reference them where the app looks for them
+# airfoils: insert each referenced .dat as a closed airfoil (a plan-read contour is closed);
+# the wings reference them by name
 af_map = {}
-for w in geo["wings"].values():
-    for x in w["x_secs"]:
-        f = pathlib.Path(x["airfoil"]).name
-        if f not in af_map:
-            shutil.copy(SRC / f, AF_DIR / f)
-            af_map[f] = f"./components/airfoils/{f}"
-# the import endpoint only scans inside components/ — stage just these files there
-if AIRFOIL_TABLE:
-    stage = pathlib.Path("components/_reference_fleet_import")
-    stage.mkdir(exist_ok=True)
-    for f in af_map:
-        shutil.copy(SRC / f, stage / f)
-    try:
-        r = ok(
-            c.post("/airfoils/import", json={"directory": str(stage.resolve())}),
-            "Profile in Profiltabelle",
-        )
-        print("Profile:", r.json())
-    finally:
-        shutil.rmtree(stage)
-else:
-    print(f"Profile: {len(af_map)} Dateien kopiert, nicht in die Profiltabelle eingetragen")
+with airfoil_service.writer_session() as session:
+    for w in geo["wings"].values():
+        for x in w["x_secs"]:
+            f = pathlib.Path(x["airfoil"]).name
+            if f not in af_map:
+                name, coordinates = airfoil_service._parse_dat_file(SRC / f)
+                af_map[f] = airfoil_service.create_airfoil(
+                    session, name, coordinates, closed=True, source=f"reference-fleet:{key}"
+                ).name
+print("Profile:", sorted(af_map.values()))
 
 pid = ok(c.post("/aeroplanes", params={"name": geo["name"]}), "Flugzeug").json()["id"]
 print("Flugzeug", geo["name"], pid)
