@@ -282,6 +282,22 @@ Or use the included shell script:
 ./run_all_tests.sh
 ```
 
+### Airfoil release states (gh-1583)
+
+Airfoils live in the `airfoils` table. Each has a `content_hash` (of its contour) and a
+`release_state`: `in_work` (changeable) or `closed` (closed for change, never reopened).
+
+| REST | MCP tool | What it does |
+|---|---|---|
+| `GET /airfoils` | | every airfoil: `airfoil_name`, `content_hash`, `release_state` |
+| `GET /airfoils/{name}/known` | `is_airfoil_known` | `airfoil_name`, `known`, `content_hash`, `release_state` |
+| `POST /airfoils/datfile?overwrite=&closed=` | `upload_airfoil_datfile` | creates an airfoil in work, or closed with `closed=true`; the same name and contour is a no-op; `overwrite` replaces only an airfoil in work (its stored low-Re data is dropped and recomputed, the aircraft that use it are flagged for recomputation) |
+| `POST /airfoils/{name}/close` | `close_airfoil` | in work to closed; idempotent; 404 if unknown |
+| `GET /airfoils/{name}/datfile` | | a download URL of the `.dat` rendered from the table |
+
+A version (`POST /aeroplanes/{id}/snapshot`, and the automatic snapshot before a spar insert)
+needs every airfoil of the aircraft closed; otherwise it is refused with 409 and writes nothing.
+
 ### Airfoil low-Re suitability backfill (gh-821)
 
 The low-Re airfoil suitability feature (endpoint `GET /airfoils/db/suitability`,

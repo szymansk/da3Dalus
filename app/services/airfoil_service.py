@@ -7,6 +7,7 @@ import logging
 import os
 import tempfile
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -95,6 +96,7 @@ def create_airfoil(
         if source is not None:
             existing.source_file = source
         db.flush()
+        invalidate_dependents(db, existing.name)
         return existing
     now = datetime.now(timezone.utc)
     row = AirfoilModel(
@@ -124,6 +126,71 @@ def close_airfoil(db: Session, name: str) -> AirfoilModel:
         row.closed_at = datetime.now(timezone.utc)
         db.flush()
     return row
+
+
+def find_airfoil(db: Session, name: str) -> AirfoilModel | None:
+    """The row of an airfoil, looked up case-insensitively; ``None`` if there is none."""
+    return _find_by_name(db, name)
+
+
+def require_airfoil(db: Session, name: str) -> AirfoilModel:
+    """The row of an airfoil, looked up case-insensitively.
+
+    Raises:
+        NotFoundError: If the airfoil is not in the airfoil table.
+    """
+    row = _find_by_name(db, name)
+    if row is None:
+        raise NotFoundError(
+            message=f"Airfoil '{name}' is not in the airfoil table.",
+            entity="Airfoil",
+            resource_id=name,
+        )
+    return row
+
+
+def invalidate_dependents(db: Session, name: str) -> list[int]:
+    """Drop and flag everything derived from the contour of an airfoil that was just replaced.
+
+    Deletes the stored geometry statistics and low-Re polars of the airfoil (the caller schedules
+    their recompute after the commit), and for every aeroplane whose cross-sections use it marks
+    the operating points DIRTY, the AVL geometry files dirty and the tessellation cache stale, and
+    publishes ``GeometryChanged`` (which schedules the retrim and the assumption recompute). The
+    ``.dat`` cache needs no invalidation: its path carries the content hash.
+
+    Returns:
+        The ids of the aeroplanes that use the airfoil.
+    """
+    from sqlalchemy import update
+
+    from app.core.events import GeometryChanged, event_bus
+    from app.models.aeroplanemodel import WingModel, WingXSecModel
+    from app.models.airfoil_low_re import AirfoilGeometryModel, AirfoilLowRePolarModel
+    from app.models.avl_geometry_file import AvlGeometryFileModel
+    from app.services import tessellation_cache_service
+    from app.services.invalidation_service import mark_ops_dirty
+
+    db.query(AirfoilGeometryModel).filter(AirfoilGeometryModel.airfoil_name == name).delete()
+    db.query(AirfoilLowRePolarModel).filter(AirfoilLowRePolarModel.airfoil_name == name).delete()
+    aeroplane_ids = sorted(
+        {
+            aeroplane_id
+            for (aeroplane_id,) in db.query(WingModel.aeroplane_id)
+            .join(WingXSecModel, WingXSecModel.wing_id == WingModel.id)
+            .filter(func.lower(WingXSecModel.airfoil) == name.lower())
+            .all()
+        }
+    )
+    for aeroplane_id in aeroplane_ids:
+        db.execute(
+            update(AvlGeometryFileModel)
+            .where(AvlGeometryFileModel.aeroplane_id == aeroplane_id)
+            .values(is_dirty=True)
+        )
+        mark_ops_dirty(db, aeroplane_id)
+        tessellation_cache_service.invalidate(db, aeroplane_id)
+        event_bus.publish(GeometryChanged(aeroplane_id=aeroplane_id, source_model="AirfoilModel"))
+    return aeroplane_ids
 
 
 def airfoil_reference_name(reference: str) -> str:
@@ -223,20 +290,48 @@ def reference_for_storage(db: Session, reference: str) -> str:
     return row.name if row is not None else name
 
 
-def missing_airfoils(db: Session, aeroplane) -> list[str]:
-    """The names an aeroplane's cross-sections reference that have no airfoil row.
+def _referenced_names(aeroplane) -> dict[str, str]:
+    """The airfoil names an aeroplane's cross-sections reference: lower case -> first spelling.
 
-    Accepts today's path form (``./components/airfoils/x.dat``) and bare names. Sorted, unique
-    (case-insensitive, first spelling kept).
+    Accepts today's path form (``./components/airfoils/x.dat``) and bare names.
     """
-    known = {name.lower() for (name,) in db.query(AirfoilModel.name).all()}
-    missing: dict[str, str] = {}
+    names: dict[str, str] = {}
     for wing in aeroplane.wings:
         for xsec in wing.x_secs:
             name = airfoil_reference_name(xsec.airfoil or "")
-            if name and name.lower() not in known:
-                missing.setdefault(name.lower(), name)
-    return sorted(missing.values())
+            if name:
+                names.setdefault(name.lower(), name)
+    return names
+
+
+def missing_airfoils(db: Session, aeroplane) -> list[str]:
+    """The names an aeroplane's cross-sections reference that have no airfoil row.
+
+    Sorted, unique (case-insensitive, first spelling kept).
+    """
+    known = {name.lower() for (name,) in db.query(AirfoilModel.name).all()}
+    return sorted(
+        name for lower, name in _referenced_names(aeroplane).items() if lower not in known
+    )
+
+
+def airfoils_blocking_a_version(db: Session, aeroplane) -> tuple[list[str], list[str]]:
+    """The airfoils of an aeroplane that stop a version from being created.
+
+    Returns:
+        ``(in_work, missing)``: the referenced airfoils that are in work, and those that have no
+        row. Both sorted. A version may hold only closed airfoils.
+    """
+    state_by_name = {
+        name.lower(): (name, state)
+        for name, state in db.query(AirfoilModel.name, AirfoilModel.release_state).all()
+    }
+    in_work = sorted(
+        state_by_name[lower][0]
+        for lower in _referenced_names(aeroplane)
+        if lower in state_by_name and state_by_name[lower][1] != "closed"
+    )
+    return in_work, missing_airfoils(db, aeroplane)
 
 
 def legacy_dat_file(reference: str) -> Path | None:
@@ -310,21 +405,31 @@ def parse_dat_bytes(content: bytes) -> list[list[float]]:
     return coords
 
 
-def save_airfoil_dat(db: Session, file_name: str, content: bytes, overwrite: bool) -> bool:
-    """Store the contour of a Selig ``.dat`` upload as an airfoil row, in work (gh-1583).
+@dataclass(frozen=True)
+class AirfoilSaveResult:
+    """The outcome of :func:`save_airfoil_dat`."""
 
-    The name is the file name without ``.dat``. The same name with the same contour is a no-op;
-    another contour replaces an airfoil in work only with ``overwrite``, and is refused for a
-    closed airfoil (see :func:`create_airfoil`).
+    row: AirfoilModel
+    existed: bool  # a row of that name existed before
+    replaced: bool  # its contour was replaced (overwrite of an airfoil in work)
+
+
+def save_airfoil_dat(
+    db: Session, file_name: str, content: bytes, overwrite: bool, closed: bool = False
+) -> AirfoilSaveResult:
+    """Store the contour of a Selig ``.dat`` upload as an airfoil row (gh-1583).
+
+    The name is the file name without ``.dat``. A new airfoil is created in work, or closed when
+    ``closed`` is set (standard and plan-read contours). The same name with the same contour is a
+    no-op; another contour replaces an airfoil in work only with ``overwrite``, and is refused for
+    a closed airfoil (see :func:`create_airfoil`).
 
     Args:
         db: The session; the caller commits.
         file_name: A bare file name ending in ``.dat`` (no path segments).
         content: The file content.
         overwrite: Replace the contour of an airfoil in work.
-
-    Returns:
-        Whether an airfoil of that name existed before.
+        closed: Create a new airfoil closed instead of in work.
 
     Raises:
         ValidationError: If the content is empty or has fewer than 3 readable points.
@@ -334,9 +439,16 @@ def save_airfoil_dat(db: Session, file_name: str, content: bytes, overwrite: boo
         raise ValidationError(message="The DAT file must not be empty.")
     name = airfoil_reference_name(file_name)
     coordinates = parse_dat_bytes(content)
-    existed = _find_by_name(db, name) is not None
-    create_airfoil(db, name, coordinates, closed=False, source=file_name, overwrite=overwrite)
-    return existed
+    before = _find_by_name(db, name)
+    old_hash = before.content_hash if before is not None else None
+    row = create_airfoil(
+        db, name, coordinates, closed=closed, source=file_name, overwrite=overwrite
+    )
+    return AirfoilSaveResult(
+        row=row,
+        existed=before is not None,
+        replaced=before is not None and row.content_hash != old_hash,
+    )
 
 
 def list_airfoils(db: Session) -> list[AirfoilSummary]:

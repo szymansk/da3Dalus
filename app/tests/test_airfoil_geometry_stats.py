@@ -1,12 +1,9 @@
-"""Tests for the GET /airfoils/{airfoil_name}/geometry-stats endpoint."""
+"""Tests for the GET /airfoils/{airfoil_name}/geometry-stats endpoint (reads the table row)."""
 
-from pathlib import Path
-
-import pytest
 from fastapi.testclient import TestClient
 
-from app.api.v2.endpoints import airfoils
 from app.main import create_app
+from app.services import airfoil_service
 
 # Realistic Selig-format data: symmetric NACA-style with ~10% t/c, 0% camber.
 _SYMMETRIC_DAT = """\
@@ -37,20 +34,20 @@ CAMBERED
 """
 
 
-def _write_dat(tmp_path: Path, name: str, content: str) -> Path:
-    airfoils_dir = tmp_path / "airfoils"
-    airfoils_dir.mkdir(parents=True, exist_ok=True)
-    dat_file = airfoils_dir / f"{name}.dat"
-    dat_file.write_text(content, encoding="utf-8")
-    return airfoils_dir
+def _store(factory, name: str, content: str) -> None:
+    """Insert the airfoil of a Selig text into the (empty) airfoil table, closed."""
+    with factory() as db:
+        airfoil_service.create_airfoil(
+            db, name, airfoil_service.parse_dat_bytes(content.encode()), closed=True
+        )
+        db.commit()
 
 
 class TestGeometryStatsEndpoint:
     """Integration tests for the geometry-stats endpoint."""
 
-    def test_symmetric_airfoil_has_zero_camber(self, tmp_path, monkeypatch):
-        airfoils_dir = _write_dat(tmp_path, "symmetric", _SYMMETRIC_DAT)
-        monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+    def test_symmetric_airfoil_has_zero_camber(self, fresh_airfoil_table):
+        _store(fresh_airfoil_table, "symmetric", _SYMMETRIC_DAT)
 
         with TestClient(create_app()) as client:
             resp = client.get("/airfoils/symmetric/geometry-stats")
@@ -63,9 +60,8 @@ class TestGeometryStatsEndpoint:
         # Thickness should be ~10% (upper 0.05 - lower -0.05 = 0.10 -> 10%)
         assert 9.0 < data["max_thickness_pct"] < 11.0
 
-    def test_cambered_airfoil_has_positive_camber(self, tmp_path, monkeypatch):
-        airfoils_dir = _write_dat(tmp_path, "cambered", _CAMBERED_DAT)
-        monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+    def test_cambered_airfoil_has_positive_camber(self, fresh_airfoil_table):
+        _store(fresh_airfoil_table, "cambered", _CAMBERED_DAT)
 
         with TestClient(create_app()) as client:
             resp = client.get("/airfoils/cambered/geometry-stats")
@@ -75,19 +71,14 @@ class TestGeometryStatsEndpoint:
         assert data["max_camber_pct"] > 1.0  # clearly cambered
         assert data["max_thickness_pct"] > 0.0
 
-    def test_returns_404_for_unknown_airfoil(self, tmp_path, monkeypatch):
-        airfoils_dir = tmp_path / "airfoils"
-        airfoils_dir.mkdir(parents=True, exist_ok=True)
-        monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
-
+    def test_returns_404_for_unknown_airfoil(self, fresh_airfoil_table):
         with TestClient(create_app()) as client:
             resp = client.get("/airfoils/nonexistent/geometry-stats")
 
         assert resp.status_code == 404
 
-    def test_response_fields_are_present(self, tmp_path, monkeypatch):
-        airfoils_dir = _write_dat(tmp_path, "testfoil", _SYMMETRIC_DAT)
-        monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+    def test_response_fields_are_present(self, fresh_airfoil_table):
+        _store(fresh_airfoil_table, "testfoil", _SYMMETRIC_DAT)
 
         with TestClient(create_app()) as client:
             resp = client.get("/airfoils/testfoil/geometry-stats")
@@ -102,9 +93,8 @@ class TestGeometryStatsEndpoint:
         ]:
             assert field in data, f"Missing field: {field}"
 
-    def test_thickness_within_sane_range(self, tmp_path, monkeypatch):
-        airfoils_dir = _write_dat(tmp_path, "sanefoil", _CAMBERED_DAT)
-        monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+    def test_thickness_within_sane_range(self, fresh_airfoil_table):
+        _store(fresh_airfoil_table, "sanefoil", _CAMBERED_DAT)
 
         with TestClient(create_app()) as client:
             resp = client.get("/airfoils/sanefoil/geometry-stats")
@@ -112,9 +102,8 @@ class TestGeometryStatsEndpoint:
         data = resp.json()
         assert 0.0 < data["max_thickness_pct"] < 50.0
 
-    def test_x_positions_within_chord(self, tmp_path, monkeypatch):
-        airfoils_dir = _write_dat(tmp_path, "xcheck", _CAMBERED_DAT)
-        monkeypatch.setattr(airfoils, "AIRFOILS_DIR", airfoils_dir)
+    def test_x_positions_within_chord(self, fresh_airfoil_table):
+        _store(fresh_airfoil_table, "xcheck", _CAMBERED_DAT)
 
         with TestClient(create_app()) as client:
             resp = client.get("/airfoils/xcheck/geometry-stats")
@@ -125,18 +114,9 @@ class TestGeometryStatsEndpoint:
 
 
 class TestGeometryStatsWithRealAirfoil:
-    """Test against the real mh32.dat file if available."""
+    """Test against the tracked mh32 contour (seeded into the test table, closed)."""
 
-    @pytest.fixture()
-    def real_airfoils_dir(self):
-        real_dir = Path("components") / "airfoils"
-        if not (real_dir / "mh32.dat").exists():
-            pytest.skip("mh32.dat not available in components/airfoils")
-        return real_dir
-
-    def test_mh32_returns_valid_stats(self, real_airfoils_dir, monkeypatch):
-        monkeypatch.setattr(airfoils, "AIRFOILS_DIR", real_airfoils_dir)
-
+    def test_mh32_returns_valid_stats(self):
         with TestClient(create_app()) as client:
             resp = client.get("/airfoils/mh32/geometry-stats")
 

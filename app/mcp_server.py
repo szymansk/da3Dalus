@@ -489,7 +489,10 @@ async def set_aeroplane_total_mass_tool(
 # Airfoil tools
 @mcp_tool(
     name="is_airfoil_known",
-    description="Check whether an airfoil is available (airfoil table or tracked DAT file).",
+    description=(
+        "Check whether an airfoil is in the airfoil table. Returns airfoil_name, known, "
+        "content_hash and release_state (in_work or closed)."
+    ),
 )
 async def is_airfoil_known_tool(airfoil_name: str) -> Any:
     return await _call_endpoint(airfoils.is_airfoil_known, airfoil_name=airfoil_name)
@@ -497,17 +500,34 @@ async def is_airfoil_known_tool(airfoil_name: str) -> Any:
 
 @mcp_tool(
     name="upload_airfoil_datfile",
-    description="Upload a DAT airfoil definition; it is stored in the airfoil table, in work.",
+    description=(
+        "Upload a DAT airfoil definition. It is stored in the airfoil table in work (changeable); "
+        "pass closed=true for a standard or plan-read contour that must not change. The same "
+        "name with the same contour is a no-op; another contour replaces an airfoil in work only "
+        "with overwrite=true and is refused for a closed airfoil."
+    ),
 )
 async def upload_airfoil_datfile_tool(
-    file_name: str, dat_content: str, overwrite: bool = False
+    file_name: str, dat_content: str, overwrite: bool = False, closed: bool = False
 ) -> Any:
     return await _call_endpoint(
         airfoils.upload_airfoil_dat_content,
         file_name=file_name,
         dat_content=dat_content,
         overwrite=overwrite,
+        closed=closed,
     )
+
+
+@mcp_tool(
+    name="close_airfoil",
+    description=(
+        "Close an airfoil for change (in work to closed). Idempotent on a closed airfoil; "
+        "there is no way back. A version of an aircraft needs all its airfoils closed."
+    ),
+)
+async def close_airfoil_tool(airfoil_name: str) -> Any:
+    return await _call_endpoint(airfoils.close_airfoil, airfoil_name=airfoil_name)
 
 
 # Wing tools
