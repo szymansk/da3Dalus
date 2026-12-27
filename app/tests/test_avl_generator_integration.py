@@ -183,13 +183,15 @@ class TestBuildAirfoilNode:
         assert isinstance(result, AvlNaca)
         assert result.digits == "23012"
 
-    def test_unknown_falls_back_to_naca0012(self):
-        from app.avl.geometry import AvlNaca
+    def test_unknown_raises_instead_of_falling_back_to_naca0012(self):
+        """gh-1583 (ADR 0020): an unresolved reference is refused, never replaced by NACA 0012."""
+        import pytest
+
+        from app.core.exceptions import NotFoundError
         from app.services.avl_geometry_service import _build_airfoil_node
 
-        result = _build_airfoil_node("nonexistent_airfoil_xyz")
-        assert isinstance(result, AvlNaca)
-        assert result.digits == "0012"
+        with pytest.raises(NotFoundError, match="nonexistent_airfoil_xyz"):
+            _build_airfoil_node("nonexistent_airfoil_xyz")
 
     def test_naca_decimal_thickness_falls_through_to_file(self):
         """gh-588 (regression of gh-409): a decimal in a NACA-style name is NOT
