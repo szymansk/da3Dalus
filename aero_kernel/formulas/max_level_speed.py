@@ -93,7 +93,9 @@ async def highest_level_speed(flight: PoweredFlight) -> float:
     if crossing is None or last[1] > 0.0:
         if edge is not None:
             raise table_failure(
-                last[0], "the thrust is still above the drag at the last speed the table covers"
+                last[0],
+                "the thrust is still above the drag at the last speed the table covers",
+                thrust_excess_n=last[1],
             )
         raise _beyond_scan(last[0])
     v_max = await illinois_root(

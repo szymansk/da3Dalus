@@ -6,6 +6,7 @@ import asyncio
 import json
 
 import pytest
+from aero_kernel.errors import ErrorCategory, KernelError
 from aero_kernel.schema import (
     ComputeResult,
     DefaultUsed,
@@ -260,3 +261,48 @@ def test_sign_conventions_are_documented_where_the_tool_emits_them():
 
     text = asyncio.run(description())
     assert "NEGATIVE" in text and '"elevator-deflection-up": -20' in text
+
+
+def _failed(slug: str, error: KernelError) -> QuantityResult:
+    return QuantityResult(slug=slug, status=QuantityStatus.ERROR, error=error)
+
+
+def _table_end_error() -> KernelError:
+    return KernelError(
+        code="outside_propeller_table",
+        category=ErrorCategory.UNSUPPORTED_CONFIGURATION,
+        message="max-level-speed: the propeller table ends before 19.5 m/s.",
+        hint="Use a propeller whose table covers the speeds of this flight.",
+        detail={
+            "v_table_end_m_s": 19.5,
+            "thrust_excess_n": 1.25,
+            "wing": "Main Wing",  # a plain string: not a numeric fact, stays out
+            "inputs": ["a", "b"],  # a structure: stays out
+            "flag": True,  # a bool is not a number
+        },
+    )
+
+
+def test_agent_error_carries_the_numeric_facts_of_the_kernel_detail(plane, monkeypatch):
+    """gh-1593: an agent reads the table bound from `error.detail`, not from the message text."""
+    kernel = Kernel([_failed("max-level-speed", _table_end_error())])
+    monkeypatch.setattr(canon_service, "KERNEL", kernel)
+    out = call("compute", {"aircraft_id": str(plane.uuid), "quantities": ["max-level-speed"]})
+    result = out["quantities"][0]
+    assert result["status"] == "error"
+    assert result["value"] is None  # ADR 0020: nothing substituted, the bound is information only
+    assert result["error"]["code"] == "outside_propeller_table"
+    assert result["error"]["detail"] == {"v_table_end_m_s": 19.5, "thrust_excess_n": 1.25}
+
+
+def test_agent_error_without_numeric_detail_has_no_detail_key(plane, monkeypatch):
+    bare = KernelError(
+        code="outside_propeller_table",
+        category=ErrorCategory.UNSUPPORTED_CONFIGURATION,
+        message="m",
+        hint="h",
+        detail={"wing": "Main Wing"},
+    )
+    monkeypatch.setattr(canon_service, "KERNEL", Kernel([_failed("max-level-speed", bare)]))
+    out = call("compute", {"aircraft_id": str(plane.uuid), "quantities": ["max-level-speed"]})
+    assert "detail" not in out["quantities"][0]["error"]

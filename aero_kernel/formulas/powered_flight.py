@@ -540,15 +540,23 @@ class Optimum:
     on_wing_limit: bool
 
 
-def table_failure(speed: float, what: str) -> FormulaError:
-    """The declared failure of a search whose answer lies at or beyond the end of the propeller table."""
+def table_failure(speed: float, what: str, thrust_excess_n: float | None = None) -> FormulaError:
+    """The declared failure of a search whose answer lies at or beyond the end of the propeller table.
+
+    The detail names ``v_table_end_m_s``, the speed the search reached at the end of the table, and,
+    where the search knows it, ``thrust_excess_n``, the full-throttle thrust minus the drag there. Both
+    are information only: the quantity has no value (ADR 0020).
+    """
+    detail: dict[str, JsonValue] = {"v_table_end_m_s": speed}
+    if thrust_excess_n is not None:
+        detail["thrust_excess_n"] = thrust_excess_n
     return FormulaError(
         ErrorCategory.UNSUPPORTED_CONFIGURATION,
         TABLE_FAILURE,
         f"{what}: the propeller table ends before {speed:.4g} m/s, so the full-throttle thrust is not "
         "available there (no extrapolation).",
         "Use a propeller whose table covers the speeds of this flight; the kernel does not extrapolate.",
-        detail={"v_ms": speed},
+        detail=detail,
     )
 
 
