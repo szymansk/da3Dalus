@@ -72,3 +72,33 @@ def test_evaluate_a_fleet_member_at_its_plan_mark(factory, member, mission):
     target = next(m for m in out["measures"] if m["state"] == "target")
     assert target["cg_m"]["conservative_world"] == out["conservative_world"]
     assert any("fuselage_not_modelled" in n["code"] for n in out["notices"])
+
+
+def test_evaluate_a_hand_launch_glider_against_the_f3k_limits(factory):
+    """KASTAWAY (a grenade-launch glider, 59 in span plan, 0.65 kg estimate) against F3K.
+
+    The span is computed by the real kernel from the stored geometry: just inside 1500 mm (met);
+    the fleet's 0.65 kg mass estimate lies above the 600 g limit (not met); the nose radius is
+    information.
+    """
+    member = FleetMember.KASTAWAY
+    created = call(
+        "put_geometry", {"document": {**reference_document(member), "name": member.name}}
+    )
+    out = call(
+        "evaluate",
+        {
+            "aircraft_id": created["aircraft_id"],
+            "mission": "F3K",
+            "values": {"aircraft-mass": member.mass_kg, "altitude": 0.0},
+        },
+    )
+    assert out["mission"] == "throw_glider"
+    assert out["mission_class_id"] == "F3K"
+    rules = {r["rule_id"]: r for r in out["class_rules"]["rules"]}
+    assert rules["wingspan"]["status"] == "met"
+    assert rules["wingspan"]["value"] == pytest.approx(1499.75, abs=0.1)
+    assert rules["mass"]["status"] == "not_met"
+    assert rules["mass"]["value"] == pytest.approx(650.0)
+    assert rules["nose-radius"]["status"] == "information"
+    assert "aircraft-mass" in out["class_rules"]["value_origin"]

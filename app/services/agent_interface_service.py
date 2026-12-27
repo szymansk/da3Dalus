@@ -580,6 +580,12 @@ def _add_design_speed_hint(
         shaped.error.hint = f"{shaped.error.hint} {extra}" if shaped.error.hint else extra
 
 
+def stored_mass_kg(db: Session, aircraft_id: str) -> float | None:
+    """The aircraft's stored mass: the ``mass`` design assumption (``put_geometry`` sets it from the
+    document's ``total_mass_kg``), or ``None`` without one."""
+    return canon_aeroplane_input.effective_mass_kg(db, _aeroplane(db, aircraft_id))
+
+
 def _distinct(messages: Iterable[AgentMessage]) -> list[AgentMessage]:
     """The messages without repeats: one per code and text, in first-seen order."""
     seen: dict[tuple[str, str], AgentMessage] = {}
