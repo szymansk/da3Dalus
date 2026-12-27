@@ -620,6 +620,8 @@ def test_catalogue_holds_exactly_the_codes_the_architecture_names() -> None:
         "hinge_axis_kinked": ErrorCategory.UNSUPPORTED_CONFIGURATION,
         "avl_array_limit": ErrorCategory.UNSUPPORTED_CONFIGURATION,
         "avl_roll_branch_inconsistent": ErrorCategory.NOT_CONVERGED,
+        "avl_trim_not_converged": ErrorCategory.NOT_CONVERGED,
+        "avl_trim_branch_inconsistent": ErrorCategory.NOT_CONVERGED,
         "unknown_quantity": ErrorCategory.INVALID_INPUT,
         "not_an_input": ErrorCategory.INVALID_INPUT,
         "not_requestable": ErrorCategory.INVALID_INPUT,

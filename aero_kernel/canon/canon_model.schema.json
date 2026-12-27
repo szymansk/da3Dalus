@@ -640,6 +640,12 @@
         "avl_roll_refinement_tolerance": {
           "$ref": "#/$defs/ConfigValue"
         },
+        "avl_trim_branch_tolerance": {
+          "$ref": "#/$defs/ConfigValue"
+        },
+        "avl_trim_moment_tolerance": {
+          "$ref": "#/$defs/ConfigValue"
+        },
         "butterfly_mix_steps": {
           "$ref": "#/$defs/ConfigValue"
         },
@@ -755,6 +761,8 @@
         "opt_roll_search_limit",
         "opt_roll_target_tolerance",
         "opt_roll_max_refinements",
+        "avl_trim_moment_tolerance",
+        "avl_trim_branch_tolerance",
         "avl_cl_tolerance",
         "opt_probe_tolerance",
         "opt_peak_tolerance",

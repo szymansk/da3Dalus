@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:b7cc8dcd91f666a4397a295b229deeb75d28872db8d4371c048c51a62cf615a2",
+  "content_hash": "sha256:be7c8a1a1472292ec149b3f016d02e3b52dd540a319f40bf847d5b385a7ef9ff",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -66,6 +66,20 @@
           "source": "maintainer, #1211 D8: fixed before any measurement; the agreement asked of the independent template reference",
           "unit": "1",
           "value": 0.01
+        },
+        "avl_trim_branch_tolerance": {
+          "basis": "numerical",
+          "guards": "Elevator trim: the trimmed deflection must cancel the pitching moment of the state with the control at rest, by AVL's own derivatives of that state, to this fraction of that moment, else AVL's Newton iteration landed on a spurious branch.",
+          "source": "a numerical sanity check of the solver, no domain threshold, the value of avl_roll_branch_tolerance: AVL is linear in the deflection (amake.f:1184-1187), measured 0.3 % on a rectangular wing with a tail and 1.7 % at 54 deg of deflection (gh-1619)",
+          "unit": "1",
+          "value": 0.1
+        },
+        "avl_trim_moment_tolerance": {
+          "basis": "solver-precision",
+          "guards": "Elevator trim: the pitching moment coefficient the trimmed state leaves, above which the trim is not converged; also the print floor of the pitching moment in the check of the trimmed angle against the linear solution.",
+          "source": "AVL prints the pitching moment with five decimals",
+          "unit": "1",
+          "value": 1e-05
         },
         "butterfly_mix_steps": {
           "basis": "numerical",
