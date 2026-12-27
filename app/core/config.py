@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     # the working directory at startup.
     ARTIFACTS_BASE_DIR: Path = Path("/tmp/da3dalus_artifacts")
 
+    # Materialised airfoil files (gh-1583): a cache of the airfoil table for readers that need
+    # a file path. Content-hash keyed, so an entry never goes stale; safe to delete at any time.
+    AIRFOIL_CACHE_DIR: Path = REPO_ROOT / "tmp" / "airfoil_cache"
+
     @field_validator("ARTIFACTS_BASE_DIR", mode="after")
     @classmethod
     def _resolve_artifacts_dir(cls, v: Path) -> Path:

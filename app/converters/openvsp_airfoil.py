@@ -751,11 +751,19 @@ def write_imported_airfoil_dat(coordinates: CoordList, *, tag: str = "vsp_import
 
 def _resolve_coords(ref: str) -> Optional[CoordList]:
     """Resolve an airfoil reference (NACA name or ``.dat`` path) to
-    coordinates (gh-796). Tries the path as-is, under ``AIRFOILS_DIR``,
-    and as ``<name>.dat``; falls back to AeroSandbox's named library for
-    bare NACA names. Returns ``None`` if nothing resolves."""
-    for cand in (Path(ref), AIRFOILS_DIR / Path(ref).name, AIRFOILS_DIR / f"{ref}.dat"):
-        if cand.exists():
+    coordinates (gh-796). Reads the file the airfoil table materialises for the
+    reference (gh-1583), else a file this importer wrote under ``AIRFOILS_DIR``
+    (until the writers insert rows, slice 3); falls back to AeroSandbox's named
+    library for bare NACA names. Returns ``None`` if nothing resolves."""
+    from app.services.create_wing_configuration import _resolve_airfoil_reference
+
+    for cand in (
+        Path(_resolve_airfoil_reference(ref)),
+        Path(ref),
+        AIRFOILS_DIR / Path(ref).name,
+        AIRFOILS_DIR / f"{ref}.dat",
+    ):
+        if cand.is_file():
             coords = _read_dat_coords(cand)
             if coords:
                 return coords

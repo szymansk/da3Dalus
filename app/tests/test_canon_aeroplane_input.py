@@ -129,8 +129,11 @@ class TestStoredAircraftInput:
         assert len(coordinates) > 20
         assert coordinates[0][0] == pytest.approx(1.0, abs=1e-3)
 
-    def test_an_airfoil_without_a_file_is_passed_on_for_the_kernel_to_judge(self, session):
-        # no naca0012.dat in components/airfoils: the kernel reads the NACA designation itself
+    def test_an_airfoil_without_a_file_is_passed_on_for_the_kernel_to_judge(
+        self, session, airfoils_not_in_table
+    ):
+        # naca0012 is not in the airfoil table: the kernel reads the NACA designation itself
+        airfoils_not_in_table("naca0012")
         plane = seed_integration_aeroplane(session)
         wing = stored_aircraft_input(session, plane.uuid, {}).airplane.wings["horizontal_tail"]
         assert wing.x_secs[0].airfoil == "naca0012"

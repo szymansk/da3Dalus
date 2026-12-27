@@ -6,88 +6,75 @@ from cad_designer.airplane.aircraft_topology.wing import (
 )
 from cad_designer.airplane.aircraft_topology.wing import Airfoil
 from cad_designer.airplane.aircraft_topology.wing.Turbulator import Turbulator
+import os
+from pathlib import Path
+
+from app.core.config import settings
+from app.core.exceptions import NotFoundError
 from app.schemas.wing import Wing as WingModel
+from app.services import airfoil_service
 from app.schemas.wing import Airfoil as AirfoilModel
 from app.schemas.wing import Segment as SegmentModel
 from app.schemas.wing import TrailingEdgeDevice as TrailingEdgeDeviceModel
 from app.schemas.wing import Turbulator as TurbulatorModel
 from app.schemas.wing import Servo as ServoModel
 from app.schemas.wing import Spare as SpareModel
-from pathlib import Path
-
-from app.core.config import AIRFOILS_DIR as _AIRFOILS_DIR
-from app.core.config import REPO_ROOT as _REPO_ROOT
 
 
-_airfoil_map: dict[str, Path] | None = None
+def _is_cache_file(reference: str) -> bool:
+    """Whether ``reference`` is an existing file of the airfoil cache (already materialised).
 
-
-def _get_airfoil_map() -> dict[str, Path]:
-    """Build a lowercase→Path lookup map for components/airfoils/ (cached)."""
-    global _airfoil_map
-    if _airfoil_map is None:
-        if _AIRFOILS_DIR.is_dir():
-            _airfoil_map = {
-                e.name.lower(): e
-                for e in _AIRFOILS_DIR.iterdir()
-                if e.is_file() and e.suffix.lower() == ".dat"
-            }
-        else:
-            _airfoil_map = {}
-    return _airfoil_map
-
-
-def _find_airfoil_case_insensitive(name: str) -> Path | None:
-    """Find an airfoil .dat file by name, case-insensitive.
-
-    Accepts bare names ("mh32", "MH32"), names with extension
-    ("mh32.dat", "MH32.DAT"), or paths containing "components/airfoils/".
+    Such a path needs no table lookup, so a CAD worker process, which has no session on the
+    request's database, can be handed the paths the request process resolved.
     """
-    if not name.lower().endswith(".dat"):
-        name = f"{name}.dat"
-    return _get_airfoil_map().get(name.lower())
+    path = Path(reference)
+    if not path.is_absolute() or not path.is_file():
+        return False
+    return Path(settings.AIRFOIL_CACHE_DIR).resolve() in path.resolve().parents
+
+
+def resolve_wing_airfoils(wing_schema):
+    """A copy of an ASB wing schema with every airfoil reference resolved to its file path.
+
+    For a task that leaves the process (CAD, tessellation): resolved here, where the request's
+    database is, so the worker is handed paths and never the table.
+
+    Raises:
+        NotFoundError: If a reference resolves to no file (nothing is substituted, ADR 0020).
+    """
+    resolved = wing_schema.model_copy(deep=True)
+    for x_sec in resolved.x_secs:
+        path = _resolve_airfoil_reference(str(x_sec.airfoil))
+        if "://" not in path and not os.path.isfile(path):
+            raise NotFoundError(
+                message=f"Airfoil '{x_sec.airfoil}' is not in the airfoil table.",
+                entity="Airfoil",
+                resource_id=str(x_sec.airfoil),
+            )
+        x_sec.airfoil = path
+    return resolved
 
 
 def _resolve_airfoil_reference(airfoil_reference: str) -> str:
+    """The path of a ``.dat`` file for an airfoil reference: the one resolver (gh-1583).
+
+    Reference -> bare name (path form ``./components/airfoils/x.dat`` or a bare name) -> airfoil
+    table row -> the materialised cache file. A URL is passed through, as is a reference that
+    resolves nowhere (the consumer decides what that means; none substitutes another airfoil).
+    The session is opened here, as the ``cad_designer`` reader does for its lookup.
+    """
     if not airfoil_reference or "://" in airfoil_reference:
         return airfoil_reference
-
-    # 1. Exact path exists (absolute or relative)
-    reference_path = Path(airfoil_reference)
-    if reference_path.is_absolute() and reference_path.exists():
-        return str(reference_path)
-    if reference_path.exists():
-        return str(reference_path.resolve())
-
-    # 2. Extract filename from paths like "./components/airfoils/mh32.dat"
-    normalized = airfoil_reference.replace("\\", "/")
-    marker = "components/airfoils/"
-    if marker in normalized:
-        bare_name = normalized.split(marker, maxsplit=1)[1]
-    else:
-        bare_name = Path(normalized).name
-
-    # 3. Case-insensitive lookup in components/airfoils/ (cached map)
-    found = _find_airfoil_case_insensitive(bare_name)
-    if found:
-        return str(found)
-
-    # 3b. Direct filesystem check. The map in (3) is process-cached, so an
-    #     airfoil written AFTER it was first built (freshly imported/generated)
-    #     would otherwise stay "missing" until restart. Always fall back to a
-    #     direct stat in the canonical dir.
-    direct = _AIRFOILS_DIR / (
-        bare_name if bare_name.lower().endswith(".dat") else f"{bare_name}.dat"
-    )
-    if direct.is_file():
-        return str(direct)
-
-    # 4. Try repo-relative path
-    repo_relative = (_REPO_ROOT / airfoil_reference).resolve()
-    if repo_relative.exists():
-        return str(repo_relative)
-
-    return airfoil_reference
+    if _is_cache_file(airfoil_reference):
+        return airfoil_reference
+    name = airfoil_service.airfoil_reference_name(airfoil_reference)
+    with airfoil_service.reader_session() as db:
+        try:
+            return str(airfoil_service.materialise_dat(db, name))
+        except NotFoundError:
+            pass
+    legacy = airfoil_service.legacy_dat_file(airfoil_reference)
+    return str(legacy) if legacy is not None else airfoil_reference
 
 
 def create_airfoil(airfoil_model: AirfoilModel) -> Airfoil | None:

@@ -25,7 +25,7 @@ from app.models.component_tree import ComponentTreeNodeModel
 from app.models.prop_polar import PropellerPolarModel, PropellerPolarSampleModel
 from app.schemas.canon import CanonAeroplaneRef, CanonComputeRequest
 from app.services import canon_aeroplane_input, canon_design_load_check, canon_service
-from app.services import create_wing_configuration, geometry_import_service
+from app.services import airfoil_service, geometry_import_service
 from app.tests.test_geometry_format_v5 import TABLE, v5_document
 from app.tests.test_mcp_agent_put_geometry import call, naca00xx, write_dat
 from app.tests.test_mcp_agent_slice3 import Kernel, _ok
@@ -37,8 +37,7 @@ def airfoils_dir(client_and_db, tmp_path, monkeypatch) -> Path:
     directory.mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(geometry_import_service, "AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_airfoil_map", None)
+    monkeypatch.setattr(airfoil_service, "AIRFOILS_DIR", directory)
     write_dat(directory / "testfoil.dat", naca00xx(0.12))
     return directory
 

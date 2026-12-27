@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from app import mcp_agent_server
 from app.schemas.canon import CanonComputeResponse
 from app.services import agent_interface_service as svc
-from app.services import create_wing_configuration, evaluation_service, geometry_import_service
+from app.services import airfoil_service, evaluation_service, geometry_import_service
 from app.services import static_margin_sources as sources
 from app.services.agent_interface_service import AgentInterfaceError
 from app.tests.test_geometry_format_v7 import structure_mass, v7_document
@@ -54,8 +54,7 @@ def airfoils_dir(client_and_db, tmp_path, monkeypatch):
     directory.mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(geometry_import_service, "AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_AIRFOILS_DIR", directory)
-    monkeypatch.setattr(create_wing_configuration, "_airfoil_map", None)
+    monkeypatch.setattr(airfoil_service, "AIRFOILS_DIR", directory)
     write_dat(directory / "testfoil.dat", naca00xx(0.12))
     return directory
 

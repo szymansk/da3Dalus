@@ -169,6 +169,101 @@ def client_and_db() -> Tuple[TestClient, sessionmaker]:
     Base.metadata.drop_all(bind=engine)
 
 
+_GENERATED_NACA4 = ("naca0012",)
+
+
+def _naca4_contour(name: str, points_per_side: int = 60) -> list[list[float]]:
+    """A NACA 4-digit contour (closed trailing edge, cosine spacing), Selig order, chord 1."""
+    import math
+
+    digits = name.removeprefix("naca")
+    m, p, t = int(digits[0]) / 100.0, int(digits[1]) / 10.0, int(digits[2:]) / 100.0
+    xs = [(1.0 - math.cos(math.pi * i / points_per_side)) / 2.0 for i in range(points_per_side + 1)]
+
+    def thickness(x: float) -> float:
+        return (
+            5
+            * t
+            * (0.2969 * math.sqrt(x) - 0.1260 * x - 0.3516 * x**2 + 0.2843 * x**3 - 0.1036 * x**4)
+        )
+
+    def camber(x: float) -> float:
+        if not m or not p:
+            return 0.0
+        if x < p:
+            return m / p**2 * (2 * p * x - x**2)
+        return m / (1 - p) ** 2 * ((1 - 2 * p) + 2 * p * x - x**2)
+
+    upper = [[x, camber(x) + thickness(x)] for x in reversed(xs)]
+    lower = [[x, camber(x) - thickness(x)] for x in xs[1:]]
+    return upper + lower
+
+
+@pytest.fixture(scope="session", autouse=True)
+def airfoil_table(tmp_path_factory):
+    """The airfoil table the readers resolve from (gh-1583), seeded once per session.
+
+    Airfoils live in the database; the readers that hold no session of their own open
+    ``app.db.session.SessionLocal``. This points it at a file database that holds every tracked
+    ``components/airfoils/*.dat`` (closed), so aircraft the fixtures seed with ``naca2412`` or
+    ``sd7037`` resolve as in production. A test that needs another table patches ``SessionLocal``
+    itself. Cost: about 0.5 s per worker for 1639 airfoils.
+    """
+    from app.core.config import AIRFOILS_DIR
+    from app.db import session as session_module
+    from app.models.airfoil import AirfoilModel
+    from app.services import airfoil_service
+
+    engine = create_engine(
+        f"sqlite:///{tmp_path_factory.mktemp('airfoil_table') / 'airfoils.db'}",
+        connect_args={"check_same_thread": False},
+    )
+    AirfoilModel.__table__.create(bind=engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    with factory() as seed:
+        for path in sorted(AIRFOILS_DIR.glob("*.dat")):
+            try:
+                name, coordinates = airfoil_service._parse_dat_file(path)
+            except ValueError:
+                continue
+            airfoil_service.create_airfoil(seed, name, coordinates, closed=True)
+        # Names the fixtures use that have no tracked file; before gh-1583 the application took
+        # them from AeroSandbox's own library, which it no longer does.
+        for name in _GENERATED_NACA4:
+            airfoil_service.create_airfoil(seed, name, _naca4_contour(name), closed=True)
+        seed.commit()
+    original = session_module.SessionLocal
+    session_module.SessionLocal = factory
+    yield factory
+    session_module.SessionLocal = original
+    engine.dispose()
+
+
+@pytest.fixture
+def airfoils_not_in_table(airfoil_table):
+    """Call ``airfoils_not_in_table("naca0009", ...)`` to take airfoils out of the table for one
+    test; they are put back afterwards. For tests whose premise is a reference that resolves
+    nowhere in the application (a NACA designation the kernel resolves on its own)."""
+    from app.models.airfoil import AirfoilModel
+    from app.services import airfoil_service
+
+    removed: list[tuple[str, list]] = []
+
+    def remove(*names: str) -> None:
+        with airfoil_table() as db:
+            for name in names:
+                row = db.query(AirfoilModel).filter(AirfoilModel.name == name).one()
+                removed.append((row.name, row.coordinates))
+                db.delete(row)
+            db.commit()
+
+    yield remove
+    with airfoil_table() as db:
+        for name, coordinates in removed:
+            airfoil_service.create_airfoil(db, name, coordinates, closed=True)
+        db.commit()
+
+
 @pytest.fixture(autouse=True)
 def clean_cad_task_state():
     """Clear cad_service task state + process pool around every test.
