@@ -72,7 +72,8 @@ def _resolve(reference):
 )
 def test_resolver_gives_the_cache_file_for_path_form_and_bare_names(table, reference):
     path = _resolve(reference)
-    assert path.endswith("mh32.dat") and "cache" in path
+    assert path.endswith("mh32.dat")
+    assert "cache" in path
     assert np.loadtxt(path, skiprows=1).tolist() == MH32
 
 
@@ -119,7 +120,8 @@ def test_cad_designer_gets_a_cache_path_and_reads_the_row(table):
     from app.services.create_wing_configuration import create_airfoil
 
     airfoil = create_airfoil(AirfoilSchema(airfoil="./components/airfoils/mh32.dat", chord=100.0))
-    assert airfoil.airfoil.endswith("mh32.dat") and "cache" in airfoil.airfoil
+    assert airfoil.airfoil.endswith("mh32.dat")
+    assert "cache" in airfoil.airfoil
     assert [list(p) for p in read_airfoil_file(airfoil.airfoil)] == MH32
 
 
@@ -160,7 +162,8 @@ def test_avl_node_is_a_file_for_a_table_airfoil_and_a_dotted_one(table):
 
     for reference in ("mh32", "naca23013.5"):
         node = _build_airfoil_node(reference)
-        assert isinstance(node, AvlAfile) and Path(node.filepath).is_file()
+        assert isinstance(node, AvlAfile)
+        assert Path(node.filepath).is_file()
 
 
 def test_avl_naca_route_is_unchanged_and_needs_no_table_row(table):
@@ -168,7 +171,8 @@ def test_avl_naca_route_is_unchanged_and_needs_no_table_row(table):
     from app.services.avl_geometry_service import _build_airfoil_node
 
     node = _build_airfoil_node("naca2412")
-    assert isinstance(node, AvlNaca) and node.digits == "2412"
+    assert isinstance(node, AvlNaca)
+    assert node.digits == "2412"
 
 
 def test_avl_node_for_an_unresolved_reference_raises_instead_of_naca_0012(table):

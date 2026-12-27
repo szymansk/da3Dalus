@@ -188,7 +188,7 @@ def _naca4_contour(name: str, points_per_side: int = 60) -> list[list[float]]:
         )
 
     def camber(x: float) -> float:
-        if m == 0.0 or p == 0.0:
+        if not m or not p:
             return 0.0
         if x < p:
             return m / p**2 * (2 * p * x - x**2)
