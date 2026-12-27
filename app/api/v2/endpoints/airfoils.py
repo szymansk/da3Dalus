@@ -66,7 +66,7 @@ class AirfoilKnownResponse(BaseModel):
 class AirfoilUploadResponse(BaseModel):
     airfoil_name: str
     file_name: str
-    relative_path: str
+    relative_path: str | None = None
     size_bytes: int
     overwritten: bool
 
@@ -74,7 +74,7 @@ class AirfoilUploadResponse(BaseModel):
 class AirfoilListEntryResponse(BaseModel):
     airfoil_name: str
     file_name: str
-    relative_path: str
+    relative_path: str | None = None
     size_bytes: int
 
 
@@ -86,7 +86,7 @@ class AirfoilListResponse(BaseModel):
 class AirfoilDatDownloadResponse(BaseModel):
     airfoil_name: str
     file_name: str
-    relative_path: str
+    relative_path: str | None = None
     url: str
     mime_type: str
     size_bytes: int
@@ -195,14 +195,19 @@ def _find_airfoil_filename(file_name: str) -> str | None:
     return f"{stored}.dat" if stored is not None else None
 
 
-def _relative_airfoil_path(file_name: str) -> str:
-    return (AIRFOILS_DIR / file_name).as_posix()
+def _relative_airfoil_path(file_name: str) -> str | None:
+    """The path of a tracked file of the airfoil folder, or ``None`` when there is no such file.
+
+    Airfoils written since gh-1583 slice 3 live in the table only; no path is invented for them.
+    """
+    path = AIRFOILS_DIR / file_name
+    return path.as_posix() if path.is_file() else None
 
 
 def _table_only_list_entries(file_stems: set[str]) -> list[AirfoilListEntryResponse]:
     """List entries for airfoils that exist as rows only (written since gh-1583 slice 3).
 
-    ``relative_path`` is the path a file of that name would have: nothing is written there.
+    ``relative_path`` is ``None``: there is no file.
     """
     with airfoil_service.reader_session() as db:
         rows = db.query(AirfoilModel).all()
@@ -210,7 +215,7 @@ def _table_only_list_entries(file_stems: set[str]) -> list[AirfoilListEntryRespo
             AirfoilListEntryResponse(
                 airfoil_name=row.name,
                 file_name=f"{row.name}.dat",
-                relative_path=_relative_airfoil_path(f"{row.name}.dat"),
+                relative_path=None,
                 size_bytes=len(airfoil_service.dat_text(row).encode("utf-8")),
             )
             for row in rows

@@ -177,3 +177,20 @@ class TestEnsureDat:
         for x, y in row.coordinates:
             assert x == round(x, 6)
             assert y == round(y, 6)
+
+    def test_a_failing_row_insert_is_raised_not_swallowed(self, fresh_airfoil_table, monkeypatch):
+        """The file generator tolerated a write failure (read-only filesystem) and returned the
+        planned path. The row insert must not hide a database failure: it raises, and the caller
+        (the wing handler) declares the substitution as an import warning."""
+        from contextlib import contextmanager
+
+        from app.services import airfoil_service
+
+        @contextmanager
+        def broken_session():
+            raise RuntimeError("database is down")
+            yield  # pragma: no cover
+
+        monkeypatch.setattr(airfoil_service, "writer_session", broken_session)
+        with pytest.raises(RuntimeError, match="database is down"):
+            ensure_naca4_dat(name="naca0010", camber=0, camber_loc=0, thick_chord=0.10)

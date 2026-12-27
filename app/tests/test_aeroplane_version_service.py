@@ -180,9 +180,7 @@ def test_snapshot_root_id_is_set(db: Session):
     db.commit()
 
     # The snapshot must inherit the root_id, not carry NULL.
-    assert snap.root_id is not None, (
-        "Snapshot node must NOT have root_id=NULL (gh-910)"
-    )
+    assert snap.root_id is not None, "Snapshot node must NOT have root_id=NULL (gh-910)"
     assert snap.root_id == head.root_id, (
         f"Snapshot root_id={snap.root_id} must equal head.root_id={head.root_id}"
     )
@@ -223,8 +221,7 @@ def test_snapshot_root_id_is_set_when_head_root_id_is_none(db: Session):
         "Snapshot must NOT inherit NULL root_id — should fall back to head.id"
     )
     assert snap.root_id == node.id, (
-        f"Snapshot root_id={snap.root_id} must equal head.id={node.id} when "
-        "head.root_id is NULL"
+        f"Snapshot root_id={snap.root_id} must equal head.id={node.id} when head.root_id is NULL"
     )
 
 
@@ -321,9 +318,7 @@ def test_adopt_branch_no_integrity_error_with_unique_index(db: Session):
         promoted = adopt_branch(db, side_branch.id)
         db.commit()
     except IntegrityError as exc:
-        pytest.fail(
-            f"adopt_branch raised IntegrityError (gh-912 regression): {exc}"
-        )
+        pytest.fail(f"adopt_branch raised IntegrityError (gh-912 regression): {exc}")
 
     # Exactly one is_main=True for this root.
     main_count = (
@@ -519,9 +514,9 @@ def test_restore_forks_from_snapshot(db: Session):
     db.commit()
 
     assert restore_branch.name == "restored"
-    restored_head = db.query(AeroplaneModel).filter(
-        AeroplaneModel.id == restore_branch.head_id
-    ).first()
+    restored_head = (
+        db.query(AeroplaneModel).filter(AeroplaneModel.id == restore_branch.head_id).first()
+    )
     assert restored_head is not None
     assert restored_head.is_immutable is False
     assert restored_head.predecessor_id == snap.id
@@ -690,9 +685,7 @@ def test_create_aeroplane_appears_in_heads_only(db: Session):
 
     results = list_aeroplanes_heads_only(db)
     result_ids = {r.id for r in results}
-    assert plane.id in result_ids, (
-        "Freshly created aeroplane must appear in heads_only listing"
-    )
+    assert plane.id in result_ids, "Freshly created aeroplane must appear in heads_only listing"
 
 
 def test_create_aeroplane_snapshot_works(db: Session):
@@ -835,9 +828,7 @@ def test_migration_backfill_portable(db: Session):
         assert plane.root_id == plane.id, (
             f"Plane {plane.id} root_id={plane.root_id} must equal its own id"
         )
-        assert plane.branch_id is not None, (
-            f"Plane {plane.id} must have a branch_id after backfill"
-        )
+        assert plane.branch_id is not None, f"Plane {plane.id} must have a branch_id after backfill"
         branch = db.query(BranchModel).filter(BranchModel.id == plane.branch_id).first()
         assert branch is not None
         assert branch.is_main is True

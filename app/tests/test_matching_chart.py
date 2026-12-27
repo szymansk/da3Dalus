@@ -1484,7 +1484,8 @@ class TestOswaldEWarning:
         assert chart["feasibility"] in {"feasible", "infeasible_below_constraints"}
         # The design warning must be present
         oswald_warnings = [
-            w for w in chart["warnings"]
+            w
+            for w in chart["warnings"]
             if "oswald" in w.lower() or "0.8" in w or "e not" in w.lower()
         ]
         assert len(oswald_warnings) >= 1, (
@@ -1536,14 +1537,13 @@ class TestOswaldEWarning:
         }
         chart = compute_chart(aircraft_with_e, mode="uav_runway")
         oswald_warnings = [
-            w for w in chart["warnings"]
-            if "oswald" in w.lower() or (
-                "0.8" in w and ("default" in w.lower() or "using" in w.lower())
-            )
+            w
+            for w in chart["warnings"]
+            if "oswald" in w.lower()
+            or ("0.8" in w and ("default" in w.lower() or "using" in w.lower()))
         ]
         assert len(oswald_warnings) == 0, (
-            f"No Oswald warning expected when e_oswald=0.7 is provided; "
-            f"got: {oswald_warnings}"
+            f"No Oswald warning expected when e_oswald=0.7 is provided; got: {oswald_warnings}"
         )
 
     def test_warning_emitted_at_most_once(self):
@@ -1563,10 +1563,7 @@ class TestOswaldEWarning:
         chart = compute_chart(aircraft_no_e, mode="uav_runway")
         # Match the exact Oswald-fallback phrasing; the v_cruise-estimate warning
         # also fires here but formats a velocity, never "using default 0.8".
-        oswald_warnings = [
-            w for w in chart["warnings"]
-            if "using default 0.8" in w
-        ]
+        oswald_warnings = [w for w in chart["warnings"] if "using default 0.8" in w]
         assert len(oswald_warnings) <= 1, (
             f"Oswald warning must appear at most once; got: {oswald_warnings}"
         )

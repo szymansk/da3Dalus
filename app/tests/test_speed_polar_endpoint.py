@@ -51,10 +51,22 @@ _REYNOLDS_CTX = {
     "v_stall_mps": 9.8,
     "polar_by_config": {"clean": {"cl_max": 1.256}},
     "polar_re_table": [
-        {"re": 85000, "v_mps": 9.0, "cd0": None, "e_oswald": None,
-         "cl_max": 1.256, "fallback_used": True},
-        {"re": 170000, "v_mps": 18.0, "cd0": None, "e_oswald": None,
-         "cl_max": 1.256, "fallback_used": True},
+        {
+            "re": 85000,
+            "v_mps": 9.0,
+            "cd0": None,
+            "e_oswald": None,
+            "cl_max": 1.256,
+            "fallback_used": True,
+        },
+        {
+            "re": 170000,
+            "v_mps": 18.0,
+            "cd0": None,
+            "e_oswald": None,
+            "cl_max": 1.256,
+            "fallback_used": True,
+        },
     ],
 }
 

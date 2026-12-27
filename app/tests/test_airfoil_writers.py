@@ -155,6 +155,7 @@ def test_the_rest_upload_endpoint_stores_a_row_and_keeps_the_response_shape(tabl
         "overwritten",
     }
     assert created.json()["airfoil_name"] == "custom"
+    assert created.json()["relative_path"] is None  # no file exists, no path is invented
     assert again.status_code == 200
     assert conflict.status_code == 409
     assert _row(table, "custom").release_state == "in_work"

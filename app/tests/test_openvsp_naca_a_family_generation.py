@@ -188,6 +188,21 @@ class TestEnsureDat:
         assert row.release_state == "closed"
         assert len(row.coordinates) > 100
 
+    def test_the_label_keeps_the_lowercase_a_in_the_row_name_and_the_cache_header(
+        self, fresh_airfoil_table, tmp_path
+    ):
+        """Regression of the old header test: the designation was ``NACA 65-410-a0.5`` in the
+        file header, never ``-A0.5``. Now the row name carries the designation, and the
+        materialised cache file's header line is that name (the only label left)."""
+        from app.services import airfoil_service
+
+        ensure_naca_a_family_dat(name="naca65-410-a0.5", a=0.5, design_cl=0.4, thick_chord=0.10)
+        with fresh_airfoil_table() as db:
+            path = airfoil_service.materialise_dat(db, "naca65-410-a0.5")
+        assert path.read_text().splitlines()[0] == "naca65-410-a0.5"
+        assert "-a0.5" in path.name
+        assert "-A0.5" not in path.read_text().splitlines()[0]
+
     def test_inserts_stratos_a10(self, fresh_airfoil_table):
         # Stratos_UL ``naca0-414-a1.0``: a=1.0 uniform-load mean line.
         out = ensure_naca_a_family_dat(

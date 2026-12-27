@@ -170,25 +170,36 @@ class TestAnalyzeAirplaneSpanwiseLoadsService:
             ],
         }
         resolved = SimpleNamespace(
-            velocity=30.0, alpha=2.0, beta=0.0, p=0.0, q=0.0, r=0.0,
-            altitude=0.0, xyz_ref=[0.0, 0.0, 0.0],
+            velocity=30.0,
+            alpha=2.0,
+            beta=0.0,
+            p=0.0,
+            q=0.0,
+            r=0.0,
+            altitude=0.0,
+            xyz_ref=[0.0, 0.0, 0.0],
         )
         asb_mock = MagicMock()
         asb_mock.Atmosphere.return_value.density.return_value = 1.225
 
-        with patch.dict(sys.modules, {"aerosandbox": asb_mock}), patch.object(
-            analysis_service, "get_aeroplane_or_raise", return_value=MagicMock(id=1)
-        ), patch.object(
-            analysis_service, "get_aeroplane_schema_or_raise", return_value=MagicMock()
-        ), patch.object(
-            analysis_service.operating_point_resolver,
-            "resolve_operating_point",
-            return_value=resolved,
-        ), patch.object(
-            analysis_service, "aeroplane_schema_to_asb_airplane_async", return_value=MagicMock()
-        ), patch(
-            "app.services.vlm_strip_forces.compute_vlm_strip_forces",
-            return_value=canned_result,
+        with (
+            patch.dict(sys.modules, {"aerosandbox": asb_mock}),
+            patch.object(analysis_service, "get_aeroplane_or_raise", return_value=MagicMock(id=1)),
+            patch.object(
+                analysis_service, "get_aeroplane_schema_or_raise", return_value=MagicMock()
+            ),
+            patch.object(
+                analysis_service.operating_point_resolver,
+                "resolve_operating_point",
+                return_value=resolved,
+            ),
+            patch.object(
+                analysis_service, "aeroplane_schema_to_asb_airplane_async", return_value=MagicMock()
+            ),
+            patch(
+                "app.services.vlm_strip_forces.compute_vlm_strip_forces",
+                return_value=canned_result,
+            ),
         ):
             result = asyncio.run(
                 analysis_service.analyze_airplane_spanwise_loads(
@@ -209,10 +220,13 @@ class TestAnalyzeAirplaneSpanwiseLoadsService:
 
         from app.services import analysis_service
 
-        with patch.dict(sys.modules, {"aerosandbox": MagicMock()}), patch.object(
-            analysis_service,
-            "get_aeroplane_or_raise",
-            side_effect=NotFoundError(message="Aeroplane not found"),
+        with (
+            patch.dict(sys.modules, {"aerosandbox": MagicMock()}),
+            patch.object(
+                analysis_service,
+                "get_aeroplane_or_raise",
+                side_effect=NotFoundError(message="Aeroplane not found"),
+            ),
         ):
             with pytest.raises(NotFoundError):
                 asyncio.run(
@@ -230,7 +244,9 @@ class TestAnalyzeAirplaneSpanwiseLoadsService:
         return [
             patch.dict(sys.modules, {"aerosandbox": asb_mock}),
             patch.object(analysis_service, "get_aeroplane_or_raise", return_value=MagicMock(id=1)),
-            patch.object(analysis_service, "get_aeroplane_schema_or_raise", return_value=MagicMock()),
+            patch.object(
+                analysis_service, "get_aeroplane_schema_or_raise", return_value=MagicMock()
+            ),
             patch.object(
                 analysis_service.operating_point_resolver,
                 "resolve_operating_point",
@@ -250,12 +266,21 @@ class TestAnalyzeAirplaneSpanwiseLoadsService:
 
         canned = {
             "surfaces": [
-                {"surface_name": "w", "strips": [{"Yle": 0.5, "Area": 0.1, "cl": 1000.0, "Chord": 0.2}]}
+                {
+                    "surface_name": "w",
+                    "strips": [{"Yle": 0.5, "Area": 0.1, "cl": 1000.0, "Chord": 0.2}],
+                }
             ]
         }
         resolved = SimpleNamespace(
-            velocity=30.0, alpha=2.0, beta=0.0, p=0.0, q=0.0, r=0.0,
-            altitude=0.0, xyz_ref=[0.0, 0.0, 0.0],
+            velocity=30.0,
+            alpha=2.0,
+            beta=0.0,
+            p=0.0,
+            q=0.0,
+            r=0.0,
+            altitude=0.0,
+            xyz_ref=[0.0, 0.0, 0.0],
         )
         with contextlib.ExitStack() as stack:
             for p in self._patches(analysis_service, resolved):
@@ -268,7 +293,9 @@ class TestAnalyzeAirplaneSpanwiseLoadsService:
                     db=MagicMock(), aeroplane_uuid=plane_id, operating_point=op, solver="avl"
                 )
             )
-        assert result.surfaces[0].root_bending_moment_Nm_starboard == pytest.approx(27562.5, rel=1e-3)
+        assert result.surfaces[0].root_bending_moment_Nm_starboard == pytest.approx(
+            27562.5, rel=1e-3
+        )
 
     def test_generic_error_wrapped_as_internal(self, plane_id, op):
         import contextlib
@@ -278,8 +305,14 @@ class TestAnalyzeAirplaneSpanwiseLoadsService:
         from app.services import analysis_service
 
         resolved = SimpleNamespace(
-            velocity=30.0, alpha=2.0, beta=0.0, p=0.0, q=0.0, r=0.0,
-            altitude=0.0, xyz_ref=[0.0, 0.0, 0.0],
+            velocity=30.0,
+            alpha=2.0,
+            beta=0.0,
+            p=0.0,
+            q=0.0,
+            r=0.0,
+            altitude=0.0,
+            xyz_ref=[0.0, 0.0, 0.0],
         )
         with contextlib.ExitStack() as stack:
             for p in self._patches(analysis_service, resolved):

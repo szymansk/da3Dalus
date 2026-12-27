@@ -69,7 +69,9 @@ def mock_asb_and_build_airfoil(monkeypatch):
         def get_aero_from_neuralfoil(self, alpha, Re, xtr_upper=1.0, **kw):
             return _fake_neuralfoil(np.atleast_1d(alpha), re=Re, xtr_upper=xtr_upper)
 
-    monkeypatch.setattr(asb.Airfoil, "get_aero_from_neuralfoil", FakeAirfoil.get_aero_from_neuralfoil)
+    monkeypatch.setattr(
+        asb.Airfoil, "get_aero_from_neuralfoil", FakeAirfoil.get_aero_from_neuralfoil
+    )
 
     def _fake_build_airfoil(name: str):
         return FakeAirfoil(name=name)
@@ -276,7 +278,10 @@ class TestRunOptimizerSegmentScope:
 
     def test_bad_airfoil_name_emits_warning_in_section_result(self, monkeypatch):
         """When _build_asb_airfoil raises (bad name), section gets NaN + warning."""
-        from app.services.turbulator_optimizer_service import WingSectionData, run_turbulator_optimizer
+        from app.services.turbulator_optimizer_service import (
+            WingSectionData,
+            run_turbulator_optimizer,
+        )
 
         def _failing_build(name: str):
             raise ValueError(f"Unknown airfoil: {name!r}")
@@ -288,8 +293,12 @@ class TestRunOptimizerSegmentScope:
 
         sections = [
             WingSectionData(
-                y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                airfoil_name="bad_airfoil", section_area_m2=0.10,
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="bad_airfoil",
+                section_area_m2=0.10,
             )
         ]
         result = run_turbulator_optimizer(sections=sections, s_ref=0.30, scope="section")
@@ -359,13 +368,20 @@ class TestRunOptimizerWholeScope:
 
     def test_whole_scope_section_area_zero_gives_fallback_re(self, mock_asb_and_build_airfoil):
         """When all section areas are 0, uses midpoint section for re_rep."""
-        from app.services.turbulator_optimizer_service import WingSectionData, run_turbulator_optimizer
+        from app.services.turbulator_optimizer_service import (
+            WingSectionData,
+            run_turbulator_optimizer,
+        )
 
         # all areas = 0 → total_area = 0 → fallback to midpoint
         sections = [
             WingSectionData(
-                y_m=0.1 * (i + 1), chord_m=0.2, cl=0.6,
-                re_local=200_000, airfoil_name="naca0012", section_area_m2=0.0,
+                y_m=0.1 * (i + 1),
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.0,
             )
             for i in range(3)
         ]
@@ -378,8 +394,12 @@ class TestRunOptimizerWholeScope:
         from app.services.turbulator_optimizer_service import run_turbulator_optimizer
 
         sections = _make_wsd_list(n=2)
-        r_sym = run_turbulator_optimizer(sections=sections, s_ref=0.30, scope="whole", wing_symmetric=True)
-        r_asym = run_turbulator_optimizer(sections=sections, s_ref=0.30, scope="whole", wing_symmetric=False)
+        r_sym = run_turbulator_optimizer(
+            sections=sections, s_ref=0.30, scope="whole", wing_symmetric=True
+        )
+        r_asym = run_turbulator_optimizer(
+            sections=sections, s_ref=0.30, scope="whole", wing_symmetric=False
+        )
         # Both should be finite; symmetric should have 2× the magnitude
         assert math.isfinite(r_sym.summary.delta_cd0)
         assert math.isfinite(r_asym.summary.delta_cd0)
@@ -415,7 +435,9 @@ class TestComputeDeltaCd0FromTurbulatorPosition:
     """Lines 671-724. Most of these are NEW coverage not in test_turbulator_cd0_integration.py."""
 
     def test_empty_sections_returns_zero(self):
-        from app.services.turbulator_optimizer_service import compute_delta_cd0_from_turbulator_position
+        from app.services.turbulator_optimizer_service import (
+            compute_delta_cd0_from_turbulator_position,
+        )
 
         delta, warnings = compute_delta_cd0_from_turbulator_position([], 0.4, 0.6, s_ref=0.30)
         assert delta == pytest.approx(0.0, abs=1e-9)
@@ -428,8 +450,14 @@ class TestComputeDeltaCd0FromTurbulatorPosition:
         )
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         delta, warnings = compute_delta_cd0_from_turbulator_position(
             sections, xtr_root=0.4, xtr_tip=0.6, s_ref=0.0
@@ -445,12 +473,30 @@ class TestComputeDeltaCd0FromTurbulatorPosition:
 
         # Two sections: root at y=0.0, tip at y=1.0
         sections = [
-            WingSectionData(y_m=0.0, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
-            WingSectionData(y_m=0.5, chord_m=0.18, cl=0.55, re_local=180_000,
-                            airfoil_name="naca0012", section_area_m2=0.09),
-            WingSectionData(y_m=1.0, chord_m=0.15, cl=0.5, re_local=150_000,
-                            airfoil_name="naca0012", section_area_m2=0.08),
+            WingSectionData(
+                y_m=0.0,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
+            WingSectionData(
+                y_m=0.5,
+                chord_m=0.18,
+                cl=0.55,
+                re_local=180_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.09,
+            ),
+            WingSectionData(
+                y_m=1.0,
+                chord_m=0.15,
+                cl=0.5,
+                re_local=150_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.08,
+            ),
         ]
         # Should complete without error; just check the result is finite and not zero
         delta, warnings = compute_delta_cd0_from_turbulator_position(
@@ -466,8 +512,14 @@ class TestComputeDeltaCd0FromTurbulatorPosition:
         )
 
         sections = [
-            WingSectionData(y_m=0.25, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.25,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         # y_span = 0 (only one section) → frac=0 → xtr_sec = xtr_root
         delta, warnings = compute_delta_cd0_from_turbulator_position(
@@ -499,8 +551,14 @@ class TestComputeDeltaCd0FromTurbulatorPosition:
         )
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         delta, warnings = compute_delta_cd0_from_turbulator_position(
             sections, xtr_root=0.4, xtr_tip=0.4, s_ref=0.4
@@ -523,8 +581,14 @@ class TestComputeDeltaCd0FromTurbulatorPosition:
         )
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
         ]
         delta, warnings = compute_delta_cd0_from_turbulator_position(
             sections, xtr_root=0.4, xtr_tip=0.4, s_ref=0.4
@@ -540,10 +604,22 @@ class TestComputeDeltaCd0FromTurbulatorPosition:
         )
 
         sections = [
-            WingSectionData(y_m=0.1, chord_m=0.2, cl=0.6, re_local=200_000,
-                            airfoil_name="naca0012", section_area_m2=0.10),
-            WingSectionData(y_m=0.4, chord_m=0.15, cl=0.5, re_local=150_000,
-                            airfoil_name="naca0012", section_area_m2=0.08),
+            WingSectionData(
+                y_m=0.1,
+                chord_m=0.2,
+                cl=0.6,
+                re_local=200_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.10,
+            ),
+            WingSectionData(
+                y_m=0.4,
+                chord_m=0.15,
+                cl=0.5,
+                re_local=150_000,
+                airfoil_name="naca0012",
+                section_area_m2=0.08,
+            ),
         ]
         delta_sym, _ = compute_delta_cd0_from_turbulator_position(
             sections, xtr_root=0.4, xtr_tip=0.4, s_ref=0.4, wing_symmetric=True

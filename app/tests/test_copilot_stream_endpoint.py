@@ -31,9 +31,9 @@ def _parse_sse(raw: str) -> list[tuple[str, dict]]:
     for line in raw.splitlines():
         line = line.strip()
         if line.startswith("event:"):
-            current_event = line[len("event:"):].strip()
+            current_event = line[len("event:") :].strip()
         elif line.startswith("data:"):
-            raw_data = line[len("data:"):].strip()
+            raw_data = line[len("data:") :].strip()
             try:
                 current_data = json.loads(raw_data)
             except json.JSONDecodeError:
@@ -59,8 +59,16 @@ async def _gen_token_tool_done(*_, **__) -> AsyncGenerator[dict, None]:
     yield {
         "type": "done",
         "final_text": "Here is your design.",
-        "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "get_design_snapshot", "arguments": "{}"}}],
-        "tool_results": [{"tool_call_id": "c1", "name": "get_design_snapshot", "result": {"span": 1.5}}],
+        "tool_calls": [
+            {
+                "id": "c1",
+                "type": "function",
+                "function": {"name": "get_design_snapshot", "arguments": "{}"},
+            }
+        ],
+        "tool_results": [
+            {"tool_call_id": "c1", "name": "get_design_snapshot", "result": {"span": 1.5}}
+        ],
     }
 
 

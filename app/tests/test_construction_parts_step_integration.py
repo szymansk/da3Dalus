@@ -88,7 +88,7 @@ class TestCubeStepUpload:
             # Teardown: remove the stored upload so we don't leak files.
             try:
                 stored.unlink()
-            except (FileNotFoundError, NameError):
+            except FileNotFoundError, NameError:
                 pass
 
 

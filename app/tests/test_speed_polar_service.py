@@ -292,10 +292,22 @@ class TestComputeSpeedPolar:
 def _fallback_table(cl_max: float = 1.256) -> list[dict]:
     """All-fallback Re table → lookup_cd0_at_v returns 0.03, e returns 0.8."""
     return [
-        {"re": 85000, "v_mps": 9.0, "cd0": None, "e_oswald": None,
-         "cl_max": cl_max, "fallback_used": True},
-        {"re": 170000, "v_mps": 18.0, "cd0": None, "e_oswald": None,
-         "cl_max": cl_max, "fallback_used": True},
+        {
+            "re": 85000,
+            "v_mps": 9.0,
+            "cd0": None,
+            "e_oswald": None,
+            "cl_max": cl_max,
+            "fallback_used": True,
+        },
+        {
+            "re": 170000,
+            "v_mps": 18.0,
+            "cd0": None,
+            "e_oswald": None,
+            "cl_max": cl_max,
+            "fallback_used": True,
+        },
     ]
 
 
@@ -308,8 +320,10 @@ class TestComputeSpeedPolarReynolds:
     def test_uses_reynolds_cd0_not_passed_cd0(self):
         """Best-glide uses cd0(V)=0.03 from the fallback table, NOT cd0=0.02364."""
         res = compute_speed_polar(
-            **self.EH, polar_re_table=_fallback_table(self.CL_MAX),
-            mac_m=self.MAC, cl_max=self.CL_MAX,
+            **self.EH,
+            polar_re_table=_fallback_table(self.CL_MAX),
+            mac_m=self.MAC,
+            cl_max=self.CL_MAX,
         )
         assert isinstance(res, SpeedPolarResult)
         # Closed-form best-glide with the FALLBACK cd0=0.03, e=0.8:
@@ -319,7 +333,9 @@ class TestComputeSpeedPolarReynolds:
         assert res.best_glide.v_mps == pytest.approx(v_bg, abs=0.05)
         # And distinctly NOT the value the passed cd0=0.02364 would give
         v_bg_passed = _velocity(
-            1.5 * G, RHO, 0.1999,
+            1.5 * G,
+            RHO,
+            0.1999,
             _cl_best_glide(0.02364, _induced_drag_factor(11.3, 0.7916)),
         )
         assert abs(res.best_glide.v_mps - v_bg_passed) > 0.3
@@ -327,8 +343,10 @@ class TestComputeSpeedPolarReynolds:
     def test_min_sink_clamped_to_v_stall(self):
         """CL_min_sink > CL_max → min-sink marker sits at V_stall, not sub-stall."""
         res = compute_speed_polar(
-            **self.EH, polar_re_table=_fallback_table(self.CL_MAX),
-            mac_m=self.MAC, cl_max=self.CL_MAX,
+            **self.EH,
+            polar_re_table=_fallback_table(self.CL_MAX),
+            mac_m=self.MAC,
+            cl_max=self.CL_MAX,
         )
         assert isinstance(res, SpeedPolarResult)
         v_stall = _velocity(1.5 * G, RHO, 0.1999, self.CL_MAX)
@@ -338,8 +356,10 @@ class TestComputeSpeedPolarReynolds:
     def test_sweep_does_not_go_below_v_stall(self):
         """Curve is truncated at CL_max — nothing plotted past stall."""
         res = compute_speed_polar(
-            **self.EH, polar_re_table=_fallback_table(self.CL_MAX),
-            mac_m=self.MAC, cl_max=self.CL_MAX,
+            **self.EH,
+            polar_re_table=_fallback_table(self.CL_MAX),
+            mac_m=self.MAC,
+            cl_max=self.CL_MAX,
         )
         assert isinstance(res, SpeedPolarResult)
         v_stall = _velocity(1.5 * G, RHO, 0.1999, self.CL_MAX)
@@ -349,8 +369,10 @@ class TestComputeSpeedPolarReynolds:
     def test_markers_match_chip_speeds_ehawk(self):
         """Regression for the reported bug: polar V_md/V_min_sink == the chips."""
         res = compute_speed_polar(
-            **self.EH, polar_re_table=_fallback_table(self.CL_MAX),
-            mac_m=self.MAC, cl_max=self.CL_MAX,
+            **self.EH,
+            polar_re_table=_fallback_table(self.CL_MAX),
+            mac_m=self.MAC,
+            cl_max=self.CL_MAX,
         )
         assert isinstance(res, SpeedPolarResult)
         # The chips (assumption_compute_service) report 11.4 / 9.8 for eHawk

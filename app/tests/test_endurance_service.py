@@ -230,7 +230,7 @@ class TestPowerRequired:
             )
             # If it returns, it must be infinite or very large
             assert not math.isfinite(p) or p > 1e6
-        except (ValueError, ZeroDivisionError, OverflowError):
+        except ValueError, ZeroDivisionError, OverflowError:
             pass  # Also acceptable
 
 

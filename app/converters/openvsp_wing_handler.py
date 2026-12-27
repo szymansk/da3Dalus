@@ -877,11 +877,28 @@ def _handle_wing(
     symmetric = _read_symmetric(vsp, gid)
 
     def _airfoil_for(xs_index: int) -> str:
-        """Resolve airfoil via openvsp_airfoil; fall back to placeholder on error."""
+        """Resolve airfoil via openvsp_airfoil; on failure declare it and use the placeholder.
+
+        A failure (VSP lookup, or the airfoil row could not be stored) is never silent: the
+        substitution of the placeholder is reported as an import warning (ADR 0020).
+        """
+
+        def _substituted(exc: Exception) -> str:
+            ctx.add_warning(
+                component_type="WING_XSEC",
+                component_name=f"{gid}::XSec[{xs_index}]",
+                reason=(
+                    f"Airfoil import failed ({type(exc).__name__}: {exc}); "
+                    f"substituted {_airfoil_placeholder()}."
+                ),
+                severity="warning",
+            )
+            return _airfoil_placeholder()
+
         try:
             xs_id = vsp.GetXSec(xsurf, xs_index)
-        except Exception:
-            return _airfoil_placeholder()
+        except Exception as exc:
+            return _substituted(exc)
         try:
             return openvsp_airfoil.import_airfoil_from_xsec(
                 xs_id=xs_id,
@@ -891,8 +908,8 @@ def _handle_wing(
                 ctx=ctx,
                 vsp=vsp,
             )
-        except Exception:
-            return _airfoil_placeholder()
+        except Exception as exc:
+            return _substituted(exc)
 
     # Build the xsec list. Section index i (1..n_sec) describes the
     # segment OUTBOARD of XSec[i-1] and terminating at XSec[i].
