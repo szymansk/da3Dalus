@@ -89,6 +89,8 @@ IMPLEMENTED = {
     "calc:endurance-and-range-optimum",
     "calc:cruise-target-performance",
     "calc:mass-envelope",
+    "calc:elevator-trim",
+    "calc:elevator-reserve",
 }
 
 

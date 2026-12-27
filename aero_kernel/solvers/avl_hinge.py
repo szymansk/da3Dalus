@@ -34,6 +34,7 @@ from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.geometry import Airfoil, AirplaneGeometry, Wing
 from aero_kernel.graph import AILERON_ROLES, ELEVATOR_ROLES, FLAP_ROLES, RUDDER_ROLES
 from aero_kernel.solvers.avl_mesh import (
+    FLAP_CONTROL,
     MESH_DECIMALS,
     MIN_REST_STRIPS,
     SLIVER_STEPS,
@@ -48,11 +49,12 @@ from aero_kernel.solvers.avl_mesh import (
     wing_axis,
 )
 from aero_kernel.solvers.devices import roll_deflection
-from aero_kernel.surface_chain import ChainPoint, oriented_chain
+from aero_kernel.surface_chain import ChainDevice, ChainPoint, oriented_chain
 from pydantic import BaseModel, ConfigDict
 
 __all__ = [
     "COMMAND_SIGNS",
+    "PITCH_CONTROL",
     "ROLE_CODES",
     "ROLE_DEVICE_ROLES",
     "AxisAtLeadingEdge",
@@ -60,11 +62,13 @@ __all__ = [
     "HingeMesh",
     "HingeOmission",
     "HingeTransfer",
+    "TrimMesh",
     "at_trailing_edge",
     "axis_transfer",
     "hinge_class",
     "hinge_mesh",
     "surface_key",
+    "trim_mesh",
 ]
 
 # The device roles that act in each role of the canon entry ("Roles by function"): a dual-role
@@ -89,6 +93,9 @@ COMMAND_SIGNS: Mapping[str, tuple[int, int]] = {
     "rudder": (1, -1),
     "flap": (1, 1),
 }
+# The one control variable of a trim run that every surface acting as elevator shares, at gain 1 on
+# both halves ("the same control variable can be used on more than one surface", avl_doc.txt:737-780).
+PITCH_CONTROL = "pitch"
 # The hinge vector of a half; zero puts it along the hinge line in the direction the sections run.
 _MIRRORED_FIN_HINGE = (0.0, 0.0, -1.0)
 # Every surface of the mesh declares its component, so that none takes AVL's default (the surface
@@ -103,6 +110,7 @@ class HingeControl(BaseModel):
         name: The internal control name written to the file (at most 16 characters).
         key: The surface key ``<wing>.<device>[_left|_right]``.
         sign: The sign of the control value for a positive command of the role.
+        device_role: The role of the device in the geometry (``elevon``, ``flap``, ...).
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -110,6 +118,7 @@ class HingeControl(BaseModel):
     name: str
     key: str
     sign: int
+    device_role: str
 
 
 class HingeOmission(BaseModel):
@@ -289,6 +298,7 @@ class _Run(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     name: str
+    role: str
     spans: tuple[_Span, ...]
 
     def _classes(self) -> set[HingeClass]:
@@ -400,8 +410,13 @@ def _check_device(wing: Wing, point: ChainPoint, axis: int) -> tuple[float, floa
     return hinges
 
 
-def _runs(wing: Wing, chain: Sequence[ChainPoint], axis: int, roles: frozenset[str]) -> list[_Run]:
-    """The runs of the chain's segments whose device acts in ``roles``, in oriented order.
+def _runs(
+    wing: Wing,
+    chain: Sequence[ChainPoint],
+    axis: int,
+    acts: Callable[[ChainDevice], bool],
+) -> list[_Run]:
+    """The runs of the chain's segments whose device ``acts`` in the run, in oriented order.
 
     Raises:
         FormulaError: ``invalid_input`` (``missing_hinge``) for a device without a hinge position;
@@ -413,7 +428,7 @@ def _runs(wing: Wing, chain: Sequence[ChainPoint], axis: int, roles: frozenset[s
     last: tuple[str, str] | None = None
     for start, end in pairwise(chain):
         device = start.device
-        if device is None or device.role not in roles:
+        if device is None or not acts(device):
             last = None
             continue
         hinge_start, hinge_end = _check_device(wing, start, axis)
@@ -433,7 +448,7 @@ def _runs(wing: Wing, chain: Sequence[ChainPoint], axis: int, roles: frozenset[s
         if last == identity:
             runs[-1] = runs[-1].model_copy(update={"spans": (*runs[-1].spans, span)})
         else:
-            runs.append(_Run(name=identity[0], spans=(span,)))
+            runs.append(_Run(name=identity[0], role=identity[1], spans=(span,)))
         last = identity
     return runs
 
@@ -765,7 +780,7 @@ def _rest_stations(
 
 def _halves(
     wing: Wing,
-    role: str,
+    signs: tuple[int, int],
     runs: Sequence[_Run],
     axis: int,
     controls: list[HingeControl],
@@ -794,7 +809,9 @@ def _halves(
             keys.add(key)
             name = f"c{len(controls) + 1:02d}"
             names.append(name)
-            controls.append(HingeControl(name=name, key=key, sign=COMMAND_SIGNS[role][index]))
+            controls.append(
+                HingeControl(name=name, key=key, sign=signs[index], device_role=run.role)
+            )
         halves.append(
             _Half(
                 suffix=side,
@@ -843,6 +860,38 @@ def hinge_mesh(
             segment carries is empty; the adapter refuses it (``no_control_in_role``).
     """
     roles = ROLE_DEVICE_ROLES[role]
+    return _mesh(
+        airplane,
+        lambda device: device.role in roles,
+        COMMAND_SIGNS[role],
+        n_wing,
+        airfoil_index,
+        join_tolerance_m=join_tolerance_m,
+        axis_tolerance=axis_tolerance,
+        split_n_chord=split_n_chord,
+    )
+
+
+def _mesh(
+    airplane: AirplaneGeometry,
+    acts: Callable[[ChainDevice], bool],
+    signs: tuple[int, int],
+    n_wing: int,
+    airfoil_index: Callable[[Airfoil], int],
+    *,
+    join_tolerance_m: float,
+    axis_tolerance: float,
+    split_n_chord: tuple[int, int],
+) -> HingeMesh:
+    """Every wing as explicit halves, every surface whose device ``acts`` its own control.
+
+    The mesh of :func:`hinge_mesh` and of :func:`trim_mesh`; ``signs`` are the signs of the control
+    value on the right (or only) and on the left half.
+
+    Raises:
+        ValueError: If there is no ``main_wing``.
+        FormulaError: As :func:`hinge_mesh`.
+    """
     wings = list((airplane.wings or {}).values())
     mains = [w for w in wings if w.surface_type == "main_wing"]
     if not mains:
@@ -863,7 +912,7 @@ def hinge_mesh(
     for component, wing in enumerate([main, *tails, *others], start=_FIRST_COMPONENT):
         axis = 1 if (wing is main or wing in tails) else wing_axis(wing)
         chain = main_chain if wing is main else oriented_chain(wing, axis)
-        runs = _runs(wing, chain, axis, roles)
+        runs = _runs(wing, chain, axis, acts)
         _check_joints(wing, runs, join_tolerance_m)
         _check_zero_chord(wing, runs)
         _check_axes(wing, runs, axis_tolerance)
@@ -880,7 +929,7 @@ def hinge_mesh(
         else:
             stations = _rest_stations(chain, axis, step, _ends(runs))
         sections = [section_at(chain, axis, at, airfoil_index) for at in stations]
-        for half in _halves(wing, role, runs, axis, controls, keys):
+        for half in _halves(wing, signs, runs, axis, controls, keys):
             piece, aheads = _half_surface(wing, half, sections, runs, axis, join_tolerance_m)
             pieces, lost = split_at_hinge_runs(piece, split_n_chord) if runs else ((piece,), ())
             surfaces += [p.model_copy(update={"component": component}) for p in pieces]
@@ -904,4 +953,100 @@ def hinge_mesh(
         omitted=tuple(omissions),
         transfers=tuple(transfers),
         axis_at_leading_edge=tuple(at_leading_edge),
+    )
+
+
+class TrimMesh(BaseModel):
+    """The AVL surfaces of a trim run (canon ``elevator-trim``).
+
+    Attributes:
+        surfaces: The surfaces in file order; the surfaces acting as elevator declare
+            :data:`PITCH_CONTROL`, the deflected flaps of the configuration
+            :data:`aero_kernel.solvers.avl_mesh.FLAP_CONTROL`, both at gain 1.
+        pitch: Whether a surface declares the pitch control.
+        omitted: The strips of the fixed surface ahead of a hinge at 0 that are not meshed.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    surfaces: tuple[MeshSurface, ...]
+    pitch: bool
+    omitted: tuple[HingeOmission, ...] = ()
+
+
+def trim_mesh(
+    airplane: AirplaneGeometry,
+    n_wing: int,
+    airfoil_index: Callable[[Airfoil], int],
+    *,
+    join_tolerance_m: float,
+    axis_tolerance: float,
+    split_n_chord: tuple[int, int],
+) -> TrimMesh:
+    """The mesh of one trim run: the hinge-moment mesh with one shared pitch control.
+
+    Every surface acting as elevator (``elevator``, ``elevon``, ``ruddervator``, ``stabilator``)
+    declares the one control :data:`PITCH_CONTROL` at gain +1 on both halves: the halves are
+    explicit surfaces whose hinge vectors make a positive deflection the trailing edge down on
+    each (module docstring), so one variable is the symmetric deflection. A flap off its rest
+    position (``flap``, ``flaperon``) declares the flap control, to be held at its deflection; a
+    flap at rest and every other device is a fixed surface.
+
+    Args:
+        airplane: A geometry with one main wing; flaps as configured, every other device at rest.
+        n_wing: Strips over the main wing's half span.
+        airfoil_index: Numbers an airfoil for the adapter's coordinate files.
+        join_tolerance_m: As :func:`hinge_mesh`.
+        axis_tolerance: As :func:`hinge_mesh`.
+        split_n_chord: As :func:`hinge_mesh`.
+
+    Returns:
+        The surfaces, and whether any of them carries the pitch control.
+
+    Raises:
+        ValueError: If there is no ``main_wing``.
+        FormulaError: As :func:`hinge_mesh`.
+    """
+
+    def acts(device: ChainDevice) -> bool:
+        return device.role in ELEVATOR_ROLES or (
+            device.role in FLAP_ROLES and bool(device.deflection_deg)
+        )
+
+    mesh = _mesh(
+        airplane,
+        acts,
+        COMMAND_SIGNS["elevator"],
+        n_wing,
+        airfoil_index,
+        join_tolerance_m=join_tolerance_m,
+        axis_tolerance=axis_tolerance,
+        split_n_chord=split_n_chord,
+    )
+    shared = {
+        control.name: PITCH_CONTROL if control.device_role in ELEVATOR_ROLES else FLAP_CONTROL
+        for control in mesh.controls
+    }
+    surfaces = tuple(
+        surface.model_copy(
+            update={
+                "sections": tuple(
+                    section.model_copy(
+                        update={
+                            "others": tuple(
+                                control.model_copy(update={"name": shared[control.name]})
+                                for control in section.others
+                            )
+                        }
+                    )
+                    for section in surface.sections
+                )
+            }
+        )
+        for surface in mesh.surfaces
+    )
+    return TrimMesh(
+        surfaces=surfaces,
+        pitch=PITCH_CONTROL in shared.values(),
+        omitted=mesh.omitted,
     )

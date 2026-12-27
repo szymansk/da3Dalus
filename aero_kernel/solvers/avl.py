@@ -32,11 +32,13 @@ from aero_kernel.solvers.asb_airplane import (
 from aero_kernel.solvers.avl_body import MeshBody, body_file_text, mesh_bodies
 from aero_kernel.solvers.avl_contour import repanel
 from aero_kernel.solvers.avl_hinge import (
+    PITCH_CONTROL,
     AxisAtLeadingEdge,
     HingeMesh,
     HingeOmission,
     axis_transfer,
     hinge_mesh,
+    trim_mesh,
 )
 from aero_kernel.solvers.avl_mesh import (
     MESH_DECIMALS,
@@ -57,6 +59,7 @@ from aero_kernel.solvers.avl_writer import (
     AvlOutput,
     LoadsOutput,
     RollOutput,
+    TrimOutput,
     airfoil_file,
     airfoil_file_name,
     avl_commands,
@@ -65,6 +68,7 @@ from aero_kernel.solvers.avl_writer import (
     avl_lateral_commands,
     avl_loads_commands,
     avl_roll_commands,
+    avl_trim_commands,
     body_file_name,
     control_order,
     parse_avl_output,
@@ -74,6 +78,7 @@ from aero_kernel.solvers.avl_writer import (
     parse_loads_output,
     parse_roll_output,
     parse_strip_normal_forces,
+    parse_trim_output,
 )
 from aero_kernel.solvers.base import SolverAdapter
 from aero_kernel.solvers.devices import (
@@ -94,6 +99,7 @@ __all__ = [
     "AvlLoads",
     "AvlNeutralPoint",
     "AvlRoll",
+    "AvlTrim",
     "Contour",
 ]
 
@@ -137,6 +143,8 @@ AVL_MAX_RUN_S = 120.0
 # matrix no longer fits LAPACK's integers it exits 0 with the second (BRYAN at 20/96).
 # the log line of a run whose output was not understood
 _FAILED_RUN_LOG = "%s; stdout tail: %s"
+# What AVL prints when the Newton iteration of a run case does not converge (aoper.f, EXEC).
+_TRIM_FAILED = "Trim convergence failed"
 _OVERFLOW = (
     "Vortex array overflow",
     "Strip array overflow",
@@ -236,6 +244,37 @@ class AvlHinge(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     moments: dict[str, float]
+    warnings: tuple[KernelWarning, ...] = ()
+
+
+class AvlTrim(BaseModel):
+    """The trimmed pitch control AVL found, the state it started from, and the caveats of the run.
+
+    The derivatives are those of the state with the pitch control at rest at the same lift
+    coefficient, in AVL's stability axes about the moment reference of the run: per radian of
+    angle of attack, per degree of the pitch control.
+
+    Attributes:
+        delta_deg: The deflection of the pitch control at ``C_m = 0`` in degrees, trailing edge
+            down positive on both halves (a nose-up trim is negative).
+        alpha_deg: The angle of attack of the trimmed state in degrees.
+        cm_rest: ``C_m`` with the pitch control at rest.
+        cl_alpha: ``C_L,alpha``.
+        cm_alpha: ``C_m,alpha``.
+        cl_delta: ``C_L,delta``.
+        cm_delta: ``C_m,delta``.
+        warnings: The caveats of the run (flaps, omitted strips), without origin.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    delta_deg: float
+    alpha_deg: float
+    cm_rest: float
+    cl_alpha: float
+    cm_alpha: float
+    cl_delta: float
+    cm_delta: float
     warnings: tuple[KernelWarning, ...] = ()
 
 
@@ -449,6 +488,18 @@ def _flap_warnings(flaps: list[FlapSegment]) -> list[KernelWarning]:
     ]
 
 
+def _trim_not_converged(message: str, detail: dict[str, JsonValue]) -> FormulaError:
+    """The error of a trim run without a trimmed state."""
+    return FormulaError(
+        ErrorCategory.NOT_CONVERGED,
+        "avl_trim_not_converged",
+        message,
+        "the pitch control cannot balance the pitching moment at this lift coefficient and "
+        "centre of gravity in the linear vortex lattice",
+        detail=detail,
+    )
+
+
 class AvlAdapter(SolverAdapter):
     """AVL as a subprocess in the runtime.
 
@@ -526,6 +577,8 @@ class AvlAdapter(SolverAdapter):
             "avl_roll_moment_tolerance": cfg.avl_roll_moment_tolerance.value,
             "avl_control_echo_tolerance": cfg.avl_control_echo_tolerance.value,
             "avl_cl_tolerance": cfg.avl_cl_tolerance.value,
+            "avl_trim_moment_tolerance": cfg.avl_trim_moment_tolerance.value,
+            "avl_trim_branch_tolerance": cfg.avl_trim_branch_tolerance.value,
             "avl_contour_margin": cfg.avl_contour_margin.value,
             "opt_body_merge_z_cells": cfg.opt_body_merge_z_cells.value,
             "opt_body_merge_area_tolerance": cfg.opt_body_merge_area_tolerance.value,
@@ -1228,3 +1281,154 @@ class AvlAdapter(SolverAdapter):
                 *warnings,
             ),
         )
+
+    async def trim(self, airplane: AirplaneGeometry, cl: float, x_cg: float) -> AvlTrim:
+        """Find the pitch-control deflection of level flight without pitching moment (canon ``elevator-trim``).
+
+        One AVL process on the mesh of :func:`aero_kernel.solvers.avl_hinge.trim_mesh`: every
+        surface acting as elevator is the one pitch control at gain +1, the flaps of the
+        configuration are held at their deflection and the moment reference is ``x_cg`` (y and z
+        are the airplane's own reference point). The run has no body, as the neutral-point run:
+        the design centre of gravity is placed by a neutral point computed without the fuselage,
+        and a trim about it with a body would mix two models (maintainer decision 2026-12-27,
+        gh-1619; the formula declares the missing fuselage). The run first holds
+        the pitch control at zero and prints the stability derivatives of that state, then
+        constrains the control by ``C_m = 0`` (``d<k> pm 0``) beside ``C_L``; the control value AVL
+        prints is the result. The trimmed state is checked against the first: by AVL's own
+        derivatives the deflection must cancel the moment at rest, ``C_m,rest + (C_m,delta -
+        C_m,alpha C_L,delta / C_L,alpha) delta = 0`` (Sadraey Eq. 12.90 at equal lift, the thrust
+        moment zero). No refined-mesh run (canon entry).
+
+        Args:
+            airplane: The validated geometry with one main wing; flaps as configured, any other
+                device at rest.
+            cl: The lift coefficient of the operating point.
+            x_cg: x of the centre of gravity, the moment reference, in m (geometry frame, aft
+                positive).
+
+        Returns:
+            The trimmed deflection, the state at rest and the adapter's warnings.
+
+        Raises:
+            FormulaError: ``tool_unavailable``; ``unsupported_configuration`` for a deflected
+                device that is no flap, no surface acting as elevator (``no_control_in_role``),
+                the refusals of the mesh, or a mesh that overflows AVL's array;
+                ``not_converged`` if AVL reaches no trimmed state or the pitch control has no
+                effect on the balance (``avl_trim_not_converged``), or if the trimmed deflection
+                is not the linear solution (``avl_trim_branch_inconsistent``).
+            RuntimeError: If AVL fails, or the state at rest misses the lift coefficient or the
+                flap deflection (a defect, reported as ``internal``).
+        """
+        self.require_available()
+        refuse_deflected_devices(airplane, "AVL", flaps_supported=True)
+        flaps = flap_segments(airplane)
+        flap_deg = _common_flap_deflection(flaps)
+        reference = main_wing_properties(airplane)
+        numbers: dict[Airfoil, int] = {}
+
+        def number(airfoil: Airfoil) -> int:
+            return numbers.setdefault(airfoil, len(numbers))
+
+        mesh = trim_mesh(
+            airplane,
+            N_SPAN,
+            number,
+            join_tolerance_m=self.join_tolerance_m(),
+            axis_tolerance=self.axis_tolerance(),
+            split_n_chord=SPLIT_N_CHORD,
+        )
+        if not mesh.pitch:
+            raise FormulaError(
+                ErrorCategory.UNSUPPORTED_CONFIGURATION,
+                "no_control_in_role",
+                "no control surface acts as elevator: a device on the last rib of a wing has no "
+                "segment to span",
+                "a device belongs to the segment that starts at its rib; give it a rib to end on",
+                parameter="airplane",
+            )
+        contours = await self._contours(tuple(numbers))
+        order = control_order(mesh.surfaces)
+        stdout = await self._execute(
+            mesh.surfaces,
+            contours,
+            (N_CHORD, N_SPAN),
+            avl_trim_commands(cl, CORE_RATIO, order=order, flap_deg=flap_deg),
+            reference,
+            (x_cg, airplane.xyz_ref[1], airplane.xyz_ref[2]),
+        )
+        output = self._trim_checked(stdout, order.index(PITCH_CONTROL) + 1, cl, flap_deg)
+        return AvlTrim(
+            delta_deg=output.delta,
+            alpha_deg=output.alpha,
+            cm_rest=output.cm_rest,
+            cl_alpha=output.cl_alpha,
+            cm_alpha=output.cm_alpha,
+            cl_delta=output.cl_delta,
+            cm_delta=output.cm_delta,
+            warnings=(*_flap_warnings(flaps), *_omission_warnings(mesh.omitted)),
+        )
+
+    @staticmethod
+    def _trim_checked(stdout: str, pitch_index: int, cl: float, flap_deg: float) -> TrimOutput:
+        """Read a trim run and apply the checks of the run itself.
+
+        Raises:
+            FormulaError: ``not_converged`` as :meth:`trim`.
+            RuntimeError: As :meth:`trim`.
+        """
+        cfg = config()
+        output = parse_trim_output(stdout, pitch_index)
+        if output is None:
+            if _TRIM_FAILED in stdout or "Stability-axis derivatives" in stdout:
+                raise _trim_not_converged(
+                    "the vortex lattice reached no state without pitching moment", {}
+                )
+            msg = "the vortex lattice run did not complete (no trimmed state in the output)"
+            logger.error(_FAILED_RUN_LOG, msg, stdout[-500:])
+            raise RuntimeError(msg)
+        if abs(output.cl_rest - cl) > cfg.avl_cl_tolerance.value:
+            msg = f"the vortex lattice trimmed to C_L {output.cl_rest}, not the requested {cl}"
+            raise RuntimeError(msg)
+        if flap_deg:
+            flap_echo = parse_flap_echo(stdout)
+            if (
+                flap_echo is None
+                or abs(flap_echo - flap_deg) > cfg.avl_control_echo_tolerance.value
+            ):
+                msg = f"the vortex lattice echoed the flap at {flap_echo}, not the commanded {flap_deg}"
+                raise RuntimeError(msg)
+        state: dict[str, JsonValue] = {"cl": output.cl, "cm": output.cm, "delta_deg": output.delta}
+        if (
+            _TRIM_FAILED in stdout
+            or abs(output.cm) > cfg.avl_trim_moment_tolerance.value
+            or abs(output.cl - cl) > cfg.avl_cl_tolerance.value
+        ):
+            raise _trim_not_converged(
+                f"the vortex lattice left C_m = {output.cm} at C_L = {output.cl} "
+                f"(requested {cl}) with the pitch control at {output.delta} deg",
+                state,
+            )
+        try:
+            effect = output.cm_delta - output.cm_alpha * output.cl_delta / output.cl_alpha
+            linear = -output.cm_rest / effect
+        except ZeroDivisionError as error:
+            raise _trim_not_converged(
+                "the pitch control has no effect on the balance of lift and pitching moment "
+                "(C_m,delta - C_m,alpha C_L,delta / C_L,alpha = 0 by the solver's derivatives)",
+                {"cm_delta": output.cm_delta, "cl_delta": output.cl_delta},
+            ) from error
+        left = output.cm_rest + effect * output.delta
+        if abs(left) > (
+            cfg.avl_trim_branch_tolerance.value * abs(output.cm_rest)
+            + cfg.avl_trim_moment_tolerance.value
+        ):
+            raise FormulaError(
+                ErrorCategory.NOT_CONVERGED,
+                "avl_trim_branch_inconsistent",
+                f"the vortex lattice trimmed at {output.delta:.5f} deg while its derivatives at the "
+                f"state with the control at rest give {linear:.5f} deg: the solution is not on the "
+                "branch of the linear response",
+                "the mesh is not usable for this airplane; the result is discarded",
+                detail={"delta_deg": output.delta, "delta_linear_deg": linear},
+            )
+        return output

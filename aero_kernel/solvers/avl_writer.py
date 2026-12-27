@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 
 from aero_kernel.config import config
 from aero_kernel.solvers.avl_body import MeshBody
+from aero_kernel.solvers.avl_hinge import PITCH_CONTROL
 from aero_kernel.solvers.avl_mesh import (
     FLAP_CONTROL,
     ROLL_CONTROL,
@@ -28,6 +29,7 @@ __all__ = [
     "LateralOutput",
     "LoadsOutput",
     "RollOutput",
+    "TrimOutput",
     "airfoil_file",
     "airfoil_file_name",
     "avl_commands",
@@ -36,6 +38,7 @@ __all__ = [
     "avl_lateral_commands",
     "avl_loads_commands",
     "avl_roll_commands",
+    "avl_trim_commands",
     "body_file_name",
     "control_order",
     "parse_avl_output",
@@ -45,6 +48,7 @@ __all__ = [
     "parse_loads_output",
     "parse_roll_output",
     "parse_strip_normal_forces",
+    "parse_trim_output",
 ]
 
 # Chordwise vortex spacing: cosine (AVL's default, 1).
@@ -151,6 +155,40 @@ class HingeOutput(BaseModel):
     cl: float
     controls: dict[str, float]
     moments: dict[str, float]
+
+
+class TrimOutput(BaseModel):
+    """What the kernel reads from a trim run: the state at rest, its derivatives, the trimmed state.
+
+    The state at rest has the pitch control at zero and the same lift coefficient; its
+    derivatives are AVL's stability-axis values, per radian of angle of attack and per degree of
+    the pitch control, about the moment reference of the run.
+
+    Attributes:
+        delta: The pitch control AVL echoes for the trimmed state, in degrees.
+        alpha: The angle of attack of the trimmed state in degrees.
+        cl: ``CLtot`` of the trimmed state.
+        cm: ``Cmtot`` of the trimmed state (zero when the run is trimmed).
+        cl_rest: ``CLtot`` of the state at rest.
+        cm_rest: ``Cmtot`` of the state at rest.
+        cl_alpha: ``CLa``.
+        cm_alpha: ``Cma``.
+        cl_delta: ``CLd0<k>`` of the pitch control.
+        cm_delta: ``Cmd0<k>`` of the pitch control.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    delta: float
+    alpha: float
+    cl: float
+    cm: float
+    cl_rest: float
+    cm_rest: float
+    cl_alpha: float
+    cm_alpha: float
+    cl_delta: float
+    cm_delta: float
 
 
 class AvlOutput(BaseModel):
@@ -439,10 +477,83 @@ def avl_hinge_commands(
     )
 
 
+def avl_trim_commands(
+    cl: float, core_ratio: float, *, order: Sequence[str], flap_deg: float = 0.0
+) -> str:
+    """The OPER dialogue of a trim run (canon ``elevator-trim``).
+
+    Constrains ``C_L`` and holds a flap control at the flap deflection of the configuration. First
+    the pitch control is held at zero, the case is run and the stability derivatives of that state
+    are printed (``st``); then the pitch control is constrained indirectly to zero pitching moment
+    (``d<k> pm 0``, ``avl_doc.txt:1460-1555``) and the case is run again: the control value AVL
+    prints is the trimmed deflection. The state at rest gives the adapter the linear solution the
+    trimmed one is checked against.
+
+    Args:
+        cl: The lift coefficient.
+        core_ratio: The vortex core ratio.
+        order: The control names in AVL's numbering (:func:`control_order`); it holds
+            :data:`aero_kernel.solvers.avl_hinge.PITCH_CONTROL`.
+        flap_deg: The flap deflection in degrees, for the flap control if the file has one.
+
+    Returns:
+        The command text.
+
+    Raises:
+        ValueError: If ``order`` has no pitch control (a defect of the caller).
+    """
+    pitch = order.index(PITCH_CONTROL) + 1
+    values = {PITCH_CONTROL: "0", FLAP_CONTROL: f"{flap_deg!r}"}
+    held = "".join(
+        f"d{index} d{index} {values[name]}\n" for index, name in enumerate(order, start=1)
+    )
+    return f"oper\no\nc\n{core_ratio}\n\na c {cl!r}\n{held}x\nst\n\nd{pitch} pm 0\nx\n\nquit\n"
+
+
 def _first(text: str, key: str) -> float | None:
     """The first ``key = number`` in the output (AVL also prints derived ratios later)."""
     found = re.search(rf"\b{re.escape(key)}\s*=\s*{_NUMBER}", text)
     return float(found.group(1).replace("D", "E").replace("d", "e")) if found else None
+
+
+def _last(text: str, key: str) -> float | None:
+    """The last ``key = number`` in the output (the state of the last run of a dialogue)."""
+    found = re.findall(rf"\b{re.escape(key)}\s*=\s*{_NUMBER}", text)
+    return float(found[-1].replace("D", "E").replace("d", "e")) if found else None
+
+
+def parse_trim_output(text: str, pitch_index: int) -> TrimOutput | None:
+    """Read the state at rest, its derivatives and the trimmed state from a trim run.
+
+    The dialogue of :func:`avl_trim_commands` prints the total forces of the state at rest (and
+    again with its derivatives), then those of the trimmed state: the first hit of a key is the
+    state at rest, the last one after the derivatives the trimmed state.
+
+    Args:
+        text: The output.
+        pitch_index: The pitch control's number in AVL's numbering, which names its derivatives
+            ``CLd0<k>`` and ``Cmd0<k>``.
+
+    Returns:
+        The values, or ``None`` if one is missing (a run did not complete).
+    """
+    _, marker, trimmed = text.partition("Neutral point")
+    echo = re.findall(rf"^\s*{re.escape(PITCH_CONTROL)}\s*=\s*{_NUMBER}", trimmed, re.MULTILINE)
+    values = {
+        "delta": float(echo[-1]) if echo else None,
+        "alpha": _last(trimmed, "Alpha"),
+        "cl": _last(trimmed, "CLtot"),
+        "cm": _last(trimmed, "Cmtot"),
+        "cl_rest": _first(text, "CLtot"),
+        "cm_rest": _first(text, "Cmtot"),
+        "cl_alpha": _first(text, "CLa"),
+        "cm_alpha": _first(text, "Cma"),
+        "cl_delta": _first(text, f"CLd{pitch_index:02d}"),
+        "cm_delta": _first(text, f"Cmd{pitch_index:02d}"),
+    }
+    if not marker or any(value is None for value in values.values()):
+        return None
+    return TrimOutput.model_validate(values)
 
 
 def parse_avl_output(text: str) -> AvlOutput | None:

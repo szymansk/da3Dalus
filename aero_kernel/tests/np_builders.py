@@ -17,6 +17,7 @@ from aero_kernel.solvers.avl import (
     AvlLoads,
     AvlNeutralPoint,
     AvlRoll,
+    AvlTrim,
 )
 from aero_kernel.solvers.avl_hinge import hinge_mesh
 
@@ -52,6 +53,11 @@ def airplane_with(*types: str) -> AirplaneGeometry:
 CONVENTIONAL = ("main_wing", "horizontal_tail")
 
 
+def stub_trim_angle(cl: float, x_cg: float) -> float:
+    """The trimmed deflection in degrees :class:`StubAvl` answers: more nose-up with lift and a forward CG."""
+    return -8.0 * cl - 40.0 * (0.2 - x_cg)
+
+
 class StubAvl(AvlAdapter):
     """An AVL adapter that records the lift coefficient it is asked for and answers a canned x_NP."""
 
@@ -85,6 +91,9 @@ class StubAvl(AvlAdapter):
         self.hinge_calls: list[dict[str, Any]] = []
         self.hinge_failure: Exception | None = None
         self.hinge_answer: dict[str, float] | None = None  # replaces the derived moments
+        self.trim_calls: list[tuple[AirplaneGeometry, float, float]] = []
+        self.trim_failure: Exception | None = None
+        self.trim_delta: float | None = None  # replaces stub_trim_angle
 
     async def spanwise_loads(self, airplane: AirplaneGeometry, cl: float) -> AvlLoads:
         """Answer the canned loads without AVL, and record the call."""
@@ -117,6 +126,23 @@ class StubAvl(AvlAdapter):
         if self.lateral_failure is not None:
             raise self.lateral_failure
         return self.lateral.model_copy(update={"warnings": self.canned_warnings})
+
+    async def trim(self, airplane: AirplaneGeometry, cl: float, x_cg: float) -> AvlTrim:
+        """Answer the trim without AVL: :func:`stub_trim_angle` or the fixed angle, and record the call."""
+        self.trim_calls.append((airplane, cl, x_cg))
+        if self.trim_failure is not None:
+            raise self.trim_failure
+        delta = stub_trim_angle(cl, x_cg) if self.trim_delta is None else self.trim_delta
+        return AvlTrim(
+            delta_deg=delta,
+            alpha_deg=5.0,
+            cm_rest=-0.05,
+            cl_alpha=4.5,
+            cm_alpha=-0.7,
+            cl_delta=0.009,
+            cm_delta=-0.026,
+            warnings=self.canned_warnings,
+        )
 
     async def hinge_moments(
         self,

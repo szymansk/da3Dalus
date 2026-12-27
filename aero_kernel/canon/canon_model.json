@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:044aba7db79d41b95dbc7fdd8686505d65ae8ae633c91d5a5ef626edc6a3dd75",
+  "content_hash": "sha256:67e49ea7ebba137729655572430206608162d7bf2fc920e9014618e9e214778c",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -66,6 +66,20 @@
           "source": "maintainer, #1211 D8: fixed before any measurement; the agreement asked of the independent template reference",
           "unit": "1",
           "value": 0.01
+        },
+        "avl_trim_branch_tolerance": {
+          "basis": "numerical",
+          "guards": "Elevator trim: the trimmed deflection must cancel the pitching moment of the state with the control at rest, by AVL's own derivatives of that state, to this fraction of that moment, else AVL's Newton iteration landed on a spurious branch.",
+          "source": "a numerical sanity check of the solver, no domain threshold, the value of avl_roll_branch_tolerance: AVL is linear in the deflection (amake.f:1184-1187), measured 0.3 % on a rectangular wing with a tail and 1.7 % at 54 deg of deflection (gh-1619)",
+          "unit": "1",
+          "value": 0.1
+        },
+        "avl_trim_moment_tolerance": {
+          "basis": "solver-precision",
+          "guards": "Elevator trim: the pitching moment coefficient the trimmed state leaves, above which the trim is not converged; also the print floor of the pitching moment in the check of the trimmed angle against the linear solution.",
+          "source": "AVL prints the pitching moment with five decimals",
+          "unit": "1",
+          "value": 1e-05
         },
         "butterfly_mix_steps": {
           "basis": "numerical",
@@ -1602,6 +1616,203 @@
           "postconditions": [],
           "preconditions": [],
           "tool": "APP",
+          "uncertainty": null,
+          "variables": [],
+          "worlds": []
+        },
+        "elevator-reserve": {
+          "applications": [
+            {
+              "bind": {
+                "delta_e_trim": "calc:elevator-deflection-trim-touchdown",
+                "delta_e_up": "calc:elevator-deflection-up"
+              },
+              "given": [
+                "calc:elevator-deflection-up"
+              ],
+              "id": "touchdown",
+              "produce": {
+                "r_e": "calc:elevator-reserve-touchdown"
+              },
+              "when": "has_elevator"
+            },
+            {
+              "bind": {
+                "delta_e_trim": "calc:elevator-deflection-trim-touchdown-measured",
+                "delta_e_up": "calc:elevator-deflection-up"
+              },
+              "given": [
+                "calc:elevator-deflection-up"
+              ],
+              "id": "touchdown_measured",
+              "produce": {
+                "r_e": "calc:elevator-reserve-touchdown-measured"
+              },
+              "when": "has_elevator"
+            }
+          ],
+          "cost": "instant",
+          "direction": "analysis",
+          "embeds": [],
+          "embeds_closure": [],
+          "inputs": {
+            "delta_e_trim": null,
+            "delta_e_up": "calc:elevator-deflection-up"
+          },
+          "kind": "law",
+          "optional": [],
+          "outputs": {
+            "r_e": null
+          },
+          "postconditions": [],
+          "preconditions": [
+            {
+              "applications": null,
+              "id": "deflection_up_not_zero",
+              "on_violation": "error",
+              "parameter": "delta_e_up"
+            }
+          ],
+          "tool": "APP",
+          "uncertainty": null,
+          "variables": [],
+          "worlds": []
+        },
+        "elevator-trim": {
+          "applications": [
+            {
+              "bind": {
+                "airplane": "calc:airplane-landing",
+                "cl_max": "calc:max-lift-coefficient-landing",
+                "g": "calc:gravity",
+                "m": "calc:aircraft-mass",
+                "rho": "calc:air-density",
+                "v": "calc:touchdown-speed",
+                "x_cg": "calc:centre-of-gravity-design"
+              },
+              "given": null,
+              "id": "touchdown",
+              "produce": {
+                "delta_e_trim": "calc:elevator-deflection-trim-touchdown"
+              },
+              "when": "has_elevator"
+            },
+            {
+              "bind": {
+                "airplane": "calc:airplane",
+                "cl_max": "calc:max-lift-coefficient",
+                "g": "calc:gravity",
+                "m": "calc:aircraft-mass",
+                "rho": "calc:air-density",
+                "v": "calc:minimum-drag-speed",
+                "x_cg": "calc:centre-of-gravity-design"
+              },
+              "given": null,
+              "id": "md",
+              "produce": {
+                "delta_e_trim": "calc:elevator-deflection-trim-md"
+              },
+              "when": "has_elevator"
+            },
+            {
+              "bind": {
+                "airplane": "calc:airplane",
+                "cl_max": "calc:max-lift-coefficient",
+                "g": "calc:gravity",
+                "m": "calc:aircraft-mass",
+                "rho": "calc:air-density",
+                "v": "calc:cruise-speed-target",
+                "x_cg": "calc:centre-of-gravity-design"
+              },
+              "given": [
+                "calc:cruise-speed-target"
+              ],
+              "id": "cruise",
+              "produce": {
+                "delta_e_trim": "calc:elevator-deflection-trim-cruise"
+              },
+              "when": "has_elevator"
+            },
+            {
+              "bind": {
+                "airplane": "calc:airplane-landing",
+                "cl_max": "calc:max-lift-coefficient-landing",
+                "g": "calc:gravity",
+                "m": "calc:aircraft-mass",
+                "rho": "calc:air-density",
+                "v": "calc:touchdown-speed",
+                "x_cg": "calc:centre-of-gravity-measured"
+              },
+              "given": [
+                "calc:centre-of-gravity-measured"
+              ],
+              "id": "touchdown_measured",
+              "produce": {
+                "delta_e_trim": "calc:elevator-deflection-trim-touchdown-measured"
+              },
+              "when": "has_elevator"
+            },
+            {
+              "bind": {
+                "airplane": "calc:airplane",
+                "cl_max": "calc:max-lift-coefficient",
+                "g": "calc:gravity",
+                "m": "calc:aircraft-mass",
+                "rho": "calc:air-density",
+                "v": "calc:minimum-drag-speed",
+                "x_cg": "calc:centre-of-gravity-measured"
+              },
+              "given": [
+                "calc:centre-of-gravity-measured"
+              ],
+              "id": "md_measured",
+              "produce": {
+                "delta_e_trim": "calc:elevator-deflection-trim-md-measured"
+              },
+              "when": "has_elevator"
+            },
+            {
+              "bind": {
+                "airplane": "calc:airplane",
+                "cl_max": "calc:max-lift-coefficient",
+                "g": "calc:gravity",
+                "m": "calc:aircraft-mass",
+                "rho": "calc:air-density",
+                "v": "calc:cruise-speed-target",
+                "x_cg": "calc:centre-of-gravity-measured"
+              },
+              "given": [
+                "calc:centre-of-gravity-measured",
+                "calc:cruise-speed-target"
+              ],
+              "id": "cruise_measured",
+              "produce": {
+                "delta_e_trim": "calc:elevator-deflection-trim-cruise-measured"
+              },
+              "when": "has_elevator"
+            }
+          ],
+          "cost": "seconds",
+          "direction": "analysis",
+          "embeds": [],
+          "embeds_closure": [],
+          "inputs": {
+            "airplane": "calc:airplane",
+            "cl_max": "calc:max-lift-coefficient",
+            "g": "calc:gravity",
+            "m": "calc:aircraft-mass",
+            "rho": "calc:air-density",
+            "v": null,
+            "x_cg": null
+          },
+          "kind": "procedure",
+          "optional": [],
+          "outputs": {
+            "delta_e_trim": null
+          },
+          "postconditions": [],
+          "preconditions": [],
+          "tool": "AVL",
           "uncertainty": null,
           "variables": [],
           "worlds": []
@@ -5271,6 +5482,114 @@
           "uncertainty": null,
           "unit": "deg"
         },
+        "elevator-deflection-trim-cruise": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": "cruise-target",
+          "positive": null,
+          "role": "output",
+          "stage": null,
+          "symbol": "delta_e,trim,cruise",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "deg"
+        },
+        "elevator-deflection-trim-cruise-measured": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": "cruise-target",
+          "positive": null,
+          "role": "output",
+          "stage": null,
+          "symbol": "delta_e,trim,cruise,meas",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "deg"
+        },
+        "elevator-deflection-trim-md": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": "best-glide",
+          "positive": null,
+          "role": "output",
+          "stage": null,
+          "symbol": "delta_e,trim,md",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "deg"
+        },
+        "elevator-deflection-trim-md-measured": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": "best-glide",
+          "positive": null,
+          "role": "output",
+          "stage": null,
+          "symbol": "delta_e,trim,md,meas",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "deg"
+        },
+        "elevator-deflection-trim-touchdown": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": null,
+          "positive": null,
+          "role": "derived",
+          "stage": "stability-structure",
+          "symbol": "delta_e,trim,TD",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "deg"
+        },
+        "elevator-deflection-trim-touchdown-measured": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": null,
+          "positive": null,
+          "role": "derived",
+          "stage": "stability-structure",
+          "symbol": "delta_e,trim,TD,meas",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "deg"
+        },
         "elevator-deflection-up": {
           "abscissa": null,
           "at_most": null,
@@ -5290,6 +5609,42 @@
           "type": "scalar",
           "uncertainty": null,
           "unit": "deg"
+        },
+        "elevator-reserve-touchdown": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": "approach",
+          "positive": null,
+          "role": "output",
+          "stage": null,
+          "symbol": "r_e,TD",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "1"
+        },
+        "elevator-reserve-touchdown-measured": {
+          "abscissa": null,
+          "at_most": null,
+          "checks": null,
+          "consistency": null,
+          "data": null,
+          "discipline": "longitudinal",
+          "group": null,
+          "module": null,
+          "point": "approach",
+          "positive": null,
+          "role": "output",
+          "stage": null,
+          "symbol": "r_e,TD,meas",
+          "type": "scalar",
+          "uncertainty": null,
+          "unit": "1"
         },
         "endurance-at-cruise-target": {
           "abscissa": null,
@@ -5760,12 +6115,12 @@
           "consistency": null,
           "data": null,
           "discipline": "aerodynamics",
-          "group": null,
+          "group": "aero-stall",
           "module": null,
-          "point": "approach",
+          "point": null,
           "positive": null,
           "role": "derived",
-          "stage": null,
+          "stage": "aero-model",
           "symbol": "C_L,max,LDG",
           "type": "scalar",
           "uncertainty": null,
@@ -7066,10 +7421,10 @@
           "discipline": "aerodynamics",
           "group": null,
           "module": null,
-          "point": "approach",
+          "point": null,
           "positive": null,
-          "role": "output",
-          "stage": null,
+          "role": "derived",
+          "stage": "operating-points",
           "symbol": "V_TD",
           "type": "scalar",
           "uncertainty": null,

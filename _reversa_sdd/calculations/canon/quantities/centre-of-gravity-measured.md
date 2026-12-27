@@ -18,4 +18,4 @@ Longitudinal CG position of an existing aircraft — measured or taken from the 
 
 **Unit.** `m`
 
-**Used by.** [[static-margin]]
+**Used by.** [[static-margin]] · [[elevator-trim]]

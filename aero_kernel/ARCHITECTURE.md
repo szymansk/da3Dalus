@@ -244,7 +244,7 @@ nothing failed. The category enum holds only the eight rows above.
   only `asyncio.CancelledError` and Pydantic `ValidationError` when the caller builds a malformed
   `AircraftInput` or `ComputeRequest` (wrong types, unknown fields). Physically inadmissible but well-typed
   input is not an exception: it is returned in `ComputeResult.input_errors`.
-- **Not converged** (`not_converged`): `avl_roll_branch_inconsistent` (AVL's Newton iteration landed on a spurious branch).
+- **Not converged** (`not_converged`): `avl_roll_branch_inconsistent` (AVL's Newton iteration landed on a spurious branch); `avl_trim_not_converged` (AVL reaches no state without pitching moment, or the pitch control has no effect on the balance) and `avl_trim_branch_inconsistent` (the trimmed deflection is not the linear solution of AVL's own derivatives), both of `elevator-trim` (gh-1619).
 - **`upstream_failed` with several failed predecessors:** `retryable` is true only if every root cause is
   retryable; `escalate` is true if any root cause escalates. `detail.causes` lists the root
   `KernelError`s (quantity, code), never the chain in between.
@@ -353,6 +353,7 @@ Sources:
   AeroBuildup, whose flap is the shift `tau * delta` of the clean section's angle of attack (the section's
   C_L,max is not raised; `detail.flaps`: wing, device, `deflection_deg`), and `avl_flap_linearised`
   (`notice`) from AVL, whose flap rotates the panel normals linearly in the deflection, without separation
+- the elevator trim (gh-1619, ch. 8.8), on every result of `elevator-trim`: `trim_thrust_neglected`, `trim_inviscid_linear`, `trim_no_stall` (`notice`), and `trim_lift_coefficient_above_maximum` (`notice`; `detail`: `cl`, `cl_max`) when the lift coefficient of the point exceeds the canon's C_L,max of that configuration
 - a design target taken from its canon default (`default_target_used`, ch. 8.11)
 - the route an `optional:` parameter selected (ch. 8.5); route B of the drive train, `powertrain_route_winding_resistance` (`notice`, `detail.route`, gh-1411): the manufacturer's winding resistance balances the torque, ESC and cable resistance are not in it, the nominal pack voltage is used; route A, `powertrain_route_power_limit` (`notice`, gh-1575; `detail`: `route` `A`, `limit` `max_power_w`, `p_mot_max_w`, `eta_mot`): no published `R_m`, the free-run speed limited by `eta_mot · P_mot,max`, the rpm drop below the limit not modelled (upper estimate), part-load battery power as shaft power over one efficiency
 - a canon default taken for an absent catalogue value (`catalogue_default_used`, `notice`, gh-1575, ch. 8.11): datum, value and source
@@ -649,7 +650,7 @@ quantity.
     - `has_elevator`: some device has role `elevator`, `elevon`, `ruddervator` or `stabilator`;
       `has_flap`: role `flap` or `flaperon`; `has_rudder`: role `rudder` or `ruddervator` (the rudder role
       set is shared). A `stabilator` (all-moving tail) acts as an elevator and counts for `has_elevator`
-      only, which the hinge moments alone read (decision: da3Dalus agent 2026-12-24, gh-1561, scope
+      only, which the hinge moments and, since gh-1619, `elevator-trim` and `elevator-reserve` read (decision: da3Dalus agent 2026-12-24, gh-1561, scope
       delegated by the maintainer; before, it counted for none of them).
     - **Surface terms** (maintainer, 2026-10-17, D9 = C) read each wing's required **`surface_type`** —
       never a geometric inference (the provisional planform rule is dropped); the geometry-format change
@@ -981,7 +982,7 @@ caller's responsibility.
     and `max-mass-lift-off` and the two curves `speed-range-over-mass` (`curve_pair`) and `climb-rate-over-mass`
     (`curve`). `climb-rate-over-mass` is requestable (a `curve` result, gh-1424); `speed-range-over-mass` is a
     `curve_pair`, computed and not requestable (`non_scalar_result`, ch. 8.3). The trimmable CG range is the separate draft entry `cg-envelope` (not
-    implemented: the kernel has no trim solve; maintainer, 2026-11-19). `formulas/mass_envelope.py` writes the
+    implemented: the kernel has no trim solve in the centre of gravity; `elevator-trim` trims at a given one, gh-1619; maintainer, 2026-11-19). `formulas/mass_envelope.py` writes the
     two root searches and the sample loop over the shared pieces of `powered_flight` (no new physics):
     `m_max,level` is the root of the best excess thrust over the speed `G(m) = max_V (T - D)` (level flight,
     `L = m g`), `m_max,TO` the root of `T - D` at `V_TO(m) = V_S,TO(m) V_TO / V_S,TO` in the take-off
@@ -1100,8 +1101,8 @@ caller's responsibility.
     `stabilator`) is a surface of the elevator role: the elevator applications drive it with the
     elevator's sign convention and its key is that of any device (decision: da3Dalus agent 2026-12-24,
     gh-1561, scope delegated by the maintainer); its axis is the one its document gives, so SNOOPY's
-    all-moving tail, ahead of its leading edges on seven ribs, gets the moment about its real axis. No
-    other kernel formula reads the elevator role. **A control tapering to zero chord** (gh-1561): a hinge
+    all-moving tail, ahead of its leading edges on seven ribs, gets the moment about its real axis. Beside
+    the hinge moments, `elevator-trim` reads the elevator role (gh-1619, the trim bullet below). **A control tapering to zero chord** (gh-1561): a hinge
     of exactly 1 at the first or the last rib of a device (the hinge line meets the trailing edge, the
     wing chord is normal) is part of the control. AVL interpolates the strip's absolute hinge position
     between the sections (`amake.f:418-419`), deflects the vortices straddling it by their fraction
@@ -1122,6 +1123,19 @@ caller's responsibility.
     strips and chordwise vortices changes a hinge moment by 1.5-2.2 % for ailerons and elevators and by
     3.5-4.1 % for the RV7's flap and rudder, the thin-airfoil comparison of the aero test by 1 %; it is
     reported in the pull request, not declared at run time.
+  - **The elevator trim** (`avl.trim`, `avl_hinge.trim_mesh`, gh-1619; canon `elevator-trim`). One AVL process per
+    application and neutral-point world on the hinge-moment mesh above, with every surface acting as elevator
+    renamed to the one control `pitch` at gain +1 (both halves; the name never leaves the adapter) and a flap off
+    its rest position as the control `flap`, held at its deflection; the moment reference is the bound centre of
+    gravity. The run has no bodies, as the neutral-point run (the design centre of gravity is placed by a neutral
+    point without the fuselage), and the formula declares `fuselage_not_modelled` for an airplane with a fuselage. The dialogue constrains `C_L` (`a c`), holds the
+    pitch control at zero, runs and prints the stability derivatives (`st`), then constrains the pitch control
+    by the pitching moment (`d<k> pm 0`) and runs again: the control AVL prints is the value, in degrees,
+    trailing edge down positive. Checks: the lift coefficient of both states (`avl_cl_tolerance`; the state at
+    rest a defect of ours, the trimmed one `avl_trim_not_converged`), the pitching moment left
+    (`avl_trim_moment_tolerance`), and the trimmed deflection against the linear solution of the derivatives at
+    rest, `C_m,rest + (C_m,δ − C_m,α C_L,δ / C_L,α) δ = 0` to `avl_trim_branch_tolerance` of `C_m,rest`
+    (`avl_trim_branch_inconsistent`). No refinement run and no regime warning of its own.
   - **The steady roll** (`opti.steady_roll`, `avl.steady_roll`, #1211). Both worlds solve the same roll: rotation
     about the stability x axis through the airplane's reference point, the stability-axis rolling moment zero,
     positive to the right.
@@ -2176,7 +2190,7 @@ model (part of `IMPORT_REPORT.md`).
 | `best-angle-of-climb` | optimization | OPT | law | 5 → 2 | 1 | – | – | seconds | implemented for complete data, route B (#1414) |
 | `best-rate-of-climb` | optimization | OPT | law | 5 → 2 | 1 | – | – | seconds | implemented for complete data, route B (#1414) |
 | `butterfly-approach` | optimization | OPT | law | 10 → 4 | 1 | – | – | seconds | later · implemented (#1402) |
-| `cg-envelope` | optimization | OPT | law | 7 → 1 | 1 | – | A11 | minutes (declared) | core chain · split off `mass-envelope`, not implemented: no trim in the kernel (#1420) |
+| `cg-envelope` | optimization | OPT | law | 7 → 1 | 1 | – | A11 | minutes (declared) | core chain · split off `mass-envelope`, not implemented: no trim solve in the centre of gravity in the kernel (#1420) |
 | `cg-for-target-margin` | law | APP | law | 3 → 1 | 1 | – | – | instant | core chain |
 | `cruise-target-performance` | procedure | OPT | law | 14 → 2 | 1 | – | – | seconds | later |
 | `dive-speed` | procedure | OPT | law | 5 → 1 | 1 | – | – | seconds | implemented for complete data, route B (#1414) |

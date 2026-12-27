@@ -59,6 +59,20 @@ avl_control_echo_tolerance:
   basis: solver-precision
   source: "AVL prints the control with five decimals"
 
+avl_trim_moment_tolerance:
+  value: 0.00001
+  unit: "1"
+  guards: "Elevator trim: the pitching moment coefficient the trimmed state leaves, above which the trim is not converged; also the print floor of the pitching moment in the check of the trimmed angle against the linear solution."
+  basis: solver-precision
+  source: "AVL prints the pitching moment with five decimals"
+
+avl_trim_branch_tolerance:
+  value: 0.10
+  unit: "1"
+  guards: "Elevator trim: the trimmed deflection must cancel the pitching moment of the state with the control at rest, by AVL's own derivatives of that state, to this fraction of that moment, else AVL's Newton iteration landed on a spurious branch."
+  basis: numerical
+  source: "a numerical sanity check of the solver, no domain threshold, the value of avl_roll_branch_tolerance: AVL is linear in the deflection (amake.f:1184-1187), measured 0.3 % on a rectangular wing with a tail and 1.7 % at 54 deg of deflection (gh-1619)"
+
 avl_cl_tolerance:
   value: 0.0001
   unit: "1"

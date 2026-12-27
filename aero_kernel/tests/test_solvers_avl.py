@@ -230,6 +230,8 @@ def test_the_settings_are_public_keys_with_their_values() -> None:
         "avl_roll_moment_tolerance": 1e-5,
         "avl_control_echo_tolerance": 1e-4,
         "avl_cl_tolerance": 1e-4,
+        "avl_trim_moment_tolerance": 1e-5,
+        "avl_trim_branch_tolerance": 0.10,
         "avl_contour_margin": 1e-9,
         "opt_body_merge_z_cells": 2000.0,
         "opt_body_merge_area_tolerance": 1e-12,
