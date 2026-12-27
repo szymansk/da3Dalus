@@ -64,8 +64,8 @@ applications:
 C_L = m * g / (0.5 * rho * V^2 * S_ref)                              # level flight, n = 1
 solve for alpha, delta_e:   C_L(alpha, delta_e) = C_L,   C_m(alpha, delta_e; x_cg) = 0
 delta_e,trim = delta_e                                               # deg, trailing edge down positive
-AVL(airplane, every surface of the elevator role on one control at gain +1, moment reference (x_cg, y_ref, z_ref),
-    flaps of the configuration held, fuselages as bodies):
+AVL(airplane without its fuselages, every surface of the elevator role on one control at gain +1,
+    moment reference (x_cg, y_ref, z_ref), flaps of the configuration held):
     A C C_L          # alpha from the lift
     D<pitch> PM 0    # the pitch control from C_m = 0
 evaluated at V = V_TD on the landing configuration, at V = V_md and at V = V_cruise,target (when given),
@@ -102,7 +102,9 @@ with Sadraey's sign the canon's (up negative). The AVL run is that solution with
 | `trim_no_stall` | The lift coefficient of the point is met by a linear lift curve: near `C_L,max` the real angle of attack is higher and the tail may be stalled |
 | `trim_lift_coefficient_above_maximum` | Only when it holds: the lift coefficient the point demands exceeds the canon's `C_L,max` of that configuration ([[max-lift-coefficient]], [[max-lift-coefficient-landing]]). The linear run still returns an angle; the aircraft does not fly this point (hint of the simulation agent: the three tailless plan models find no solution at 1.1·V_S in the simulation) |
 
-Also forwarded from the run: `avl_flap_linearised` (held flaps), `avl_body_equivalent_round` (fuselages) and `hinge_front_strip_omitted`.
+Also declared: `fuselage_not_modelled` (the notice of [[neutral-point]], here for an airplane that has a fuselage) and, forwarded from the run, `avl_flap_linearised` (held flaps) and `hinge_front_strip_omitted`.
+
+**No fuselage in the run (maintainer, 2026-12-27, gh-1619).** The design CG is placed by a neutral point that the AVL world computes without the fuselage (`fuselage_not_modelled`); a trim about that CG with a body in the run mixes two models, so the trim run has no body either. Measured on ME_163B (3.18 kg, 14.75 m/s, C_L 0.497, plan CG mark): AVL's body raises `C_L,α` by 32 % (4.18 → 5.51 /rad) and moves the neutral point 8.3 % MAC forward (0.4251 → 0.3978 m), which changes `C_m` with the control at rest from −0.041 to +0.005. The body-free value agrees with an independent inviscid vortex lattice (simulation agent: `C_m0` +0.013, ours +0.0131 without body). No figure of AVL's body is reliable (ARCHITECTURE ch. 8.2: 2–11 % MAC). The lateral-derivative and hinge-moment runs still carry bodies; the AVL body model gets its own ticket.
 
 **Refusals.**
 
@@ -115,7 +117,7 @@ Also forwarded from the run: `avl_flap_linearised` (held flaps), `avl_body_equiv
 | A device other than a flap off its rest position | `unsupported_configuration`, as in every AVL run |
 | Centre of gravity behind the neutral point | a value: the equilibrium exists, it is unstable; the static margin is its own quantity |
 
-**Checks of the run itself.** One AVL process, two executions. First the pitch control is held at zero at the lift coefficient and the stability derivatives of that state are printed; then the control is constrained by `C_m = 0`. The trimmed state must reach the lift coefficient (`avl_cl_tolerance`) and leave no pitching moment (`avl_trim_moment_tolerance`), and its deflection must cancel the moment at rest by the derivatives of the first state, `C_m,rest + (C_m,δ − C_m,α C_L,δ / C_L,α) δ = 0`, to `avl_trim_branch_tolerance` of that moment (the roll's branch check, applied to the trim). No refined-mesh run per call (settled on the approval page; a hinge-moment run has none either). The mesh sensitivity was measured once (gh-1619, 2026-12-27; ME_163B, RCM_FLYING_WING, LITTLE_PLANK_III, BARRACUDA, ALBATROS_4, SNOOPY and ULTRA_STICK_120 at eleven states of lift coefficient 0.5 and 0.92 with the plan's CG mark): doubling the strips and the chordwise vortices changes the trimmed deflection by 0.25° on ALBATROS_4, 0.17° on ME_163B and at most 0.04° on the other five.
+**Checks of the run itself.** One AVL process, two executions. First the pitch control is held at zero at the lift coefficient and the stability derivatives of that state are printed; then the control is constrained by `C_m = 0`. The trimmed state must reach the lift coefficient (`avl_cl_tolerance`) and leave no pitching moment (`avl_trim_moment_tolerance`), and its deflection must cancel the moment at rest by the derivatives of the first state, `C_m,rest + (C_m,δ − C_m,α C_L,δ / C_L,α) δ = 0`, to `avl_trim_branch_tolerance` of that moment (the roll's branch check, applied to the trim). No refined-mesh run per call (settled on the approval page; a hinge-moment run has none either). The mesh sensitivity was measured once (gh-1619, 2026-12-27; ME_163B, RCM_FLYING_WING, LITTLE_PLANK_III, BARRACUDA, ALBATROS_4, SNOOPY and ULTRA_STICK_120 at eleven states of lift coefficient 0.5 and 0.92 with the plan's CG mark): doubling the strips and the chordwise vortices changes the trimmed deflection of the body-free run by up to 0.28° on ALBATROS_4, 0.10° on ME_163B and at most 0.04° on the other five.
 
 **Source.** 🟢 Sadraey 2013 §12.5.4, Eq. 12.84, 12.85 and 12.90 (longitudinal trim), with the thrust moment zero. 🟢 AVL manual: the indirect constraint of a control variable, "`D1 PM 0` sets the constraint on d1 (elevator) to be zero pitching moment", and `A C` for the lift coefficient (`avl_doc.txt:1460-1555`); one control variable on several surfaces at a gain per surface (`avl_doc.txt:737-780`).
 
@@ -125,7 +127,7 @@ Also forwarded from the run: `avl_flap_linearised` (held flaps), `avl_body_equiv
 
 | node | claimed | verified | deviation |
 |---|---|---|---|
-| `aero_kernel/formulas/elevator_trim.py` | EXACT | 🟢 | one AVL process per application and neutral-point world (`aero_kernel/solvers/avl.py`, `trim`) at `C_L = m g / (½ ρ V² S_ref)` with the kernel's `S_ref`, on the hinge-moment mesh with every surface of the elevator role renamed to one control at gain +1 (`aero_kernel/solvers/avl_hinge.py`, `trim_mesh`: every half an explicit surface, split at the hinge line), a deflected flap as a second control held at its angle, the moment reference at the bound centre of gravity (y, z from the airplane), the fuselages as round bodies of equal area. The value is the pitch control AVL prints for the trimmed state (five decimals of a degree) |
+| `aero_kernel/formulas/elevator_trim.py` | EXACT | 🟢 | one AVL process per application and neutral-point world (`aero_kernel/solvers/avl.py`, `trim`) at `C_L = m g / (½ ρ V² S_ref)` with the kernel's `S_ref`, on the hinge-moment mesh with every surface of the elevator role renamed to one control at gain +1 (`aero_kernel/solvers/avl_hinge.py`, `trim_mesh`: every half an explicit surface, split at the hinge line), a deflected flap as a second control held at its angle, the moment reference at the bound centre of gravity (y, z from the airplane), no body (the formula declares `fuselage_not_modelled` for an airplane with a fuselage). The value is the pitch control AVL prints for the trimmed state (five decimals of a degree) |
 
 No register node is mapped to this entry.
 
@@ -144,7 +146,8 @@ No register node is mapped to this entry.
 > **Approved — stage 1** (maintainer, 2026-12-27, gh-1619): the trimmed elevator deflection of level flight
 > from one AVL solution (`A C C_L`, `D<pitch> PM 0`) with the moment reference at the centre of gravity, at
 > the touchdown speed (landing configuration), the minimum-drag speed and the cruise-speed target, at the
-> design CG and at the measured CG as separate quantities. AVL world only, not validated. Declared: thrust
+> design CG and at the measured CG as separate quantities. AVL world only, not validated; without the fuselage,
+> as the neutral point (decided the same day after the measurement on ME_163B). Declared: thrust
 > neglected, inviscid and linear in the deflection, no stall, and the demanded lift coefficient above the
 > canon's C_L,max where that holds. Deferred: the thrust line in the geometry format, a textbook world,
 > AeroBuildup, take-off rotation, `cg-envelope`. Stage 2 (inputs mapped to our data) follows the inputs:

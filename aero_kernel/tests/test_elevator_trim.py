@@ -428,3 +428,39 @@ async def test_the_reserve_formula_is_the_plain_ratio() -> None:
     found = await elevator_reserve({"delta_e_trim": -12.0, "delta_e_up": -20.0}, ctx)
     assert set(found) == {"r_e"}
     assert close(found["r_e"], 0.40, 1e-12)
+
+
+def plane_with_fuselage() -> AirplaneGeometry:
+    dumped = plane().model_dump(mode="json", exclude_none=True)
+    dumped["fuselages"] = {
+        "body": {
+            "name": "body",
+            "x_secs": [
+                {"xyz": [-0.1, 0.0, 0.0], "a": 0.0, "b": 0.0, "n": 2.0},
+                {"xyz": [0.2, 0.0, 0.0], "a": 0.03, "b": 0.03, "n": 2.0},
+                {"xyz": [0.7, 0.0, 0.0], "a": 0.0, "b": 0.0, "n": 2.0},
+            ],
+        }
+    }
+    return AirplaneGeometry.model_validate(dumped)
+
+
+async def test_a_fuselage_left_out_of_the_trim_is_declared() -> None:
+    """The trim run has no body, as the neutral-point run: the same notice says so."""
+    given = {"centre-of-gravity-measured": X_CG_MEASURED}
+    found = await run(MEASURED["md"], airplane=plane_with_fuselage(), extra=given)
+    quantity = found.quantity(MEASURED["md"])
+    assert quantity.status is QuantityStatus.OK, quantity
+    (notice,) = [
+        w
+        for w in quantity.warnings
+        if w.code == "fuselage_not_modelled" and w.origin == MEASURED["md"]
+    ]
+    assert notice.severity is WarningSeverity.NOTICE
+    assert "avl_body_equivalent_round" not in {w.code for w in quantity.warnings}
+
+
+async def test_an_airplane_without_a_fuselage_declares_no_missing_fuselage_at_the_trim() -> None:
+    found = await run(MEASURED["md"], extra={"centre-of-gravity-measured": X_CG_MEASURED})
+    codes = {w.code for w in found.quantity(MEASURED["md"]).warnings}
+    assert "fuselage_not_modelled" not in codes

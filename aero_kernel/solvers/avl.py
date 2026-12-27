@@ -263,7 +263,7 @@ class AvlTrim(BaseModel):
         cm_alpha: ``C_m,alpha``.
         cl_delta: ``C_L,delta``.
         cm_delta: ``C_m,delta``.
-        warnings: The caveats of the run (flaps, bodies, omitted strips), without origin.
+        warnings: The caveats of the run (flaps, omitted strips), without origin.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -1287,8 +1287,11 @@ class AvlAdapter(SolverAdapter):
 
         One AVL process on the mesh of :func:`aero_kernel.solvers.avl_hinge.trim_mesh`: every
         surface acting as elevator is the one pitch control at gain +1, the flaps of the
-        configuration are held at their deflection, the fuselages are bodies and the moment
-        reference is ``x_cg`` (y and z are the airplane's own reference point). The run first holds
+        configuration are held at their deflection and the moment reference is ``x_cg`` (y and z
+        are the airplane's own reference point). The run has no body, as the neutral-point run:
+        the design centre of gravity is placed by a neutral point computed without the fuselage,
+        and a trim about it with a body would mix two models (maintainer decision 2026-12-27,
+        gh-1619; the formula declares the missing fuselage). The run first holds
         the pitch control at zero and prints the stability derivatives of that state, then
         constrains the control by ``C_m = 0`` (``d<k> pm 0``) beside ``C_L``; the control value AVL
         prints is the result. The trimmed state is checked against the first: by AVL's own
@@ -1309,7 +1312,7 @@ class AvlAdapter(SolverAdapter):
         Raises:
             FormulaError: ``tool_unavailable``; ``unsupported_configuration`` for a deflected
                 device that is no flap, no surface acting as elevator (``no_control_in_role``),
-                the refusals of the mesh and of the bodies, or a mesh that overflows AVL's array;
+                the refusals of the mesh, or a mesh that overflows AVL's array;
                 ``not_converged`` if AVL reaches no trimmed state or the pitch control has no
                 effect on the balance (``avl_trim_not_converged``), or if the trimmed deflection
                 is not the linear solution (``avl_trim_branch_inconsistent``).
@@ -1343,7 +1346,6 @@ class AvlAdapter(SolverAdapter):
                 "a device belongs to the segment that starts at its rib; give it a rib to end on",
                 parameter="airplane",
             )
-        bodies = mesh_bodies(airplane)
         contours = await self._contours(tuple(numbers))
         order = control_order(mesh.surfaces)
         stdout = await self._execute(
@@ -1353,7 +1355,6 @@ class AvlAdapter(SolverAdapter):
             avl_trim_commands(cl, CORE_RATIO, order=order, flap_deg=flap_deg),
             reference,
             (x_cg, airplane.xyz_ref[1], airplane.xyz_ref[2]),
-            bodies,
         )
         output = self._trim_checked(stdout, order.index(PITCH_CONTROL) + 1, cl, flap_deg)
         return AvlTrim(
@@ -1364,11 +1365,7 @@ class AvlAdapter(SolverAdapter):
             cm_alpha=output.cm_alpha,
             cl_delta=output.cl_delta,
             cm_delta=output.cm_delta,
-            warnings=(
-                *_flap_warnings(flaps),
-                *_body_warnings(bodies),
-                *_omission_warnings(mesh.omitted),
-            ),
+            warnings=(*_flap_warnings(flaps), *_omission_warnings(mesh.omitted)),
         )
 
     @staticmethod

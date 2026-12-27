@@ -1127,7 +1127,8 @@ caller's responsibility.
     application and neutral-point world on the hinge-moment mesh above, with every surface acting as elevator
     renamed to the one control `pitch` at gain +1 (both halves; the name never leaves the adapter) and a flap off
     its rest position as the control `flap`, held at its deflection; the moment reference is the bound centre of
-    gravity, the fuselages are bodies as in the lateral run. The dialogue constrains `C_L` (`a c`), holds the
+    gravity. The run has no bodies, as the neutral-point run (the design centre of gravity is placed by a neutral
+    point without the fuselage), and the formula declares `fuselage_not_modelled` for an airplane with a fuselage. The dialogue constrains `C_L` (`a c`), holds the
     pitch control at zero, runs and prints the stability derivatives (`st`), then constrains the pitch control
     by the pitching moment (`d<k> pm 0`) and runs again: the control AVL prints is the value, in degrees,
     trailing edge down positive. Checks: the lift coefficient of both states (`avl_cl_tolerance`; the state at

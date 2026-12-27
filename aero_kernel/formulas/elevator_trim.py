@@ -23,8 +23,9 @@ async def elevator_trim(x: Inputs, ctx: Context) -> dict[str, float]:
     """The deflection in degrees of the pitch control that trims steady level flight.
 
     AVL runs at ``C_L = m g / (1/2 rho V^2 S_ref)`` with the kernel's ``S_ref``, the moment
-    reference at ``x_cg``, the flaps of the configuration held and the fuselages as bodies; the
-    pitch control is constrained by ``C_m = 0``. The sign is that of ``deflection_deg``: trailing
+    reference at ``x_cg`` and the flaps of the configuration held, without the fuselage (as the
+    neutral point the design centre of gravity is placed by; declared as ``fuselage_not_modelled``
+    for an airplane that has one); the pitch control is constrained by ``C_m = 0``. The sign is that of ``deflection_deg``: trailing
     edge down positive, so a nose-up trim is negative. A number, no verdict (A10): the limits of
     the method are declared as notices, and a lift coefficient above ``cl_max`` is one of them.
 
@@ -60,6 +61,14 @@ async def elevator_trim(x: Inputs, ctx: Context) -> dict[str, float]:
         )
     found = await ctx.solvers.avl.trim(airplane, cl, number(x, "x_cg"))
     forward_warnings(ctx, found.warnings)
+    if airplane.fuselages:
+        ctx.warn(
+            "fuselage_not_modelled",
+            "The fuselage is not included in the trim (a declared simplification), as it is not "
+            "included in the neutral point: the trimmed deflection is that of the wings alone "
+            "about the given centre of gravity. A fuselage is destabilising (it moves the neutral "
+            "point forward), so the real trim is typically less nose-up than the computed one.",
+        )
     ctx.warn(
         "trim_thrust_neglected",
         "The thrust is not in the trim balance: the moment of the thrust line about the centre of "

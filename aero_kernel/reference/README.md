@@ -924,33 +924,44 @@ is needed, it is that of the AVL world. It moves the static margin, never the ne
 
 A comparison of two calculations, **not a validation**: neither side is a measurement, and nothing here
 is a golden value. The kernel side is `elevator-deflection-trim-cruise-measured` (canon `elevator-trim`,
-AVL world: inviscid, linear in the deflection, thrust neglected, no stall), computed through `compute()`
-with `cruise-speed-target` set to the simulation's speed, `aircraft-mass` and `centre-of-gravity-measured`
-set to its mass and CG, and the altitude 179.75 m, which is the ISA density 1.204 kg/m³ the simulation
-used. The simulation side is the trim angle of the Simulations-Agent (szymansk/da3Dalus_simulation#2,
-comment of 2026-12-27 08:03 UTC). Degrees, trailing edge down positive. No model failed and no
-`trim_lift_coefficient_above_maximum` notice was declared. (At the slow speeds of the three tailless
-models the simulation finds no solution; those states are not in the table.)
+AVL world: inviscid, linear in the deflection, thrust neglected, no stall, **no fuselage in the run**),
+computed through `compute()` with `cruise-speed-target` set to the simulation's speed, `aircraft-mass`
+and `centre-of-gravity-measured` set to its mass and CG, and the altitude 179.75 m, which is the ISA
+density 1.204 kg/m³ the simulation used. The simulation side is the trim angle of the Simulations-Agent
+(szymansk/da3Dalus_simulation#2, comment of 2026-12-27 08:03 UTC; its pitching moments from the comment
+of 12:15 UTC). Degrees, trailing edge down positive. No model failed and no
+`trim_lift_coefficient_above_maximum` notice was declared; every row carries `fuselage_not_modelled`.
+(At the slow speeds of the three tailless models the simulation finds no solution; those states are not
+in the table.)
 
-| model | mass kg | x_cg m | V m/s | kernel | simulation | reading |
+| model | mass kg | x_cg m | V m/s | kernel, no body | simulation | reading |
 |---|---|---|---|---|---|---|
-| ME_163B | 3.18 | 0.3887 | 14.75 | +0.85 | −15.4 | disagree by 16°: AVL finds the wing nearly balanced at the plan's CG mark (C_m at rest +0.005, elevon C_m,δ −0.0065 /deg) |
-| RCM_FLYING_WING | 1.20 | 0.2803 | 11.44 | +0.26 | −8.3 | disagree by 9°; C_m at rest +0.002, C_m,δ −0.0070 /deg |
-| LITTLE_PLANK_III | 0.92 | 0.3312 | 7.63 | +0.23 | −4.9 | disagree by 5°; C_m at rest +0.002, C_m,δ −0.0092 /deg |
-| BARRACUDA | 1.54 | 0.3102 | 11.20 / 8.21 | +0.61 / −2.32 | −1.0 / −4.7 | same trend with speed (−2.9° against −3.7°), kernel 1.6–2.4° less nose-up |
-| ALBATROS_4 | 5.00 | 0.5519 | 12.03 / 8.82 | −1.51 / −5.05 | −1.9 / −5.8 | closest pair: kernel 0.4–0.75° less nose-up, trend −3.5° against −3.9° |
-| SNOOPY | 1.47 | 0.3957 | 8.99 / 6.59 | +4.27 / +2.87 | +3.5 / +1.3 | both nose-down (stabilator), kernel 0.8–1.6° more; trend −1.4° against −2.2° |
-| ULTRA_STICK_120 | 8.95 | 0.3020 | 19.34 / 14.19 | −2.64 / −5.67 | −4.5 / −10.2 | largest tailed gap: kernel about half the angle and half the change with speed (−3.0° against −5.7°) |
+| ME_163B | 3.18 | 0.3887 | 14.75 | −8.09 | −15.4 | kernel about half. C_m with the control at rest: kernel −0.0410 without body (+0.0053 with AVL's body), simulation −0.052 (its core) and −0.053 (an inviscid AeroSandbox vortex lattice) |
+| RCM_FLYING_WING | 1.20 | 0.2803 | 11.44 | −0.94 | −8.3 | 7° apart. C_m at rest: kernel −0.0062 without body (+0.0018 with), simulation −0.030 (core) and −0.017 (vortex lattice): AVL puts the neutral point 1.8 % MAC behind this CG |
+| LITTLE_PLANK_III | 0.92 | 0.3312 | 7.63 | −0.01 | −4.9 | 5° apart; kernel C_m at rest −0.0001 (balanced at the plan's mark) |
+| BARRACUDA | 1.54 | 0.3102 | 11.20 / 8.21 | −0.27 / −3.63 | −1.0 / −4.7 | kernel 0.7–1.1° less nose-up; change with speed −3.4° against −3.7° |
+| ALBATROS_4 | 5.00 | 0.5519 | 12.03 / 8.82 | −1.02 / −4.82 | −1.9 / −5.8 | kernel 0.9–1.0° less nose-up; change with speed −3.8° against −3.9° |
+| SNOOPY | 1.47 | 0.3957 | 8.99 / 6.59 | +4.83 / +3.02 | +3.5 / +1.3 | both nose-down (stabilator), kernel 1.3–1.7° more; change with speed −1.8° against −2.2° |
+| ULTRA_STICK_120 | 8.95 | 0.3020 | 19.34 / 14.19 | −3.35 / −6.81 | −4.5 / −10.2 | kernel 1.2° and 3.4° less nose-up; change with speed −3.5° against −5.7° |
 
-On the tailed models the kernel's smaller magnitudes and flatter trend are in the direction its own
-notices declare (inviscid control effectiveness is higher than the real one; the thrust moment is not
-in the balance); how much of the gap each explains is not shown by this comparison. For the three
-tailless models an **unverified guess** of the da3Dalus agent: if the simulation's elevon is an
-effective-angle shift of the clean section without the camber moment of the deflected flap (as
-AeroBuildup's is), its control moment on a plank or a mildly swept wing is small and the trim angle
-large; this has not been checked against the simulation's code. The differences are explained as far
-as stated, not tuned away.
+**Why the run has no body** (maintainer decision 2026-12-27, gh-1619). The first comparison ran with the
+fuselages as AVL bodies and gave ME_163B +0.85°, RCM_FLYING_WING +0.26° and LITTLE_PLANK_III +0.23°.
+Measured on ME_163B at this state: AVL's body raises C_L,α by 32 % (4.18 → 5.51 /rad) and moves the
+neutral point 8.3 % MAC forward (0.4251 → 0.3978 m), so C_m at rest goes from −0.041 to +0.005. The design
+CG is placed by a neutral point computed without the fuselage, so the trim is computed the same way; the
+body-free C_m0 (+0.0131) is that of the simulation agent's vortex lattice (+0.013).
 
-Mesh sensitivity of the kernel side, measured once on the same eleven states (declared mesh against
-both counts doubled, no refinement run per call): 0.25° on ALBATROS_4, 0.17° on ME_163B, at most 0.04°
-on the other five.
+What the numbers say, no more: on ME_163B the kernel's moment at rest is 0.011 smaller in magnitude
+than the simulation's, and the simulation's angle over its own moment (0.052 / 15.4° = 0.0034 per degree)
+is a smaller control effect at equal lift than the kernel's (0.041 / 8.09° = 0.0051 per degree). On
+RCM_FLYING_WING most of the gap is the moment at rest, that is the position of the neutral point. On the
+tailed models the kernel's smaller magnitudes and flatter trend are in the direction its notices declare
+(inviscid control effectiveness, thrust not in the balance); how much each explains is not shown by this
+comparison. The differences are stated, not tuned away.
+
+Mesh sensitivity of the kernel side, measured once on the same eleven states without body (declared mesh
+against both counts doubled, no refinement run per call): up to 0.28° on ALBATROS_4, 0.10° on ME_163B, at
+most 0.04° on the other five.
+
+Open: the lateral-derivative and the hinge-moment runs still carry the fuselages as AVL bodies; the AVL
+body model gets its own ticket.

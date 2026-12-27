@@ -244,3 +244,29 @@ async def test_a_flap_avl_echoes_at_another_angle_is_a_defect(fake: Path) -> Non
     )
     with pytest.raises(RuntimeError, match="echoed the flap"):
         await trim(plane)
+
+
+def with_fuselage() -> AirplaneGeometry:
+    """The conventional fixture with a fuselage."""
+    dumped: dict[str, Any] = conventional().model_dump(mode="json", exclude_none=True)
+    dumped["fuselages"] = {
+        "Rumpf": {
+            "name": "Rumpf",
+            "x_secs": [
+                {"xyz": [-0.1, 0.0, 0.0], "a": 0.0, "b": 0.0, "n": 2.0},
+                {"xyz": [0.2, 0.0, 0.0], "a": 0.02, "b": 0.02, "n": 2.0},
+                {"xyz": [0.7, 0.0, 0.0], "a": 0.0, "b": 0.0, "n": 2.0},
+            ],
+        }
+    }
+    return AirplaneGeometry.model_validate(dumped)
+
+
+async def test_the_trim_run_has_no_body_even_when_the_airplane_has_a_fuselage(fake: Path) -> None:
+    """The design CG is placed by a neutral point computed without the fuselage; the trim about it
+    is computed the same way (maintainer decision 2026-12-27, gh-1619)."""
+    found = await trim(with_fuselage())
+    geometry = seen(fake)["geometry"]
+    assert "BODY" not in geometry
+    assert "BFIL" not in geometry
+    assert "avl_body_equivalent_round" not in {w.code for w in found.warnings}
