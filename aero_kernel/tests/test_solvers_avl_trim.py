@@ -46,10 +46,13 @@ def state(alpha, lift, moment, deflection):
     print("  CYtot =   0.00000     Cmtot = %9.5f" % moment)
     print("  CLtot = %9.5f" % lift)
     for index, name in enumerate(names, 1):
-        value = deflection if index == pitch else float(held[str(index)])
+        value = deflection if index == pitch else float(held[str(index)]) + config.get("flap_echo_offset", 0.0)
         print("   %-15s = %9.5f" % (name, value))
 
 
+if config.get("silent"):
+    print(" nothing useful")
+    sys.exit(0)
 state(6.9233, cl + config.get("cl_rest_offset", 0.0), cm_rest, 0.0)
 print(" Stability-axis derivatives...")
 print(" z' force CL |    CLa = %10.6f    CLb =   0.000000" % cl_a)
@@ -223,3 +226,21 @@ async def test_a_trim_near_zero_passes_the_check_of_the_linear_solution(fake: Pa
     configure(fake, cm_rest=-0.00002)
     found = await trim()
     assert abs(found.delta_deg) < 0.01
+
+
+async def test_an_output_that_is_not_understood_is_a_defect(fake: Path) -> None:
+    configure(fake, silent=True)
+    with pytest.raises(RuntimeError, match="did not complete"):
+        await trim()
+
+
+async def test_a_flap_avl_echoes_at_another_angle_is_a_defect(fake: Path) -> None:
+    configure(fake, flap_echo_offset=1.0)
+    plane = conventional(
+        main={
+            0: device("flap", "flap", 0.7, deflection_deg=30.0),
+            1: device("aileron", "aileron", 0.75),
+        }
+    )
+    with pytest.raises(RuntimeError, match="echoed the flap"):
+        await trim(plane)
