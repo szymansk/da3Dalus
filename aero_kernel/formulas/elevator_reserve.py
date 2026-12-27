@@ -15,7 +15,7 @@ def deflection_up_not_zero(x: Inputs) -> CheckResult:
     the violation an error and nothing is substituted (ADR 0020).
     """
     given = number(x, "delta_e_up")
-    if given != 0.0:
+    if given:  # exactly zero is the one refused value; any other number divides
         return CheckResult(state="held", message=f"the given deflection {given} deg is not zero")
     return CheckResult(
         state="violated",
