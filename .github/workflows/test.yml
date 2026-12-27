@@ -140,6 +140,11 @@ jobs:
         # rule_table.json is generated from _reversa_sdd/calculations/evaluation/drela.yaml.
         run: poetry run python -m aero_kernel.importer.rule_table --check
 
+      - name: Mission classes are current (mission_classes --check)
+        # mission_classes.json and its schema are generated from
+        # _reversa_sdd/calculations/evaluation/mission_classes.yaml.
+        run: poetry run python -m aero_kernel.importer.mission_classes --check
+
       - name: Canon figures are current (build_canon_figures --check)
         # The SVG figures of the canon are generated from in-tree scripts; a change to a script
         # regenerates the committed SVG in the same change.
