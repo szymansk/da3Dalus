@@ -36,6 +36,7 @@ from aero_kernel.formulas.static_margin import static_margin  # noqa: E402
 from aero_kernel.reference_fleet import (  # noqa: E402
     PLAN_CG_MARKS,
     PLAN_MISSIONS,
+    ClassBasis,
     FleetMember,
     NamedCgMark,
     PlanCgMark,
@@ -122,6 +123,9 @@ def marks(mark: PlanCgMark) -> list[dict[str, Any]]:
 
 def _mission(mission: PlanMission) -> dict[str, Any]:
     basis = mission.class_basis.value if mission.class_basis is not None else None
+    if mission.class_basis is ClassBasis.ASSESSED:
+        reasons = "; ".join(f"{s.url}: {s.read}" for s in mission.sources)
+        return {"class_basis": basis, "wording": mission.reasoning, "where": reasons}
     if mission.plan_text is not None:
         return {"class_basis": basis, "wording": mission.plan_text, "where": mission.location}
     source = mission.published_source

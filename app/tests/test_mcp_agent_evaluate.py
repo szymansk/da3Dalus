@@ -464,7 +464,7 @@ def test_every_source_carries_its_text_kind_and_values():
 
 def test_missions_with_and_without_a_specific_source():
     without = {m.value for m in evaluation_service.MissionClass if not sources.specific_sources(m)}
-    assert without == {"aileron_trainer", "3d", "speed", "scale", "park", "racer"}
+    assert without == {"aileron_trainer", "3d", "speed", "scale", "slow_flyer", "racer", "fpv"}
 
 
 def test_the_preset_mapping_names_only_unambiguous_missions():

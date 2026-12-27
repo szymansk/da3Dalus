@@ -226,8 +226,8 @@ async def evaluate(
     Args:
         aircraft_id: Id from list_aircraft.
         mission: One of trainer, aileron_trainer, sport, aerobatic, 3d, speed, electric_glider,
-            scale, park, glider_trainer, thermal, slope, throw_glider, scale_glider, flying_wing,
-            racer, launch_glider. Required for a position.
+            scale, slow_flyer, glider_trainer, thermal, slope, throw_glider, scale_glider, flying_wing,
+            racer, launch_glider, fpv. Required for a position.
         static_margin_target: Optional target margin (fraction of the MAC); replaces the mission's
             start value, and the answer says so.
         values: Optional input values by slug as for compute (e.g. centre-of-gravity-measured in
