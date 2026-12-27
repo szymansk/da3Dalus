@@ -91,18 +91,19 @@ async def test_a_thrust_that_outlasts_the_propeller_table_is_the_declared_table_
     assert caught.value.code == "outside_propeller_table"
 
 
-async def test_the_table_failure_of_the_level_speed_names_the_table_end_and_the_thrust_excess() -> (
+async def test_the_table_failure_of_the_level_speed_names_the_last_covered_speed_and_the_excess() -> (
     None
 ):
-    """gh-1593: the bound and the excess are in the error detail under self-explaining keys."""
+    """gh-1617: the speed is the last one of the search the table covers, so the table ends above it."""
     ctx = pb.context("max-level-speed", pb.PolarOpti(cd0=1e-5))
     with pytest.raises(FormulaError) as caught:
         await max_level_speed(pb.bound_inputs("max-level-speed"), ctx)
     detail = caught.value.detail
-    assert set(detail) == {"v_table_end_m_s", "thrust_excess_n"}  # type: ignore[arg-type]
-    bound = detail["v_table_end_m_s"]  # type: ignore[index]
-    assert bound > 0.0  # type: ignore[operator]
-    assert f"{bound:.4g}" in caught.value.message  # the message and the detail state the same bound
+    assert set(detail) == {"v_last_covered_m_s", "thrust_excess_n"}  # type: ignore[arg-type]
+    covered = detail["v_last_covered_m_s"]  # type: ignore[index]
+    assert covered > 0.0  # type: ignore[operator]
+    assert f"the propeller table ends above {covered:.4g} m/s" in caught.value.message
+    assert "ends before" not in caught.value.message
     assert detail["thrust_excess_n"] > 0.0  # type: ignore[index,operator]
 
 
@@ -146,8 +147,12 @@ async def test_a_dive_that_runs_past_the_propeller_table_is_the_declared_table_f
     with pytest.raises(FormulaError) as caught:
         await dive_speed(pb.bound_inputs("dive-speed"), ctx)
     assert caught.value.code == "outside_propeller_table"
-    # gh-1593: the dive knows no thrust excess at the table end; only the bound is named
-    assert set(caught.value.detail) == {"v_table_end_m_s"}  # type: ignore[arg-type]
+    # gh-1617: the dive speed is one the table lookup failed at: the table does not cover it
+    detail = caught.value.detail
+    assert set(detail) == {"v_not_covered_m_s"}  # type: ignore[arg-type]
+    uncovered = detail["v_not_covered_m_s"]  # type: ignore[index]
+    assert f"the propeller table does not cover {uncovered:.4g} m/s" in caught.value.message
+    assert "ends above" not in caught.value.message
 
 
 # --- the climbs ------------------------------------------------------------------------------------

@@ -105,7 +105,7 @@ async def compute(
     An `error` has `code`, `message`, `hint` and, when the failure has numeric facts, `detail`: a
     map of name to number (only numbers). Example: `max-level-speed` with a propeller table that
     ends below the top speed answers `outside_propeller_table` with
-    `detail: {"v_table_end_m_s": 19.5, "thrust_excess_n": 1.25}`, the last speed the table covers
+    `detail: {"v_last_covered_m_s": 19.5, "thrust_excess_n": 1.25}`, the last speed the table covers
     and the thrust minus the drag there. The quantity still has no value; the bound is
     information only.
 
