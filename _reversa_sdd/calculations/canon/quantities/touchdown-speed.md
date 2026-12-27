@@ -3,12 +3,12 @@ canon: touchdown-speed
 kind: quantity
 symbol: V_TD
 unit: m/s
-role: output
+role: derived
 tags:
   - canon/quantity
   - discipline/aerodynamics
-  - point/approach
-  - role/output
+  - stage/operating-points
+  - role/derived
 type: scalar
 ---
 
@@ -20,3 +20,5 @@ operating-point speed — each carries its point in its name (A2).
 **Unit.** `m/s`
 
 **Produced by.** [[speed-from-stall-margin]]
+
+**Used by.** [[elevator-trim]]

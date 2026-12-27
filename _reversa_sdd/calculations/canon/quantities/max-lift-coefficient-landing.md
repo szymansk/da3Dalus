@@ -7,7 +7,8 @@ role: derived
 tags:
   - canon/quantity
   - discipline/aerodynamics
-  - point/approach
+  - stage/aero-model
+  - group/aero-stall
   - role/derived
 type: scalar
 ---
@@ -20,3 +21,5 @@ configuration — the companion of [[stall-speed-landing]], evaluated at its own
 **Unit.** `1`
 
 **Produced by.** [[stall-speed]]
+
+**Used by.** [[elevator-trim]]

@@ -9,10 +9,8 @@ quarter-chord MAC point); the AVL world asks the vortex lattice. All are incompr
 model no fuselage.
 """
 
-from collections import Counter
-
 from aero_kernel.context import Context, Inputs
-from aero_kernel.errors import ErrorCategory, FormulaError
+from aero_kernel.formulas.layout import pitch_layout
 from aero_kernel.formulas.values import airplane_of, forward_warnings, number
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.geometry_properties import SurfaceProperties
@@ -24,39 +22,6 @@ __all__ = ["neutral_point"]
 # Pappas, "If It Flies", Model Aviation 10/2009: the downwash factor 1 - 3.24 / AR_w (after von Mises,
 # Prager, Kuerti).
 PAPPAS_DOWNWASH = 3.24
-# The surface types allowed beside the one main wing and the pitch surface, if any (any number).
-_BESIDE = frozenset({"vertical_tail", "winglet"})
-# The pitch surfaces: a V-tail counts as the horizontal tail (maintainer 2026-10-27, #1208).
-_PITCH = ("horizontal_tail", "v_tail")
-
-
-def _layout(airplane: AirplaneGeometry) -> tuple[str, str | None]:
-    """The keys of the main wing and of the pitch surface, ``None`` for a tailless aircraft.
-
-    Decided from ``surface_type`` only (#1187), never from the planform.
-
-    Raises:
-        FormulaError: ``unsupported_configuration`` (``unsupported_layout``) unless there is exactly
-            one ``main_wing`` and at most one ``horizontal_tail`` or ``v_tail`` (any ``vertical_tail``
-            and ``winglet``): a canard, a tandem wing or two pitch surfaces (#1207).
-    """
-    wings = list((airplane.wings or {}).items())
-    types = Counter(wing.surface_type for _, wing in wings)
-    others = set(types) - {"main_wing", *_PITCH} - _BESIDE
-    if types["main_wing"] != 1 or sum(types[kind] for kind in _PITCH) > 1 or others:
-        found = sorted(str(wing.surface_type) for _, wing in wings)
-        raise FormulaError(
-            ErrorCategory.UNSUPPORTED_CONFIGURATION,
-            "unsupported_layout",
-            "the neutral point is defined here for one main wing with one horizontal tail or V-tail, "
-            f"or with none (tailless); this airplane has the surfaces {', '.join(found)}",
-            "a canard and a tandem wing are not covered yet (#1207)",
-            detail={"surface_types": list(found)},
-            parameter="airplane",
-        )
-    main = next(key for key, wing in wings if wing.surface_type == "main_wing")
-    tail = next((key for key, wing in wings if wing.surface_type in _PITCH), None)
-    return main, tail
 
 
 def _quarter_point(main: SurfaceProperties) -> float:
@@ -116,7 +81,7 @@ async def neutral_point(x: Inputs, ctx: Context) -> dict[str, float]:
         FormulaError: ``unsupported_layout``; from the adapter, unchanged.
     """
     airplane = airplane_of(x)
-    main_key, tail_key = _layout(airplane)
+    main_key, tail_key = pitch_layout(airplane, "the neutral point")
     ctx.warn(
         "fuselage_not_modelled",
         "The fuselage is not included in the neutral point (a declared simplification). The fuselage "
