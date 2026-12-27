@@ -763,15 +763,17 @@ def test_the_kernel_input_of_original_and_copy_carries_equal_coordinates(
     assert np.array_equal(np.array(contour), np.array(designation_contour("naca0009")))
 
 
-def test_a_string_that_is_neither_file_nor_designation_stays_in_both_modes(
+def test_a_string_that_is_neither_airfoil_nor_designation_is_an_error_naming_it(
     airfoils_dir, factory, session
 ):
     plane = v_tail_plane(session)
     plane.wings[1].x_secs[0].airfoil = "fantasy99"
     session.commit()
+    # gh-1583: no document carries a name where the coordinates belong. The state hash is made
+    # over the inline document, so the reference mode is refused as well.
     for mode in ("inline", "reference"):
-        out = call("get_geometry", {"aircraft_id": str(plane.uuid), "airfoils": mode})
-        assert _airfoils(out["geometry"], TAIL)[0] == "fantasy99"
+        with pytest.raises(ToolError, match="fantasy99"):
+            call("get_geometry", {"aircraft_id": str(plane.uuid), "airfoils": mode})
 
 
 def test_put_geometry_still_refuses_a_string_that_is_neither_file_nor_designation(
