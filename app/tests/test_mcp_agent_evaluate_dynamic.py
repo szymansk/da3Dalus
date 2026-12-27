@@ -21,7 +21,7 @@ from app.tests.test_mcp_agent_evaluate import (  # noqa: F401  (fixtures used by
 )
 from app.tests.test_mcp_agent_put_geometry import call
 
-CONDITIONS = {"speed_m_s": 12.0, "mass_kg": 1.2, "cg_x_m": 0.28}
+CONDITIONS = {"speed_m_s": 12.0, "mass_kg": 1.2, "cg_x_m": 0.28, "elevator_deflection_deg": None}
 
 
 def figure(name: str, **overrides) -> dict:

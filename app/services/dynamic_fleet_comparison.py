@@ -85,6 +85,12 @@ def _plain(unit: str, label: str = "as supplied") -> Rule:
     return Rule(label, unit, (), lambda v, speed, span, mac: v)
 
 
+PITCH_FIGURES = ("full_pull_pitch_acceleration", "full_push_pitch_acceleration")
+PITCH_ACCELERATION_RULES = (
+    _plain("rad/s2", "raw"),
+    Rule("a * MAC / g", "rad/s2", (MAC,), lambda v, speed, span, mac: v * mac / G),
+)
+
 FIGURE_RULES: dict[str, tuple[Rule, ...]] = {
     "phugoid_damping_ratio": (_plain("1"),),
     "short_period_damping_ratio": (_plain("1"),),
@@ -113,6 +119,9 @@ FIGURE_RULES: dict[str, tuple[Rule, ...]] = {
         Rule("dh / (V^2/g)", "m", (SPEED,), lambda v, speed, span, mac: v * G / speed**2),
     ),
     "time_to_60_deg_bank": (_plain("s", "raw"),),
+    # Simulation S2: pitch acceleration at full elevator travel, pull positive and push negative.
+    "full_pull_pitch_acceleration": PITCH_ACCELERATION_RULES,
+    "full_push_pitch_acceleration": PITCH_ACCELERATION_RULES,
     "gust_yaw_rate_scatter": (_plain("deg/s", "raw"),),
     "steady_roll_rate": (
         _plain("deg/s", "raw"),
@@ -142,7 +151,16 @@ UNCONFIRMED_FIGURES: dict[str, str] = {
     "gust_yaw_rate_scatter": NO_NEAREST,
     "steady_roll_rate": SIMILAR_REYNOLDS,
     "time_to_60_deg_bank": SIMILAR_REYNOLDS,
+    # The value depends on the inertia and the control travel, not on the Reynolds number alone:
+    # no nearest models (the roll rule does not fit).
+    **dict.fromkeys(PITCH_FIGURES, NO_NEAREST),
 }
+PITCH_NOTES = (
+    "the figure depends on the pitch inertia (mostly estimated) and on the control travel given "
+    "in conditions.elevator_deflection_deg",
+    "a high value together with a small static margin is a hint, not a verdict: "
+    "neither number separates alone",
+)
 # Nearest roll models are searched within this factor of the design's V * MAC: a setting of the
 # Simulations-Agent, not a sourced value.
 REYNOLDS_FACTOR = 1.5
@@ -303,6 +321,22 @@ def _notes(figure: DynamicFigure, design: DesignGeometry) -> list[str]:
     """Comparability notes: the flare reserve's condition, or a C_L off the fleet's."""
     if figure.name == "flare_elevator_reserve":
         return [FLARE_NOTE]
+    return [*_pitch_notes(figure), *_lift_coefficient_notes(figure, design)]
+
+
+def _pitch_notes(figure: DynamicFigure) -> list[str]:
+    """The notes of a full-travel pitch acceleration, with the design's deflection when given."""
+    if figure.name not in PITCH_FIGURES:
+        return []
+    notes = list(PITCH_NOTES)
+    deflection = figure.conditions.elevator_deflection_deg
+    if deflection is not None:
+        notes.append(f"design elevator deflection {deflection} deg (trailing edge down positive)")
+    return notes
+
+
+def _lift_coefficient_notes(figure: DynamicFigure, design: DesignGeometry) -> list[str]:
+    """The note of a C_L off the fleet's, or why it was not checked."""
     conditions = figure.conditions
     if design.area_m2 is None:
         return [f"C_L not checked: {design.reasons.get(AREA, AREA + ' unavailable')}"]

@@ -24,6 +24,16 @@
           "speed_m_s": 11.15,
           "value": 0.9232
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 14.07
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": -48.23
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 11.15,
@@ -105,6 +115,16 @@
           "confidence": "ok",
           "speed_m_s": 8.824,
           "value": 0.6137
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.03,
+          "value": 13.87
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.03,
+          "value": -19.75
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -188,6 +208,16 @@
           "speed_m_s": 13.157,
           "value": 0.5307
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.94,
+          "value": 20.77
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.94,
+          "value": -22.61
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 17.94,
@@ -270,6 +300,16 @@
           "speed_m_s": 8.211,
           "value": 0.689
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.2,
+          "value": 27.69
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.2,
+          "value": -33.64
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 11.2,
@@ -337,6 +377,16 @@
           "confidence": "ok",
           "speed_m_s": 11.1,
           "value": 0.8937
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.1,
+          "value": 17.57
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.1,
+          "value": -48.51
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -422,6 +472,16 @@
           "speed_m_s": 9.437,
           "value": 0.6594
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.87,
+          "value": 35.67
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.87,
+          "value": -42.88
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 12.87,
@@ -503,6 +563,16 @@
           "confidence": "ok",
           "speed_m_s": 8.18,
           "value": 0.1688
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": 37.12
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.15,
+          "value": -61.0
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -586,6 +656,16 @@
           "speed_m_s": 8.022,
           "value": 0.9115
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 23.12
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": -20.09
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 10.94,
@@ -663,6 +743,16 @@
           "confidence": "ok",
           "speed_m_s": 15.51,
           "value": 0.8716
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.51,
+          "value": 25.63
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.51,
+          "value": -30.34
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -747,6 +837,16 @@
           "speed_m_s": 8.295,
           "value": 0.6739
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.31,
+          "value": 57.96
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.31,
+          "value": -78.47
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 11.31,
@@ -830,6 +930,16 @@
           "speed_m_s": 11.066,
           "value": 0.6545
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.09,
+          "value": 16.19
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 15.09,
+          "value": -22.76
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 15.09,
@@ -912,6 +1022,16 @@
           "speed_m_s": 6.129,
           "value": 0.4792
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.357,
+          "value": 16.22
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.357,
+          "value": -28.46
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 8.357,
@@ -984,6 +1104,16 @@
           "speed_m_s": 8.163,
           "value": 0.6952
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.13,
+          "value": 32.78
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.13,
+          "value": -13.56
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 11.13,
@@ -1055,6 +1185,16 @@
           "confidence": "ok",
           "speed_m_s": 8.022,
           "value": 0.1686
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": 37.14
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.94,
+          "value": -67.79
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -1139,6 +1279,16 @@
           "speed_m_s": 12.814,
           "value": 0.6821
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.47,
+          "value": 20.2
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.47,
+          "value": -25.78
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 17.47,
@@ -1221,6 +1371,16 @@
           "speed_m_s": 6.849,
           "value": 0.435
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.34,
+          "value": 19.66
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.34,
+          "value": -26.53
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 9.34,
@@ -1295,6 +1455,16 @@
           "speed_m_s": 9.919,
           "value": 0.4014
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.53,
+          "value": 7.733
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.53,
+          "value": -15.09
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 13.53,
@@ -1368,6 +1538,16 @@
           "confidence": "ok",
           "speed_m_s": 14.75,
           "value": 1.235
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.75,
+          "value": 3.422
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.75,
+          "value": -24.57
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -1452,6 +1632,16 @@
           "speed_m_s": 8.816,
           "value": 0.6048
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.02,
+          "value": 68.04
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.02,
+          "value": -64.56
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 12.02,
@@ -1530,6 +1720,16 @@
           "speed_m_s": 9.175,
           "value": 0.7848
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.175,
+          "value": 54.86
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.175,
+          "value": -69.57
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 9.175,
@@ -1607,6 +1807,16 @@
           "confidence": "ok",
           "speed_m_s": 11.12,
           "value": 0.7066
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.12,
+          "value": 22.23
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.12,
+          "value": -65.03
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -1691,6 +1901,16 @@
           "speed_m_s": 12.898,
           "value": 0.7736
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.59,
+          "value": 18.32
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 17.59,
+          "value": -20.71
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 17.59,
@@ -1768,6 +1988,16 @@
           "confidence": "ok",
           "speed_m_s": 11.44,
           "value": 1.028
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.44,
+          "value": 10.65
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 11.44,
+          "value": -20.23
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -1853,6 +2083,16 @@
           "speed_m_s": 7.66,
           "value": 0.5779
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.45,
+          "value": 43.82
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 10.45,
+          "value": -44.66
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 10.45,
@@ -1935,6 +2175,16 @@
           "speed_m_s": 6.594,
           "value": 1.134
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.992,
+          "value": 25.8
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.992,
+          "value": -18.21
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 8.992,
@@ -2007,6 +2257,16 @@
           "confidence": "ok",
           "speed_m_s": 10.084,
           "value": 0.4911
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.75,
+          "value": 19.2
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.75,
+          "value": -35.72
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -2090,6 +2350,16 @@
           "speed_m_s": 6.009,
           "value": 0.7658
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.194,
+          "value": 25.85
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.194,
+          "value": -22.24
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 8.194,
@@ -2167,6 +2437,16 @@
           "confidence": "ok",
           "speed_m_s": 9.634,
           "value": 0.7529
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.14,
+          "value": 16.93
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 13.14,
+          "value": -21.98
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -2252,6 +2532,16 @@
           "speed_m_s": 10.281,
           "value": 0.2988
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.02,
+          "value": 12.64
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 14.02,
+          "value": -31.57
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 14.02,
@@ -2329,6 +2619,16 @@
           "speed_m_s": 6.625,
           "value": 0.08282
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.034,
+          "value": 24.43
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.034,
+          "value": -15.19
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 9.034,
@@ -2396,6 +2696,16 @@
           "confidence": "ok",
           "speed_m_s": 8.73,
           "value": 0.8846
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.73,
+          "value": 19.4
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 8.73,
+          "value": -63.94
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -2478,6 +2788,16 @@
           "confidence": "ok",
           "speed_m_s": 14.186,
           "value": 0.4885
+        },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 19.34,
+          "value": 24.56
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 19.34,
+          "value": -41.51
         },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
@@ -2563,6 +2883,16 @@
           "speed_m_s": 8.851,
           "value": 0.7715
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.07,
+          "value": 32.69
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 12.07,
+          "value": -42.12
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 12.07,
@@ -2640,6 +2970,16 @@
           "speed_m_s": 9.69,
           "value": 1.763
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.69,
+          "value": 15.23
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 9.69,
+          "value": -12.62
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 9.69,
@@ -2712,6 +3052,16 @@
           "speed_m_s": 5.306,
           "value": 0.5977
         },
+        "full_pull_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 7.236,
+          "value": 31.22
+        },
+        "full_push_pitch_acceleration": {
+          "confidence": "not_confirmed",
+          "speed_m_s": 7.236,
+          "value": -32.49
+        },
         "gust_yaw_rate_scatter": {
           "confidence": "not_confirmed",
           "speed_m_s": 7.236,
@@ -2758,8 +3108,8 @@
     }
   ],
   "source": {
-    "commit": "240798d5fd2e8b95bd683f0e268b11803f877585",
-    "core_version": "v0.14.2-8-gf66934c",
+    "commit": "ebb1ac70cf61820e82a7bf6990ceb91938aedfa7",
+    "core_version": "v0.15.1-1-gd1eb1bd",
     "repository": "szymansk/da3Dalus_simulation"
   }
 }
