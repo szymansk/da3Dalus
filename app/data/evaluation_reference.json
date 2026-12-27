@@ -127,6 +127,60 @@
     ],
     "scale": [
       {
+        "member": "GEE_BEE_R3",
+        "mission": {
+          "class_basis": "assessed",
+          "wording": "The plan reproduces the Gee Bee R-3, a real 1932 racer, at 2.64 m span with an 80 to 110 cc engine. The model is a scale model, not a RACER (that class is the plan-worded one of ESTRELA); Maintainer rule (2026-12-27): use takes precedence over prototype, and a model of a real aircraft is a scale model unless another use is evidenced; none is evidenced here.",
+          "where": "geebee-r3_redbull_2640mm.pdf: the plan itself: a Gee Bee R-3 replica, \"Engine range: 80 - 110cc\""
+        },
+        "mean_aerodynamic_chord_m": 0.5166963370124031,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.8789389065677747,
+          "neutral-point=pappas": 0.9000691490442492,
+          "neutral-point=avl": 0.884625
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.8208,
+            "condition": null,
+            "source": "CG symbol in the side view; the plan text \"CG set @ 6.25\" from root LE\" is 158.75 mm (0.15 mm further aft than the symbol)",
+            "static_margin": {
+              "neutral-point=textbook": 0.11252045428450397,
+              "neutral-point=pappas": 0.15341534933766401,
+              "neutral-point=avl": 0.12352516444967157
+            }
+          }
+        ]
+      },
+      {
+        "member": "MILES_MAGISTER",
+        "mission": {
+          "class_basis": "assessed",
+          "wording": "The plan reproduces the Miles Magister, a real aircraft. That the prototype was a trainer does not make the model a TRAINER (the pilot's trainer class); Maintainer rule (2026-12-27): use takes precedence over prototype, and a model of a real aircraft is a scale model unless another use is evidenced; none is evidenced here.",
+          "where": "Miles_Magister_Plans.pdf: the plan itself: a Miles Magister model in the 0.75 m plan series"
+        },
+        "mean_aerodynamic_chord_m": 0.11232509890328313,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.1689013139066721,
+          "neutral-point=pappas": 0.1777610970278877,
+          "neutral-point=avl": 0.170622
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.156548,
+            "condition": null,
+            "source": "mark \"CG\" on the wing plan view",
+            "static_margin": {
+              "neutral-point=textbook": 0.10997821526343682,
+              "neutral-point=pappas": 0.18885447006063283,
+              "neutral-point=avl": 0.1252970185418518
+            }
+          }
+        ]
+      },
+      {
         "member": "ME_163B",
         "mission": {
           "class_basis": "published",
@@ -173,6 +227,55 @@
       }
     ],
     "slope": [
+      {
+        "member": "DARDO",
+        "mission": {
+          "class_basis": "assessed",
+          "wording": "The plan names the contest class F3F, which the DAeC describes as the slope class (ten runs of 100 m as fast as possible, hand launch from 3 m/s of wind). 'Acrobatico' is read as a style of flying on the slope, not as a second site.",
+          "where": "https://www.modellflugimdaec.de/f3-fernlenkflug/f3-segelflug/f3f-segelflug_am_hang/: DAeC class page \"F3F - Segelflug am Hang\": \"10 x 100 m, das ist die F3F-Formel\", \"10 Strecken so schnell wie moeglich geflogen\""
+        },
+        "mean_aerodynamic_chord_m": 0.1958035204702476,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.4389129818522856,
+          "neutral-point=pappas": 0.45677169973887405,
+          "neutral-point=avl": 0.450004
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.430515,
+            "condition": null,
+            "source": "symbols \"MIN.\" and \"MAX.\" in the side view, re-measured by the digitising team at 400 dpi (szymansk/da3Dalus-plugins#51, 2026-12-25): 130.8 and 143.8 mm behind the nose of the ROOT RIB (earlier evaluation 131.0 / 144.1), mid point 137.3 mm. The document's 143.2 mm is measured behind the wing nose extended to the fuselage centre line (the document's root nose): the root rib stands at s = 35.4 mm and the nose is swept back 5.70 mm there (the team's figure; the document's own sweep to its second section is 5.43 mm), so mid point + 5.70 mm = 143.0 mm, the team's 137.52 + 5.70 = 143.22 mm. The stated range (36.5 / 41.6 % MAC, about x 0.427 / 0.437 m) is not turned into document x with certainty (see the README); x_m is the team's own, kept",
+            "static_margin": {
+              "neutral-point=textbook": 0.042889840959533236,
+              "neutral-point=pappas": 0.13409717902831977,
+              "neutral-point=avl": 0.09953345043641028
+            }
+          },
+          {
+            "name": "MIN.",
+            "x_m": 0.423795,
+            "condition": null,
+            "source": "PLAN_CG_MARKS named mark 'MIN.'; forward symbol, 400 dpi re-measurement of the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
+            "static_margin": {
+              "neutral-point=textbook": 0.07720995933054643,
+              "neutral-point=pappas": 0.16841729739933298,
+              "neutral-point=avl": 0.13385356880742347
+            }
+          },
+          {
+            "name": "MAX.",
+            "x_m": 0.436795,
+            "condition": null,
+            "source": "PLAN_CG_MARKS named mark 'MAX.'; aft symbol, 400 dpi re-measurement of the digitising team (szymansk/da3Dalus-plugins#51); not a range of the table",
+            "static_margin": {
+              "neutral-point=textbook": 0.010816873196145878,
+              "neutral-point=pappas": 0.10202421126493241,
+              "neutral-point=avl": 0.06746048267302292
+            }
+          }
+        ]
+      },
       {
         "member": "FORCE_FOUR",
         "mission": {
@@ -422,6 +525,60 @@
           }
         ]
       }
+    ],
+    "thermal": [
+      {
+        "member": "SNOOPY",
+        "mission": {
+          "class_basis": "assessed",
+          "wording": "Duration and precision events are the thermal contest task (a fixed time aloft and a spot landing, as in F3J). The page adds a light wing loading to 'work marginal lift' and a contest purpose, and the plan has a tow hook for the launch of that class.",
+          "where": "https://outerzone.co.uk/plan_details.asp?ID=7972: \"Snoopy is a high performance sailplane designed for duration and precision events\"; \"The light wing loading allows me to work marginal lift to the best ad-vantage\"; \"to be competitive in contests\"; https://www.modellflugimdaec.de/f3-fernlenkflug/f3-segelflug/f3j-thermik-segelflug/: DAeC class page \"F3J - Thermik Segelflug\": a flight of as long as possible within a 10-minute window, then \"zielgenau auf einem Punkt zu landen\", launched by electric winch or hand tow"
+        },
+        "mean_aerodynamic_chord_m": 0.190562377571955,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.4225483986455356,
+          "neutral-point=pappas": 0.45084094155486115,
+          "neutral-point=avl": 0.438166
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.395737,
+            "condition": null,
+            "source": "CG symbol",
+            "static_margin": {
+              "neutral-point=textbook": 0.14069618036441542,
+              "neutral-point=pappas": 0.28916485119973007,
+              "neutral-point=avl": 0.22265150414582285
+            }
+          }
+        ]
+      },
+      {
+        "member": "WINDFREAK",
+        "mission": {
+          "class_basis": "assessed",
+          "wording": "The design goals are duration and glide ratio measured against a conventional sailplane (the Olympic II) and a tow launch to at least the same altitude, which is the thermal duration task. The flying wing is the layout, not a second mission.",
+          "where": "https://outerzone.co.uk/plan_details.asp?ID=5725: \"an advanced flying wing sailplane design that will match the duration of the best conventional designs\"; \"Behavior on tow must be stable, predictable, and result in launch altitude at least equal to an Olympic II\"; \"The glide slope must be as good as, or better than, an Olympic II\"; a builder comment: \"Thermals well and has an amazing speed range\""
+        },
+        "mean_aerodynamic_chord_m": 0.3652262185601376,
+        "neutral_point_m": {
+          "neutral-point=textbook": 0.34137803486126683,
+          "neutral-point=avl": 0.336052
+        },
+        "marks": [
+          {
+            "name": "plan mark",
+            "x_m": 0.331214,
+            "condition": null,
+            "source": "symbol \"C.G.\"",
+            "static_margin": {
+              "neutral-point=textbook": 0.02782942282001923,
+              "neutral-point=avl": 0.013246584593716377
+            }
+          }
+        ]
+      }
     ]
   },
   "weathercock_stability_md": {
@@ -429,7 +586,7 @@
     "members": [
       {
         "member": "A6M2_ZERO",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.02909,
           "neutral-point=pappas": 0.027828,
@@ -465,7 +622,7 @@
       },
       {
         "member": "BF109_E",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.033531,
           "neutral-point=pappas": 0.032355,
@@ -474,7 +631,7 @@
       },
       {
         "member": "D520_DEWOITINE",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.040978,
           "neutral-point=pappas": 0.03894,
@@ -483,7 +640,7 @@
       },
       {
         "member": "DARDO",
-        "mission_class": null,
+        "mission_class": "slope",
         "worlds": {
           "neutral-point=textbook": 0.040366,
           "neutral-point=pappas": 0.038931,
@@ -510,7 +667,7 @@
       },
       {
         "member": "F3A_COMPETICION",
-        "mission_class": null,
+        "mission_class": "aerobatic",
         "worlds": {
           "neutral-point=textbook": 0.107554,
           "neutral-point=pappas": 0.104366,
@@ -537,7 +694,7 @@
       },
       {
         "member": "FW190_A8",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.074731,
           "neutral-point=pappas": 0.073248,
@@ -546,7 +703,7 @@
       },
       {
         "member": "GEE_BEE_R3",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.040835,
           "neutral-point=pappas": 0.039017,
@@ -564,7 +721,7 @@
       },
       {
         "member": "MILES_MAGISTER",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.065648,
           "neutral-point=pappas": 0.062316,
@@ -573,7 +730,7 @@
       },
       {
         "member": "P36_HAWK",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.034437,
           "neutral-point=pappas": 0.032481,
@@ -582,7 +739,7 @@
       },
       {
         "member": "P39",
-        "mission_class": null,
+        "mission_class": "scale",
         "worlds": {
           "neutral-point=textbook": 0.038113,
           "neutral-point=pappas": 0.036318,
@@ -591,7 +748,7 @@
       },
       {
         "member": "SNOOPY",
-        "mission_class": null,
+        "mission_class": "thermal",
         "worlds": {
           "neutral-point=textbook": 0.018527,
           "neutral-point=pappas": 0.016821,
@@ -653,7 +810,7 @@
       },
       {
         "member": "WINDFREAK",
-        "mission_class": null,
+        "mission_class": "thermal",
         "worlds": {
           "neutral-point=textbook": 0.025743,
           "neutral-point=avl": 0.026108

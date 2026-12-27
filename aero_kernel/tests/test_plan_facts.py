@@ -15,6 +15,7 @@ from aero_kernel.reference_fleet import (
     ESTIMATED_MASS_SOURCE,
     PLAN_MASS_SOURCES,
     PLAN_MISSIONS,
+    AssessmentSource,
     ClassBasis,
     MassKind,
     MissionClass,
@@ -223,7 +224,22 @@ EXPECTED_PUBLISHED_CLASS = {
     FleetMember.LITTLE_PLANK_III: MissionClass.SLOPE,
     FleetMember.WRISTOCRAT: MissionClass.GLIDER_TRAINER,
 }
-EXPECTED_CLASS = {**EXPECTED_PLAN_CLASS, **EXPECTED_PUBLISHED_CLASS}
+# gh-1620: classes set by a reasoned assessment (maintainer, 2026-12-27: research first, then reason).
+EXPECTED_ASSESSED_CLASS = {
+    FleetMember.SNOOPY: MissionClass.THERMAL,
+    FleetMember.WINDFREAK: MissionClass.THERMAL,
+    FleetMember.DARDO: MissionClass.SLOPE,
+    FleetMember.F3A_COMPETICION: MissionClass.AEROBATIC,
+    FleetMember.MILES_MAGISTER: MissionClass.SCALE,
+    FleetMember.P39: MissionClass.SCALE,
+    FleetMember.GEE_BEE_R3: MissionClass.SCALE,
+    FleetMember.A6M2_ZERO: MissionClass.SCALE,
+    FleetMember.BF109_E: MissionClass.SCALE,
+    FleetMember.D520_DEWOITINE: MissionClass.SCALE,
+    FleetMember.FW190_A8: MissionClass.SCALE,
+    FleetMember.P36_HAWK: MissionClass.SCALE,
+}
+EXPECTED_CLASS = {**EXPECTED_PLAN_CLASS, **EXPECTED_PUBLISHED_CLASS, **EXPECTED_ASSESSED_CLASS}
 
 
 def test_the_mission_classes_are_the_ones_the_plans_words_give() -> None:
@@ -253,6 +269,9 @@ def test_every_class_names_its_tier_and_the_tier_has_its_words() -> None:
             assert entry.class_basis is None, member.name
         elif entry.class_basis is ClassBasis.PLAN:
             assert entry.plan_text, member.name
+        elif entry.class_basis is ClassBasis.ASSESSED:
+            assert entry.reasoning, member.name
+            assert entry.sources, member.name
         else:
             assert entry.class_basis is ClassBasis.PUBLISHED, member.name
             assert entry.published_text, member.name
@@ -260,7 +279,45 @@ def test_every_class_names_its_tier_and_the_tier_has_its_words() -> None:
 
 def test_the_classes_of_the_fleet_are_the_union_of_both_tiers() -> None:
     assert {m for m, e in PLAN_MISSIONS.items() if e.mission_class} == set(EXPECTED_CLASS)
-    assert len(EXPECTED_CLASS) == 12
+    assert len(EXPECTED_CLASS) == 24
+
+
+def test_the_assessed_classes_are_the_ones_the_research_gives() -> None:
+    assessed = {
+        m: e.mission_class
+        for m, e in PLAN_MISSIONS.items()
+        if e.mission_class and e.class_basis is ClassBasis.ASSESSED
+    }
+    assert assessed == EXPECTED_ASSESSED_CLASS
+
+
+def test_every_assessed_entry_has_reasoning_and_sources() -> None:
+    for member, entry in PLAN_MISSIONS.items():
+        if entry.class_basis is not ClassBasis.ASSESSED:
+            continue
+        assert entry.reasoning, member.name
+        assert entry.reasoning.strip() == entry.reasoning, member.name
+        assert entry.sources, member.name
+        for source in entry.sources:
+            assert source.url, member.name
+            assert source.read, member.name
+
+
+def test_the_nearest_competition_class_hints() -> None:
+    hints = {m: e.nearest_competition_class for m, e in PLAN_MISSIONS.items()}
+    assert {m: h for m, h in hints.items() if h} == {
+        FleetMember.SNOOPY: "F3J",
+        FleetMember.WINDFREAK: "F3J",
+        FleetMember.DARDO: "F3F",
+        FleetMember.F3A_COMPETICION: "F3A",
+    }
+
+
+def test_the_recorded_slope_plank_assessment_of_windfreak_is_replaced() -> None:
+    entry = PLAN_MISSIONS[FleetMember.WINDFREAK]
+    assert entry.assessment is None
+    assert "slope plank" in (entry.note or "")
+    assert "no support" in (entry.note or "")
 
 
 PUBLISHED_ENTRIES = {
@@ -300,7 +357,7 @@ def test_a_published_entry_has_its_quote_url_and_the_reading_note(member: FleetM
     assert "not checked against a scan" in entry.published_source.read_through
 
 
-def test_windfreak_has_both_published_quotes_and_no_class() -> None:
+def test_windfreak_has_both_published_quotes_and_an_assessed_class() -> None:
     entry = PLAN_MISSIONS[FleetMember.WINDFREAK]
     assert entry.published_text is not None
     assert '"Glider R/C"' in entry.published_text
@@ -308,7 +365,8 @@ def test_windfreak_has_both_published_quotes_and_no_class() -> None:
         "an advanced flying wing sailplane design that will match the duration of the best "
         "conventional designs" in entry.published_text
     )
-    assert entry.mission_class is None
+    assert entry.mission_class is MissionClass.THERMAL
+    assert entry.class_basis is ClassBasis.ASSESSED
     assert entry.note
 
 
@@ -325,8 +383,6 @@ def test_only_the_entries_named_here_have_published_wording() -> None:
         FleetMember.STING_RAY,  # sport and aerobatic in one phrase
         FleetMember.EXTRA_300_EP,  # scale and aerobatic in one phrase
         FleetMember.SPECTRE,  # glow-powered glider: no band
-        FleetMember.WINDFREAK,  # duration is not tied to a band in BAENDER
-        FleetMember.SNOOPY,
         FleetMember.SPIRIT_100,  # names no mission
     ],
     ids=lambda m: m.name,
@@ -383,12 +439,65 @@ def test_a_published_class_needs_published_words_and_a_silent_plan() -> None:
         PlanMission(assessment="a", mission_class=MissionClass.SPORT, class_basis=ClassBasis.PLAN)
 
 
-def test_the_mission_vocabulary_is_the_selection_graphs_plus_two_without_a_band() -> None:
-    assert len(MissionClass) == 17
+SOURCE = AssessmentSource(url="https://example.org/p", read="the page says duration events")
+
+
+def test_an_assessed_class_needs_reasoning_and_a_source() -> None:
+    with pytest.raises(ValueError, match="reasoning"):
+        PlanMission(
+            mission_class=MissionClass.THERMAL, class_basis=ClassBasis.ASSESSED, sources=(SOURCE,)
+        )
+    with pytest.raises(ValueError, match="reasoning"):
+        PlanMission(
+            mission_class=MissionClass.THERMAL,
+            class_basis=ClassBasis.ASSESSED,
+            reasoning="  ",
+            sources=(SOURCE,),
+        )
+    with pytest.raises(ValueError, match="source"):
+        PlanMission(
+            mission_class=MissionClass.THERMAL,
+            class_basis=ClassBasis.ASSESSED,
+            reasoning="Duration events with a tow hook are the thermal task.",
+        )
+    entry = PlanMission(
+        mission_class=MissionClass.THERMAL,
+        class_basis=ClassBasis.ASSESSED,
+        reasoning="Duration events with a tow hook are the thermal task.",
+        sources=(SOURCE,),
+        nearest_competition_class="F3J",
+    )
+    assert entry.mission_class is MissionClass.THERMAL
+
+
+def test_reasoning_sources_and_hint_belong_to_an_assessed_class() -> None:
+    with pytest.raises(ValueError, match="assessed class"):
+        PlanMission(reasoning="r")
+    with pytest.raises(ValueError, match="assessed class"):
+        PlanMission(sources=(SOURCE,))
+    with pytest.raises(ValueError, match="assessed class"):
+        PlanMission(nearest_competition_class="F3J")
+
+
+def test_the_mission_vocabulary_is_the_selection_graphs_plus_three_without_a_band() -> None:
+    assert len(MissionClass) == 18
     assert {c for c in MissionClass if not c.has_band} == {
         MissionClass.RACER,
         MissionClass.LAUNCH_GLIDER,
+        MissionClass.FPV,
     }
+
+
+def test_park_is_the_slow_flyer_and_fpv_is_a_mission() -> None:
+    assert MissionClass("slow_flyer") is MissionClass.SLOW_FLYER
+    assert MissionClass.FPV.value == "fpv"
+    assert "park" not in {c.value for c in MissionClass}
+    assert not hasattr(MissionClass, "PARK")
+
+
+def test_no_plan_model_is_assigned_the_flying_wing_mission() -> None:
+    """A flying wing is a layout, not a mission (maintainer, 2026-12-27)."""
+    assert MissionClass.FLYING_WING not in {e.mission_class for e in PLAN_MISSIONS.values()}
 
 
 @pytest.mark.parametrize("member", PLAN_MODELS, ids=lambda m: m.name)
@@ -396,10 +505,8 @@ def test_a_mission_entry_is_the_plans_words_or_none(member: FleetMember) -> None
     entry = PLAN_MISSIONS[member]
     if entry.plan_text is None:
         assert entry.location is None
-        if (
-            entry.mission_class is not None
-        ):  # only published wording can give it, never an assessment
-            assert entry.class_basis is ClassBasis.PUBLISHED
+        if entry.mission_class is not None and entry.class_basis is not ClassBasis.ASSESSED:
+            assert entry.class_basis is ClassBasis.PUBLISHED  # a class without the plan's words
             assert entry.published_text
     else:
         assert entry.plan_text.strip() == entry.plan_text
@@ -407,15 +514,15 @@ def test_a_mission_entry_is_the_plans_words_or_none(member: FleetMember) -> None
     assert entry.assessment or entry.plan_text or entry.note, "a row says nothing"
 
 
-def test_an_assessment_only_member_has_no_class() -> None:
+def test_a_member_without_words_has_a_class_only_as_a_reasoned_assessment() -> None:
     for member, entry in PLAN_MISSIONS.items():
-        if entry.plan_text is None and entry.published_text is None:
-            assert entry.mission_class is None, member.name
+        wordless = entry.plan_text is None and entry.published_text is None
+        if wordless and entry.mission_class is not None:
+            assert entry.class_basis is ClassBasis.ASSESSED, member.name
 
 
 def test_the_hesitations_are_left_without_a_class_and_say_why() -> None:
     for member in (
-        FleetMember.DARDO,
         FleetMember.MINI_FUNTANA,
         FleetMember.FORCE_5,
         FleetMember.SUPER_TRIDENT,
@@ -429,8 +536,8 @@ def test_the_hesitations_are_left_without_a_class_and_say_why() -> None:
 def test_every_model_with_a_mission_class_has_a_model_specific_mark() -> None:
     """What feeds the evaluation ranges: per class the models whose plan (or, where the plan is silent,
     published wording) names the mission and whose mark is the designer's own. All twelve have one;
-    none is a template warbird."""
-    for member in EXPECTED_CLASS:
+    none is a template warbird. The assessed classes need no mark."""
+    for member in {**EXPECTED_PLAN_CLASS, **EXPECTED_PUBLISHED_CLASS}:
         assert member in PLAN_CG_MARKS, member.name
         assert PLAN_CG_MARKS[member].model_specific
     assert Counter(EXPECTED_PLAN_CLASS.values()) == {
@@ -446,14 +553,11 @@ def test_every_model_with_a_mission_class_has_a_model_specific_mark() -> None:
         MissionClass.SLOPE: 1,
         MissionClass.GLIDER_TRAINER: 1,
     }
-    assert Counter(EXPECTED_CLASS.values()) == {
-        MissionClass.SPORT: 4,
+    assert Counter(EXPECTED_ASSESSED_CLASS.values()) == {
+        MissionClass.THERMAL: 2,
+        MissionClass.SLOPE: 1,
         MissionClass.AEROBATIC: 1,
-        MissionClass.SLOPE: 3,
-        MissionClass.SCALE: 1,
-        MissionClass.GLIDER_TRAINER: 1,
-        MissionClass.RACER: 1,
-        MissionClass.LAUNCH_GLIDER: 1,
+        MissionClass.SCALE: 8,
     }
 
 

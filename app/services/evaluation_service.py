@@ -100,9 +100,9 @@ REFERENCE_FILE = Path(__file__).resolve().parents[1] / "data" / "evaluation_refe
 # missions (Q-MS-14). Only the missions that name one preset unambiguously are mapped; the others
 # have no preset today (the presets are to follow the selection graph's missions, auswahl README
 # §4) and get no start value: aileron_trainer, speed (wing_racer is pylon/FPV, not asserted to be
-# BAENDER's Speed), electric_glider (motor_glider is a self-launching sailplane), scale, park,
+# BAENDER's Speed), electric_glider (motor_glider is a self-launching sailplane), scale, slow_flyer,
 # glider_trainer, throw_glider, scale_glider (the sailplane preset names a thermal glider), racer,
-# launch_glider.
+# launch_glider, fpv.
 PRESET_OF_MISSION: dict[str, str] = {
     MissionClass.TRAINER.value: "trainer",
     MissionClass.SPORT.value: "sport",
