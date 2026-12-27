@@ -48,6 +48,8 @@ NEAREST = 3
 
 SPEED, SPAN, MAC = "speed", "wing-span", "mean-aerodynamic-chord"
 AREA = "wing-reference-area"
+# The kernel's only lift-curve slope of the whole aircraft (1/rad, at the minimum-drag speed).
+CL_ALPHA = "lift-curve-slope-best-glide"
 NORMALISATION_CAVEAT = (
     "The normalisation of each figure was chosen empirically on these records; it is not a theory."
 )
@@ -174,6 +176,7 @@ class DesignGeometry:
     mac_m: float | None
     area_m2: float | None
     reasons: dict[str, str] = field(default_factory=dict)
+    cl_alpha_per_rad: float | None = None
 
 
 def design_geometry(results: dict[str, AgentQuantityResult]) -> DesignGeometry:
@@ -190,7 +193,17 @@ def design_geometry(results: dict[str, AgentQuantityResult]) -> DesignGeometry:
         if result is not None and result.error is not None:
             detail = f"{result.status} ({result.error.message})"
         reasons[slug] = f"{slug}: {detail}"
-    return DesignGeometry(values[SPAN], values[MAC], values[AREA], reasons)
+    slope = results.get(CL_ALPHA)  # asked for only when a figure needs it
+    cl_alpha = None
+    if slope is not None:
+        if slope.status == "ok" and slope.value is not None:
+            cl_alpha = slope.value
+        else:
+            detail = slope.status
+            if slope.error is not None:
+                detail = f"{slope.status} ({slope.error.message})"
+            reasons[CL_ALPHA] = f"{CL_ALPHA}: {detail}"
+    return DesignGeometry(values[SPAN], values[MAC], values[AREA], reasons, cl_alpha)
 
 
 @lru_cache(maxsize=1)

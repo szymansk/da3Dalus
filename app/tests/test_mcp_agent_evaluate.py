@@ -35,6 +35,7 @@ from app.tests.test_mcp_agent_put_geometry import call, naca00xx, run, write_dat
 MAC = 0.20
 SPAN = 1.0
 AREA = 0.2
+CL_ALPHA = 4.8
 TAILED_NP = {
     "neutral-point=textbook": 0.30,
     "neutral-point=pappas": 0.31,
@@ -115,6 +116,7 @@ class Kernel:
     def __init__(self, neutral_points: dict[str, float]):
         self.neutral_points = neutral_points
         self.weathercock_failed = False
+        self.cl_alpha: float | None = CL_ALPHA  # None: the kernel cannot compute it
         self.requests = []
 
     def result(self, slug: str, values: dict[str, float]) -> QuantityResult:
@@ -123,6 +125,10 @@ class Kernel:
             if self.weathercock_failed:
                 return _failed(slug)
             return _ok(slug, "1/rad", worlds=dict(WEATHERCOCK))
+        if slug == "lift-curve-slope-best-glide":
+            if self.cl_alpha is None:
+                return _failed(slug)
+            return _ok(slug, "1/rad", value=self.cl_alpha)
         if slug == "neutral-point":
             return _ok(slug, "m", worlds=dict(nps), warnings=[FUSELAGE])
         if slug == "mean-aerodynamic-chord":
