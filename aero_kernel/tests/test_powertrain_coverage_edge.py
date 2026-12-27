@@ -16,6 +16,7 @@ from aero_kernel.components import Components
 from aero_kernel.errors import FormulaError
 from aero_kernel.formulas.motor_propeller_equilibrium import equilibrium
 from aero_kernel.formulas.motor_propeller_part_load import demand_within_full_throttle, part_load
+from aero_kernel.formulas.propulsion import WindingResistanceRoute
 from aero_kernel.tests import powertrain_reference as reference
 from aero_kernel.tests.components_builders import (
     apc_13x8e_table,
@@ -27,6 +28,12 @@ from aero_kernel.tests.test_powertrain_chain import context_for
 from aero_kernel.tests.test_powertrain_edges import small_table
 
 RHO, D_PROP, U_BAT = 1.225, 13 * 0.0254, 14.8
+
+
+def route_b(k_v: float, i_0: float, r_m: float) -> WindingResistanceRoute:
+    """Route B of the drive train on the 14.8 V pack (the motor publishes R_m)."""
+    return WindingResistanceRoute(k_v=k_v, u_bat=U_BAT, i_0=i_0, r_m=r_m)
+
 
 # the drag in N of the level-flight point of the Avistar at 3.70 kg, measured with the real AeroBuildup
 AVISTAR_DRAG_N = {
@@ -64,7 +71,7 @@ def test_the_part_load_speed_is_found_where_the_table_covers_the_balance(v: floa
     k_v, i_0, r_m = motor()
     drag = AVISTAR_DRAG_N[v]
     ctx = context_for("motor-propeller-part-load")
-    got = part_load(ctx, avistar_components(), v, RHO, k_v, i_0, r_m, U_BAT, D_PROP, drag)
+    got = part_load(ctx, avistar_components(), v, RHO, route_b(k_v, i_0, r_m), D_PROP, drag)
     rpm = got.n_pl * 60.0
     c_t, _ = reference.coefficients(rpm, v / (got.n_pl * D_PROP))
     assert close(RHO * got.n_pl**2 * D_PROP**4 * c_t, drag, 1e-6)
@@ -76,7 +83,7 @@ def test_a_table_that_truly_lacks_the_balance_still_fails_truthfully() -> None:
     k_v, i_0, r_m = motor()
     ctx = context_for("motor-propeller-part-load")
     with pytest.raises(FormulaError) as caught:
-        part_load(ctx, avistar_components(), 17.58, RHO, k_v, i_0, r_m, U_BAT, D_PROP, 1000.0)
+        part_load(ctx, avistar_components(), 17.58, RHO, route_b(k_v, i_0, r_m), D_PROP, 1000.0)
     assert caught.value.code == "outside_propeller_table"
     assert "coverage edge" in caught.value.message
     assert int(str(caught.value.detail["covered_grid_points"])) >= 1
@@ -86,7 +93,7 @@ def test_the_demand_above_full_throttle_at_36_m_s_fires_the_postcondition() -> N
     k_v, i_0, r_m = motor()
     ctx = context_for("motor-propeller-part-load")
     got = part_load(
-        ctx, avistar_components(), 36.0, RHO, k_v, i_0, r_m, U_BAT, D_PROP, AVISTAR_DRAG_N[36.0]
+        ctx, avistar_components(), 36.0, RHO, route_b(k_v, i_0, r_m), D_PROP, AVISTAR_DRAG_N[36.0]
     )
     assert got.r_t > 1.0
     verdict = demand_within_full_throttle({}, {"r_t": got.r_t})
@@ -102,7 +109,7 @@ def test_the_equilibrium_finds_a_balance_below_the_lowest_covered_block() -> Non
     components = small_table((3.0, 3.0), (0.5, 0.8, 0.8))
     got = equilibrium(
         context_for("motor-propeller-equilibrium"),
-        components, 5.0, RHO, 162.0, 1.2, 0.082, U_BAT, D_PROP,
+        components, 5.0, RHO, route_b(162.0, 1.2, 0.082), D_PROP,
     )  # fmt: skip
     k_v_rad = 2.0 * math.pi * 162.0 / 60.0
 

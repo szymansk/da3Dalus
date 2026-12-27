@@ -20,7 +20,7 @@ from aero_kernel.cache import Entry, Lease, NodeCache, cache_key
 from aero_kernel.canon.model import Check, ConstBinding, Default, Formula
 from aero_kernel.canonical import spell_non_finite
 from aero_kernel.components import Components
-from aero_kernel.context import Context, Inputs, Solvers, Value
+from aero_kernel.context import Absent, Context, Inputs, OfferedDefault, Solvers, Value
 from aero_kernel.devices import devices_at_rest
 from aero_kernel.errors import (
     ErrorCategory,
@@ -96,6 +96,42 @@ class _Defaulted:
 
 
 @dataclass(frozen=True)
+class _Missing:
+    """An input a node reads that has no value (row 5 of the status order, ch. 8.13).
+
+    Attributes:
+        slug: Qualified slug of the quantity.
+        datum: Where the value would be in the input, for the absent output of a catalogue read
+            (``components.<part>.<field>``); ``None`` for a supplied input nobody supplied.
+    """
+
+    slug: str
+    datum: str | None = None
+
+
+@dataclass(frozen=True)
+class _Bound:
+    """The parameters of a node as bound before its formula is called.
+
+    Attributes:
+        inputs: ``x``, the bound parameters (``None`` for an absent optional one).
+        missing: The inputs without a value that the formula cannot do without, in parameter order.
+        defaulted: The defaults of supplied inputs that were bound (taken only if the formula runs).
+        absent: The optional parameters that are absent, in parameter order.
+        data: The datum of each absent optional parameter that is the absent output of a
+            catalogue read, by parameter name.
+        offered: The canon default the formula may take through ``ctx.default``, by parameter name.
+    """
+
+    inputs: Inputs
+    missing: list[_Missing]
+    defaulted: list[_Defaulted]
+    absent: list[str]
+    data: dict[str, str]
+    offered: dict[str, OfferedDefault]
+
+
+@dataclass(frozen=True)
 class _NodeRun:
     """What happened to one node: its outcome for the successors and what its results need.
 
@@ -115,6 +151,8 @@ class _NodeRun:
         elapsed_s: The measured seconds of the run; ``None`` for a run still open when the time
             budget expired. A run served from the cache carries the seconds stored with it.
         from_cache: Whether the run was served from the cache (ch. 8.4).
+        defaults: The qualified slugs of the canon defaults the formula took through
+            ``ctx.default`` (ch. 8.11), stored with the entry so that a hit declares them again.
     """
 
     outcome: NodeOutcome
@@ -126,6 +164,7 @@ class _NodeRun:
     computed: bool = False
     elapsed_s: float | None = None
     from_cache: bool = False
+    defaults: tuple[str, ...] = ()
 
     def timed(self, elapsed_s: float | None) -> _NodeRun:
         """The same run with its measured seconds."""
@@ -139,6 +178,7 @@ class _NodeRun:
             computed=self.computed,
             elapsed_s=elapsed_s,
             from_cache=self.from_cache,
+            defaults=self.defaults,
         )
 
 
@@ -164,12 +204,16 @@ class _FormulaCall:
         inputs: ``x``, the bound parameters.
         world: The method world of the run, for a formula with worlds.
         default_warnings: The warnings of the target defaults the node took.
+        data: The datum of each absent optional parameter read from a catalogue read.
+        offered: The canon defaults the formula may take through ``ctx.default``.
     """
 
     implementation: Implementation
     inputs: Inputs
     world: str | None
     default_warnings: tuple[KernelWarning, ...]
+    data: Mapping[str, str]
+    offered: Mapping[str, OfferedDefault]
 
 
 def _unit_of(build: Build, slug: str) -> str | None:
@@ -208,8 +252,15 @@ def _is_surface_moments(value: object) -> TypeGuard[dict[str, float]]:
     )
 
 
+# The key under which the cache stores an absent output (ch. 8.4, gh-1575): no output of a carried
+# type is a JSON object with this one key.
+_ABSENT_KEY = "absent"
+
+
 def _stored_value(value: object) -> JsonValue:
     """The JSON form of a cached output, by its type (ch. 8.4); lossless, ``-0.0`` kept."""
+    if isinstance(value, Absent):
+        return {_ABSENT_KEY: value.datum}
     if isinstance(value, Polar):
         return value.model_dump(mode="json")
     if isinstance(value, Curve):  # a subclass (the stall curve) keeps only what a result carries
@@ -228,6 +279,10 @@ def _as_float(value: JsonValue) -> float:
 
 def _restored_value(kind: str, value: JsonValue) -> object:
     """A cached output back as the value of its type: a fresh object (ch. 8.4)."""
+    if kind == "scalar" and isinstance(value, dict):  # stored by _stored_value for an absent output
+        datum = value[_ABSENT_KEY]
+        assert isinstance(datum, str)
+        return Absent(datum=datum)
     if kind == "polar":
         return Polar.model_validate(value)
     if kind == "curve":
@@ -506,10 +561,10 @@ class _Call:
         inherited = self._inherit(node, anchor, QuantityStatus.ERROR, key, assignment)
         if inherited is not None:
             return inherited
-        inputs, missing, defaults, absent = self._inputs(node, formula, assignment)
-        if missing:
+        bound = self._inputs(node, formula, assignment)
+        if bound.missing:
             return self._failed(
-                anchor, lambda slug: self._missing_input(node, slug, formula_slug, missing)
+                anchor, lambda slug: self._missing_input(node, slug, formula_slug, bound.missing)
             )
         if node.cost == "minutes" and not self.request.include_long_runs:
             return self._without_value(
@@ -526,10 +581,17 @@ class _Call:
 
         world = assignment.get(node.id.formula_slug) if node.worlds else None
         # taken on a hit too: the defaults are part of the provenance and logged (ch. 8.11)
-        default_warnings = self._take_defaults(defaults)
-        self._log_absent_optionals(node, absent)
-        call = _FormulaCall(implementation, inputs, world, tuple(default_warnings))
-        lease = await self._claim(node, key, world, inputs)
+        default_warnings = self._take_defaults(bound.defaulted)
+        self._log_absent_optionals(node, bound.absent)
+        call = _FormulaCall(
+            implementation,
+            bound.inputs,
+            world,
+            tuple(default_warnings),
+            bound.data,
+            bound.offered,
+        )
+        lease = await self._claim(node, key, world, bound.inputs)
         if lease is None:
             return await self._compute(node, formula, call)
         return await self._through_cache(node, formula, call, lease, clock)
@@ -610,6 +672,7 @@ class _Call:
             warnings=run.warnings,
             rules_used=tuple(clock.reads[name] for name in sorted(clock.reads)),
             own_s=time.perf_counter() - clock.started,
+            defaults=run.defaults,
         )
 
     def _hit(self, node: Node, world: str | None, entry: Entry) -> _NodeRun:
@@ -623,6 +686,7 @@ class _Call:
         with unrecorded_rule_reads():
             self.solver_settings.update(self.solvers.settings_of(tool))
         self.solvers.rules.replay(entry.rules_used)
+        self._record_taken(entry.defaults)
         outputs: dict[str, object] = {}
         for produce in node.produces:
             quantity = self.build.model.quantity(produce.quantity)
@@ -637,6 +701,7 @@ class _Call:
             warnings=entry.warnings,
             elapsed_s=entry.own_s,
             from_cache=True,
+            defaults=entry.defaults,
         )
 
     # --- computing a node --------------------------------------------------------------------
@@ -653,6 +718,7 @@ class _Call:
             solvers=self.solvers,
             world=world,
             relations=self._relations_of(formula),
+            defaults=call.offered,
         )
         pre_warnings, refused = self._run_checks("pre", node, formula, inputs, None, origin)
         if refused is not None:
@@ -667,13 +733,18 @@ class _Call:
         try:
             returned = await call.implementation.func(inputs, warner)
         except ToolRunTimeoutError as exc:
+            self._record_taken(self._taken_slugs(call, warner))
             return self._failed(
                 anchor,
                 lambda slug, raised=exc: self._run_limit_error(slug, node, raised),
                 computed=True,
             )
         except FormulaError as exc:
-            path = self._input_path(node, formula, exc.parameter)
+            # a called formula that then fails still took its defaults (ch. 8.11)
+            self._record_taken(self._taken_slugs(call, warner))
+            path = call.data.get(exc.parameter or "") or self._input_path(
+                node, formula, exc.parameter
+            )
             return self._failed(
                 anchor,
                 lambda slug, raised=exc: raised.to_kernel_error(
@@ -681,6 +752,8 @@ class _Call:
                 ),
                 computed=True,
             )
+        taken = self._taken_slugs(call, warner)
+        self._record_taken(taken)
         self._check_outputs(node, formula, returned)
         post_warnings, discarded = self._run_checks("post", node, formula, inputs, returned, origin)
         if discarded is not None:
@@ -692,6 +765,7 @@ class _Call:
             anchor=anchor,
             outputs=returned,
             warnings=(*call.default_warnings, *pre_warnings, *warner.warnings, *post_warnings),
+            defaults=taken,
         )
 
     def _relations_of(self, formula: Formula) -> dict[str, Callable[..., object]]:
@@ -852,24 +926,23 @@ class _Call:
             detail={"quantities": list[JsonValue](display_slug(slug) for slug, _ in unsupported)},
         )
 
-    def _inputs(
-        self, node: Node, formula: Formula, assignment: Mapping[str, str]
-    ) -> tuple[Inputs, list[str], list[_Defaulted], list[str]]:
-        """Bind the formula's parameters.
+    def _inputs(self, node: Node, formula: Formula, assignment: Mapping[str, str]) -> _Bound:
+        """Bind the formula's parameters (ch. 8.5, 8.11).
 
-        Returns:
-            ``x``, the qualified slugs of the missing inputs, the defaults that were bound
-            (taken only if the formula is then called) and the names of the optional parameters
-            that are absent.
+        A predecessor's absent output (a catalogue read, gh-1575) binds ``None`` to a parameter the
+        formula lists in ``optional:`` and offers the quantity's canon default, if it has one, for
+        ``ctx.default``; to any other parameter it is a missing input naming the datum.
         """
         application = formula.application(node.id.application)
         bound: dict[str, Value | None] = {}
-        missing: list[str] = []
-        defaulted: list[_Defaulted] = []
-        absent: list[str] = []
+        result = _Bound(inputs=bound, missing=[], defaulted=[], absent=[], data={}, offered={})
         for parameter, binding in application.bind.items():
             if isinstance(binding, ConstBinding):
                 bound[parameter] = binding.const
+                continue
+            absent = self._absent_output(node, binding, assignment)
+            if absent is not None:
+                self._bind_absent(result, formula, parameter, binding, absent)
                 continue
             value = self._read(node, binding, assignment)
             if value is not None:
@@ -880,13 +953,61 @@ class _Call:
                 bound[parameter] = default.value
                 role = self.build.model.quantity(binding)
                 assert role is not None  # a default belongs to a quantity of the model
-                defaulted.append(_Defaulted(binding, default, role.role))
+                result.defaulted.append(_Defaulted(binding, default, role.role))
             elif parameter in formula.optional:
                 bound[parameter] = None
-                absent.append(parameter)
+                result.absent.append(parameter)
             else:
-                missing.append(binding)
-        return bound, missing, defaulted, absent
+                result.missing.append(_Missing(binding))
+        return result
+
+    def _bind_absent(
+        self, bound: _Bound, formula: Formula, parameter: str, binding: str, absent: Absent
+    ) -> None:
+        """Bind a predecessor's absent output: ``None`` with its datum, or a missing input."""
+        if parameter not in formula.optional:
+            bound.missing.append(_Missing(binding, absent.datum))
+            return
+        cast("dict[str, Value | None]", bound.inputs)[parameter] = None
+        bound.absent.append(parameter)
+        bound.data[parameter] = absent.datum
+        default = self._default_of(binding)
+        if default is not None:
+            bound.offered[parameter] = OfferedDefault(binding, default, absent.datum)
+
+    def _absent_output(self, node: Node, slug: str, assignment: Mapping[str, str]) -> Absent | None:
+        """The absent output a predecessor returned for a bound quantity, if it did."""
+        for edge in self.subtree.edges[node.id]:
+            if edge.quantity == slug:
+                predecessor = self.nodes[edge.predecessor]
+                parameter = next(p.parameter for p in predecessor.produces if p.quantity == slug)
+                outputs = self._run_of(edge.predecessor, assignment).outputs
+                value = None if outputs is None else outputs[parameter]
+                return value if isinstance(value, Absent) else None
+        return None
+
+    @staticmethod
+    def _taken_slugs(call: _FormulaCall, ctx: Context) -> tuple[str, ...]:
+        """The qualified slugs of the canon defaults the formula took through ``ctx.default``."""
+        return tuple(call.offered[parameter].slug for parameter in ctx.defaults_taken)
+
+    def _record_taken(self, slugs: Sequence[str]) -> None:
+        """Record the canon defaults a formula took; each is logged once per call (ch. 8.11, 8.14)."""
+        for slug in slugs:
+            if slug in self.taken:
+                continue
+            default = self._default_of(slug)
+            assert default is not None  # offered only for a quantity that has one
+            self.taken[slug] = default
+            shown = display_slug(slug)
+            logger.info(
+                "default used: %s = %s %s (%s)",
+                shown,
+                default.value,
+                default.unit,
+                default.source,
+                extra={"call_id": self.call_id, "quantity": shown, "role": "derived"},
+            )
 
     def _default_of(self, slug: str) -> Default | None:
         """The canon default of a supplied quantity, if the model states one."""
@@ -978,38 +1099,68 @@ class _Call:
         return self.values.get(slug) if quantity is not None and quantity.type == "scalar" else None
 
     def _missing_input(
-        self, node: Node, quantity: str, formula_slug: str, missing: Sequence[str]
+        self, node: Node, quantity: str, formula_slug: str, missing: Sequence[_Missing]
     ) -> KernelError:
-        """The ``missing_input`` error of a node that reads values nobody supplied.
+        """The ``missing_input`` error of a node that reads values it does not have.
 
         One error for all of them; its ``input_path`` is the first missing input in the formula's
-        parameter order (every other one is in ``detail.inputs``). A missing ``aircraft-mass`` is
-        never read from the geometry (maintainer 2026-10-26, #1302), but the hint names the
-        geometry's ``total_mass_kg`` where the file states one.
+        parameter order (every other one is in ``detail.inputs``): ``values.<slug>`` or
+        ``components`` for a supplied input nobody supplied, the datum
+        (``components.<part>.<field>``) for the absent output of a catalogue read, whose data
+        ``detail.data`` lists (gh-1575). A missing ``aircraft-mass`` is never read from the geometry
+        (maintainer 2026-10-26, #1302), but the hint names the geometry's ``total_mass_kg`` where
+        the file states one.
         """
-        shown = [display_slug(slug) for slug in missing]
+        shown = [display_slug(item.slug) for item in missing]
+        data = [item.datum for item in missing if item.datum is not None]
         verb = "was" if len(shown) == 1 else "were"
-        kinds = [self._type_of(slug) for slug in missing]
-        scalars = [name for name, kind in zip(shown, kinds, strict=True) if kind != "components"]
+        kinds = [self._type_of(item.slug) for item in missing]
+        unsupplied = [
+            (name, kind)
+            for name, kind, item in zip(shown, kinds, missing, strict=True)
+            if item.datum is None
+        ]
+        scalars = [name for name, kind in unsupplied if kind != "components"]
         hints: list[str] = []
         if scalars:
             hints.append(f"Supply {join_names([f'`{n}`' for n in scalars])} in `values`.")
-        if "components" in kinds:
+        if any(kind == "components" for _, kind in unsupplied):
             hints.append(
                 "Push the fitted motor, battery and propeller as AircraftInput.components."
             )
+        if data:
+            hints.append(
+                "Push the manufacturer's value with the components; the kernel does not estimate it."
+            )
+        named = [
+            f"`{name}`" if item.datum is None else f"`{name}` (`{item.datum}`)"
+            for name, item in zip(shown, missing, strict=True)
+        ]
+        pronoun = "it" if len(shown) == 1 else "them"
+        source = (
+            f"not given (the pushed components do not carry {pronoun})" if data else "not supplied"
+        )
+        detail: dict[str, JsonValue] = {"inputs": list[JsonValue](shown)}
+        if data:
+            detail["data"] = list[JsonValue](data)
         return KernelError(
             code="missing_input",
             category=ErrorCategory.INVALID_INPUT,
             quantity=quantity,
             formula=formula_slug,
             application=node.id.application,
-            input_path="components" if kinds[0] == "components" else f"values.{shown[0]}",
-            message=f"`{quantity}` needs {join_names([f'`{n}`' for n in shown])}, "
-            f"which {verb} not supplied.",
+            input_path=self._missing_path(missing[0], shown[0], kinds[0]),
+            message=f"`{quantity}` needs {join_names(named)}, which {verb} {source}.",
             hint=" ".join(hints) + self._geometry_mass_hint(shown),
-            detail={"inputs": list[JsonValue](shown)},
+            detail=detail,
         )
+
+    @staticmethod
+    def _missing_path(first: _Missing, shown: str, kind: str | None) -> str:
+        """The ``input_path`` of a missing input: the datum, ``components`` or ``values.<slug>``."""
+        if first.datum is not None:
+            return first.datum
+        return "components" if kind == "components" else f"values.{shown}"
 
     def _type_of(self, slug: str) -> str | None:
         """The type of a quantity of the model, or ``None`` if the model has none such."""
@@ -1063,6 +1214,11 @@ class _Call:
             quantity = self.build.model.quantity(produce.quantity)
             assert quantity is not None  # a produced quantity is one of the model
             value = returned[produce.parameter]
+            if isinstance(value, Absent):
+                if produce.parameter not in formula.optional:
+                    msg = f"output {produce.parameter} is absent but not declared optional"
+                    raise TypeError(msg)
+                continue
             if quantity.type == "scalar" and not (
                 isinstance(value, float) and math.isfinite(value)
             ):
@@ -1183,6 +1339,17 @@ class _Call:
         parameter = next(p.parameter for p in node.produces if p.quantity == resolved.slug)
         formula, _ = self._formula(node)
         value = None if run.outputs is None else run.outputs[parameter]
+        if isinstance(value, Absent):
+            return QuantityResult(
+                slug=slug,
+                unit=unit,
+                status=QuantityStatus.NOT_APPLICABLE,
+                reason=Reason(
+                    code=ReasonCode.NOT_GIVEN,
+                    message=f"`{slug}` is not given: the pushed components do not carry "
+                    f"`{value.datum}`.",
+                ),
+            )
         subtree_nodes = self.subtree.nodes_for(resolved.slug)
         read = {r.quantity for node_id in subtree_nodes for r in self.nodes[node_id].reads}
         inherited: list[KernelWarning] = []

@@ -53,7 +53,7 @@ from aero_kernel.context import Context, Inputs
 from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.formulas.motor_propeller_equilibrium import declare_route
 from aero_kernel.formulas.propeller_table_lookup import components_of
-from aero_kernel.formulas.propulsion import LEVEL_FLIGHT, full_throttle_thrust, optional
+from aero_kernel.formulas.propulsion import LEVEL_FLIGHT, Drive, drive_of, full_throttle_thrust
 from aero_kernel.formulas.values import air_state, airplane_of, forward_warnings, number
 from aero_kernel.registry import CheckResult, precondition
 from aero_kernel.solvers.opti import WING_LIFT_LIMIT, LevelPoint
@@ -193,6 +193,7 @@ class PoweredFlight:
         self._static_thrust: float | None = None
         self.lowest_level_speed: float | None = None
         self._thrust: dict[float, float] = {}
+        self._drive: Drive | None = None
         self._skipped: list[tuple[float, Unflyable]] = []
 
     def thrust(self, v: float) -> float:
@@ -203,19 +204,25 @@ class PoweredFlight:
                 ``outside_propeller_table``, ``propeller_windmilling``), unchanged.
         """
         if v not in self._thrust:
-            x = self.x
             self._thrust[v] = full_throttle_thrust(
                 self.ctx,
                 self.components,
                 v,
-                number(x, "rho"),
-                number(x, "k_v"),
-                optional(x, "i_0"),
-                optional(x, "r_m"),
-                number(x, "u_bat"),
-                number(x, "d_prop"),
+                number(self.x, "rho"),
+                self.drive(),
+                number(self.x, "d_prop"),
             )
         return self._thrust[v]
+
+    def drive(self) -> Drive:
+        """The route the motor data select (:func:`propulsion.drive_of`), selected on first use.
+
+        Raises:
+            FormulaError: ``missing_input`` if the motor publishes neither ``R_m`` nor a limit.
+        """
+        if self._drive is None:
+            self._drive = drive_of(self.x, self.ctx)
+        return self._drive
 
     def climb_scan_start(self) -> float:
         """The lowest speed in m/s a climb can fly: the stall speed at the steepest angle the thrust holds.
@@ -325,7 +332,7 @@ class PoweredFlight:
         )
         forward_warnings(self.ctx, found.warnings)
         if declare:
-            declare_route(self.ctx)
+            declare_route(self.ctx, self.drive())
             self._declare_skipped()
             self._declare_floor()
         return found.point

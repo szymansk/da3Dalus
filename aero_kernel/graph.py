@@ -318,7 +318,9 @@ class Subtree(BaseModel):
 
         The graph owns the inheritance (rows 2, 4 and 7 of the status order); the engine owns the
         order between all rows and calls this once per row. Only the predecessors the node reads
-        count, an ``optional`` read included: ``optional`` only covers an absent supplied value. The
+        count, an ``optional`` read included: ``optional`` covers an absent supplied value and the
+        absent output of a catalogue read (whose producer is ``ok``; gh-1575), never a predecessor's
+        status. The
         causes of an error name the quantities the node reads (one per value edge), not the
         quantity its predecessor's own error was reported for.
 

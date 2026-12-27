@@ -433,7 +433,8 @@ class Formula(BaseModel):
         cost: Cost class: declared in the canon, otherwise derived from ``tool`` (ch. 8.7).
         inputs: Default quantity per input parameter; ``None`` = bound per application.
         outputs: Default quantity per output parameter; ``None`` = produced per application.
-        optional: Input parameters that may arrive as ``None``.
+        optional: Input parameters that may arrive as ``None``, and output parameters a world-free
+            catalogue read (tool ``KAT``) may return absent (``Absent``, ch. 8.5, gh-1575).
         applications: The applications, at least one.
         preconditions: Checks on inputs, run before the call.
         postconditions: Checks on outputs, run after the call.
@@ -513,9 +514,16 @@ class Formula(BaseModel):
             problems.extend(found)
         if problems:
             raise ValueError("; ".join(problems))
-        unknown = set(self.optional) - self.inputs.keys()
+        unknown = set(self.optional) - self.inputs.keys() - self.outputs.keys()
         if unknown:
             msg = f"optional names parameters that are no input: {sorted(unknown)}"
+            raise ValueError(msg)
+        absent_outputs = sorted(set(self.optional) & self.outputs.keys())
+        if absent_outputs and (self.tool != "KAT" or self.uncertainty is not None):
+            msg = (
+                f"optional output {absent_outputs}: only a world-free catalogue read (tool KAT) may "
+                "return an absent output"
+            )
             raise ValueError(msg)
         return self
 
@@ -801,7 +809,8 @@ def _is_catalogue_read(quantity: Quantity) -> bool:
     """Whether a derived quantity is read from a catalogue field (``data: component:...``).
 
     Such a read may carry a default as its fallback for a part whose field is absent (#1245,
-    #1290); the producer applies it and declares it with a warning (ADR 0020).
+    #1290); the read returns the value absent, and a reader that uses it takes the default through
+    ``Context.default`` and declares it with a notice (ADR 0020, gh-1575).
     """
     return quantity.role == "derived" and any(
         source.startswith("component:") for source in quantity.data or ()

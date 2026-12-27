@@ -1,5 +1,6 @@
 """Builders for the component tests: the published reference parts and a complete document."""
 
+import gzip
 import json
 from pathlib import Path
 from typing import Any
@@ -70,3 +71,29 @@ def complete_components_with_table() -> Components:
     document = complete_components().model_dump()
     document["propeller"]["table"] = apc_13x8e_table()
     return Components.model_validate(document)
+
+
+APC_SNAPSHOT = Path(__file__).resolve().parents[2] / "data" / "cots" / "apc_props.json.gz"
+
+
+def apc_table_from_snapshot(name: str) -> dict[str, Any]:
+    """The APC PER3 table of one propeller (e.g. ``APC 6x4E``) from the repository's snapshot.
+
+    The snapshot ``data/cots/apc_props.json.gz`` is the one the application's propeller library is
+    seeded from (``scripts/parse_apc_props.py``); the table is shaped as the contract's
+    ``PropellerTable`` (every rpm block, ``j``, ``C_T``, ``C_P``), as the app feed pushes it.
+    """
+    with gzip.open(APC_SNAPSHOT, "rt", encoding="utf-8") as handle:
+        snapshot: list[dict[str, Any]] = json.loads(handle.read())
+    record = next(r for r in snapshot if r["name"] == name)
+    return {
+        "blocks": [
+            {
+                "rpm": float(polar["rpm"]),
+                "j": [s["J"] for s in polar["samples"]],
+                "ct": [s["Ct"] for s in polar["samples"]],
+                "cp": [s["Cp"] for s in polar["samples"]],
+            }
+            for polar in record["polars"]
+        ]
+    }

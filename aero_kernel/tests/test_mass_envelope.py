@@ -395,11 +395,11 @@ async def test_a_stall_off_the_first_lift_peak_is_the_embedded_check_failing() -
     assert caught.value.detail["mass_kg"] == M0
 
 
-async def test_an_absent_winding_resistance_is_missing_input() -> None:
-    absent: dict[str, Any] = {"motor-circuit-resistance": None}
+async def test_neither_r_m_nor_a_published_limit_is_missing_input() -> None:
+    absent: dict[str, Any] = {"motor-circuit-resistance": None, "motor-max-power": None}
     with pytest.raises(FormulaError) as caught:
         await run(**absent)
-    assert caught.value.code == "missing_input"
+    assert (caught.value.code, caught.value.parameter) == ("missing_input", "p_mot_max")
 
 
 # --- the precondition ------------------------------------------------------------------------------

@@ -91,12 +91,23 @@ async def test_a_thrust_that_outlasts_the_propeller_table_is_the_declared_table_
     assert caught.value.code == "outside_propeller_table"
 
 
-async def test_an_absent_winding_resistance_is_missing_input() -> None:
+async def test_neither_r_m_nor_a_published_limit_is_missing_input() -> None:
     ctx = pb.context("max-level-speed")
-    absent: dict[str, Any] = {"motor-circuit-resistance": None}
+    absent: dict[str, Any] = {"motor-circuit-resistance": None, "motor-max-power": None}
     with pytest.raises(FormulaError) as caught:
         await max_level_speed(pb.bound_inputs("max-level-speed", **absent), ctx)
-    assert caught.value.code == "missing_input"
+    assert (caught.value.code, caught.value.parameter) == ("missing_input", "p_mot_max")
+
+
+async def test_without_r_m_the_level_speed_runs_route_a_and_declares_it() -> None:
+    """gh-1575: the published limit selects route A in the shared drive-train relation."""
+    ctx = pb.context("max-level-speed")
+    absent: dict[str, Any] = {"motor-circuit-resistance": None}
+    got = await max_level_speed(pb.bound_inputs("max-level-speed", **absent), ctx)
+    assert got["v_max"] > 0.0
+    codes = [w.code for w in ctx.warnings]
+    assert "powertrain_route_power_limit" in codes
+    assert "powertrain_route_winding_resistance" not in codes
 
 
 # --- dive-speed ------------------------------------------------------------------------------------

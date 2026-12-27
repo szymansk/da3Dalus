@@ -2,12 +2,15 @@
 
 A plain read of ``AircraftInput.components`` (tool ``KAT``, ARCHITECTURE ch. 8.8, 8.11) with the unit
 conversions and the three derivations of the canonical form. The kernel holds no catalogue: the caller
-pushes the parts, and a value a part does not carry is a failure of this formula, never a substitute
-(gh-1397: no fallback, no default, no estimate).
+pushes the parts. A catalogue field the part does not carry makes the outputs read from it **absent**
+(``Absent``, gh-1575): not zero, not an error, never estimated, and the other outputs are unaffected.
+The entry lists those outputs in ``optional:``; a reader decides what an absent value means for it.
+A missing part (motor, battery or propeller) fails the formula as before: its required fields are
+then absent too.
 """
 
-from aero_kernel.components import Components
-from aero_kernel.context import Context, Inputs
+from aero_kernel.components import Battery, Components, Motor
+from aero_kernel.context import Absent, Context, Inputs
 from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.registry import formula
 from pydantic import JsonValue
@@ -22,20 +25,6 @@ _M_PER_INCH = 0.0254
 _PERCENT = 100.0
 _MAH_PER_AH = 1000.0
 
-# The optional catalogue fields the formula needs, in the order a failure names them: (part, field).
-# The four fields the contract requires (kv_rpm_per_volt, capacity_mah, cells, diameter_in) cannot be
-# absent and are not listed.
-_NEEDED_OPTIONAL = (
-    ("motor", "rm_ohm"),
-    ("motor", "io_no_load_a"),
-    ("motor", "efficiency_pct"),
-    ("motor", "max_power_w"),
-    ("battery", "mass_g"),
-    ("battery", "c_rate"),
-    ("battery", "cell_voltage_v"),
-)
-
-
 _PART_PATHS = ("components.motor", "components.battery", "components.propeller")
 
 
@@ -48,35 +37,43 @@ def _components_of(x: Inputs) -> Components:
     return value
 
 
-def held[T](value: T | None, path: str) -> T:
-    """The value of a field ``_absent_fields`` found present.
-
-    Raises:
-        TypeError: If it is absent after all: a defect of ``_absent_fields``, never a user error.
-    """
-    if value is None:
-        msg = f"{path} is absent although _absent_fields found it present"
-        raise TypeError(msg)
-    return value
+def _read(value: float | None, datum: str, divisor: float = 1.0) -> float | Absent:
+    """A catalogue value over ``divisor`` (a unit conversion), or the absent outcome naming its datum."""
+    return Absent(datum=datum) if value is None else value / divisor
 
 
-def _absent_fields(components: Components) -> list[str]:
-    """The parts and optional catalogue fields the formula needs that are absent, as paths."""
-    parts = {
-        "motor": components.motor,
-        "battery": components.battery,
-        "propeller": components.propeller,
+def _battery_outputs(battery: Battery) -> dict[str, float | Absent]:
+    """The battery's outputs; each one read from an absent field is absent."""
+    capacity_ah = battery.capacity_mah / _MAH_PER_AH
+    cell = _read(battery.cell_voltage_v, "components.battery.cell_voltage_v")
+    c_rate = _read(battery.c_rate, "components.battery.c_rate")
+    u_bat = cell if isinstance(cell, Absent) else battery.cells * cell
+    return {
+        "m_bat": _read(battery.mass_g, "components.battery.mass_g", _G_PER_KG),
+        "q_bat": battery.capacity_mah,
+        "e_bat": u_bat if isinstance(u_bat, Absent) else capacity_ah * u_bat,
+        "c_rate": c_rate,
+        "i_bat_max": (
+            c_rate if isinstance(c_rate, Absent) else c_rate * battery.capacity_mah / _MAH_PER_AH
+        ),
+        "u_cell": cell,
+        "u_bat": u_bat,
     }
-    absent = [f"components.{part}" for part, body in parts.items() if body is None]
-    for part, name in _NEEDED_OPTIONAL:
-        body = parts[part]
-        if body is not None and getattr(body, name) is None:
-            absent.append(f"components.{part}.{name}")
-    return absent
+
+
+def _motor_outputs(motor: Motor) -> dict[str, float | Absent]:
+    """The motor's outputs; each one read from an absent field is absent."""
+    return {
+        "k_v": motor.kv_rpm_per_volt,
+        "i_0": _read(motor.io_no_load_a, "components.motor.io_no_load_a"),
+        "r_m": _read(motor.rm_ohm, "components.motor.rm_ohm"),
+        "eta_mot": _read(motor.efficiency_pct, "components.motor.efficiency_pct", _PERCENT),
+        "p_mot_max": _read(motor.max_power_w, "components.motor.max_power_w"),
+    }
 
 
 @formula("airplane-components")
-async def airplane_components(x: Inputs, ctx: Context) -> dict[str, float]:
+async def airplane_components(x: Inputs, ctx: Context) -> dict[str, float | Absent]:
     """Read the fitted components in the canon's units.
 
     ``m_bat = mass_g / 1000``, ``D_prop = diameter_in * 0.0254``, ``eta_mot = efficiency_pct / 100``,
@@ -89,25 +86,31 @@ async def airplane_components(x: Inputs, ctx: Context) -> dict[str, float]:
     Returns:
         ``m_bat`` in kg, ``q_bat`` in mAh, ``e_bat`` in Wh, ``c_rate`` in 1/h, ``i_bat_max`` in A,
         ``u_cell`` and ``u_bat`` in V, ``k_v`` in rpm/V, ``i_0`` in A, ``r_m`` in ohm, ``eta_mot``
-        as a fraction, ``p_mot_max`` in W and ``d_prop`` in m.
+        as a fraction, ``p_mot_max`` in W and ``d_prop`` in m. An output read from a field the
+        part does not carry is ``Absent`` naming the field (``e_bat`` and ``u_bat`` that of the
+        cell voltage, ``i_bat_max`` that of the C-rate).
 
     Raises:
         TypeError: If ``components`` is not the components document.
-        FormulaError: ``missing_input`` if a part or a field the formula reads is absent; the
-            message and ``detail.inputs`` name every absent catalogue field.
+        FormulaError: ``missing_input`` if a whole part is missing; the message and
+            ``detail.inputs`` name every missing part.
     """
-    del ctx  # no warning: the entry substitutes nothing in this slice
+    del ctx  # no warning: the entry substitutes nothing
     components = _components_of(x)
-    absent = _absent_fields(components)
-    if absent:
+    motor, battery, propeller = components.motor, components.battery, components.propeller
+    if motor is None or battery is None or propeller is None:
+        absent = [
+            path
+            for path, part in zip(_PART_PATHS, (motor, battery, propeller), strict=True)
+            if part is None
+        ]
         names = ", ".join(f"`{path}`" for path in absent)
         # Components that carry no powertrain part at all (only the materials table, gh-1428) are
         # absent for the powertrain: the hint is the one of an unsupplied `components` (engine).
-        no_part = all(part in absent for part in _PART_PATHS)
         hint = (
             "Push the fitted motor, battery and propeller as AircraftInput.components."
-            if no_part
-            else "Push the catalogue values with the components; the kernel does not estimate them."
+            if len(absent) == len(_PART_PATHS)
+            else "Push the missing part with the components; the kernel does not estimate it."
         )
         raise FormulaError(
             ErrorCategory.INVALID_INPUT,
@@ -117,26 +120,8 @@ async def airplane_components(x: Inputs, ctx: Context) -> dict[str, float]:
             detail={"inputs": list[JsonValue](absent)},
             parameter="components",
         )
-    # _absent_fields is empty: every part and every field read below is present
-    motor = held(components.motor, "components.motor")
-    battery = held(components.battery, "components.battery")
-    propeller = held(components.propeller, "components.propeller")
-    mass_g = held(battery.mass_g, "components.battery.mass_g")
-    c_rate = held(battery.c_rate, "components.battery.c_rate")
-    u_cell = held(battery.cell_voltage_v, "components.battery.cell_voltage_v")
-    u_bat = battery.cells * u_cell
     return {
-        "m_bat": mass_g / _G_PER_KG,
-        "q_bat": battery.capacity_mah,
-        "e_bat": battery.capacity_mah / _MAH_PER_AH * u_bat,
-        "c_rate": c_rate,
-        "i_bat_max": c_rate * battery.capacity_mah / _MAH_PER_AH,
-        "u_cell": u_cell,
-        "k_v": motor.kv_rpm_per_volt,
-        "i_0": held(motor.io_no_load_a, "components.motor.io_no_load_a"),
-        "r_m": held(motor.rm_ohm, "components.motor.rm_ohm"),
-        "eta_mot": held(motor.efficiency_pct, "components.motor.efficiency_pct") / _PERCENT,
-        "u_bat": u_bat,
-        "p_mot_max": held(motor.max_power_w, "components.motor.max_power_w"),
+        **_battery_outputs(battery),
+        **_motor_outputs(motor),
         "d_prop": propeller.diameter_in * _M_PER_INCH,
     }

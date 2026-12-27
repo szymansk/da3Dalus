@@ -24,8 +24,14 @@ def _warning() -> KernelWarning:
     )
 
 
-def test_entry_has_exactly_outputs_warnings_thresholds_and_the_measured_time() -> None:
-    assert set(Entry.model_fields) == {"outputs", "warnings", "rules_used", "own_s"}
+def test_entry_has_exactly_outputs_warnings_thresholds_the_measured_time_and_defaults() -> None:
+    assert set(Entry.model_fields) == {"outputs", "warnings", "rules_used", "own_s", "defaults"}
+
+
+def test_the_defaults_taken_survive_the_round_trip_and_are_left_out_while_empty() -> None:
+    entry = Entry(outputs={"v": 1.0}, warnings=(), defaults=("calc:motor-efficiency",))
+    assert Entry.from_json(entry.to_json()).defaults == ("calc:motor-efficiency",)
+    assert "defaults" not in Entry(outputs={"v": 1.0}, warnings=()).to_json()
 
 
 def test_the_measured_time_survives_the_round_trip() -> None:
