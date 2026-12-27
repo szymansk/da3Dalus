@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import NotFoundError, ValidationError, ConflictError
 from app.models.aeroplanemodel import AeroplaneModel, BranchModel
+from app.services import airfoil_service
 from app.services.aeroplane_purge import purge_node_dependents
 from app.services.aeroplane_clone_service import clone_aeroplane_subgraph
 
@@ -73,6 +74,33 @@ def _guard_immutable(node: AeroplaneModel) -> None:
         )
 
 
+def _require_closed_airfoils(db: Session, head: AeroplaneModel) -> None:
+    """Refuse a version while an airfoil of the aircraft is in work or not in the table.
+
+    A version is unchangeable, so every airfoil it uses must be closed for change (gh-1583).
+
+    Raises:
+        ConflictError: Naming the airfoils in work and/or missing.
+    """
+    in_work, missing = airfoil_service.airfoils_blocking_a_version(db, head)
+    reasons = []
+    if in_work:
+        reasons.append(
+            f"No version can be created: airfoil(s) {', '.join(in_work)} of this aircraft "
+            "are in work. Close them first."
+        )
+    if missing:
+        reasons.append(
+            f"No version can be created: airfoil(s) {', '.join(missing)} of this aircraft "
+            "are not in the airfoil table."
+        )
+    if reasons:
+        raise ConflictError(
+            message=" ".join(reasons),
+            details={"airfoils_in_work": in_work, "airfoils_missing": missing},
+        )
+
+
 def _metrics_payload(node: AeroplaneModel) -> dict[str, Any]:
     """Build a lightweight metrics snapshot from an aeroplane node.
 
@@ -101,8 +129,7 @@ def _metrics_payload(node: AeroplaneModel) -> dict[str, Any]:
     # a valid at_index for AddXsec.  n_xsecs = len(x_secs); to APPEND at the tip
     # use at_index = n_xsecs (1-based, beyond the last existing xsec).
     payload["wings"] = [
-        {"name": w.name, "n_xsecs": len(w.x_secs or [])}
-        for w in (node.wings or [])
+        {"name": w.name, "n_xsecs": len(w.x_secs or [])} for w in (node.wings or [])
     ]
     payload["fuselage_count"] = len(node.fuselages or [])
 
@@ -148,9 +175,12 @@ def snapshot(
         If *node_id* does not exist.
     ValidationError
         If the node is already immutable (cannot snapshot an immutable node).
+    ConflictError
+        If an airfoil of the aircraft is in work or not in the airfoil table; nothing is written.
     """
     head = _get_node(db, node_id)
     _guard_immutable(head)
+    _require_closed_airfoils(db, head)
 
     # Resolve the lineage root: if the head IS the root its root_id may be NULL
     # or equal to its own id.  Either way the snapshot must carry the correct
@@ -179,9 +209,7 @@ def snapshot(
     head.predecessor_id = snapshot_node.id
     db.flush()
 
-    logger.info(
-        "snapshot: node %s → snapshot %s (label=%r)", head.id, snapshot_node.id, label
-    )
+    logger.info("snapshot: node %s → snapshot %s (label=%r)", head.id, snapshot_node.id, label)
     return snapshot_node
 
 
@@ -346,11 +374,7 @@ def discard_branch(db: Session, branch_id: int) -> None:
         )
 
     # Count sibling branches for this lineage root.
-    sibling_count = (
-        db.query(BranchModel)
-        .filter(BranchModel.root_id == branch.root_id)
-        .count()
-    )
+    sibling_count = db.query(BranchModel).filter(BranchModel.root_id == branch.root_id).count()
     if sibling_count <= 1:
         raise ConflictError(
             message="Cannot discard the only branch of a lineage root",
@@ -360,11 +384,7 @@ def discard_branch(db: Session, branch_id: int) -> None:
     # Collect all aeroplane nodes belonging to this branch.
     # We delete the head plus any immutable snapshot nodes whose branch_id
     # matches this branch.
-    nodes_to_delete = (
-        db.query(AeroplaneModel)
-        .filter(AeroplaneModel.branch_id == branch_id)
-        .all()
-    )
+    nodes_to_delete = db.query(AeroplaneModel).filter(AeroplaneModel.branch_id == branch_id).all()
 
     # Clear predecessor links that reference any of the nodes we're about to
     # delete, so SQLite/PostgreSQL FK constraints don't block the deletes.
@@ -372,9 +392,9 @@ def discard_branch(db: Session, branch_id: int) -> None:
     # deferrable FKs, so we null them out explicitly.)
     node_ids = {n.id for n in nodes_to_delete}
     if node_ids:
-        db.query(AeroplaneModel).filter(
-            AeroplaneModel.predecessor_id.in_(node_ids)
-        ).update({"predecessor_id": None}, synchronize_session="fetch")
+        db.query(AeroplaneModel).filter(AeroplaneModel.predecessor_id.in_(node_ids)).update(
+            {"predecessor_id": None}, synchronize_session="fetch"
+        )
 
     # Delete the branch row FIRST (before the aeroplane nodes) so that the
     # branches.head_id NOT-NULL constraint is not violated when SQLAlchemy
@@ -470,19 +490,13 @@ def list_tree(
     # Nodes: the root itself plus all nodes that share the same root_id.
     nodes = (
         db.query(AeroplaneModel)
-        .filter(
-            (AeroplaneModel.id == root_id)
-            | (AeroplaneModel.root_id == root_id)
-        )
+        .filter((AeroplaneModel.id == root_id) | (AeroplaneModel.root_id == root_id))
         .order_by(AeroplaneModel.id)
         .all()
     )
 
     branches = (
-        db.query(BranchModel)
-        .filter(BranchModel.root_id == root_id)
-        .order_by(BranchModel.id)
-        .all()
+        db.query(BranchModel).filter(BranchModel.root_id == root_id).order_by(BranchModel.id).all()
     )
 
     return nodes, branches
@@ -529,7 +543,11 @@ def rename_branch(db: Session, branch_id: int, name: str) -> BranchModel:
     if conflict is not None:
         raise ConflictError(
             message="A branch with that name already exists in this lineage",
-            details={"branch_id": branch_id, "conflicting_branch_id": conflict.id, "name": stripped},
+            details={
+                "branch_id": branch_id,
+                "conflicting_branch_id": conflict.id,
+                "name": stripped,
+            },
         )
 
     branch.name = stripped

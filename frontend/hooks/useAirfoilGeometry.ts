@@ -33,7 +33,7 @@ export function useAirfoilGeometry(airfoilName: string | null) {
         );
         if (!metaRes.ok) throw new Error(`Failed to load airfoil: ${metaRes.status}`);
         const meta = await metaRes.json();
-        // meta has: { url, airfoil_name, file_name, ... }
+        // meta has: { url, airfoil_name, mime_type }
 
         // Step 2: Fetch actual .dat content from the URL
         const datUrl = meta.url.startsWith("http") ? meta.url : `${API_BASE}${meta.url}`;

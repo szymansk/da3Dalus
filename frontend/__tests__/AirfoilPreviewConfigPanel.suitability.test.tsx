@@ -29,7 +29,7 @@ vi.mock("swr", () => ({
   default: vi.fn(() => ({
     data: {
       count: 1,
-      airfoils: [{ airfoil_name: "e423", file_name: "e423.dat" }],
+      airfoils: [{ airfoil_name: "e423", content_hash: "h-e423", release_state: "closed" }],
     },
     error: null,
     isLoading: false,

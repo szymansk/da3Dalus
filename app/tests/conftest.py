@@ -248,12 +248,11 @@ def fresh_airfoil_table(tmp_path, monkeypatch):
     """
     from app.core.config import settings
     from app.db import session as session_module
-    from app.models.airfoil import AirfoilModel
 
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
-    AirfoilModel.__table__.create(bind=engine)
+    Base.metadata.create_all(bind=engine)  # an overwrite flags the aircraft that use the airfoil
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     monkeypatch.setattr(session_module, "SessionLocal", factory)
     monkeypatch.setattr(settings, "AIRFOIL_CACHE_DIR", tmp_path / "airfoil_cache")

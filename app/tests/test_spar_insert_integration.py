@@ -33,10 +33,18 @@ def _seed_spar_tube_stock(client_and_db):
     Since gh-1080 the planner snaps every spar piece to a ``spar_tube`` stock row
     of the Component Library and rejects the plan when none fits. The ``client_and_db``
     DB seeds types, materials and presets but no stock, so the plan was infeasible.
+
+    The wing's airfoil (mh32) is seeded closed: the auto-snapshot before a commit needs every
+    airfoil of the aircraft closed (gh-1583).
     """
+    from app.core.config import AIRFOILS_DIR
+    from app.services import airfoil_service
+
     _, session_local = client_and_db
     db = session_local()
     try:
+        name, coordinates = airfoil_service._parse_dat_file(AIRFOILS_DIR / "mh32.dat")
+        airfoil_service.create_airfoil(db, name, coordinates, closed=True)
         for outer_d_mm, inner_d_mm in ((6.0, 4.0), (8.0, 6.0), (10.0, 8.0)):
             db.add(
                 ComponentModel(

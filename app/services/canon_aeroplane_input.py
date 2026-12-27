@@ -45,6 +45,7 @@ from app.models.aeroplanemodel import AeroplaneModel
 from app.models.component import ComponentModel
 from app.schemas.design_warning import DesignWarning
 from app.services import aeroplane_service, canon_powertrain_input
+from app.services.airfoil_service import airfoil_reference_name
 from app.services.create_wing_configuration import _resolve_airfoil_reference
 from app.services.operating_point_generator_service import _load_effective_mass_kg
 from app.services.wing_service import _convert_spare_to_meters
@@ -184,7 +185,15 @@ def geometry_document(
         document["total_mass_kg"] = aeroplane.total_mass_kg
     for wing in document.get("wings", {}).values() if inline_airfoils else ():
         for x_sec in wing["x_secs"]:
-            x_sec["airfoil"] = inline_airfoil(x_sec["airfoil"], designations=inline_designations)
+            inlined = inline_airfoil(x_sec["airfoil"], designations=inline_designations)
+            if inline_designations and isinstance(inlined, str):
+                # A self-contained document has no name where a contour belongs (ADR 0020).
+                raise ValidationError(
+                    f"The aircraft's airfoil '{airfoil_reference_name(inlined)}' is not in the "
+                    "airfoil table, so the geometry cannot carry its coordinates.",
+                    {"airfoils": [airfoil_reference_name(inlined)]},
+                )
+            x_sec["airfoil"] = inlined
     return document
 
 

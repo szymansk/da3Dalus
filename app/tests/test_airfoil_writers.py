@@ -13,6 +13,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.converters import openvsp_airfoil
 from app.core.config import settings
+from app.db.base import Base
 from app.core.exceptions import ConflictError, ValidationError
 from app.db import session as session_module
 from app.models.aeroplanemodel import WingXSecModel
@@ -44,7 +45,7 @@ def table(tmp_path, monkeypatch):
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
-    AirfoilModel.__table__.create(bind=engine)
+    Base.metadata.create_all(bind=engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     legacy = tmp_path / "legacy_airfoils"
     legacy.mkdir()
@@ -65,10 +66,10 @@ def _row(factory, name):
 
 def test_upload_inserts_an_airfoil_in_work_and_reports_no_prior_row(table):
     with table() as db:
-        existed = svc.save_airfoil_dat(db, "custom.dat", _dat("custom", MH32), overwrite=False)
+        saved = svc.save_airfoil_dat(db, "custom.dat", _dat("custom", MH32), overwrite=False)
         db.commit()
     row = _row(table, "custom")
-    assert existed is False
+    assert saved.existed is False
     assert row.release_state == "in_work"
     assert row.coordinates == MH32
 
@@ -76,9 +77,9 @@ def test_upload_inserts_an_airfoil_in_work_and_reports_no_prior_row(table):
 def test_upload_of_the_same_contour_is_idempotent(table):
     with table() as db:
         svc.save_airfoil_dat(db, "custom.dat", _dat("custom", MH32), overwrite=False)
-        existed = svc.save_airfoil_dat(db, "custom.dat", _dat("custom", MH32), overwrite=False)
+        again = svc.save_airfoil_dat(db, "custom.dat", _dat("custom", MH32), overwrite=False)
         db.commit()
-    assert existed is True
+    assert (again.existed, again.replaced) == (True, False)
 
 
 def test_upload_of_another_contour_needs_overwrite_for_an_airfoil_in_work(table):
@@ -120,7 +121,7 @@ def test_parse_dat_bytes_keeps_a_first_line_that_is_a_point(table):
     ]
 
 
-def test_the_rest_upload_endpoint_stores_a_row_and_keeps_the_response_shape(table):
+def test_the_rest_upload_endpoint_stores_a_row_and_answers_without_file_details(table):
     from fastapi.testclient import TestClient
 
     from app.db.session import get_db
@@ -147,15 +148,8 @@ def test_the_rest_upload_endpoint_stores_a_row_and_keeps_the_response_shape(tabl
             files={"file": ("custom.dat", _dat("custom", OTHER), "text/plain")},
         )
     assert created.status_code == 201
-    assert set(created.json()) == {
-        "airfoil_name",
-        "file_name",
-        "relative_path",
-        "size_bytes",
-        "overwritten",
-    }
+    assert set(created.json()) == {"airfoil_name", "content_hash", "release_state", "overwritten"}
     assert created.json()["airfoil_name"] == "custom"
-    assert created.json()["relative_path"] is None  # no file exists, no path is invented
     assert again.status_code == 200
     assert conflict.status_code == 409
     assert _row(table, "custom").release_state == "in_work"
@@ -170,15 +164,11 @@ def test_the_mcp_upload_helper_commits_its_row(table):
     assert _row(table, "mcpfoil") is not None
 
 
-def test_an_uploaded_airfoil_is_known_listed_and_readable_without_a_file(
-    table, tmp_path, monkeypatch
-):
+def test_an_uploaded_airfoil_is_known_listed_and_readable_without_a_file(table):
     from fastapi.testclient import TestClient
 
-    from app.api.v2.endpoints import airfoils
     from app.main import create_app
 
-    monkeypatch.setattr(airfoils, "AIRFOILS_DIR", svc.AIRFOILS_DIR)
     with table() as db:
         svc.save_airfoil_dat(db, "custom.dat", _dat("custom", MH32), overwrite=False)
         db.commit()

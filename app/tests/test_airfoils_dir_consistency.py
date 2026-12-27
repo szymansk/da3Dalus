@@ -1,5 +1,5 @@
 """Regression: the airfoils directory must be one absolute, CWD-independent
-path across the API serving endpoint and the reader (wing-config resolver).
+path (the reader's stop-gap for tracked seed files).
 
 Since gh-1583 slice 3 no writer produces files there: the OpenVSP importer inserts rows, so an
 airfoil it generates is found by name regardless of the working directory. See
@@ -18,13 +18,11 @@ from app.db import session as session_module
 from app.models.airfoil import AirfoilModel
 
 
-def test_airfoils_dir_is_single_absolute_path_across_modules():
-    from app.api.v2.endpoints import airfoils as api_airfoils
+def test_airfoils_dir_is_single_absolute_path_for_the_reader():
     from app.core.config import AIRFOILS_DIR as canonical
     from app.services import airfoil_service
 
     assert canonical.is_absolute()
-    assert api_airfoils.AIRFOILS_DIR == canonical, "API serving dir diverged"
     assert airfoil_service.AIRFOILS_DIR == canonical, "airfoil reader dir diverged"
 
 

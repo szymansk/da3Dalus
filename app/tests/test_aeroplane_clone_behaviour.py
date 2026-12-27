@@ -1164,7 +1164,13 @@ class TestCloneKeepsRibDihedral:
     def test_snapshot_keeps_dihedral(self, db_session):
         from app.services import aeroplane_version_service as versions
 
+        from app.services import airfoil_service
+
         src = _build_source(db_session)
+        # A version holds only closed airfoils (gh-1583).
+        airfoil_service.create_airfoil(
+            db_session, "naca2412", [[1.0, 0.0], [0.5, 0.06], [0.0, 0.0], [0.5, -0.03]], closed=True
+        )
         expected = _set_rib_dihedrals(db_session, src)
         snap = versions.snapshot(db_session, src.id, "v1")
         assert _rib_dihedrals(snap) == expected

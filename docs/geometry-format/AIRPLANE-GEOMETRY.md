@@ -295,12 +295,13 @@ designation) or the contour itself:
   the two trailing-edge points differ slightly in x as well, e.g. `naca2412` starts at
   (1.00008, +0.00126)). A reader that keeps the name instead of the inline contour must
   reproduce exactly this generator and these conventions. `airfoils: "reference"` keeps the
-  designation string; any string that is neither a file the application resolves nor a
-  designation the kernel accepts stays as it is in both modes.
+  designation string; any string that is neither an airfoil the application resolves nor a
+  designation the kernel accepts is an error naming the airfoil in both modes (the state hash is made over the inline
+  document, and a document never carries a name where the coordinates belong).
 - **Round trip.** `put_geometry` does not recognise a contour that equals a designation's: it
-  stores it as a content-named file like any other inline contour. The copy therefore reads back
+  stores it as a content-named airfoil (a closed row of the airfoil table) like any other inline contour. The copy therefore reads back
   the same inline document (and, renamed back, the same `geometry_sha256`), while its
-  `airfoils: "reference"` document names the file `./components/airfoils/airfoil-<12 hex>.dat`
+  `airfoils: "reference"` document names the airfoil `airfoil-<12 hex>`
   where the original named `naca0012`; the designation is lost in the copy, the contour is not.
 
 ---

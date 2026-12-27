@@ -30,8 +30,8 @@ vi.mock("swr", () => ({
     data: {
       count: 2,
       airfoils: [
-        { airfoil_name: "e423", file_name: "e423.dat" },
-        { airfoil_name: "naca0015", file_name: "naca0015.dat" },
+        { airfoil_name: "e423", content_hash: "h-e423", release_state: "closed" },
+        { airfoil_name: "naca0015", content_hash: "h-naca0015", release_state: "closed" },
       ],
     },
     error: null,
