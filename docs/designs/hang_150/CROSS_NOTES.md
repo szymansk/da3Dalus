@@ -102,3 +102,41 @@ Kernel of 2026-12-28 (main c142de7e, WITHOUT the fix for #1637, so the lateral v
 
 The touchdown trim is an inviscid upper bound (see the flap cross-check on da3Dalus-plugins#15); why it rises with the longer arm was not investigated.
 Tip-to-tip span is unchanged at 1.499 m. Not recomputed: drive quantities, ballast cases, hinge moments.
+
+## Variant HANG_150_V3 (2026-12-28)
+
+`hang_150_v3.airplane.json` is `HANG_150_V2` with a smaller horizontal tail, a new balance and WORKING VALUES for the loads. It is a
+variant for the comparison round on da3Dalus-plugins#15 (the simulation side relays the maintainer's sentence "ihr könnt mehrere Optionen
+frei evaluieren"); the maintainer has confirmed neither the variant nor the loads.
+
+| change | HANG_150_V2 | HANG_150_V3 |
+|---|---|---|
+| `horizontal_tail` | half span 153 mm, chord 110 -> 65 mm, 2.68 dm^2 | half span 141.1 mm, chord 101.4 -> 59.9 mm, 2.28 dm^2 (-15 %), trailing edge at the boom end |
+| tail structure mass | 12 g | 10.2 g (scaled with area) |
+| total mass | 0.7753 kg | 0.7735 kg |
+| battery x | 0.154 m | 0.137 m |
+| `xyz_ref` x | 0.2255 m | 0.2217 m |
+| `design_requirements.loads` | +15 / -7 (assumption) | **+30 / -20 (ASSUMPTION, working values proposed by the simulation side)** |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 32db740c...b2bb. Balance CG 0.22172 m. Reference point by the same rule as
+before (10.4 % static margin in the most forward world); the simulation side had proposed 0.2211 m, the rule gives 0.2217 m.
+The battery (74 mm long, ESTIMATE) now sits at x 0.100 to 0.174 m and overlaps receiver and tail servos; the pod is not redrawn yet.
+
+Kernel of 2026-12-28 (main, without the fix for #1637):
+
+| quantity | HANG_150_CROSS | HANG_150_V2 | HANG_150_V3 |
+|---|---|---|---|
+| neutral point textbook / pappas / avl (m) | 0.2360 / 0.2485 / 0.2430 | 0.2404 / 0.2552 / 0.2482 | 0.2366 / 0.2495 / 0.2432 |
+| static margin at `xyz_ref` | 10.4 / 19.1 / 15.3 % | 10.4 / 20.8 / 15.9 % | 10.4 / 19.4 / 15.0 % |
+| horizontal tail volume | 0.474 .. 0.485 | 0.560 .. 0.574 | 0.485 .. 0.495 |
+| vertical tail volume | 0.0266 .. 0.0273 | 0.0403 .. 0.0414 | 0.0407 .. 0.0416 |
+| stall speed (m/s) | 7.35 | 7.38 | 7.42 |
+| best-glide speed (m/s) / L/D max | 9.97 / 20.50 | 9.98 / 20.40 | 9.98 / 20.52 |
+| weathercock stability (`-md`) | 0.0515 .. 0.0535 | 0.0837 .. 0.0866 | 0.0847 .. 0.0872 |
+| dihedral effect (`-md`) | -0.107 | -0.077 | -0.077 |
+| spiral doubling time (s) | 9.8 .. 10.1 | 5.9 .. 6.0 | 5.9 .. 6.0 |
+| elevator trim at best glide, measured CG (deg) | -1.15 | -0.43 | -1.09 |
+| elevator trim touchdown, flap 30 deg (deg) | 12.0 / 15.7 / 14.1 | 13.5 / 17.2 / 15.5 | 12.1 / 15.7 / 13.9 |
+| roll rate at approach (deg/s) | 243.4 | 244.7 | 244.7 |
+
+The touchdown trim is back at the level of `HANG_150_CROSS`, as the simulation side predicted (the rise in V2 came from the CG moving aft).
