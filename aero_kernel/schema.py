@@ -103,6 +103,7 @@ WARNING_CATALOGUE: Mapping[str, WarningSeverity] = {
     "mach_beyond_validity": WarningSeverity.ERROR,
     "minimum_sink_stall_limited": WarningSeverity.NOTICE,
     "avl_body_equivalent_round": WarningSeverity.NOTICE,
+    "avl_joint_strips_unmatched": WarningSeverity.NOTICE,
     "spiral_halving_time_reported": WarningSeverity.NOTICE,
     "fuselage_section_equivalent": WarningSeverity.NOTICE,
     "canopy_merged_into_fuselage": WarningSeverity.NOTICE,

@@ -157,6 +157,7 @@ class TestKernelWarning:
             "powered_limit_declared": WarningSeverity.NOTICE,
             "powered_speeds_skipped": WarningSeverity.NOTICE,
             "optimum_at_domain_bound": WarningSeverity.WARNING,
+            "avl_joint_strips_unmatched": WarningSeverity.NOTICE,
         }
 
     def test_carries_world_and_json_detail(self) -> None:

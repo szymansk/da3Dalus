@@ -42,9 +42,11 @@ __all__ = [
     "ROLL_CONTROL",
     "SLIVER_STEPS",
     "MeshControl",
+    "MeshJoint",
     "MeshSection",
     "MeshSurface",
     "OmittedFront",
+    "join_components",
     "mesh_surfaces",
     "root_station",
     "section_at",
@@ -721,3 +723,124 @@ def mesh_surfaces(
             )
         )
     return tuple(surfaces)
+
+
+class MeshJoint(BaseModel):
+    """Two surfaces that touch and therefore share one AVL component (gh-1637).
+
+    The strips of the two surfaces at the joint line up (``avl_doc.txt:1090-1098``) only if the
+    chord of the end station of one equals the chord of the surface it stands on there and the
+    leading edges agree; chordwise vortices are placed in fractions of the chord.
+
+    Attributes:
+        first: Name of the surface whose end station touches the other.
+        second: Name of the surface it touches.
+        chord_difference_m: Chord of the end station minus the chord of the other surface at that
+            point, absolute, in m.
+        leading_edge_offset_m: Distance in x between the two leading edges there, in m.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    first: str
+    second: str
+    chord_difference_m: float
+    leading_edge_offset_m: float
+
+
+def _sheets(surface: MeshSurface) -> list[list[MeshSection]]:
+    """The station lines a surface occupies: itself and, if AVL mirrors it, its mirror image."""
+    sheets = [list(surface.sections)]
+    if surface.symmetric:
+        sheets.append([s.model_copy(update={"y": -s.y}) for s in surface.sections])
+    return sheets
+
+
+def _touch(
+    end: MeshSection, strip: tuple[MeshSection, MeshSection], tolerance: float
+) -> MeshJoint | None:
+    """The joint if ``end`` lies on ``strip`` in the y-z plane and their chords overlap in x."""
+    near, far = strip
+    dy, dz = far.y - near.y, far.z - near.z
+    length_sq = dy * dy + dz * dz
+    t = 0.0 if length_sq == 0.0 else ((end.y - near.y) * dy + (end.z - near.z) * dz) / length_sq
+    t = min(max(t, 0.0), 1.0)
+    if math.hypot(end.y - (near.y + t * dy), end.z - (near.z + t * dz)) > tolerance:
+        return None
+    x_le = near.x + t * (far.x - near.x)
+    chord = near.chord + t * (far.chord - near.chord)
+    overlap = min(end.x + end.chord, x_le + chord) - max(end.x, x_le)
+    if overlap <= tolerance:
+        return None
+    return MeshJoint(
+        first="",
+        second="",
+        chord_difference_m=abs(end.chord - chord),
+        leading_edge_offset_m=abs(end.x - x_le),
+    )
+
+
+def _joint(a: MeshSurface, b: MeshSurface, tolerance: float) -> MeshJoint | None:
+    """The joint if an end station (root or tip) of ``a`` lies on ``b``, else ``None``."""
+    for sheet in _sheets(a):
+        for end in (sheet[0], sheet[-1]):
+            for other in _sheets(b):
+                for strip in pairwise(other):
+                    found = _touch(end, strip, tolerance)
+                    if found is not None:
+                        return found.model_copy(update={"first": a.name, "second": b.name})
+    return None
+
+
+def join_components(
+    surfaces: Sequence[MeshSurface], join_tolerance_m: float
+) -> tuple[tuple[MeshSurface, ...], tuple[MeshJoint, ...]]:
+    """Give touching surfaces one AVL ``COMPONENT`` and every other surface its own (gh-1637).
+
+    A surface touches another if its root or tip station lies on the other within
+    ``join_tolerance_m`` in the y-z plane (a fin on a tail, a winglet on a wing tip) and the two
+    chords overlap in x. AVL applies a finite vortex core to the influence between surfaces of
+    different components and "this would seriously corrupt the calculation" for a T-tail or a
+    winglet (``avl_doc.txt:403-416``). Surfaces that already share a component (the pieces of a
+    surface split at its hinge, the halves of a wing) keep sharing one. The components are numbered
+    from 1 in the order the groups first appear, so no surface takes AVL's default (its index).
+
+    Args:
+        surfaces: The mesh in file order.
+        join_tolerance_m: Two positions closer than this (m) are the same point (canon rule
+            ``hinge-line-continuity``).
+
+    Returns:
+        The surfaces with their components set, and the joints found (one per touching pair).
+    """
+    parent = list(range(len(surfaces)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(i: int, j: int) -> None:
+        parent[max(find(i), find(j))] = min(find(i), find(j))
+
+    first_with: dict[int, int] = {}
+    for i, surface in enumerate(surfaces):
+        if surface.component is not None:
+            union(i, first_with.setdefault(surface.component, i))
+    joints: list[MeshJoint] = []
+    for i, a in enumerate(surfaces):
+        for j in range(i + 1, len(surfaces)):
+            b = surfaces[j]
+            if a.component is not None and a.component == b.component:
+                continue
+            joint = _joint(a, b, join_tolerance_m) or _joint(b, a, join_tolerance_m)
+            if joint is not None:
+                union(i, j)
+                joints.append(joint)
+    numbers: dict[int, int] = {}
+    joined = tuple(
+        surface.model_copy(update={"component": numbers.setdefault(find(i), len(numbers) + 1)})
+        for i, surface in enumerate(surfaces)
+    )
+    return joined, tuple(joints)

@@ -45,7 +45,9 @@ from aero_kernel.solvers.avl_mesh import (
     MIN_REST_STRIPS,
     ROLL_CONTROL,
     SLIVER_STEPS,
+    MeshJoint,
     MeshSurface,
+    join_components,
     mesh_surfaces,
     split_at_hinge,
 )
@@ -347,6 +349,37 @@ def _unchecked_warning(what: str, n_chord: int, n_span: int, reason: str) -> Ker
         f"The refined mesh {cause}, so the convergence of the {what} could not be checked.",
         detail={"n_chord": n_chord, "n_span": n_span, "reason": reason},
     )
+
+
+def _joint_warnings(joints: tuple[MeshJoint, ...], tolerance_m: float) -> list[KernelWarning]:
+    """One notice per joint of touching surfaces whose strips do not line up (ADR 0020, gh-1637).
+
+    Touching surfaces share one component (no finite core between them, ``avl_doc.txt:403-416``); the
+    strips at the joint line up (``avl_doc.txt:1090-1098``) only where the chord and the leading edge
+    of the end station agree with the surface it stands on. Where they do not, the run is declared.
+    """
+    unmatched: dict[tuple[str, float, float], MeshJoint] = {}
+    for j in joints:  # the halves of one joint say the same: one notice
+        if max(j.chord_difference_m, j.leading_edge_offset_m) > tolerance_m:
+            key = (j.second, round(j.chord_difference_m, 9), round(j.leading_edge_offset_m, 9))
+            unmatched.setdefault(key, j)
+    return [
+        KernelWarning.of(
+            "avl_joint_strips_unmatched",
+            f"the surface {j.first!r} touches the surface {j.second!r} and the two share one AVL "
+            f"component, but at the joint their chords differ by {j.chord_difference_m:.4g} m and "
+            f"their leading edges by {j.leading_edge_offset_m:.4g} m, so the chordwise vortices of "
+            "the two do not line up there; the interaction of the two is less well resolved "
+            "(AVL's rule that lined-up surfaces need the same vortex spacing)",
+            detail={
+                "first": j.first,
+                "second": j.second,
+                "chord_difference_m": j.chord_difference_m,
+                "leading_edge_offset_m": j.leading_edge_offset_m,
+            },
+        )
+        for j in unmatched.values()
+    ]
 
 
 def _body_warnings(bodies: tuple[MeshBody, ...]) -> list[KernelWarning]:
@@ -849,11 +882,15 @@ class AvlAdapter(SolverAdapter):
             return numbers.setdefault(airfoil, len(numbers))
 
         join = self.join_tolerance_m()
-        declared = mesh_surfaces(airplane, N_SPAN, number, join_tolerance_m=join)
-        refined = mesh_surfaces(airplane, N_SPAN * REFINE_FACTOR, number, join_tolerance_m=join)
+        declared, joints = join_components(
+            mesh_surfaces(airplane, N_SPAN, number, join_tolerance_m=join), join
+        )
+        refined, _ = join_components(
+            mesh_surfaces(airplane, N_SPAN * REFINE_FACTOR, number, join_tolerance_m=join), join
+        )
         contours = await self._contours(tuple(numbers))
         first = await self._run(declared, contours, N_CHORD, N_SPAN, cl, reference)
-        warnings: list[KernelWarning] = []
+        warnings: list[KernelWarning] = _joint_warnings(joints, join)
         n_chord, n_span = N_CHORD * REFINE_FACTOR, N_SPAN * REFINE_FACTOR
         try:
             second = await self._run(refined, contours, n_chord, n_span, cl, reference)
@@ -912,7 +949,10 @@ class AvlAdapter(SolverAdapter):
         def number(airfoil: Airfoil) -> int:
             return numbers.setdefault(airfoil, len(numbers))
 
-        surfaces = mesh_surfaces(airplane, N_SPAN, number, join_tolerance_m=self.join_tolerance_m())
+        join = self.join_tolerance_m()
+        surfaces, _ = join_components(
+            mesh_surfaces(airplane, N_SPAN, number, join_tolerance_m=join), join
+        )
         if not surfaces[0].symmetric:
             raise FormulaError(
                 ErrorCategory.UNSUPPORTED_CONFIGURATION,
@@ -1010,7 +1050,9 @@ class AvlAdapter(SolverAdapter):
         join = self.join_tolerance_m()
         refined_split = (SPLIT_N_CHORD[0] * REFINE_FACTOR, SPLIT_N_CHORD[1] * REFINE_FACTOR)
 
-        def driven(n_span: int, split: tuple[int, int]) -> tuple[MeshSurface, ...]:
+        def driven(
+            n_span: int, split: tuple[int, int]
+        ) -> tuple[tuple[MeshSurface, ...], tuple[MeshJoint, ...]]:
             main, *others = mesh_surfaces(
                 airplane,
                 n_span,
@@ -1019,10 +1061,10 @@ class AvlAdapter(SolverAdapter):
                 drive_flaps=bool(flaps),
                 join_tolerance_m=join,
             )
-            return (*split_at_hinge(main, split), *others)
+            return join_components((*split_at_hinge(main, split), *others), join)
 
-        declared = driven(N_SPAN, SPLIT_N_CHORD)
-        refined = driven(N_SPAN * REFINE_FACTOR, refined_split)
+        declared, joints = driven(N_SPAN, SPLIT_N_CHORD)
+        refined, _ = driven(N_SPAN * REFINE_FACTOR, refined_split)
         contours = await self._contours(tuple(numbers))
         xyz_ref = airplane.xyz_ref
         first = await self._run_roll(
@@ -1039,6 +1081,7 @@ class AvlAdapter(SolverAdapter):
                     detail={"p_hat": first.p_hat, "limit": roll_limit},
                 )
             )
+        warnings.extend(_joint_warnings(joints, join))
         n_chord, n_span = N_CHORD * REFINE_FACTOR, N_SPAN * REFINE_FACTOR
         try:
             second = await self._run_roll(
@@ -1112,17 +1155,15 @@ class AvlAdapter(SolverAdapter):
         def number(airfoil: Airfoil) -> int:
             return numbers.setdefault(airfoil, len(numbers))
 
+        join = self.join_tolerance_m()
         surfaces = mesh_surfaces(
-            airplane,
-            N_SPAN,
-            number,
-            drive_flaps=bool(flaps),
-            join_tolerance_m=self.join_tolerance_m(),
+            airplane, N_SPAN, number, drive_flaps=bool(flaps), join_tolerance_m=join
         )
         if flaps:
             # a held flap splits the wing at its hinge, as for the steady roll (Drela's rule 3)
             main, *others = surfaces
             surfaces = (*split_at_hinge(main, SPLIT_N_CHORD), *others)
+        surfaces, joints = join_components(surfaces, join)
         bodies = mesh_bodies(airplane)
         contours = await self._contours(tuple(numbers))
         xyz_ref = (x_cg, airplane.xyz_ref[1], airplane.xyz_ref[2])
@@ -1158,7 +1199,11 @@ class AvlAdapter(SolverAdapter):
             c_n_p=output.c_n_p,
             c_l_r=output.c_l_r,
             c_n_r=output.c_n_r,
-            warnings=(*_flap_warnings(flaps), *_body_warnings(bodies)),
+            warnings=(
+                *_flap_warnings(flaps),
+                *_body_warnings(bodies),
+                *_joint_warnings(joints, join),
+            ),
         )
 
     async def hinge_moments(
@@ -1235,6 +1280,9 @@ class AvlAdapter(SolverAdapter):
                 "a device belongs to the segment that starts at its rib; give it a rib to end on",
                 parameter="airplane",
             )
+        join = self.join_tolerance_m()
+        surfaces, joints = join_components(mesh.surfaces, join)
+        mesh = mesh.model_copy(update={"surfaces": surfaces})
         bodies = mesh_bodies(airplane)  # the fuselages as in the lateral run, one reuse
         contours = await self._contours(tuple(numbers))
         order = control_order(mesh.surfaces)
@@ -1277,6 +1325,7 @@ class AvlAdapter(SolverAdapter):
             warnings=(
                 *_body_warnings(bodies),
                 *_omission_warnings(mesh.omitted),
+                *_joint_warnings(joints, join),
                 *_axis_warnings(mesh.axis_at_leading_edge),
                 *warnings,
             ),
@@ -1346,10 +1395,12 @@ class AvlAdapter(SolverAdapter):
                 "a device belongs to the segment that starts at its rib; give it a rib to end on",
                 parameter="airplane",
             )
+        join = self.join_tolerance_m()
+        surfaces, joints = join_components(mesh.surfaces, join)
         contours = await self._contours(tuple(numbers))
-        order = control_order(mesh.surfaces)
+        order = control_order(surfaces)
         stdout = await self._execute(
-            mesh.surfaces,
+            surfaces,
             contours,
             (N_CHORD, N_SPAN),
             avl_trim_commands(cl, CORE_RATIO, order=order, flap_deg=flap_deg),
@@ -1365,7 +1416,11 @@ class AvlAdapter(SolverAdapter):
             cm_alpha=output.cm_alpha,
             cl_delta=output.cl_delta,
             cm_delta=output.cm_delta,
-            warnings=(*_flap_warnings(flaps), *_omission_warnings(mesh.omitted)),
+            warnings=(
+                *_flap_warnings(flaps),
+                *_omission_warnings(mesh.omitted),
+                *_joint_warnings(joints, join),
+            ),
         )
 
     @staticmethod

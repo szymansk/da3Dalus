@@ -14,6 +14,7 @@ from aero_kernel.schema import WarningSeverity
 from aero_kernel.solvers.avl import AvlAdapter, AvlLateral, Contour
 from aero_kernel.tests.formula_builders import all_near
 from aero_kernel.tests.np_builders import CONVENTIONAL, airplane_with
+from aero_kernel.tests.test_avl_mesh import airplane as fin_on_tail
 from aero_kernel.tests.test_solvers_avl_flap import FLAP, device, wing
 
 SCRIPT = """#!{python}
@@ -188,3 +189,39 @@ async def test_a_flap_without_an_echo_is_a_defect_of_ours(fake: Path) -> None:
     airplane = flapped()
     with pytest.raises(RuntimeError, match="echoed the flap at None"):
         await lateral(airplane)
+
+
+def cross_tail() -> AirplaneGeometry:
+    """The mesh test's main wing, tail and a fin standing on the tail root (gh-1637)."""
+    return fin_on_tail()
+
+
+@pytest.mark.asyncio
+async def test_a_fin_standing_on_the_tail_is_one_component_with_it_and_the_joint_is_declared(
+    fake: Path,
+) -> None:
+    found = await lateral(cross_tail())
+    seen = json.loads((fake / "seen.json").read_text())["geometry"].splitlines()
+    names = [seen[i + 1] for i, line in enumerate(seen) if line == "SURFACE"]
+    comps = [int(seen[i + 1]) for i, line in enumerate(seen) if line == "COMPONENT"]
+    assert (
+        len(comps) == len(names) == 3
+    )  # every surface declares its component, none takes a default
+    by_name = dict(zip(names, comps, strict=True))
+    assert by_name["Fin"] == by_name["Tail"] != by_name["Main"]
+    # the fin's root chord (0.12 m) is not the tail's (0.10 m): declared, not silent (ADR 0020)
+    (warning,) = found.warnings
+    assert warning.code == "avl_joint_strips_unmatched"
+    assert warning.severity is WarningSeverity.NOTICE
+    assert warning.detail["second"] == "Tail" or warning.detail["first"] == "Tail"
+
+
+@pytest.mark.asyncio
+async def test_a_conventional_airplane_without_touching_surfaces_has_separate_components(
+    fake: Path,
+) -> None:
+    found = await lateral()
+    seen = json.loads((fake / "seen.json").read_text())["geometry"].splitlines()
+    comps = [int(seen[i + 1]) for i, line in enumerate(seen) if line == "COMPONENT"]
+    assert comps == [1, 2]
+    assert found.warnings == ()
