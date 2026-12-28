@@ -61,3 +61,44 @@ Not computed here: sustained turn, climb over mass, `hinge-moment` (needs `flap-
 ## Variant HANG_150_CROSS_TIP (2026-12-28)
 
 `hang_150_cross_tip.airplane.json` is `HANG_150_CROSS` with one change, asked for by the construction side: the four bent-up winglet segments of `main_wing` (ribs 8 to 11) carry `x_sec_type: tip`, `tip_type: round`, the format's mark for a tip segment. Coordinates, chords, airfoils, masses and installations are identical (compared field by field; `put_geometry` accepted it with no violation and no warning). No kernel quantity was recomputed for it. The components document is the one of `HANG_150_CROSS`. A motor bolt circle is not given: the format has no field for it and no datasheet value was looked up.
+
+## Variant HANG_150_V2 (2026-12-28)
+
+`hang_150_v2.airplane.json` is `HANG_150_CROSS_TIP` with three geometry changes and a new balance. The changes were asked for by the
+simulation side on da3Dalus-plugins#15, which relays the maintainer's sentences "CFK-Rohr ... V-form (dehedral) ist nicht notwendig";
+the maintainer has not confirmed this variant, and the loads in `design_requirements` are unchanged (+15 / -7, still an assumption).
+
+| change | HANG_150_CROSS_TIP | HANG_150_V2 |
+|---|---|---|
+| dihedral of `main_wing` (ribs 0 to 8) | 2 deg | 0 deg (z = 12 mm); winglet ribs keep their offsets from rib 8 |
+| boom end / tail position | x = 0.813 m | x = 0.913 m (+100 mm); horizontal tail unchanged in size, moved +100 mm |
+| `vertical_tail` | height 150 mm, chord 130 -> 98 mm, 1.71 dm^2 | height 171.0 mm, chord 148.2 -> 111.7 mm, 2.22 dm^2 (+30 %), trailing edge at the boom end |
+| structure mass | fuselage 148 g, fin 10 g | fuselage 152.3 g (+4.3 g for 100 mm of tube, ESTIMATE 43 g/m), fin 13 g (scaled with area) |
+| total mass | 0.768 kg | 0.7753 kg |
+| battery x | 0.184 m | 0.154 m (-30 mm) |
+| `xyz_ref` x | 0.2211 m | 0.2255 m |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 8aa60938...e39c. Balance CG 0.22553 m (z 6.8 mm).
+The reference point was set for the same static margin as before in the most forward world (10.4 %).
+The battery (74 mm long, ESTIMATE) now sits at x 0.117 to 0.191 m and overlaps the tail servos at x 0.14 m; the pod has to be
+redrawn anyway (the construction side reports the battery does not fit the 42 x 50 mm pod). The components document is the one of `HANG_150_CROSS`.
+
+Kernel of 2026-12-28 (main c142de7e, WITHOUT the fix for #1637, so the lateral values of a fin standing on a tailplane are too low):
+
+| quantity | HANG_150_CROSS | HANG_150_V2 |
+|---|---|---|
+| neutral point textbook / pappas / avl (m) | 0.2360 / 0.2485 / 0.2430 | 0.2404 / 0.2552 / 0.2482 |
+| static margin at `xyz_ref` | 10.4 / 19.1 / 15.3 % | 10.4 / 20.8 / 15.9 % |
+| horizontal tail volume | 0.474 .. 0.485 | 0.560 .. 0.574 |
+| vertical tail volume | 0.0266 .. 0.0273 | 0.0403 .. 0.0414 |
+| stall speed (m/s) | 7.35 | 7.38 |
+| best-glide speed (m/s) / L/D max | 9.97 / 20.50 | 9.98 / 20.40 |
+| weathercock stability (`-md`) | 0.0515 .. 0.0535 | 0.0837 .. 0.0866 |
+| dihedral effect (`-md`) | -0.1066 .. -0.1067 | -0.0766 .. -0.0767 |
+| spiral doubling time (s) | 9.8 .. 10.1 | 5.9 .. 6.0 |
+| elevator trim at best glide, measured CG (deg) | -1.15 | -0.43 |
+| elevator trim touchdown, flap 30 deg (deg) | 12.0 / 15.7 / 14.1 | 13.5 / 17.2 / 15.5 |
+| roll rate at approach (deg/s, aileron 20 deg) | 243.4 | 244.7 |
+
+The touchdown trim is an inviscid upper bound (see the flap cross-check on da3Dalus-plugins#15); why it rises with the longer arm was not investigated.
+Tip-to-tip span is unchanged at 1.499 m. Not recomputed: drive quantities, ballast cases, hinge moments.
