@@ -140,3 +140,29 @@ Kernel of 2026-12-28 (main, without the fix for #1637):
 | roll rate at approach (deg/s) | 243.4 | 244.7 | 244.7 |
 
 The touchdown trim is back at the level of `HANG_150_CROSS`, as the simulation side predicted (the rise in V2 came from the CG moving aft).
+
+## Variant HANG_150_V4 (2026-12-28), PROPOSAL for the pod
+
+`hang_150_v4.airplane.json` is `HANG_150_V3` with a new pod drawn around the installation list of the construction side
+(da3Dalus-plugins#15, comment of 2026-12-28 18:44 UTC; assumptions there: printed shell, 1.2 mm wall, wing halves plugged into the side,
+joiner sleeve across the pod at x 205..215 mm). Wings, tails, masses, loads and `xyz_ref` are those of V3. It is step 2 of the order agreed on
+that issue (inner size, outer shape, simulation, agreement of all three, then the maintainer); nobody has agreed to it yet.
+
+Pod sections (x mm: width x height, exponent n): 8: 28 x 28, 2 | 15: 34 x 34, 2 | 30: 35 x 35, 2 | 60 and 175: 43 x 50, 2.5 (constant, battery travel) |
+215: 38 x 44, 2.5 | 262: 30 x 34, 2 | 285: 24 x 26, 2 | 320: boom 10 mm. Before: largest section 42 x 50 at x 180, n 2, boom from 320 mm as well.
+
+Installations (sizes from the construction side's list, sources there):
+| part | x of the centre (mm) | size (mm) |
+|---|---|---|
+| motor | 35 (unchanged) | 40.5 x 28.8 x 28.8 |
+| battery, standing on edge | **95** (was 137) | 72 x 22 x 36 |
+| ESC | 193 (was 75) | 42 x 24 x 11 |
+| elevator servo / rudder servo, one behind the other | 226.5 / 250.5 (were 140, side by side) | 22.8 x 11.6 x 24 |
+| receiver | 273.5 (was 110) | 21.1 x 17 x 7.3 |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 5d055042...04d8. Balance CG 0.22168 m at 0.7735 kg.
+**Open point: the battery ends up at x 59..131 mm, i.e. at the front end of the 60..175 mm travel (1 mm beyond it); there is no travel left to
+move the CG further forward.** A nose about 20 mm longer or a lighter tail end would give the reserve back; not done here.
+The fuselage structure mass (152.3 g) was NOT re-estimated for the new shell. Kernel values equal V3 within rounding (neutral point
+0.2366 / 0.2495 / 0.2432 m, L/D max 20.45, stall 7.41 m/s, weathercock 0.0854 .. 0.0878, spiral doubling 6.0 s); the kernel does not model
+the fuselage in the longitudinal quantities (`fuselage_not_modelled`), so the drag of the wider pod is not in these numbers.
