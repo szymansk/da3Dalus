@@ -166,3 +166,26 @@ move the CG further forward.** A nose about 20 mm longer or a lighter tail end w
 The fuselage structure mass (152.3 g) was NOT re-estimated for the new shell. Kernel values equal V3 within rounding (neutral point
 0.2366 / 0.2495 / 0.2432 m, L/D max 20.45, stall 7.41 m/s, weathercock 0.0854 .. 0.0878, spiral doubling 6.0 s); the kernel does not model
 the fuselage in the longitudinal quantities (`fuselage_not_modelled`), so the drag of the wider pod is not in these numbers.
+
+## Variant HANG_150_V5 (2026-12-28), PROPOSAL
+
+`hang_150_v5.airplane.json` is `HANG_150_V4` (same pod, wings, tails, loads, `xyz_ref`) with the fuselage mass of the construction side
+and the balance redone. Nobody has agreed to it yet; the maintainer has not chosen the build method of the pod.
+
+| change | HANG_150_V4 | HANG_150_V5 |
+|---|---|---|
+| fuselage structure mass | 152.3 g at x 280 mm (my lump estimate) | 77.9 g at x 308 mm = shell 35.4 g at 149 mm (1.2 mm LW-PLA, density 0.75 g/cm^3 ASSUMPTION), boom tube 10x8 27.5 g at 599 mm, firewall / tray / sleeve / ribs / magnets about 15 g at 150 mm (ESTIMATE); all three from da3Dalus-plugins#15, 2026-12-28 19:51 UTC |
+| total mass | 0.7735 kg | 0.6991 kg |
+| elevator / rudder servo x | 226.5 / 250.5 mm | 229.5 / 253.5 mm (+3 mm, clear of the joiner sleeve) |
+| battery x (centre) | 95 mm | 114 mm; the battery spans x 78..150 mm, 18 mm behind the front end of its travel (60 mm) |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 c789e503...c99b. Balance CG 0.22165 m.
+Correction of a statement of mine on the issue: I had written the battery would have to move further forward; the removed mass (74.4 g)
+sat at x 251 mm, behind the CG, so the CG moves forward (218.7 mm with the battery left at 95 mm) and the battery moves back. The simulation
+side found this. No longer nose is needed. Sensitivity: 10 g more at the tail end (x 880 mm) costs about 60 mm of battery travel.
+
+Kernel at 0.6991 kg (main, without the fix for #1637): neutral point and static margin as V3/V4 (10.4 / 19.4 / 15.0 %); stall 7.06 m/s
+(7.41); best-glide speed 9.39 m/s (9.97), L/D max 20.03 (20.45); spiral doubling 5.5 s; touchdown trim 12.1 / 15.7 / 13.9 deg;
+roll rate at approach 232 deg/s (245; the approach speed is lower). New warning on `stall-speed`: `reynolds_outside_band_at_device`.
+The loads +30 / -20 are still the working values; with the lower mass the same n means about 10 % less force, and full elevator at a given
+speed gives a higher n (the simulation side estimates 34 g instead of 30.6 g at 45 m/s).
