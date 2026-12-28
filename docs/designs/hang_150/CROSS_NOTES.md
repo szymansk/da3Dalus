@@ -58,3 +58,6 @@ No refusal; `put_geometry` 0 violations/warnings. No new warning code. Differenc
 `warning:reynolds_outside_band` (the 18 mm winglet surface of HANG_150 left the band; now the winglet is a section of the wing).
 Unchanged in both: `avl_mesh_not_converged`, `fuselage_not_modelled`, `flap_confidence_low`, `avl_roll_rate_beyond_range`, `world_outside_validity` (roll rate).
 Not computed here: sustained turn, climb over mass, `hinge-moment` (needs `flap-deflection-takeoff`; not run).
+## Variant HANG_150_CROSS_TIP (2026-12-28)
+
+`hang_150_cross_tip.airplane.json` is `HANG_150_CROSS` with one change, asked for by the construction side: the four bent-up winglet segments of `main_wing` (ribs 8 to 11) carry `x_sec_type: tip`, `tip_type: round`, the format's mark for a tip segment. Coordinates, chords, airfoils, masses and installations are identical (compared field by field; `put_geometry` accepted it with no violation and no warning). No kernel quantity was recomputed for it. The components document is the one of `HANG_150_CROSS`. A motor bolt circle is not given: the format has no field for it and no datasheet value was looked up.
