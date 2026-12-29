@@ -189,3 +189,29 @@ Kernel at 0.6991 kg (main, without the fix for #1637): neutral point and static 
 roll rate at approach 232 deg/s (245; the approach speed is lower). New warning on `stall-speed`: `reynolds_outside_band_at_device`.
 The loads +30 / -20 are still the working values; with the lower mass the same n means about 10 % less force, and full elevator at a given
 speed gives a higher n (the simulation side estimates 34 g instead of 30.6 g at 45 m/s).
+
+## Variant HANG_150_V6 (2026-12-29), PROPOSAL
+
+`hang_150_v6.airplane.json` is `HANG_150_V5` (same wings, tails, pod, loads, `xyz_ref`) with the tail masses of the construction side, the
+receiver moved onto the ESC and the balance redone. The maintainer has not confirmed any variant; joiner (8 mm spring steel in a 10x8 tube
+behind the spar) and pod build method (printed shell, 1.2 mm wall) are PROVISIONAL working assumptions set on da3Dalus-plugins#15
+(2026-12-29 19:53 UTC), not his decisions.
+
+| change | HANG_150_V5 | HANG_150_V6 |
+|---|---|---|
+| horizontal tail structure mass | 10.2 g (my estimate) | 9.9 g: solid balsa plate 4 mm (two glued 2 mm layers), sized for 9.75 N per half at 45 m/s, wood 8.3 g + covering 1.6 g (da3Dalus-plugins#15, 2026-12-29 21:25 UTC) |
+| vertical tail structure mass | 13.0 g (my estimate) | 9.4 g: same plate, wood 7.8 g + covering 1.6 g; design load 14.5 N at 45 m/s proposed by the simulation side (21:33 UTC), safety 1.73 against 8 MPa |
+| boom mount, horns, linkage ends at the tail | not counted | 5 g at x 880 mm (ESTIMATE of the construction side), added to the fuselage structure entry: 82.9 g at x 342.6 mm (was 77.9 g at 308.1 mm) |
+| receiver | x 273.5 mm, overlapped the rudder servo by 2 mm | on top of the ESC: centre x 185.5 mm, z 9.2 mm; mass stays 10 g (with cable and antenna, ESTIMATE) |
+| battery x (centre) | 114 mm | 114.7 mm; the battery spans x 78.7..150.7 mm, 18.7 mm behind the front end of its travel |
+| total mass | 0.6991 kg | 0.7002 kg |
+
+The tail centres of gravity are unchanged (from the geometry, as before). The wing structure mass stays at 320 g: the construction side
+gives about 186 g of wood and covering, but spar web, cap position and joiner are still open there (ballast case 35.4 Nm; web 3 mm gives
+safety 1.47), so the value is not taken over yet. Flutter of the tail plates is not calculated by anyone.
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 ced6ee2a...b625. Centre of gravity from the document 0.22170 m (= `xyz_ref`).
+Kernel at 0.7002 kg (main, without the fix for #1637), geometry identical to V5: neutral point 0.2366 / 0.2495 m (textbook / Pappas),
+stall 7.07 m/s, best-glide speed 9.40 m/s, L/D max 20.03, weathercock 0.0854 .. 0.0879, dihedral effect -0.0777, spiral doubling
+5.5 .. 5.6 s. Touchdown trim and roll rate at approach were NOT recomputed for this variant (the run lacked the landing inputs); with the
+same geometry and 0.16 % more mass they are those of V5 within rounding.
