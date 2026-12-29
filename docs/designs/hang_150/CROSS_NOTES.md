@@ -215,3 +215,26 @@ Kernel at 0.7002 kg (main, without the fix for #1637), geometry identical to V5:
 stall 7.07 m/s, best-glide speed 9.40 m/s, L/D max 20.03, weathercock 0.0854 .. 0.0879, dihedral effect -0.0777, spiral doubling
 5.5 .. 5.6 s. Touchdown trim and roll rate at approach were NOT recomputed for this variant (the run lacked the landing inputs); with the
 same geometry and 0.16 % more mass they are those of V5 within rounding.
+
+## Variant HANG_150_V7 (2026-12-29), PROPOSAL
+
+`hang_150_v7.airplane.json` is `HANG_150_V6` (same geometry, installations, loads, `xyz_ref`) with the wing structure mass of the
+construction side plus the joiner, and the balance redone. The maintainer has not confirmed any variant; the joiner (8 mm spring steel
+in CFK sleeves 10x8 behind the spar) is still a PROVISIONAL working assumption, not his decision.
+
+| change | HANG_150_V6 | HANG_150_V7 |
+|---|---|---|
+| wing structure mass | 320 g at x 225 mm (my estimate) | 256 g at x 221.0 mm = wing 187 g at x 225 mm (wood 171.5 g with poplar web 4 mm and CFK caps 10x2 under the 1 mm sheeting, sized for 36.3 Nm safe; covering about 15 g ESTIMATE) + joiner 69 g at x 210 mm (steel rod D8 x 159 mm about 63 g, two sleeves about 6 g; ESTIMATE, no supplier values); all from da3Dalus-plugins#15, 2026-12-29 21:54 UTC |
+| battery x (centre) | 114.7 mm | 126.0 mm; the battery spans x 90..162 mm, 30 mm behind the front and 13 mm before the rear end of its travel (60..175 mm) |
+| total mass | 0.7002 kg | 0.6362 kg |
+
+The x position of the wing's own centre of gravity (225 mm) and its z are still my estimate; the construction side has not given one.
+The exact x of the joiner comes once it is built there (da3Dalus-plugins#94). The spanwise mass distribution is not in the format entry,
+so the roll inertia of the simulation does not see that the joiner mass sits at the centre.
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 984ecda7...91f4. Balance CG 0.22170 m (= `xyz_ref`) at 0.6362 kg.
+Kernel at 0.6362 kg (main, without the fix for #1637): neutral point unchanged (0.2366 / 0.2495 / 0.2431 m); stall 6.75 m/s (7.07);
+best-glide speed 8.88 m/s (9.40), L/D max 19.63 (20.03); weathercock 0.0855 .. 0.0880; dihedral effect -0.0783; spiral doubling
+5.1 .. 5.2 s (5.5 .. 5.6). Warnings: `reynolds_outside_band_at_device` on `stall-speed`, `avl_mesh_not_converged` on the AVL world.
+Touchdown trim and roll rate at approach were not recomputed. The lighter aircraft needs more ballast for the same speed task; with
+ballast to 1.50 kg the spar case (35.4 Nm) is the same as before.
