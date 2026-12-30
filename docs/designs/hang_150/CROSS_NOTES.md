@@ -61,3 +61,211 @@ Not computed here: sustained turn, climb over mass, `hinge-moment` (needs `flap-
 ## Variant HANG_150_CROSS_TIP (2026-12-28)
 
 `hang_150_cross_tip.airplane.json` is `HANG_150_CROSS` with one change, asked for by the construction side: the four bent-up winglet segments of `main_wing` (ribs 8 to 11) carry `x_sec_type: tip`, `tip_type: round`, the format's mark for a tip segment. Coordinates, chords, airfoils, masses and installations are identical (compared field by field; `put_geometry` accepted it with no violation and no warning). No kernel quantity was recomputed for it. The components document is the one of `HANG_150_CROSS`. A motor bolt circle is not given: the format has no field for it and no datasheet value was looked up.
+
+## Variant HANG_150_V2 (2026-12-28)
+
+`hang_150_v2.airplane.json` is `HANG_150_CROSS_TIP` with three geometry changes and a new balance. The changes were asked for by the
+simulation side on da3Dalus-plugins#15, which relays the maintainer's sentences "CFK-Rohr ... V-form (dehedral) ist nicht notwendig";
+the maintainer has not confirmed this variant, and the loads in `design_requirements` are unchanged (+15 / -7, still an assumption).
+
+| change | HANG_150_CROSS_TIP | HANG_150_V2 |
+|---|---|---|
+| dihedral of `main_wing` (ribs 0 to 8) | 2 deg | 0 deg (z = 12 mm); winglet ribs keep their offsets from rib 8 |
+| boom end / tail position | x = 0.813 m | x = 0.913 m (+100 mm); horizontal tail unchanged in size, moved +100 mm |
+| `vertical_tail` | height 150 mm, chord 130 -> 98 mm, 1.71 dm^2 | height 171.0 mm, chord 148.2 -> 111.7 mm, 2.22 dm^2 (+30 %), trailing edge at the boom end |
+| structure mass | fuselage 148 g, fin 10 g | fuselage 152.3 g (+4.3 g for 100 mm of tube, ESTIMATE 43 g/m), fin 13 g (scaled with area) |
+| total mass | 0.768 kg | 0.7753 kg |
+| battery x | 0.184 m | 0.154 m (-30 mm) |
+| `xyz_ref` x | 0.2211 m | 0.2255 m |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 8aa60938...e39c. Balance CG 0.22553 m (z 6.8 mm).
+The reference point was set for the same static margin as before in the most forward world (10.4 %).
+The battery (74 mm long, ESTIMATE) now sits at x 0.117 to 0.191 m and overlaps the tail servos at x 0.14 m; the pod has to be
+redrawn anyway (the construction side reports the battery does not fit the 42 x 50 mm pod). The components document is the one of `HANG_150_CROSS`.
+
+Kernel of 2026-12-28 (main c142de7e, WITHOUT the fix for #1637, so the lateral values of a fin standing on a tailplane are too low):
+
+| quantity | HANG_150_CROSS | HANG_150_V2 |
+|---|---|---|
+| neutral point textbook / pappas / avl (m) | 0.2360 / 0.2485 / 0.2430 | 0.2404 / 0.2552 / 0.2482 |
+| static margin at `xyz_ref` | 10.4 / 19.1 / 15.3 % | 10.4 / 20.8 / 15.9 % |
+| horizontal tail volume | 0.474 .. 0.485 | 0.560 .. 0.574 |
+| vertical tail volume | 0.0266 .. 0.0273 | 0.0403 .. 0.0414 |
+| stall speed (m/s) | 7.35 | 7.38 |
+| best-glide speed (m/s) / L/D max | 9.97 / 20.50 | 9.98 / 20.40 |
+| weathercock stability (`-md`) | 0.0515 .. 0.0535 | 0.0837 .. 0.0866 |
+| dihedral effect (`-md`) | -0.1066 .. -0.1067 | -0.0766 .. -0.0767 |
+| spiral doubling time (s) | 9.8 .. 10.1 | 5.9 .. 6.0 |
+| elevator trim at best glide, measured CG (deg) | -1.15 | -0.43 |
+| elevator trim touchdown, flap 30 deg (deg) | 12.0 / 15.7 / 14.1 | 13.5 / 17.2 / 15.5 |
+| roll rate at approach (deg/s, aileron 20 deg) | 243.4 | 244.7 |
+
+The touchdown trim is an inviscid upper bound (see the flap cross-check on da3Dalus-plugins#15); why it rises with the longer arm was not investigated.
+Tip-to-tip span is unchanged at 1.499 m. Not recomputed: drive quantities, ballast cases, hinge moments.
+
+## Variant HANG_150_V3 (2026-12-28)
+
+`hang_150_v3.airplane.json` is `HANG_150_V2` with a smaller horizontal tail, a new balance and WORKING VALUES for the loads. It is a
+variant for the comparison round on da3Dalus-plugins#15 (the simulation side relays the maintainer's sentence "ihr könnt mehrere Optionen
+frei evaluieren"); the maintainer has confirmed neither the variant nor the loads.
+
+| change | HANG_150_V2 | HANG_150_V3 |
+|---|---|---|
+| `horizontal_tail` | half span 153 mm, chord 110 -> 65 mm, 2.68 dm^2 | half span 141.1 mm, chord 101.4 -> 59.9 mm, 2.28 dm^2 (-15 %), trailing edge at the boom end |
+| tail structure mass | 12 g | 10.2 g (scaled with area) |
+| total mass | 0.7753 kg | 0.7735 kg |
+| battery x | 0.154 m | 0.137 m |
+| `xyz_ref` x | 0.2255 m | 0.2217 m |
+| `design_requirements.loads` | +15 / -7 (assumption) | **+30 / -20 (ASSUMPTION, working values proposed by the simulation side)** |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 32db740c...b2bb. Balance CG 0.22172 m. Reference point by the same rule as
+before (10.4 % static margin in the most forward world); the simulation side had proposed 0.2211 m, the rule gives 0.2217 m.
+The battery (74 mm long, ESTIMATE) now sits at x 0.100 to 0.174 m and overlaps receiver and tail servos; the pod is not redrawn yet.
+
+Kernel of 2026-12-28 (main, without the fix for #1637):
+
+| quantity | HANG_150_CROSS | HANG_150_V2 | HANG_150_V3 |
+|---|---|---|---|
+| neutral point textbook / pappas / avl (m) | 0.2360 / 0.2485 / 0.2430 | 0.2404 / 0.2552 / 0.2482 | 0.2366 / 0.2495 / 0.2432 |
+| static margin at `xyz_ref` | 10.4 / 19.1 / 15.3 % | 10.4 / 20.8 / 15.9 % | 10.4 / 19.4 / 15.0 % |
+| horizontal tail volume | 0.474 .. 0.485 | 0.560 .. 0.574 | 0.485 .. 0.495 |
+| vertical tail volume | 0.0266 .. 0.0273 | 0.0403 .. 0.0414 | 0.0407 .. 0.0416 |
+| stall speed (m/s) | 7.35 | 7.38 | 7.42 |
+| best-glide speed (m/s) / L/D max | 9.97 / 20.50 | 9.98 / 20.40 | 9.98 / 20.52 |
+| weathercock stability (`-md`) | 0.0515 .. 0.0535 | 0.0837 .. 0.0866 | 0.0847 .. 0.0872 |
+| dihedral effect (`-md`) | -0.107 | -0.077 | -0.077 |
+| spiral doubling time (s) | 9.8 .. 10.1 | 5.9 .. 6.0 | 5.9 .. 6.0 |
+| elevator trim at best glide, measured CG (deg) | -1.15 | -0.43 | -1.09 |
+| elevator trim touchdown, flap 30 deg (deg) | 12.0 / 15.7 / 14.1 | 13.5 / 17.2 / 15.5 | 12.1 / 15.7 / 13.9 |
+| roll rate at approach (deg/s) | 243.4 | 244.7 | 244.7 |
+
+The touchdown trim is back at the level of `HANG_150_CROSS`, as the simulation side predicted (the rise in V2 came from the CG moving aft).
+
+## Variant HANG_150_V4 (2026-12-28), PROPOSAL for the pod
+
+`hang_150_v4.airplane.json` is `HANG_150_V3` with a new pod drawn around the installation list of the construction side
+(da3Dalus-plugins#15, comment of 2026-12-28 18:44 UTC; assumptions there: printed shell, 1.2 mm wall, wing halves plugged into the side,
+joiner sleeve across the pod at x 205..215 mm). Wings, tails, masses, loads and `xyz_ref` are those of V3. It is step 2 of the order agreed on
+that issue (inner size, outer shape, simulation, agreement of all three, then the maintainer); nobody has agreed to it yet.
+
+Pod sections (x mm: width x height, exponent n): 8: 28 x 28, 2 | 15: 34 x 34, 2 | 30: 35 x 35, 2 | 60 and 175: 43 x 50, 2.5 (constant, battery travel) |
+215: 38 x 44, 2.5 | 262: 30 x 34, 2 | 285: 24 x 26, 2 | 320: boom 10 mm. Before: largest section 42 x 50 at x 180, n 2, boom from 320 mm as well.
+
+Installations (sizes from the construction side's list, sources there):
+| part | x of the centre (mm) | size (mm) |
+|---|---|---|
+| motor | 35 (unchanged) | 40.5 x 28.8 x 28.8 |
+| battery, standing on edge | **95** (was 137) | 72 x 22 x 36 |
+| ESC | 193 (was 75) | 42 x 24 x 11 |
+| elevator servo / rudder servo, one behind the other | 226.5 / 250.5 (were 140, side by side) | 22.8 x 11.6 x 24 |
+| receiver | 273.5 (was 110) | 21.1 x 17 x 7.3 |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 5d055042...04d8. Balance CG 0.22168 m at 0.7735 kg.
+**Open point: the battery ends up at x 59..131 mm, i.e. at the front end of the 60..175 mm travel (1 mm beyond it); there is no travel left to
+move the CG further forward.** A nose about 20 mm longer or a lighter tail end would give the reserve back; not done here.
+The fuselage structure mass (152.3 g) was NOT re-estimated for the new shell. Kernel values equal V3 within rounding (neutral point
+0.2366 / 0.2495 / 0.2432 m, L/D max 20.45, stall 7.41 m/s, weathercock 0.0854 .. 0.0878, spiral doubling 6.0 s); the kernel does not model
+the fuselage in the longitudinal quantities (`fuselage_not_modelled`), so the drag of the wider pod is not in these numbers.
+
+## Variant HANG_150_V5 (2026-12-28), PROPOSAL
+
+`hang_150_v5.airplane.json` is `HANG_150_V4` (same pod, wings, tails, loads, `xyz_ref`) with the fuselage mass of the construction side
+and the balance redone. Nobody has agreed to it yet; the maintainer has not chosen the build method of the pod.
+
+| change | HANG_150_V4 | HANG_150_V5 |
+|---|---|---|
+| fuselage structure mass | 152.3 g at x 280 mm (my lump estimate) | 77.9 g at x 308 mm = shell 35.4 g at 149 mm (1.2 mm LW-PLA, density 0.75 g/cm^3 ASSUMPTION), boom tube 10x8 27.5 g at 599 mm, firewall / tray / sleeve / ribs / magnets about 15 g at 150 mm (ESTIMATE); all three from da3Dalus-plugins#15, 2026-12-28 19:51 UTC |
+| total mass | 0.7735 kg | 0.6991 kg |
+| elevator / rudder servo x | 226.5 / 250.5 mm | 229.5 / 253.5 mm (+3 mm, clear of the joiner sleeve) |
+| battery x (centre) | 95 mm | 114 mm; the battery spans x 78..150 mm, 18 mm behind the front end of its travel (60 mm) |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 c789e503...c99b. Balance CG 0.22165 m.
+Correction of a statement of mine on the issue: I had written the battery would have to move further forward; the removed mass (74.4 g)
+sat at x 251 mm, behind the CG, so the CG moves forward (218.7 mm with the battery left at 95 mm) and the battery moves back. The simulation
+side found this. No longer nose is needed. Sensitivity: 10 g more at the tail end (x 880 mm) costs about 60 mm of battery travel.
+
+Kernel at 0.6991 kg (main, without the fix for #1637): neutral point and static margin as V3/V4 (10.4 / 19.4 / 15.0 %); stall 7.06 m/s
+(7.41); best-glide speed 9.39 m/s (9.97), L/D max 20.03 (20.45); spiral doubling 5.5 s; touchdown trim 12.1 / 15.7 / 13.9 deg;
+roll rate at approach 232 deg/s (245; the approach speed is lower). New warning on `stall-speed`: `reynolds_outside_band_at_device`.
+The loads +30 / -20 are still the working values; with the lower mass the same n means about 10 % less force, and full elevator at a given
+speed gives a higher n (the simulation side estimates 34 g instead of 30.6 g at 45 m/s).
+
+## Variant HANG_150_V6 (2026-12-29), PROPOSAL
+
+`hang_150_v6.airplane.json` is `HANG_150_V5` (same wings, tails, pod, loads, `xyz_ref`) with the tail masses of the construction side, the
+receiver moved onto the ESC and the balance redone. The maintainer has not confirmed any variant; joiner (8 mm spring steel in a 10x8 tube
+behind the spar) and pod build method (printed shell, 1.2 mm wall) are PROVISIONAL working assumptions set on da3Dalus-plugins#15
+(2026-12-29 19:53 UTC), not his decisions.
+
+| change | HANG_150_V5 | HANG_150_V6 |
+|---|---|---|
+| horizontal tail structure mass | 10.2 g (my estimate) | 9.9 g: solid balsa plate 4 mm (two glued 2 mm layers), sized for 9.75 N per half at 45 m/s, wood 8.3 g + covering 1.6 g (da3Dalus-plugins#15, 2026-12-29 21:25 UTC) |
+| vertical tail structure mass | 13.0 g (my estimate) | 9.4 g: same plate, wood 7.8 g + covering 1.6 g; design load 14.5 N at 45 m/s proposed by the simulation side (21:33 UTC), safety 1.73 against 8 MPa |
+| boom mount, horns, linkage ends at the tail | not counted | 5 g at x 880 mm (ESTIMATE of the construction side), added to the fuselage structure entry: 82.9 g at x 342.6 mm (was 77.9 g at 308.1 mm) |
+| receiver | x 273.5 mm, overlapped the rudder servo by 2 mm | on top of the ESC: centre x 185.5 mm, z 9.2 mm; mass stays 10 g (with cable and antenna, ESTIMATE) |
+| battery x (centre) | 114 mm | 114.7 mm; the battery spans x 78.7..150.7 mm, 18.7 mm behind the front end of its travel |
+| total mass | 0.6991 kg | 0.7002 kg |
+
+The tail centres of gravity are unchanged (from the geometry, as before). The wing structure mass stays at 320 g: the construction side
+gives about 186 g of wood and covering, but spar web, cap position and joiner are still open there (ballast case 35.4 Nm; web 3 mm gives
+safety 1.47), so the value is not taken over yet. Flutter of the tail plates is not calculated by anyone.
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 ced6ee2a...b625. Centre of gravity from the document 0.22170 m (= `xyz_ref`).
+Kernel at 0.7002 kg (main, without the fix for #1637), geometry identical to V5: neutral point 0.2366 / 0.2495 m (textbook / Pappas),
+stall 7.07 m/s, best-glide speed 9.40 m/s, L/D max 20.03, weathercock 0.0854 .. 0.0879, dihedral effect -0.0777, spiral doubling
+5.5 .. 5.6 s. Touchdown trim and roll rate at approach were NOT recomputed for this variant (the run lacked the landing inputs); with the
+same geometry and 0.16 % more mass they are those of V5 within rounding.
+
+## Variant HANG_150_V7 (2026-12-29), PROPOSAL
+
+`hang_150_v7.airplane.json` is `HANG_150_V6` (same geometry, installations, loads, `xyz_ref`) with the wing structure mass of the
+construction side plus the joiner, and the balance redone. The maintainer has not confirmed any variant; the joiner (8 mm spring steel
+in CFK sleeves 10x8 behind the spar) is still a PROVISIONAL working assumption, not his decision.
+
+| change | HANG_150_V6 | HANG_150_V7 |
+|---|---|---|
+| wing structure mass | 320 g at x 225 mm (my estimate) | 256 g at x 221.0 mm = wing 187 g at x 225 mm (wood 171.5 g with poplar web 4 mm and CFK caps 10x2 under the 1 mm sheeting, sized for 36.3 Nm safe; covering about 15 g ESTIMATE) + joiner 69 g at x 210 mm (steel rod D8 x 159 mm about 63 g, two sleeves about 6 g; ESTIMATE, no supplier values); all from da3Dalus-plugins#15, 2026-12-29 21:54 UTC |
+| battery x (centre) | 114.7 mm | 126.0 mm; the battery spans x 90..162 mm, 30 mm behind the front and 13 mm before the rear end of its travel (60..175 mm) |
+| total mass | 0.7002 kg | 0.6362 kg |
+
+The x position of the wing's own centre of gravity (225 mm) and its z are still my estimate; the construction side has not given one.
+The exact x of the joiner comes once it is built there (da3Dalus-plugins#94). The spanwise mass distribution is not in the format entry,
+so the roll inertia of the simulation does not see that the joiner mass sits at the centre.
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 984ecda7...91f4. Balance CG 0.22170 m (= `xyz_ref`) at 0.6362 kg.
+Kernel at 0.6362 kg (main, without the fix for #1637): neutral point unchanged (0.2366 / 0.2495 / 0.2431 m); stall 6.75 m/s (7.07);
+best-glide speed 8.88 m/s (9.40), L/D max 19.63 (20.03); weathercock 0.0855 .. 0.0880; dihedral effect -0.0783; spiral doubling
+5.1 .. 5.2 s (5.5 .. 5.6). Warnings: `reynolds_outside_band_at_device` on `stall-speed`, `avl_mesh_not_converged` on the AVL world.
+Touchdown trim and roll rate at approach were not recomputed. The lighter aircraft needs more ballast for the same speed task; with
+ballast to 1.50 kg the spar case (35.4 Nm) is the same as before.
+
+## Variant HANG_150_V8 (2026-12-30), PROPOSAL: two plugged wing halves
+
+`hang_150_v8.airplane.json` is `HANG_150_V7` (same geometry, loads, `xyz_ref`) with the wing centre as two plugged halves. According to
+the construction side (da3Dalus-plugins#15, 2026-12-30 13:24 UTC) the maintainer chose "two plugged halves" on its decision card; that
+is relayed, he has not said it to the author of this file. Every joiner number is a hand ESTIMATE of the two other sides; the
+construction tool cannot build this centre yet (da3Dalus-plugins#94) and the CFK-on-CFK seam between cap and widening is not proven.
+
+| change | HANG_150_V7 | HANG_150_V8 |
+|---|---|---|
+| wing structure | one entry, 256 g at x 221.0 mm (wing 187 g + joiner 69 g) | three entries with inertia: `main_wing` 215.6 g at x 225.4 mm, z 13.9 mm; `flap` 10.8 g; `aileron` 10.4 g |
+| joiner rod and sleeves | inside the wing entry | own `installations` entry `wing_joiner`: 118 g at x 192 mm, z 12 mm (spring steel D8 x 271 mm about 107 g, two CFK sleeves 10x8 x 120 mm about 11 g) |
+| receiver | on top of the ESC | under the ESC on a printed shelf, z -14.0 .. -6.7 mm |
+| ESC with receiver | x 172 .. 214 mm | 4 mm aft: x 176 .. 218 mm |
+| elevator / rudder servo | x 229.5 / 253.5 mm | 5 mm aft: 234.5 / 258.5 mm (further aft the rudder servo no longer fits the tapering pod: inner half height 11.1 mm at x 280 against 12 mm needed, hand calculation) |
+| battery x (centre) | 126.0 mm | 133.7 mm; spans x 97.7 .. 169.7 mm, **6.3 mm before the ESC** (plug and cable must fit there), 37.7 mm reserve forward |
+| total mass | 0.6362 kg | 0.7350 kg |
+
+`main_wing` entry = bk entry (164.8 g, CG [231.9, 0, 14.4] mm, full tensor) minus the plywood joiner HV1-HV4 (7.23 g as a point mass
+at x 192.6 mm) plus covering 15 g (ESTIMATE, spread like the wood) plus joiner structure 43 g at x 192 mm, z 12 mm (cap widening
+CFK 14x2 about 31 g, extra web wood about 12 g; ESTIMATE; its own inertia taken as a rod of 300 mm along y). Flap and aileron
+tensors come rounded to two digits from the issue; `izz` is set to `ixx + iyy` (0.3 % below the rounded value) because the rounded
+triple fails the format's triangle inequality. Products of inertia of the two devices are not given and entered as 0.
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 77e4c604...594c. Balance CG [0.22171, 0, 0.00776] m at 0.7350 kg.
+Kernel at 0.7350 kg (main, without the fix for #1637): neutral point unchanged; stall 7.23 m/s; best-glide speed 9.67 m/s, L/D max 20.24;
+weathercock 0.0854 .. 0.0879; dihedral effect -0.0774; spiral doubling 5.7 .. 5.8 s. Touchdown trim and roll rate not recomputed.
+
+Open: the battery's aft reserve is only the 6 mm to the ESC, so a build that comes out nose-heavy has no cure by battery travel
+(a tail-heavy one has 38 mm). With ballast in the fuselage the root moment limit of the spar (36.3 Nm safe) allows about 1.2 kg
+(simulation side, computed on V7; not recomputed for this mass distribution).
