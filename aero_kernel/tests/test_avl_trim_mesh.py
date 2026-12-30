@@ -7,6 +7,7 @@ from aero_kernel.solvers.avl_hinge import PITCH_CONTROL, TrimMesh, trim_mesh
 from aero_kernel.solvers.avl_mesh import FLAP_CONTROL, MeshControl
 from aero_kernel.solvers.avl_writer import control_order
 from aero_kernel.tests.hinge_builders import conventional, device, v_tail_plane, wing_document
+from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD
 
 SPLIT = (12, 8)
 
@@ -24,6 +25,7 @@ def mesh_of(airplane: AirplaneGeometry, n_wing: int = 12) -> TrimMesh:
         n_wing,
         number,
         join_tolerance_m=rules.value("hinge-line-continuity", "join_tolerance"),
+        joint_gap_per_chord=JOINT_GAP_PER_CHORD,
         axis_tolerance=rules.value("hinge-moment-axis-straight", "axis_tolerance"),
         split_n_chord=SPLIT,
     )

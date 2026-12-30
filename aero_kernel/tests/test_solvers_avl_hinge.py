@@ -19,6 +19,7 @@ from aero_kernel.solvers.avl import AvlAdapter, AvlHinge, Contour
 from aero_kernel.solvers.avl_hinge import hinge_mesh
 from aero_kernel.solvers.regime import SurfaceSections
 from aero_kernel.tests.hinge_builders import conventional, device
+from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD
 
 # A fake AVL: it echoes every driven control and prints a hinge moment of 0.01 per degree of the
 # control, in AVL's table format; the file it was given is kept for the tests to read.
@@ -301,6 +302,7 @@ async def test_the_moment_of_an_axis_ahead_is_moved_to_it_with_the_strip_forces(
         avl_module.N_SPAN,
         lambda _airfoil: 0,
         join_tolerance_m=rules.value("hinge-line-continuity", "join_tolerance"),
+        joint_gap_per_chord=JOINT_GAP_PER_CHORD,
         axis_tolerance=rules.value("hinge-moment-axis-straight", "axis_tolerance"),
         split_n_chord=avl_module.SPLIT_N_CHORD,
     )

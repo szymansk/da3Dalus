@@ -1,5 +1,5 @@
 {
-  "content_hash": "sha256:67e49ea7ebba137729655572430206608162d7bf2fc920e9014618e9e214778c",
+  "content_hash": "sha256:06d29cb6df3c98985f04d58309a227bbf5661a10941794b603cba93b23823472",
   "importer_version": "1.0.0",
   "namespaces": {
     "calc": {
@@ -7889,6 +7889,31 @@
               "status": "adopted",
               "unit": "1",
               "value": 0.1
+            }
+          }
+        },
+        "avl-surface-joint": {
+          "applies_to": {
+            "formula": "neutral-point",
+            "quantity": null
+          },
+          "codes": [
+            "avl_joint_gap_bridged",
+            "avl_joint_off_station"
+          ],
+          "criterion": "AVL puts a finite vortex core between surfaces of different components (Avl/src/aic.f:96-99: the larger of the core ratio times the chord and twice the core ratio times the strip width; the kernel's core ratio is the solver setting avl_core_ratio) and none inside a component. Between surfaces that stand on each other (a fin on a tail, a winglet on a wing tip) that core damps the interaction and corrupts the calculation (Avl/avl_doc.txt:403-416). Two surfaces are therefore written as one COMPONENT in every AVL run when an end station (root or tip) of one lies no farther from the other, in the y-z plane, than gap_core_radii times the core ratio times the larger of the two chords at the joint, and the two chords overlap in x there. The geometry is written as stored: a gap is not closed, it stays in the lattice; a bridged gap larger than join_tolerance (rule hinge-line-continuity) is declared as the notice avl_joint_gap_bridged with its size and the tolerance. Without the core a trailing leg must not pass a control point closely, so the joint has to be a station of the surface stood on: a surface other than the main wing and the horizontal tail (a fin, a winglet) gets a station where another surface meets it, found on the geometry and not on a mesh; the stations of the main wing and of the horizontal tail follow the wing span, so a joint that falls between two of them is not joined, the finite core stays, and that is declared as the warning avl_joint_off_station. The main wing and the tail surfaces do not overlap in x and so are never joined: the finite core between the wing's wake and the tail is what keeps a tail control point next to a wing trailing leg finite.",
+          "kind": "tool",
+          "on_violation": "warning",
+          "parameters": {
+            "gap_core_radii": {
+              "at_most": null,
+              "basis": "convention",
+              "positive": null,
+              "regime": "regime-independent: a length of AVL's regularisation and of the geometry document, not of the flow; scales with the chord, so it holds from the 0.5 m to the 4 m models of the reference fleet",
+              "source": "PROPOSAL of the da3Dalus agent 2026-12-30, gh-1637, awaiting the maintainer's decision; adopted only so that the kernel can read it. Reason: a gap inside AVL's own core radius is a gap the core acts across, so the core's damping there is an artefact of the regularisation and not of the geometry. Measured (AVL 3.40, HANG_150_CROSS, lateral run, C_L 0.61, fin lifted off the tail by a gap; core radius there 0.25 * 0.13 m = 32 mm), C_n,beta with one component / with two: 0 mm 0.0752 / 0.0536; 1 mm 0.0725 / 0.0535; 5 mm 0.0642 / 0.0530; 10 mm 0.0584 / 0.0525; 20 mm 0.0535 / 0.0516; 30 mm 0.0518 / 0.0510; 40 mm 0.0510 / 0.0506; 60 mm 0.0504 / 0.0503. With one component the value is continuous in the gap; the step where the rule stops joining is 1.6 % at one core radius (it is 29 % at the former identity tolerance, 21 % at 5 mm, 4 % at 20 mm, 0.2 % at two radii)",
+              "status": "adopted",
+              "unit": "1",
+              "value": 1.0
             }
           }
         },

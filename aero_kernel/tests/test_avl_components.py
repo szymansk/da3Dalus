@@ -4,14 +4,12 @@ AVL damps the influence between surfaces of different components with a finite v
 standing on a tail or a winglet on a tip that corrupts the calculation (``avl_doc.txt:403-416``).
 """
 
-import math
-
 from aero_kernel.build import shipped_build
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.rules import Rules
 from aero_kernel.solvers.avl_hinge import hinge_mesh
 from aero_kernel.solvers.avl_mesh import MeshSurface, join_components
-from aero_kernel.tests.mesh_helpers import mesh_surfaces
+from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD, mesh_surfaces
 from aero_kernel.tests.test_avl_mesh import airplane as cross_tail_airplane
 from aero_kernel.tests.test_avl_mesh import wing
 
@@ -23,7 +21,9 @@ def components(surfaces: tuple[MeshSurface, ...]) -> dict[str, int | None]:
 
 
 def joined(airplane: AirplaneGeometry):
-    return join_components(mesh_surfaces(airplane, 12, lambda _airfoil: 0), JOIN)
+    return join_components(
+        airplane, mesh_surfaces(airplane, 12, lambda _airfoil: 0), JOIN, JOINT_GAP_PER_CHORD
+    )
 
 
 def with_winglet(gap: float = 0.0) -> AirplaneGeometry:
@@ -61,8 +61,9 @@ def test_a_winglet_on_the_wing_tip_shares_the_wings_component() -> None:
     assert found["Winglet"] == found["Main"] is not None
 
 
-def test_a_surface_a_gap_above_the_tip_is_a_component_of_its_own() -> None:
-    surfaces, _ = joined(with_winglet(gap=10 * JOIN))
+def test_a_surface_farther_above_the_tip_than_the_vortex_core_is_a_component_of_its_own() -> None:
+    """Tip chord 0.1 m: AVL's core between two components is 0.25 * 0.1 = 0.025 m there."""
+    surfaces, _ = joined(with_winglet(gap=0.03))
     found = components(surfaces)
     assert found["Winglet"] != found["Main"]
 
@@ -75,43 +76,40 @@ def test_every_surface_declares_a_component_and_unrelated_ones_differ() -> None:
 
 
 def test_the_pieces_of_a_split_surface_keep_their_parents_number() -> None:
-    main, *others = mesh_surfaces(cross_tail_airplane(), 12, lambda _airfoil: 0)
+    plane = cross_tail_airplane()
+    main, *others = mesh_surfaces(plane, 12, lambda _airfoil: 0)
     pieces = (
         main.model_copy(update={"name": "Main front", "component": 1}),
         main.model_copy(update={"name": "Main aft", "component": 1}),
     )
-    surfaces, _ = join_components((*pieces, *others), JOIN)
+    surfaces, _ = join_components(plane, (*pieces, *others), JOIN, JOINT_GAP_PER_CHORD)
     found = components(surfaces)
     assert found["Main front"] == found["Main aft"]
     assert found["Main front"] != found["Tail"]
     assert found["Tail"] == found["Fin"]
 
 
-def test_a_joint_whose_chords_differ_is_reported() -> None:
-    """The fin's root chord is 0.12 m, the tail's 0.1 m: the strips of the two do not line up."""
-    _, (joint,) = joined(cross_tail_airplane())
-    assert math.isclose(joint.chord_difference_m, 0.02, abs_tol=1e-9)
-
-
-def test_a_joint_of_equal_chords_and_leading_edges_is_not_a_mismatch() -> None:
+def test_a_joint_of_touching_surfaces_has_no_gap_and_lies_on_a_station() -> None:
     _, (joint,) = joined(with_winglet())
     assert joint.first == "Main"
     assert joint.second == "Winglet"
-    assert joint.chord_difference_m < JOIN
-    assert joint.leading_edge_offset_m < JOIN
+    assert joint.gap_m < JOIN
+    assert joint.on_station
 
 
 def test_the_halves_of_the_hinge_mesh_join_as_well() -> None:
+    plane = cross_tail_airplane()
     mesh = hinge_mesh(
-        cross_tail_airplane(),
+        plane,
         "elevator",
         12,
         lambda _airfoil: 0,
         join_tolerance_m=JOIN,
+        joint_gap_per_chord=JOINT_GAP_PER_CHORD,
         axis_tolerance=1e-3,
         split_n_chord=(4, 4),
     )
-    surfaces, _ = join_components(mesh.surfaces, JOIN)
+    surfaces, _ = join_components(plane, mesh.surfaces, JOIN, JOINT_GAP_PER_CHORD)
     found = {s.name: s.component for s in surfaces}
     fin = next(c for name, c in found.items() if name.startswith("Fin"))
     tails = {c for name, c in found.items() if name.startswith("Tail")}

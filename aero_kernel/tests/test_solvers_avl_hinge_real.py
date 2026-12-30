@@ -141,6 +141,7 @@ async def side_force(plane: AirplaneGeometry, role: str, delta: float) -> float:
             N_SPAN,
             number,
             join_tolerance_m=adapter.join_tolerance_m(),
+            joint_gap_per_chord=adapter.joint_gap_per_chord(),
             axis_tolerance=adapter.axis_tolerance(),
             split_n_chord=SPLIT_N_CHORD,
         )
@@ -480,6 +481,7 @@ async def test_the_hinge_moment_of_a_section_that_turns_as_a_whole_is_the_pitchi
             N_SPAN,
             number,
             join_tolerance_m=adapter.join_tolerance_m(),
+            joint_gap_per_chord=adapter.joint_gap_per_chord(),
             axis_tolerance=adapter.axis_tolerance(),
             split_n_chord=SPLIT_N_CHORD,
         )
@@ -526,6 +528,7 @@ async def avl_totals(
             N_SPAN,
             number,
             join_tolerance_m=adapter.join_tolerance_m(),
+            joint_gap_per_chord=adapter.joint_gap_per_chord(),
             axis_tolerance=adapter.axis_tolerance(),
             split_n_chord=SPLIT_N_CHORD,
         )

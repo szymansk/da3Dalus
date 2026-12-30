@@ -240,6 +240,7 @@ def test_the_settings_are_public_keys_with_their_values() -> None:
         "avl_max_run_s": 120.0,
         "avl_mesh_decimals": 9,
         "avl_join_tolerance_m": 1e-8,
+        "avl_joint_gap_core_radii": 1.0,
     }
 
 

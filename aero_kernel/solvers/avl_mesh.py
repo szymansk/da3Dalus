@@ -22,6 +22,7 @@ import math
 from bisect import bisect_right
 from collections.abc import Callable, Sequence
 from itertools import pairwise
+from typing import NamedTuple
 
 from aero_kernel.devices import FLAP_ROLES
 from aero_kernel.errors import ErrorCategory, FormulaError
@@ -46,15 +47,19 @@ __all__ = [
     "MeshSection",
     "MeshSurface",
     "OmittedFront",
+    "SurfaceJoint",
     "join_components",
+    "joint_stations",
     "mesh_surfaces",
     "root_station",
     "section_at",
     "sine_to_tip",
     "split_at_hinge",
     "split_at_hinge_runs",
+    "surface_joints",
     "uniform_stations",
     "wing_axis",
+    "with_breaks",
 ]
 
 # A tail station closer to the tail tip than this many wing strip widths would leave a sliver strip.
@@ -147,6 +152,8 @@ class MeshSurface(BaseModel):
         n_chord: Chordwise vortices of this surface; ``None`` takes the run's count.
         component: AVL ``COMPONENT``: surfaces of one component share their wake and the strips
             of their stations (the pieces of a split surface); ``None`` for a surface of its own.
+        wing: Name of the wing of the document this surface is, or is a piece or a half of;
+            ``None`` for a surface that was not meshed from a document.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -156,6 +163,7 @@ class MeshSurface(BaseModel):
     sections: tuple[MeshSection, ...]
     n_chord: int | None = None
     component: int | None = None
+    wing: str | None = None
 
 
 def _interp(position: Sequence[float], values: Sequence[float], at: float) -> float:
@@ -493,6 +501,7 @@ def split_at_hinge(
             sections=tuple(front),
             n_chord=n_chord[0],
             component=1,
+            wing=surface.wing,
         ),
         MeshSurface(
             name=f"{surface.name} aft",
@@ -500,6 +509,7 @@ def split_at_hinge(
             sections=tuple(aft),
             n_chord=n_chord[1],
             component=1,
+            wing=surface.wing,
         ),
     )
 
@@ -577,6 +587,7 @@ def split_at_hinge_runs(
             sections=tuple(run),
             n_chord=n_chord[0],
             component=1,
+            wing=surface.wing,
         )
         for number, run in enumerate(runs, start=1)
     )
@@ -586,6 +597,7 @@ def split_at_hinge_runs(
         sections=tuple(aft),
         n_chord=n_chord[1],
         component=1,
+        wing=surface.wing,
     )
     return (*fronts, aft_surface), tuple(omitted)
 
@@ -626,6 +638,7 @@ def mesh_surfaces(
     airfoil_index: Callable[[Airfoil], int],
     *,
     join_tolerance_m: float,
+    joint_gap_per_chord: float,
     drive_roll: bool = False,
     drive_flaps: bool = False,
 ) -> tuple[MeshSurface, ...]:
@@ -638,6 +651,10 @@ def mesh_surfaces(
         join_tolerance_m: Two positions closer than this (m) are the same rib: the station of a
             device end and the rib it was read from agree to rounding (canon rule
             ``hinge-line-continuity``).
+        joint_gap_per_chord: The largest gap between two surfaces that is still a joint, per
+            metre of the larger chord there (:func:`join_components`). Where an end station of
+            another surface meets a surface other than the main wing and the horizontal tail (a
+            fin, a winglet), that surface gets a station there (:func:`surface_joints`).
         drive_roll: Whether the devices acting as aileron are driven in this run: their ends
             become stations of the main wing (and, inside its span, of the tail) and every station
             on a device carries a control. ``False`` is the clean mesh. The main wing is the first
@@ -656,16 +673,12 @@ def mesh_surfaces(
             :func:`aero_kernel.solvers.devices.roll_segments` and
             :func:`aero_kernel.solvers.devices.flap_segments`.
     """
-    wings = list((airplane.wings or {}).values())
-    mains = [w for w in wings if w.surface_type == "main_wing"]
-    if not mains:
-        msg = "the aligned mesh needs a main_wing"
-        raise ValueError(msg)
-    main = mains[0]
+    main, tails, rest = _layout(airplane)
     main_key = next(key for key, wing in (airplane.wings or {}).items() if wing is main)
     _refuse_undrivable(airplane, main_key, drive_roll=drive_roll, drive_flaps=drive_flaps)
-    tails = [w for w in wings if w.surface_type == "horizontal_tail"]
-    rest = sorted((w for w in wings if w is not main and w not in tails), key=lambda w: w.name)
+    joints = surface_joints(
+        airplane, join_tolerance_m=join_tolerance_m, gap_per_chord=joint_gap_per_chord
+    )
 
     main_chain = oriented_chain(main, 1)
     y_root, y_tip = root_station(main, main_chain), main_chain[-1].y
@@ -694,6 +707,7 @@ def mesh_surfaces(
             name=main.name,
             symmetric=bool(main.symmetric),
             sections=tuple(main_section(y) for y in main_stations),
+            wing=main.name,
         )
     ]
     for tail in tails:
@@ -706,6 +720,7 @@ def mesh_surfaces(
                 name=tail.name,
                 symmetric=bool(tail.symmetric),
                 sections=tuple(section_at(chain, 1, y, airfoil_index) for y in stations),
+                wing=tail.name,
             )
         )
     for wing in rest:
@@ -714,104 +729,305 @@ def mesh_surfaces(
         along = [p.y if axis == 1 else p.z for p in chain]
         start, end = along[0], along[-1]
         count = max(2, round(abs(end - start) / abs(step)))
-        stations = uniform_stations(start, end, count)
+        stations = with_breaks(
+            uniform_stations(start, end, count),
+            joint_stations(joints, wing),
+            SLIVER_STEPS * abs(step),
+        )
         surfaces.append(
             MeshSurface(
                 name=wing.name,
                 symmetric=bool(wing.symmetric),
                 sections=tuple(section_at(chain, axis, t, airfoil_index) for t in stations),
+                wing=wing.name,
             )
         )
     return tuple(surfaces)
 
 
 class MeshJoint(BaseModel):
-    """Two surfaces that touch and therefore share one AVL component (gh-1637).
-
-    The strips of the two surfaces at the joint line up (``avl_doc.txt:1090-1098``) only if the
-    chord of the end station of one equals the chord of the surface it stands on there and the
-    leading edges agree; chordwise vortices are placed in fractions of the chord.
+    """An end station of one surface that meets another surface (gh-1637).
 
     Attributes:
-        first: Name of the surface whose end station touches the other.
-        second: Name of the surface it touches.
-        chord_difference_m: Chord of the end station minus the chord of the other surface at that
-            point, absolute, in m.
-        leading_edge_offset_m: Distance in x between the two leading edges there, in m.
+        first: Name of the surface whose end station (root or tip) meets the other.
+        second: Name of the surface it meets.
+        gap_m: Distance in the y-z plane between the end station and the other surface, in m; the
+            geometry is written as stored, the gap is not closed.
+        tolerance_m: The largest gap that still counts as a joint here, in m.
+        on_station: Whether the end station meets ``second`` at one of its stations. Only then do
+            the two share a component: without the finite core a trailing leg must not pass a
+            control point closely (``avl_doc.txt:1090-1098``).
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     first: str
     second: str
-    chord_difference_m: float
-    leading_edge_offset_m: float
+    gap_m: float
+    tolerance_m: float
+    on_station: bool
 
 
-def _sheets(surface: MeshSurface) -> list[list[MeshSection]]:
-    """The station lines a surface occupies: itself and, if AVL mirrors it, its mirror image."""
-    sheets = [list(surface.sections)]
-    if surface.symmetric:
-        sheets.append([s.model_copy(update={"y": -s.y}) for s in surface.sections])
-    return sheets
+class SurfaceJoint(BaseModel):
+    """Where an end station of one surface meets another, on the geometry (gh-1637).
+
+    Attributes:
+        first: Name of the surface whose end station (root or tip) meets the other.
+        second: Name of the surface it meets.
+        gap_m: Distance in the y-z plane between the end station and the other surface, in m.
+        tolerance_m: The largest gap that still counts as a joint here, in m.
+        axis: The axis the stations of ``second`` run along: 1 (y) or 2 (z).
+        at: Position of the meeting point along that axis of ``second``, in m.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    first: str
+    second: str
+    gap_m: float
+    tolerance_m: float
+    axis: int
+    at: float
 
 
-def _touch(
-    end: MeshSection, strip: tuple[MeshSection, MeshSection], tolerance: float
-) -> MeshJoint | None:
-    """The joint if ``end`` lies on ``strip`` in the y-z plane and their chords overlap in x."""
-    near, far = strip
-    dy, dz = far.y - near.y, far.z - near.z
-    length_sq = dy * dy + dz * dz
-    t = 0.0 if length_sq == 0.0 else ((end.y - near.y) * dy + (end.z - near.z) * dz) / length_sq
-    t = min(max(t, 0.0), 1.0)
-    if math.hypot(end.y - (near.y + t * dy), end.z - (near.z + t * dz)) > tolerance:
-        return None
-    x_le = near.x + t * (far.x - near.x)
-    chord = near.chord + t * (far.chord - near.chord)
-    overlap = min(end.x + end.chord, x_le + chord) - max(end.x, x_le)
-    if overlap <= tolerance:
-        return None
-    return MeshJoint(
-        first="",
-        second="",
-        chord_difference_m=abs(end.chord - chord),
-        leading_edge_offset_m=abs(end.x - x_le),
+class _Point(NamedTuple):
+    """A station of a surface as the joint search reads it: leading edge and chord, in m."""
+
+    x: float
+    y: float
+    z: float
+    chord: float
+
+
+class _Foot(NamedTuple):
+    """The point of a station line nearest to an end station, in the y-z plane.
+
+    Attributes:
+        gap: Distance of the end station from the line in the y-z plane, in m.
+        at: The line at the foot (leading edge and chord interpolated between its stations).
+    """
+
+    gap: float
+    at: _Point
+
+
+def _foot(end: _Point, line: Sequence[_Point]) -> _Foot:
+    """The nearest point of ``line`` to ``end`` in the y-z plane."""
+    best: _Foot | None = None
+    for near, far in pairwise(line):
+        dy, dz = far.y - near.y, far.z - near.z
+        length_sq = dy * dy + dz * dz
+        t = 0.0
+        if length_sq > 0.0:
+            t = min(max(((end.y - near.y) * dy + (end.z - near.z) * dz) / length_sq, 0.0), 1.0)
+        at = _Point(*(a + t * (b - a) for a, b in zip(near, far, strict=True)))
+        found = _Foot(gap=math.hypot(end.y - at.y, end.z - at.z), at=at)
+        if best is None or found.gap < best.gap:
+            best = found
+    if best is None:
+        msg = "a station line needs two stations"
+        raise ValueError(msg)
+    return best
+
+
+def _station_line(wing: Wing, *, centred: bool) -> tuple[int, list[_Point]]:
+    """The axis and the line of a surface from its first to its last station, on the geometry.
+
+    Args:
+        wing: One surface.
+        centred: Whether the surface is meshed along y from the centreline (the main wing and a
+            horizontal tail, :func:`root_station`); otherwise along its own axis between its ends.
+    """
+    axis = 1 if centred else wing_axis(wing)
+    chain = oriented_chain(wing, axis)
+    position = [p.y if axis == 1 else p.z for p in chain]
+    start = root_station(wing, chain) if centred else position[0]
+    root = _Point(
+        x=_interp(position, [p.x for p in chain], start),
+        y=start if axis == 1 else chain[0].y,
+        z=_interp(position, [p.z for p in chain], start) if axis == 1 else start,
+        chord=_interp(position, [p.chord for p in chain], start),
     )
+    rest = [
+        _Point(p.x, p.y, p.z, p.chord) for p, at in zip(chain, position, strict=True) if at > start
+    ]
+    return axis, [root, *rest]
 
 
-def _joint(a: MeshSurface, b: MeshSurface, tolerance: float) -> MeshJoint | None:
-    """The joint if an end station (root or tip) of ``a`` lies on ``b``, else ``None``."""
-    for sheet in _sheets(a):
-        for end in (sheet[0], sheet[-1]):
-            for other in _sheets(b):
-                for strip in pairwise(other):
-                    found = _touch(end, strip, tolerance)
-                    if found is not None:
-                        return found.model_copy(update={"first": a.name, "second": b.name})
-    return None
+def _mirrored(line: Sequence[_Point]) -> list[_Point]:
+    """The mirror image of a station line about y = 0."""
+    return [p._replace(y=-p.y) for p in line]
+
+
+class _Layout(NamedTuple):
+    """The wings of an airplane as the meshes order them.
+
+    Attributes:
+        main: The main wing.
+        tails: The horizontal tails.
+        rest: Every other surface (fins, winglets, a V-tail), by name.
+    """
+
+    main: Wing
+    tails: list[Wing]
+    rest: list[Wing]
+
+    def centred(self, wing: Wing) -> bool:
+        """Whether the wing is meshed along y from the centreline (main wing, horizontal tail)."""
+        return wing is self.main or any(wing is tail for tail in self.tails)
+
+    def wings(self) -> list[Wing]:
+        """Every wing, in file order."""
+        return [self.main, *self.tails, *self.rest]
+
+
+def _layout(airplane: AirplaneGeometry) -> _Layout:
+    """The main wing, the horizontal tails and the other surfaces of an airplane.
+
+    Raises:
+        ValueError: If there is no ``main_wing``.
+    """
+    wings = list((airplane.wings or {}).values())
+    mains = [w for w in wings if w.surface_type == "main_wing"]
+    if not mains:
+        msg = "the aligned mesh needs a main_wing"
+        raise ValueError(msg)
+    main = mains[0]
+    tails = [w for w in wings if w.surface_type == "horizontal_tail"]
+    rest = sorted((w for w in wings if w is not main and w not in tails), key=lambda w: w.name)
+    return _Layout(main=main, tails=tails, rest=rest)
+
+
+def _meeting(
+    first: Wing, second: Wing, layout: _Layout, join_tolerance_m: float, gap_per_chord: float
+) -> SurfaceJoint | None:
+    """Where an end station of ``first`` meets ``second`` most closely, or ``None`` if none does.
+
+    An end station meets a surface if its distance in the y-z plane is no larger than the finite
+    core AVL would put between the two (``gap_per_chord`` times the larger of the two chords
+    there; at least ``join_tolerance_m``) and the two chords overlap in x.
+    """
+    _, line_a = _station_line(first, centred=layout.centred(first))
+    axis, line_b = _station_line(second, centred=layout.centred(second))
+    ends = [line_a[0], line_a[-1]]
+    if first.symmetric:
+        ends += _mirrored(ends)
+    images = [(1.0, line_b), (-1.0, _mirrored(line_b))] if second.symmetric else [(1.0, line_b)]
+    best: SurfaceJoint | None = None
+    for end in ends:
+        for sign, line in images:
+            foot = _foot(end, line)
+            tolerance = max(join_tolerance_m, gap_per_chord * max(end.chord, foot.at.chord))
+            overlap = min(end.x + end.chord, foot.at.x + foot.at.chord) - max(end.x, foot.at.x)
+            if foot.gap > tolerance or overlap <= join_tolerance_m:
+                continue
+            if best is None or foot.gap < best.gap_m:
+                best = SurfaceJoint(
+                    first=first.name,
+                    second=second.name,
+                    gap_m=foot.gap,
+                    tolerance_m=tolerance,
+                    axis=axis,
+                    at=sign * foot.at.y if axis == 1 else foot.at.z,
+                )
+    return best
+
+
+def surface_joints(
+    airplane: AirplaneGeometry, *, join_tolerance_m: float, gap_per_chord: float
+) -> tuple[SurfaceJoint, ...]:
+    """The joints of the surfaces of an airplane, found on its geometry (gh-1637).
+
+    Two surfaces are joined where an end station (root or tip) of one lies no farther from the
+    other, in the y-z plane, than the finite core AVL would put between them (``gap_per_chord``
+    times the larger of the two chords there) and the two chords overlap in x. Of several
+    meetings of a pair the closest is its joint (a fin standing on a tail beside the centreline
+    is also near the tail's root, but stands where it stands). The search reads the sections of
+    the document, not a mesh: a mesh interpolates between its stations and would see a tail on a
+    fin whose outline is cut out around it (WIESEL), and differently on every mesh.
+
+    Args:
+        airplane: A geometry with one main wing.
+        join_tolerance_m: Two positions closer than this (m) are the same point (canon rule
+            ``hinge-line-continuity``).
+        gap_per_chord: The largest gap that is still a joint, per metre of the larger chord at
+            the joint (canon rule ``avl-surface-joint`` times AVL's core ratio); 0 joins only
+            surfaces that touch.
+
+    Returns:
+        One joint per pair of surfaces that meet, in file order of the pairs.
+
+    Raises:
+        ValueError: If there is no ``main_wing``.
+    """
+    layout = _layout(airplane)
+    wings = layout.wings()
+    joints: list[SurfaceJoint] = []
+    for i, a in enumerate(wings):
+        for b in wings[i + 1 :]:
+            forward = _meeting(a, b, layout, join_tolerance_m, gap_per_chord)
+            backward = _meeting(b, a, layout, join_tolerance_m, gap_per_chord)
+            joint = forward or backward
+            if joint is None:
+                continue
+            if backward is not None and backward.gap_m < joint.gap_m:
+                joint = backward
+            joints.append(joint)
+    return tuple(joints)
+
+
+def joint_stations(joints: Sequence[SurfaceJoint], wing: Wing) -> list[float]:
+    """The positions along the axis of ``wing`` where other surfaces meet it (gh-1637).
+
+    A tail that crosses a fin has its root inside a strip of the fin; the tail's centre trailing
+    leg then lies in the fin's plane next to the fin's control points, and with the two in one
+    component nothing damps it (D520_DEWOITINE: ``C_n,beta`` fell by 14 % where it rises by 12 %
+    with a station there). With a station of the fin at the joint the leg runs along a strip edge.
+    """
+    return [joint.at for joint in joints if joint.second == wing.name]
+
+
+def with_breaks(stations: Sequence[float], breaks: Sequence[float], sliver: float) -> list[float]:
+    """The stations with the breaks added and every station within ``sliver`` of one dropped."""
+    first, last = stations[0], stations[-1]
+    inner = sorted({round(b, MESH_DECIMALS) for b in breaks if first < b < last})
+    kept = [s for s in stations if s in (first, last) or all(abs(s - b) >= sliver for b in inner)]
+    return sorted({*kept, *inner})
 
 
 def join_components(
-    surfaces: Sequence[MeshSurface], join_tolerance_m: float
+    airplane: AirplaneGeometry,
+    surfaces: Sequence[MeshSurface],
+    join_tolerance_m: float,
+    gap_per_chord: float,
 ) -> tuple[tuple[MeshSurface, ...], tuple[MeshJoint, ...]]:
-    """Give touching surfaces one AVL ``COMPONENT`` and every other surface its own (gh-1637).
+    """Give joined surfaces one AVL ``COMPONENT`` and every other surface its own (gh-1637).
 
-    A surface touches another if its root or tip station lies on the other within
-    ``join_tolerance_m`` in the y-z plane (a fin on a tail, a winglet on a wing tip) and the two
-    chords overlap in x. AVL applies a finite vortex core to the influence between surfaces of
-    different components and "this would seriously corrupt the calculation" for a T-tail or a
-    winglet (``avl_doc.txt:403-416``). Surfaces that already share a component (the pieces of a
-    surface split at its hinge, the halves of a wing) keep sharing one. The components are numbered
-    from 1 in the order the groups first appear, so no surface takes AVL's default (its index).
+    AVL applies a finite vortex core to the influence between surfaces of different components
+    (``aic.f:96-99``: the larger of the core ratio times the chord and twice the core ratio times
+    the strip width) and "this would seriously corrupt the calculation" for a T-tail or a winglet
+    (``avl_doc.txt:403-416``). The joints are those of :func:`surface_joints`. Two joined surfaces
+    share a component only if the joint is a station of the surface met (:class:`MeshJoint`): a
+    fin or a winglet gets that station from the mesh (:func:`joint_stations`), the main wing and
+    the horizontal tail keep the stations of the wing span. Surfaces that already share a
+    component (the pieces of a surface split at its hinge, the halves of a wing) keep sharing
+    one. The components are numbered from 1 in the order the groups first appear, so no surface
+    takes AVL's default (its index).
 
     Args:
-        surfaces: The mesh in file order.
+        airplane: The geometry the surfaces were meshed from.
+        surfaces: The mesh in file order; a surface belongs to the wing it names in ``wing``.
         join_tolerance_m: Two positions closer than this (m) are the same point (canon rule
             ``hinge-line-continuity``).
+        gap_per_chord: The largest gap that is still a joint, per metre of the larger chord at
+            the joint (:func:`surface_joints`).
 
     Returns:
-        The surfaces with their components set, and the joints found (one per touching pair).
+        The surfaces with their components set, and the joints found (one per joined pair of
+        wings, at a station or not).
+
+    Raises:
+        ValueError: If there is no ``main_wing``.
     """
     parent = list(range(len(surfaces)))
 
@@ -825,19 +1041,36 @@ def join_components(
         parent[max(find(i), find(j))] = min(find(i), find(j))
 
     first_with: dict[int, int] = {}
+    of_wing: dict[str, list[int]] = {}
     for i, surface in enumerate(surfaces):
         if surface.component is not None:
             union(i, first_with.setdefault(surface.component, i))
+        if surface.wing is not None:
+            of_wing.setdefault(surface.wing, []).append(i)
     joints: list[MeshJoint] = []
-    for i, a in enumerate(surfaces):
-        for j in range(i + 1, len(surfaces)):
-            b = surfaces[j]
-            if a.component is not None and a.component == b.component:
-                continue
-            joint = _joint(a, b, join_tolerance_m) or _joint(b, a, join_tolerance_m)
-            if joint is not None:
-                union(i, j)
-                joints.append(joint)
+    for joint in surface_joints(
+        airplane, join_tolerance_m=join_tolerance_m, gap_per_chord=gap_per_chord
+    ):
+        firsts, seconds = of_wing.get(joint.first, []), of_wing.get(joint.second, [])
+        if not firsts or not seconds:
+            continue
+        on_station = any(
+            abs((abs(section.y) if joint.axis == 1 else section.z) - joint.at) <= join_tolerance_m
+            for index in seconds
+            for section in surfaces[index].sections
+        )
+        joints.append(
+            MeshJoint(
+                first=joint.first,
+                second=joint.second,
+                gap_m=joint.gap_m,
+                tolerance_m=joint.tolerance_m,
+                on_station=on_station,
+            )
+        )
+        if on_station:
+            for index in (*firsts[1:], *seconds):
+                union(firsts[0], index)
     numbers: dict[int, int] = {}
     joined = tuple(
         surface.model_copy(update={"component": numbers.setdefault(find(i), len(numbers) + 1)})
