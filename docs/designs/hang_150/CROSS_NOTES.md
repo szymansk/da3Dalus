@@ -269,3 +269,34 @@ weathercock 0.0854 .. 0.0879; dihedral effect -0.0774; spiral doubling 5.7 .. 5.
 Open: the battery's aft reserve is only the 6 mm to the ESC, so a build that comes out nose-heavy has no cure by battery travel
 (a tail-heavy one has 38 mm). With ballast in the fuselage the root moment limit of the spar (36.3 Nm safe) allows about 1.2 kg
 (simulation side, computed on V7; not recomputed for this mass distribution).
+
+## Variant HANG_150_V9 (2026-12-30), PROPOSAL: wing run of the construction side with the joiner between the caps
+
+`hang_150_v9.airplane.json` is `HANG_150_V8` (same geometry, loads, `xyz_ref`, same installation positions except the battery) with the
+wing masses from the construction tool's run of the plugged centre (da3Dalus-plugins#15, 2026-12-30 17:30 UTC; bk 0.18.20, draft
+PR da3Dalus-plugins#101, **not merged** when this was written) instead of hand estimates.
+
+| change | HANG_150_V8 | HANG_150_V9 |
+|---|---|---|
+| `main_wing` entry | 215.6 g, hand-built from estimates | 213.0 g = bk 198.002 g (with sleeves, side webs, cap widening) + covering 15 g (ESTIMATE, spread like the wood: tensor scaled by 1.0758); CG [226.4, 0, 14.3] mm |
+| `flap` / `aileron` | 10.8 / 10.4 g, rounded tensors, `izz` adjusted | 10.097 / 10.356 g, tensors with all digits as given |
+| `wing_joiner` | 118 g (rod 271 mm and sleeves) at x 192, z 12 mm | rod alone, spring steel D8 x 289 mm, 114.0 g (steel 7.85 g/cm3, no supplier value) at x 192.83, z 10.91 mm; the sleeves are in the wing entry |
+| battery x (centre) | 133.7 mm | 130.4 mm; spans x 94.4 .. 166.4 mm, 9.6 mm before the ESC |
+| total mass | 0.7350 kg | 0.7277 kg |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 b1c229e1...d382. Balance CG [0.22171, 0, 0.00765] m at 0.7277 kg.
+Kernel (main, without the fix for #1637): neutral point unchanged; stall 7.20 m/s; best-glide speed 9.61 m/s, L/D max 20.20;
+weathercock 0.0854 .. 0.0879; dihedral effect -0.0775; spiral doubling 5.7 s. Touchdown trim and roll rate not recomputed.
+
+Design frame, as relayed by the construction side from the maintainer's answers of 2026-12-30 (not said to the author of this file):
+pod as a printed shell; ballast up to 1.5 kg flight mass. The joiner region is sized for a root bending moment of 40 Nm safe
+(rod breaks at about 60 Nm, safety 1.51, the weakest part), which covers about 39 Nm at 1.5 kg with the ballast in the fuselage
+(simulation side). The format has no field for a maximum flight mass, so it stands only here.
+
+Open, and not in the document:
+- **No lock against rotation of a wing half about the round rod** (simulation side: up to 4.2 Nm nose-down per half at 45 m/s,
+  hand calculation). An anti-rotation pin per side is proposed (about x 258 mm); its position is not fixed, so it has no entry yet.
+- The sleeve (outer diameter 10 mm about z 10.9 mm) reaches down to z 5.9 mm; the ESC top is at z 5.5 mm: **0.4 mm clearance**
+  (hand calculation; 1.5 mm in V8 with the axis at z 12).
+- The printed shell needs a bore for the rod at that axis; the construction tool builds no fuselage sleeve.
+- Covering mass and the magnets are not from the tool (no density in its profile).
