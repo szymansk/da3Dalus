@@ -238,3 +238,34 @@ best-glide speed 8.88 m/s (9.40), L/D max 19.63 (20.03); weathercock 0.0855 .. 0
 5.1 .. 5.2 s (5.5 .. 5.6). Warnings: `reynolds_outside_band_at_device` on `stall-speed`, `avl_mesh_not_converged` on the AVL world.
 Touchdown trim and roll rate at approach were not recomputed. The lighter aircraft needs more ballast for the same speed task; with
 ballast to 1.50 kg the spar case (35.4 Nm) is the same as before.
+
+## Variant HANG_150_V8 (2026-12-30), PROPOSAL: two plugged wing halves
+
+`hang_150_v8.airplane.json` is `HANG_150_V7` (same geometry, loads, `xyz_ref`) with the wing centre as two plugged halves. According to
+the construction side (da3Dalus-plugins#15, 2026-12-30 13:24 UTC) the maintainer chose "two plugged halves" on its decision card; that
+is relayed, he has not said it to the author of this file. Every joiner number is a hand ESTIMATE of the two other sides; the
+construction tool cannot build this centre yet (da3Dalus-plugins#94) and the CFK-on-CFK seam between cap and widening is not proven.
+
+| change | HANG_150_V7 | HANG_150_V8 |
+|---|---|---|
+| wing structure | one entry, 256 g at x 221.0 mm (wing 187 g + joiner 69 g) | three entries with inertia: `main_wing` 215.6 g at x 225.4 mm, z 13.9 mm; `flap` 10.8 g; `aileron` 10.4 g |
+| joiner rod and sleeves | inside the wing entry | own `installations` entry `wing_joiner`: 118 g at x 192 mm, z 12 mm (spring steel D8 x 271 mm about 107 g, two CFK sleeves 10x8 x 120 mm about 11 g) |
+| receiver | on top of the ESC | under the ESC on a printed shelf, z -14.0 .. -6.7 mm |
+| ESC with receiver | x 172 .. 214 mm | 4 mm aft: x 176 .. 218 mm |
+| elevator / rudder servo | x 229.5 / 253.5 mm | 5 mm aft: 234.5 / 258.5 mm (further aft the rudder servo no longer fits the tapering pod: inner half height 11.1 mm at x 280 against 12 mm needed, hand calculation) |
+| battery x (centre) | 126.0 mm | 133.7 mm; spans x 97.7 .. 169.7 mm, **6.3 mm before the ESC** (plug and cable must fit there), 37.7 mm reserve forward |
+| total mass | 0.6362 kg | 0.7350 kg |
+
+`main_wing` entry = bk entry (164.8 g, CG [231.9, 0, 14.4] mm, full tensor) minus the plywood joiner HV1-HV4 (7.23 g as a point mass
+at x 192.6 mm) plus covering 15 g (ESTIMATE, spread like the wood) plus joiner structure 43 g at x 192 mm, z 12 mm (cap widening
+CFK 14x2 about 31 g, extra web wood about 12 g; ESTIMATE; its own inertia taken as a rod of 300 mm along y). Flap and aileron
+tensors come rounded to two digits from the issue; `izz` is set to `ixx + iyy` (0.3 % below the rounded value) because the rounded
+triple fails the format's triangle inequality. Products of inertia of the two devices are not given and entered as 0.
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 77e4c604...594c. Balance CG [0.22171, 0, 0.00776] m at 0.7350 kg.
+Kernel at 0.7350 kg (main, without the fix for #1637): neutral point unchanged; stall 7.23 m/s; best-glide speed 9.67 m/s, L/D max 20.24;
+weathercock 0.0854 .. 0.0879; dihedral effect -0.0774; spiral doubling 5.7 .. 5.8 s. Touchdown trim and roll rate not recomputed.
+
+Open: the battery's aft reserve is only the 6 mm to the ESC, so a build that comes out nose-heavy has no cure by battery travel
+(a tail-heavy one has 38 mm). With ballast in the fuselage the root moment limit of the spar (36.3 Nm safe) allows about 1.2 kg
+(simulation side, computed on V7; not recomputed for this mass distribution).
