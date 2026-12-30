@@ -19,6 +19,7 @@ from aero_kernel.solvers.avl import AvlAdapter, AvlRoll, Contour
 from aero_kernel.solvers.avl_mesh import MeshSurface
 from aero_kernel.solvers.avl_writer import RollOutput
 from aero_kernel.tests.formula_builders import all_near
+from aero_kernel.tests.hinge_builders import fin_lifted, fins_on_the_wing
 from aero_kernel.tests.test_solvers_roll_devices import aileron, wing_geometry
 
 SCRIPT = """#!{python}
@@ -519,3 +520,30 @@ def test_the_array_limits_are_those_of_the_avl_source() -> None:
         avl_module.AVL_MAX_SURFACES,
         avl_module.AVL_MAX_CHORD_VORTICES,
     ) == (500, 6000, 100, 50)
+
+
+@pytest.mark.asyncio
+async def test_the_roll_run_declares_a_bridged_gap(fake: Path) -> None:
+    """Every run declares its joints (gh-1637): the fin 5 mm above the tail."""
+    found = await roll(fin_lifted(0.005))
+    (warning,) = [w for w in found.warnings if w.code.startswith("avl_joint")]
+    assert warning.code == "avl_joint_gap_bridged"
+    assert (warning.detail["first"], warning.detail["second"]) == ("Tail", "Fin")
+
+
+@pytest.mark.asyncio
+async def test_the_refined_roll_mesh_keeps_the_components_of_the_declared_one(fake: Path) -> None:
+    """Fins on the wing at the fifth station of the refined roll mesh (sine-spaced, 48 strips over
+    0.4 m: 0.0652 m), which lies between two stations of the declared one (24 strips)."""
+    found = await roll(fins_on_the_wing(round(0.4 * math.sin(0.5 * math.pi * 5 / 48), 9)))
+    assert "avl_joint_off_station" in [w.code for w in found.warnings]
+    seen = json.loads((fake / "seen.json").read_text())  # the last run: the refined one
+    assert seen["n_chord"] == 24
+    lines = seen["geometry"].splitlines()
+    names = [lines[i + 1] for i, line in enumerate(lines) if line == "SURFACE"]
+    numbers = [int(lines[i + 1]) for i, line in enumerate(lines) if line == "COMPONENT"]
+    by_name = dict(zip(names, numbers, strict=True))
+    fins = {number for name, number in by_name.items() if name.startswith("Fin")}
+    mains = {number for name, number in by_name.items() if name.startswith("Main")}
+    assert len(fins) == len(mains) == 1
+    assert fins != mains

@@ -41,12 +41,14 @@ from aero_kernel.solvers.avl_hinge import (
     trim_mesh,
 )
 from aero_kernel.solvers.avl_mesh import (
+    JOINT_OFFSET_STEPS,
     MESH_DECIMALS,
     MIN_REST_STRIPS,
     ROLL_CONTROL,
     SLIVER_STEPS,
     MeshJoint,
     MeshSurface,
+    components_like,
     join_components,
     mesh_surfaces,
     split_at_hinge,
@@ -356,38 +358,67 @@ def _joint_warnings(joints: tuple[MeshJoint, ...], join_tolerance_m: float) -> l
 
     A joint across a gap is declared with the gap (``avl_joint_gap_bridged``): the two surfaces
     share one component although the document leaves a gap between them; the geometry is written as
-    stored. A meeting between two stations of the surface stood on is declared too
-    (``avl_joint_off_station``): the two keep their own components and AVL's finite core damps
-    their interaction.
+    stored. A meeting between two stations of the surface met, and a crossing away from the ends
+    of both surfaces, is declared too (``avl_joint_off_station``), and so is a joint that is not
+    made because it would put the main wing and a horizontal tail into one component
+    (``avl_joint_kept_apart``): the two keep their own components and AVL's finite core damps
+    their interaction. Every declaration says where the joint is and between which stations of
+    the surface met.
     """
     warnings: list[KernelWarning] = []
     for j in joints:
-        if j.on_station and j.gap_m <= join_tolerance_m:
+        if j.joined and max(j.gap_m, j.offset_m) <= join_tolerance_m:
             continue
         detail: dict[str, JsonValue] = {
             "first": j.first,
             "second": j.second,
             "gap_m": j.gap_m,
             "tolerance_m": j.tolerance_m,
+            "offset_m": j.offset_m,
+            "axis": "y" if j.axis == 1 else "z",
+            "at_m": j.at_m,
+            "station_below_m": j.station_below_m,
+            "station_above_m": j.station_above_m,
+            "crossing": j.crossing,
         }
-        if j.on_station:
+        where = f"at {detail['axis']} = {j.at_m:.4g} m of {j.second!r}"
+        if j.joined:
             warnings.append(
                 KernelWarning.of(
                     "avl_joint_gap_bridged",
-                    f"the surface {j.first!r} ends {j.gap_m:.4g} m from the surface {j.second!r}; "
-                    "the gap is smaller than the vortex core AVL puts between two components "
-                    f"there ({j.tolerance_m:.4g} m), so the two are computed as one component, "
-                    "without that core. The geometry is unchanged: the gap is in the lattice",
+                    f"the surface {j.first!r} ends {j.gap_m:.4g} m from the surface {j.second!r} "
+                    f"({where}) and {j.offset_m:.4g} m beside the nearest station; the gap is "
+                    "smaller than the vortex core AVL puts between two components there "
+                    f"({j.tolerance_m:.4g} m) and the offset no more than {JOINT_OFFSET_STEPS:g} of "
+                    "a strip, so the two are computed as one component, without that core. The "
+                    "geometry is unchanged: gap and offset are in the lattice",
+                    detail=detail,
+                )
+            )
+        elif j.on_station:
+            warnings.append(
+                KernelWarning.of(
+                    "avl_joint_kept_apart",
+                    f"the surface {j.first!r} meets the surface {j.second!r} ({where}), but "
+                    "joining them would put the main wing and a horizontal tail into one "
+                    "component, so the two are computed as separate components: AVL's finite "
+                    "vortex core then damps their influence on each other",
                     detail=detail,
                 )
             )
         else:
+            how = "crosses" if j.crossing else "meets"
+            between = (
+                f"between its stations at {j.station_below_m:.4g} m and {j.station_above_m:.4g} m"
+                if j.station_below_m is not None and j.station_above_m is not None
+                else "beside its stations"
+            )
             warnings.append(
                 KernelWarning.of(
                     "avl_joint_off_station",
-                    f"the surface {j.first!r} meets the surface {j.second!r} between two of its "
-                    "stations, so the two are computed as separate components: AVL's finite "
-                    "vortex core then damps their influence on each other",
+                    f"the surface {j.first!r} {how} the surface {j.second!r} {where}, {between}, "
+                    "so the two are computed as separate components: AVL's finite vortex core "
+                    "then damps their influence on each other",
                     detail=detail,
                 )
             )
@@ -623,6 +654,7 @@ class AvlAdapter(SolverAdapter):
             "avl_body_nodes": BODY_NODES,
             "avl_body_spacing": BODY_SPACING,
             "avl_sliver_steps": SLIVER_STEPS,
+            "avl_joint_offset_steps": JOINT_OFFSET_STEPS,
             "avl_min_rest_strips": MIN_REST_STRIPS,
             "avl_claf_per_thickness": CLAF_PER_THICKNESS,
             "avl_roll_rate_limit": self.roll_rate_limit(),
@@ -904,14 +936,14 @@ class AvlAdapter(SolverAdapter):
 
         join, gap = self.join_tolerance_m(), self.joint_gap_per_chord()
 
-        def mesh(n_span: int) -> tuple[tuple[MeshSurface, ...], tuple[MeshJoint, ...]]:
-            surfaces = mesh_surfaces(
+        def mesh(n_span: int) -> tuple[MeshSurface, ...]:
+            return mesh_surfaces(
                 airplane, n_span, number, join_tolerance_m=join, joint_gap_per_chord=gap
             )
-            return join_components(airplane, surfaces, join, gap)
 
-        declared, joints = mesh(N_SPAN)
-        refined, _ = mesh(N_SPAN * REFINE_FACTOR)
+        declared, joints = join_components(airplane, mesh(N_SPAN), join, gap)
+        # one model on two meshes: the refined mesh takes the declared mesh's components
+        refined = components_like(declared, mesh(N_SPAN * REFINE_FACTOR))
         contours = await self._contours(tuple(numbers))
         first = await self._run(declared, contours, N_CHORD, N_SPAN, cl, reference)
         warnings: list[KernelWarning] = _joint_warnings(joints, join)
@@ -1078,9 +1110,7 @@ class AvlAdapter(SolverAdapter):
         join, gap = self.join_tolerance_m(), self.joint_gap_per_chord()
         refined_split = (SPLIT_N_CHORD[0] * REFINE_FACTOR, SPLIT_N_CHORD[1] * REFINE_FACTOR)
 
-        def driven(
-            n_span: int, split: tuple[int, int]
-        ) -> tuple[tuple[MeshSurface, ...], tuple[MeshJoint, ...]]:
+        def driven(n_span: int, split: tuple[int, int]) -> tuple[MeshSurface, ...]:
             main, *others = mesh_surfaces(
                 airplane,
                 n_span,
@@ -1090,10 +1120,11 @@ class AvlAdapter(SolverAdapter):
                 join_tolerance_m=join,
                 joint_gap_per_chord=gap,
             )
-            return join_components(airplane, (*split_at_hinge(main, split), *others), join, gap)
+            return (*split_at_hinge(main, split), *others)
 
-        declared, joints = driven(N_SPAN, SPLIT_N_CHORD)
-        refined, _ = driven(N_SPAN * REFINE_FACTOR, refined_split)
+        declared, joints = join_components(airplane, driven(N_SPAN, SPLIT_N_CHORD), join, gap)
+        # one model on two meshes: the refined mesh takes the declared mesh's components
+        refined = components_like(declared, driven(N_SPAN * REFINE_FACTOR, refined_split))
         contours = await self._contours(tuple(numbers))
         xyz_ref = airplane.xyz_ref
         first = await self._run_roll(

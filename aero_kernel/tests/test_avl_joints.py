@@ -10,7 +10,7 @@ import math
 
 from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.solvers.avl_hinge import hinge_mesh, trim_mesh
-from aero_kernel.solvers.avl_mesh import MeshSurface, join_components
+from aero_kernel.solvers.avl_mesh import MeshSurface, components_like, join_components
 from aero_kernel.tests.hinge_builders import device, wing_document
 from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD, mesh_surfaces
 from aero_kernel.tests.test_avl_components import JOIN, with_winglet
@@ -227,3 +227,265 @@ def test_the_hinge_and_the_trim_mesh_make_the_joint_a_station_of_the_fin_too() -
         fin = {c for name, c in found.items() if name.startswith("Fin")}
         assert {c for name, c in found.items() if name.startswith("Tail")} == fin
         assert {c for name, c in found.items() if name.startswith("Main")}.isdisjoint(fin)
+
+
+# --- review of PR #1647 -------------------------------------------------------------------------
+
+
+def fin_on_tail_root(fin_y: float = 0.0) -> AirplaneGeometry:
+    """A fin (root chord 0.12 m: tolerance 0.03 m) standing on the tail's root, ``fin_y`` beside it."""
+    return airplane(
+        wing("Tail", "horizontal_tail", TAIL),
+        wing(
+            "Fin",
+            "vertical_tail",
+            [(0.5, fin_y, 0.0, 0.12), (0.55, fin_y, 0.15, 0.06)],
+            symmetric=False,
+        ),
+    )
+
+
+def test_a_fin_a_tenth_of_a_millimetre_beside_the_centreline_is_still_joined() -> None:
+    """The fin's root is 0.1 mm inside the tail's first strip (50 mm wide): 0.2 % of the strip,
+    so it is joined to the tail's root station, and the offset is reported."""
+    surfaces, (joint,) = joints(fin_on_tail_root(1e-4))
+    found = {s.name: s.component for s in surfaces}
+    assert found["Fin"] == found["Tail"] != found["Main"]
+    assert (joint.first, joint.second) == ("Fin", "Tail")
+    assert joint.on_station
+    assert joint.joined
+    assert math.isclose(joint.gap_m, 0.0, abs_tol=JOIN)
+    assert math.isclose(joint.offset_m, 1e-4)
+
+
+def test_a_fin_a_tenth_of_a_strip_beside_the_centreline_is_the_last_one_joined() -> None:
+    """The tail's strips are 0.05 m wide: 5 mm is a tenth of one (``JOINT_OFFSET_STEPS``)."""
+    _, (inside,) = joints(fin_on_tail_root(0.005))
+    _, (outside,) = joints(fin_on_tail_root(0.0051))
+    assert inside.joined
+    assert math.isclose(inside.offset_m, 0.005)
+    assert not outside.on_station
+    assert not outside.joined
+    assert (outside.first, outside.second) == ("Fin", "Tail")
+    assert math.isclose(outside.offset_m, 0.0051)
+
+
+def test_a_fin_beside_the_centreline_farther_than_the_tolerance_is_off_station() -> None:
+    surfaces, (joint,) = joints(fin_on_tail_root(0.04))
+    assert len({s.component for s in surfaces}) == 3
+    assert (joint.first, joint.second) == ("Fin", "Tail")
+    assert not joint.on_station
+    assert not joint.joined
+
+
+def test_an_off_station_joint_says_where_it_is_and_between_which_stations() -> None:
+    """The tail's stations follow the wing's (every 0.05 m at 12 strips over 0.6 m)."""
+    _, (joint,) = joints(fin_on_tail_root(0.04))
+    assert joint.axis == 1
+    assert math.isclose(joint.at_m, 0.04)
+    assert joint.station_below_m is not None
+    assert joint.station_above_m is not None
+    assert same([joint.station_below_m, joint.station_above_m], [0.0, 0.05])
+
+
+def test_a_winglet_whose_root_is_slightly_inboard_of_the_wing_tip_is_still_joined() -> None:
+    plane = airplane(
+        wing("Winglet", "winglet", [(0.04, 0.5995, 0.0, 0.1), (0.07, 0.62, 0.12, 0.05)])
+    )
+    surfaces, (joint,) = joints(plane)
+    found = {s.name: s.component for s in surfaces}
+    assert found["Winglet"] == found["Main"]
+    assert (joint.first, joint.second) == ("Winglet", "Main")
+    assert joint.joined
+    assert joint.gap_m == 0.0
+    assert math.isclose(joint.offset_m, 5e-4)  # 1 % of the wing's tip strip (0.05 m)
+
+
+def test_a_winglet_a_third_of_a_strip_inboard_of_the_wing_tip_is_not_joined() -> None:
+    """Measured on HANG_150 with the winglet a third of the tip strip inboard and joined:
+    ``C_l,beta`` +31 %; the winglet's root leg then runs towards the tip strip's control point."""
+    plane = airplane(wing("Winglet", "winglet", [(0.04, 0.583, 0.0, 0.1), (0.07, 0.6, 0.12, 0.05)]))
+    surfaces, (joint,) = joints(plane)
+    found = {s.name: s.component for s in surfaces}
+    assert found["Winglet"] != found["Main"]
+    assert not joint.on_station
+    assert math.isclose(joint.offset_m, 0.017)
+
+
+def test_a_gap_exactly_at_the_tolerance_is_still_a_joint() -> None:
+    """Tip chord 0.1 m: the tolerance is 0.25 * 0.1 = 0.025 m."""
+    surfaces, (joint,) = joints(with_winglet(gap=0.025))
+    assert joint.joined
+    assert len({s.component for s in surfaces}) == 1
+
+
+def dorsal_fin() -> AirplaneGeometry:
+    """A fin whose root chord reaches forward over the wing's trailing edge and that stands on the tail."""
+    return airplane(
+        wing("Tail", "horizontal_tail", TAIL),
+        wing(
+            "Fin",
+            "vertical_tail",
+            [(0.1, 0.0, 0.0, 0.52), (0.55, 0.0, 0.15, 0.06)],
+            symmetric=False,
+        ),
+    )
+
+
+def fin_on_the_wing_root_with_a_t_tail() -> AirplaneGeometry:
+    return airplane(
+        wing("Tail", "horizontal_tail", [(x, y, 0.15, c) for x, y, _, c in TAIL]),
+        wing(
+            "Fin", "vertical_tail", [(0.1, 0.0, 0.0, 0.1), (0.5, 0.0, 0.15, 0.1)], symmetric=False
+        ),
+    )
+
+
+def test_the_wing_never_shares_a_component_with_the_tail_through_a_dorsal_fin() -> None:
+    """Measured (HANG_150_CROSS with such a fin, C_n,beta): fin and tail 0.0642, all three 0.0644,
+    wing and fin 0.0338, all separate 0.0360: the link to the wing is the one that costs nothing."""
+    surfaces, found_joints = joints(dorsal_fin())
+    found = {s.name: s.component for s in surfaces}
+    assert found["Fin"] == found["Tail"] != found["Main"]
+    by_pair = {frozenset((j.first, j.second)): j for j in found_joints}
+    assert by_pair[frozenset(("Tail", "Fin"))].joined
+    cut = by_pair[frozenset(("Main", "Fin"))]
+    assert cut.on_station
+    assert not cut.joined
+
+
+def test_the_wing_never_shares_a_component_with_a_t_tail_through_the_fin_on_its_root() -> None:
+    surfaces, found_joints = joints(fin_on_the_wing_root_with_a_t_tail())
+    found = {s.name: s.component for s in surfaces}
+    assert found["Fin"] == found["Tail"] != found["Main"]
+    by_pair = {frozenset((j.first, j.second)): j for j in found_joints}
+    assert by_pair[frozenset(("Tail", "Fin"))].joined
+    assert not by_pair[frozenset(("Main", "Fin"))].joined
+
+
+def test_a_t_tail_on_the_fin_tip_shares_the_fins_component() -> None:
+    plane = airplane(
+        wing("Tail", "horizontal_tail", [(x, y, 0.15, c) for x, y, _, c in TAIL]),
+        wing(
+            "Fin", "vertical_tail", [(0.5, 0.0, 0.0, 0.12), (0.5, 0.0, 0.15, 0.1)], symmetric=False
+        ),
+    )
+    surfaces, (joint,) = joints(plane)
+    found = {s.name: s.component for s in surfaces}
+    assert found["Fin"] == found["Tail"] != found["Main"]
+    assert joint.joined
+    assert joint.gap_m == 0.0
+
+
+def test_twin_fins_on_the_tail_tips_share_the_tails_component() -> None:
+    plane = airplane(
+        wing("Tail", "horizontal_tail", TAIL),
+        wing("Fin", "vertical_tail", [(0.53, 0.2, -0.04, 0.05), (0.53, 0.2, 0.06, 0.05)]),
+    )
+    surfaces, (joint,) = joints(plane)
+    found = {s.name: s.component for s in surfaces}
+    assert found["Fin"] == found["Tail"] != found["Main"]
+    assert (joint.first, joint.second) == ("Tail", "Fin")
+    assert 0.0 in zs(next(s for s in surfaces if s.name == "Fin"))
+
+
+def test_a_v_tail_makes_no_joint() -> None:
+    plane = airplane(wing("V", "v_tail", [(0.5, 0.0, 0.0, 0.1), (0.53, 0.15, 0.1, 0.05)]))
+    surfaces, found_joints = joints(plane)
+    assert found_joints == ()
+    assert len({s.component for s in surfaces}) == 2
+
+
+def twin_fins_through_the_tail(fin_y: float = 0.12) -> AirplaneGeometry:
+    """Fins from z = -0.05 to 0.05 m that run through the tail (z = 0) at mid-span."""
+    return airplane(
+        wing("Tail", "horizontal_tail", TAIL),
+        wing("Fin", "vertical_tail", [(0.52, fin_y, -0.05, 0.05), (0.52, fin_y, 0.05, 0.05)]),
+    )
+
+
+def test_surfaces_that_cross_away_from_their_ends_are_reported_and_not_joined() -> None:
+    surfaces, (joint,) = joints(twin_fins_through_the_tail())
+    assert len({s.component for s in surfaces}) == 3
+    assert joint.crossing
+    assert not joint.joined
+    assert {joint.first, joint.second} == {"Fin", "Tail"}
+
+
+def test_an_unmirrored_surface_stored_at_negative_y_is_found_on_its_station() -> None:
+    """A single strake on the left (y < 0) with a small fin standing on it at y = -0.2."""
+    plane = airplane(
+        wing(
+            "Strake",
+            "winglet",
+            [(0.5, -0.1, 0.0, 0.1), (0.5, -0.3, 0.0, 0.1)],
+            symmetric=False,
+        ),
+        wing(
+            "Fin",
+            "vertical_tail",
+            [(0.5, -0.2, 0.0, 0.1), (0.5, -0.2, 0.1, 0.1)],
+            symmetric=False,
+        ),
+    )
+    surfaces, (joint,) = joints(plane)
+    found = {s.name: s.component for s in surfaces}
+    assert joint.on_station
+    assert found["Fin"] == found["Strake"] != found["Main"]
+
+
+def test_a_tail_just_above_the_fins_root_is_joined_to_the_fins_end_station() -> None:
+    """The fin starts 0.5 mm below the tail: a station at the tail would leave a 0.5 mm strip.
+    The tail is joined to the fin's end station instead, 1 % of the fin's strip away."""
+    plane = airplane(
+        wing("Tail", "horizontal_tail", TAIL),
+        wing(
+            "Fin",
+            "vertical_tail",
+            [(0.5, 0.0, -0.0005, 0.12), (0.55, 0.0, 0.15, 0.06)],
+            symmetric=False,
+        ),
+    )
+    surfaces, (joint,) = joints(plane)
+    found = {s.name: s.component for s in surfaces}
+    assert found["Fin"] == found["Tail"] != found["Main"]
+    assert (joint.first, joint.second) == ("Tail", "Fin")
+    assert joint.joined
+    assert joint.gap_m == 0.0
+    assert math.isclose(joint.offset_m, 0.0005)
+    stations = zs(next(s for s in surfaces if s.name == "Fin"))
+    assert same(stations, [-0.0005 + k * 0.1505 / 3 for k in range(4)])  # uniform, none at z = 0
+
+
+def test_a_tail_farther_above_the_fins_root_makes_a_station_of_the_fin() -> None:
+    """The fin starts 6 mm below the tail, 12 % of its strip (50.2 mm): the joint is a station."""
+    plane = airplane(
+        wing("Tail", "horizontal_tail", TAIL),
+        wing(
+            "Fin",
+            "vertical_tail",
+            [(0.5, 0.0, -0.006, 0.12), (0.55, 0.0, 0.15, 0.06)],
+            symmetric=False,
+        ),
+    )
+    surfaces, (joint,) = joints(plane)
+    assert joint.joined
+    assert joint.offset_m == 0.0
+    assert zs(next(s for s in surfaces if s.name == "Fin"))[:2] == [-0.006, 0.0]
+
+
+def test_the_refined_mesh_takes_the_grouping_of_the_declared_one() -> None:
+    """A fin on the wing at y = 0.275 m: between two stations at 12 strips (0.05 m), on one at 24.
+    The refinement check must compare one model on two meshes, not two models."""
+    plane = fin_on_the_wing(0.275)
+    declared, (joint,) = join_components(
+        plane, mesh_surfaces(plane, 12, lambda _airfoil: 0), JOIN, JOINT_GAP_PER_CHORD
+    )
+    assert not joint.on_station
+    fine = mesh_surfaces(plane, 24, lambda _airfoil: 0)
+    alone, (other,) = join_components(plane, fine, JOIN, JOINT_GAP_PER_CHORD)
+    assert other.on_station  # on its own the refined mesh would join them
+    assert len({s.component for s in alone}) == 1
+    refined = components_like(declared, fine)
+    assert {s.name: s.component for s in refined} == {s.name: s.component for s in declared}
+    assert [s.sections for s in refined] == [s.sections for s in fine]

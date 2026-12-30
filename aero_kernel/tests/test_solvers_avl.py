@@ -17,6 +17,7 @@ from aero_kernel.schema import WarningSeverity
 from aero_kernel.solvers import avl as avl_module
 from aero_kernel.solvers.avl import AvlAdapter, AvlNeutralPoint, Contour
 from aero_kernel.solvers.avl_writer import AvlOutput
+from aero_kernel.tests.hinge_builders import dorsal_fin, fin_lifted, fins_on_the_wing
 from aero_kernel.tests.np_builders import CONVENTIONAL, airplane_with
 from aero_kernel.tests.solver_builders import airplane
 from aero_kernel.tests.test_avl_contour import ellipse
@@ -223,6 +224,7 @@ def test_the_settings_are_public_keys_with_their_values() -> None:
         "avl_body_nodes": 20,
         "avl_body_spacing": 1.0,
         "avl_sliver_steps": 0.3,
+        "avl_joint_offset_steps": 0.1,
         "avl_min_rest_strips": 16,
         "avl_claf_per_thickness": 0.77,
         "avl_roll_rate_limit": 0.10,
@@ -371,3 +373,57 @@ async def test_a_refined_run_that_fails_for_another_reason_propagates(
         with pytest.raises(type(failure)) as raised:
             await adapter.neutral_point(plane, 0.5)
     assert raised.value is failure
+
+
+@pytest.mark.asyncio
+async def test_the_neutral_point_run_declares_a_bridged_gap(fake: Path) -> None:
+    """Every run declares its joints (gh-1637): the fin 5 mm above the tail."""
+    async with SolverRuntime() as runtime:
+        found = await FakeAvl(runtime).neutral_point(fin_lifted(0.005), 0.5)
+    (warning,) = [w for w in found.warnings if w.code.startswith("avl_joint")]
+    assert warning.code == "avl_joint_gap_bridged"
+    assert (warning.detail["first"], warning.detail["second"]) == ("Tail", "Fin")
+
+
+@pytest.mark.asyncio
+async def test_the_neutral_point_run_declares_a_joint_it_keeps_apart(fake: Path) -> None:
+    async with SolverRuntime() as runtime:
+        found = await FakeAvl(runtime).neutral_point(dorsal_fin(), 0.5)
+    (warning,) = found.warnings
+    assert warning.code == "avl_joint_kept_apart"
+    assert warning.severity is WarningSeverity.WARNING
+    assert sorted([str(warning.detail["first"]), str(warning.detail["second"])]) == [
+        "Fin",
+        "Main wing",
+    ]
+
+
+def components_of(geometry: str) -> dict[str, int]:
+    lines = geometry.splitlines()
+    names = [lines[i + 1] for i, line in enumerate(lines) if line == "SURFACE"]
+    numbers = [int(lines[i + 1]) for i, line in enumerate(lines) if line == "COMPONENT"]
+    return dict(zip(names, numbers, strict=True))
+
+
+@pytest.mark.asyncio
+async def test_the_refined_mesh_keeps_the_components_of_the_declared_one(fake: Path) -> None:
+    """Fins on the wing at y = 0.075 m: between two stations of the declared mesh (24 strips over
+    0.4 m), on a station of the refined one (48). The check compares one model on two meshes."""
+    async with SolverRuntime() as runtime:
+        found = await FakeAvl(runtime).neutral_point(fins_on_the_wing(0.075), 0.5)
+    declared, refined = (
+        components_of(json.loads(line)) for line in (fake / "runs.jsonl").read_text().splitlines()
+    )
+    assert declared == refined
+    assert declared["Fin"] != declared["Main wing"]
+    (warning,) = found.warnings
+    assert warning.code == "avl_joint_off_station"
+    at = warning.detail["at_m"]
+    assert isinstance(at, float)
+    assert math.isclose(at, 0.075)
+    assert warning.detail["axis"] == "y"
+    below, above = warning.detail["station_below_m"], warning.detail["station_above_m"]
+    assert isinstance(below, float)
+    assert isinstance(above, float)
+    assert math.isclose(below, 1.6 / 24, abs_tol=1e-9)  # stations are rounded to 9 decimals
+    assert math.isclose(above, 2.0 / 24, abs_tol=1e-9)

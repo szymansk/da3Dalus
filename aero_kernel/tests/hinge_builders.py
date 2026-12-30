@@ -79,6 +79,43 @@ def conventional(
     return AirplaneGeometry.model_validate({"name": "plane", "wings": wings})
 
 
+def with_ribs(
+    plane: AirplaneGeometry, wing: str, ribs: list[tuple[float, float, float, float]]
+) -> AirplaneGeometry:
+    """The airplane with the ribs ``(x, y, z, chord)`` of one wing replaced; its devices stay."""
+    dumped: dict[str, Any] = plane.model_dump(mode="json", exclude_none=True)
+    sections = dumped["wings"][wing]["x_secs"]
+    assert len(sections) == len(ribs)
+    for section, (x, y, z, chord) in zip(sections, ribs, strict=True):
+        section["xyz_le"], section["chord"] = [x, y, z], chord
+    return AirplaneGeometry.model_validate(dumped)
+
+
+def fin_lifted(gap: float = 0.005) -> AirplaneGeometry:
+    """:func:`conventional` with the fin ``gap`` m above the tail (AVL's core there: 0.03 m)."""
+    return with_ribs(conventional(), "Fin", [(0.6, 0.0, gap, 0.12), (0.6, 0.0, 0.12 + gap, 0.1)])
+
+
+def dorsal_fin() -> AirplaneGeometry:
+    """:func:`conventional` with the fin's root chord reaching forward over the wing (gh-1637)."""
+    return with_ribs(conventional(), "Fin", [(0.1, 0.0, 0.0, 0.62), (0.6, 0.0, 0.12, 0.1)])
+
+
+def t_tail_on_the_wing() -> AirplaneGeometry:
+    """:func:`conventional` with the fin on the wing root carrying the tail on its tip (gh-1637)."""
+    plane = with_ribs(conventional(), "Fin", [(0.1, 0.0, 0.0, 0.1), (0.6, 0.0, 0.12, 0.1)])
+    return with_ribs(plane, "Tail", [(0.6, 0.0, 0.12, 0.1), (0.6, 0.15, 0.12, 0.1)])
+
+
+def fins_on_the_wing(y: float) -> AirplaneGeometry:
+    """:func:`conventional` with a pair of fins standing on the wing at ``y`` instead of the fin."""
+    dumped: dict[str, Any] = with_ribs(
+        conventional(), "Fin", [(0.1, y, 0.0, 0.1), (0.1, y, 0.12, 0.1)]
+    ).model_dump(mode="json", exclude_none=True)
+    dumped["wings"]["Fin"]["symmetric"] = True
+    return AirplaneGeometry.model_validate(dumped)
+
+
 def v_tail_plane() -> AirplaneGeometry:
     """A wing and a V-tail whose panels carry ruddervators."""
     wings = {

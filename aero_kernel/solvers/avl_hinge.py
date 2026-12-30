@@ -40,6 +40,7 @@ from aero_kernel.solvers.avl_mesh import (
     MeshControl,
     MeshSection,
     MeshSurface,
+    SurfaceJoint,
     joint_stations,
     root_station,
     section_at,
@@ -761,7 +762,11 @@ def _tail_stations(
 
 
 def _rest_stations(
-    chain: Sequence[ChainPoint], axis: int, step: float, breaks: Sequence[float]
+    wing: Wing,
+    chain: Sequence[ChainPoint],
+    step: float,
+    breaks: Sequence[float],
+    meetings: Sequence[SurfaceJoint],
 ) -> list[float]:
     """The stations of any other surface (a fin).
 
@@ -769,9 +774,12 @@ def _rest_stations(
     and its own breaks (gh-1538): the ends of its devices and the joints with other surfaces
     (gh-1637).
     """
+    axis = wing_axis(wing)
     start, end = _along(chain[0], axis), _along(chain[-1], axis)
     count = max(MIN_REST_STRIPS, round(abs(end - start) / abs(step)))
-    return with_breaks(uniform_stations(start, end, count), breaks, SLIVER_STEPS * abs(step))
+    stations = uniform_stations(start, end, count)
+    joints = joint_stations(meetings, wing, (end - start) / count)
+    return with_breaks(stations, [*breaks, *joints], SLIVER_STEPS * abs(step))
 
 
 def _halves(
@@ -932,9 +940,7 @@ def _mesh(
         elif wing in tails:
             stations = _tail_stations(wing, chain, main_stations, step, _ends(runs))
         else:
-            stations = _rest_stations(
-                chain, axis, step, [*_ends(runs), *joint_stations(joints, wing)]
-            )
+            stations = _rest_stations(wing, chain, step, _ends(runs), joints)
         sections = [section_at(chain, axis, at, airfoil_index) for at in stations]
         for half in _halves(wing, signs, runs, axis, controls, keys):
             piece, aheads = _half_surface(wing, half, sections, runs, axis, join_tolerance_m)

@@ -18,7 +18,7 @@ from aero_kernel.solvers.air import AirState
 from aero_kernel.solvers.avl import AvlAdapter, AvlHinge, Contour
 from aero_kernel.solvers.avl_hinge import hinge_mesh
 from aero_kernel.solvers.regime import SurfaceSections
-from aero_kernel.tests.hinge_builders import conventional, device
+from aero_kernel.tests.hinge_builders import conventional, device, fin_lifted
 from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD
 
 # A fake AVL: it echoes every driven control and prints a hinge moment of 0.01 per degree of the
@@ -379,3 +379,12 @@ async def test_strip_forces_of_another_surface_are_a_defect_not_a_wrong_moment(
     error = internal_error_from_exception(raised.value, quantity="hinge-moment")
     assert error.code == "internal"
     assert error.category is ErrorCategory.INTERNAL
+
+
+@pytest.mark.asyncio
+async def test_the_hinge_run_declares_a_bridged_gap(fake: Path) -> None:
+    """Every run declares its joints (gh-1637): the fin 5 mm above the tail."""
+    found = await hinge(fin_lifted(0.005))
+    (warning,) = [w for w in found.warnings if w.code.startswith("avl_joint")]
+    assert warning.code == "avl_joint_gap_bridged"
+    assert (warning.detail["first"], warning.detail["second"]) == ("Tail", "Fin")

@@ -13,7 +13,7 @@ from aero_kernel.geometry import AirplaneGeometry
 from aero_kernel.runtime import SolverRuntime
 from aero_kernel.solvers import avl as avl_module
 from aero_kernel.solvers.avl import AvlTrim
-from aero_kernel.tests.hinge_builders import conventional, device
+from aero_kernel.tests.hinge_builders import conventional, device, fin_lifted
 from aero_kernel.tests.test_solvers_avl_hinge import FakeAvl, reference_of, sections_of
 
 pytestmark = pytest.mark.asyncio
@@ -270,3 +270,11 @@ async def test_the_trim_run_has_no_body_even_when_the_airplane_has_a_fuselage(fa
     assert "BODY" not in geometry
     assert "BFIL" not in geometry
     assert "avl_body_equivalent_round" not in {w.code for w in found.warnings}
+
+
+async def test_the_trim_run_declares_a_bridged_gap(fake: Path) -> None:
+    """Every run declares its joints (gh-1637): the fin 5 mm above the tail."""
+    found = await trim(fin_lifted(0.005))
+    (warning,) = [w for w in found.warnings if w.code.startswith("avl_joint")]
+    assert warning.code == "avl_joint_gap_bridged"
+    assert (warning.detail["first"], warning.detail["second"]) == ("Tail", "Fin")

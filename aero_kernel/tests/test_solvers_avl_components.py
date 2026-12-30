@@ -17,7 +17,13 @@ from aero_kernel.runtime import SolverRuntime
 from aero_kernel.solvers.air import AirState
 from aero_kernel.solvers.avl import AvlAdapter, Contour
 from aero_kernel.solvers.avl_writer import GEOMETRY_FILE
-from aero_kernel.tests.hinge_builders import conventional, device, wing_document
+from aero_kernel.tests.hinge_builders import (
+    conventional,
+    device,
+    dorsal_fin,
+    t_tail_on_the_wing,
+    wing_document,
+)
 
 AIR = AirState(density=1.225, dynamic_viscosity=1.8e-5, speed_of_sound=340.0)
 
@@ -120,3 +126,21 @@ async def test_surfaces_that_do_not_touch_have_three_components(
     found = await written_components(RUNS[name], fin_behind_the_tail(), monkeypatch)
     assert [len(found[wing]) for wing in ("Main", "Tail", "Fin")] == [1, 1, 1]
     assert len(found["Main"] | found["Tail"] | found["Fin"]) == 3
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name", list(RUNS))
+@pytest.mark.parametrize("layout", [dorsal_fin, t_tail_on_the_wing])
+async def test_the_wing_never_shares_a_component_with_the_tail_through_the_fin(
+    name: str, layout: Callable[[], AirplaneGeometry], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The fin meets the wing and the tail: it is joined to the tail, the wing stays alone.
+
+    Measured on HANG_150_CROSS with such fins (``C_n,beta``, dorsal fin / fin on the wing root with
+    a T-tail): fin and tail joined 0.0642 / 0.0235, the wing joined too 0.0644 / 0.0243, wing and
+    fin without the tail 0.0338 / 0.0206, all separate 0.0360 / 0.0199.
+    """
+    found = await written_components(RUNS[name], layout(), monkeypatch)
+    assert [len(found[wing]) for wing in ("Main", "Tail", "Fin")] == [1, 1, 1]
+    assert found["Tail"] == found["Fin"]
+    assert found["Main"] != found["Tail"]

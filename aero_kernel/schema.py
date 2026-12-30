@@ -105,6 +105,7 @@ WARNING_CATALOGUE: Mapping[str, WarningSeverity] = {
     "avl_body_equivalent_round": WarningSeverity.NOTICE,
     "avl_joint_gap_bridged": WarningSeverity.NOTICE,
     "avl_joint_off_station": WarningSeverity.WARNING,
+    "avl_joint_kept_apart": WarningSeverity.WARNING,
     "spiral_halving_time_reported": WarningSeverity.NOTICE,
     "fuselage_section_equivalent": WarningSeverity.NOTICE,
     "canopy_merged_into_fuselage": WarningSeverity.NOTICE,
