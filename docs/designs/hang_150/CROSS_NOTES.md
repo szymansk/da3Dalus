@@ -300,3 +300,27 @@ Open, and not in the document:
   (hand calculation; 1.5 mm in V8 with the axis at z 12).
 - The printed shell needs a bore for the rod at that axis; the construction tool builds no fuselage sleeve.
 - Covering mass and the magnets are not from the tool (no density in its profile).
+
+## Variant HANG_150_V10 (2026-12-30), PROPOSAL: reinforced joiner box, anti-rotation pins, ESC lowered
+
+`hang_150_v10.airplane.json` is `HANG_150_V9` (same geometry, loads, `xyz_ref`) with three changes.
+
+| change | HANG_150_V9 | HANG_150_V10 |
+|---|---|---|
+| `main_wing` entry | 213.0 g | 236.8 g = bk 221.821 g (bk 0.18.20, merged; joiner box also sized for a single load at the tip without moment decay: side webs 3 x 3 mm poplar per side, cap widening 9 mm per side, 80 mm run-out) + covering 15 g (ESTIMATE, tensor scaled by 1.0676); CG [223.9, 0, 14.2] mm |
+| anti-rotation pins | none | two `installations` entries, beech dowel D3 x 25 mm, 0.1 g each, at x 252 mm, y +-27 mm (y 14.5 .. 39.5), z 13 mm; placement `proposed` (ESTIMATE of the construction side until da3Dalus-plugins#103 has run) |
+| ESC and receiver | ESC z -5.5 .. +5.5 mm, receiver z -14.0 .. -6.7 mm | both 3 mm lower: ESC z -8.5 .. +2.5 mm, receiver z -17.0 .. -9.7 mm; 3.4 mm between sleeve (down to z 5.9 mm) and ESC |
+| battery x (centre) | 130.4 mm | 134.6 mm; spans x 98.6 .. 170.6 mm, **5.4 mm before the ESC** |
+| total mass | 0.7277 kg | 0.7517 kg |
+
+`put_geometry`: 0 violations, 0 warnings, geometry_sha256 01bfb7ee...8e9d. Balance CG [0.22170, 0, 0.00776] m at 0.7517 kg.
+Kernel (main, without the fix for #1637): neutral point unchanged; stall 7.31 m/s; best-glide speed 9.80 m/s, L/D max 20.33;
+weathercock 0.0854 .. 0.0879; dihedral effect -0.0773; spiral doubling 5.8 .. 5.9 s. Touchdown trim and roll rate not recomputed.
+
+Open:
+- **Pin load not agreed.** The simulation side gives up to 4.2 Nm per half about the rod; on the 59 mm lever that is 71 N, 107 N with
+  factor 1.5, and about 15 MPa shear in a D3 dowel (hand calculation of the author). The construction side estimates under 2 MPa.
+  The pin size may change with da3Dalus-plugins#103; this version is not ready to build before that.
+- The battery's aft reserve is again only the 5 mm to the ESC.
+- Receiver 3 mm lower: 6 to 8 mm left below it (from the V7 hand calculation of the pod's inner contour, not remeasured).
+- Unchanged from V9: bore for the rod and seats for the pins in the printed shell, covering and magnet masses.
