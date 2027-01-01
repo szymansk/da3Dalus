@@ -324,3 +324,43 @@ Open:
 - The battery's aft reserve is again only the 5 mm to the ESC.
 - Receiver 3 mm lower: 6 to 8 mm left below it (from the V7 hand calculation of the pod's inner contour, not remeasured).
 - Unchanged from V9: bore for the rod and seats for the pins in the printed shell, covering and magnet masses.
+
+## Variant HANG_150_V11 (2027-01-01), PROPOSAL: pin inside the wing entry, root saddle and pin sleeves on the pod
+
+`hang_150_v11.airplane.json` is `HANG_150_V10` (same geometry, loads, `xyz_ref`) with three changes.
+
+| change | HANG_150_V10 | HANG_150_V11 |
+|---|---|---|
+| `main_wing` entry | 236.8 g | 246.8 g = bk 231.842 g (bk 0.18.23, merged; includes the anti-rotation pins and three 3 mm poplar doublers on root rib and second rib per side) + covering 15 g (ESTIMATE, tensor scaled by 1.0647); CG [223.9, 0, 14.2] mm; `ixy` and `iyz` set to 0 (not reported, were of order 1e-17) |
+| anti-rotation pins | two `installations` entries, beech D3 | no entry: spring steel D3 x 44 mm per side is part of `main_wing`. Axis x 226.07 mm, z 13.04 mm, y 14.5 .. 58.6 mm, 33 mm behind the rod; 127 N per side on the pod at 4.2 Nm per half (unfactored) |
+| root saddle | none | two `installations` entries `root_saddle_left/right`, printed, flat face at y 24.5 mm, x 150 .. 262 mm, 5 g each (ESTIMATE), placement `proposed` |
+| pin sleeves | none | two `installations` entries `pin_sleeve_left/right`, brass tube 5 x 3 mm, 10 mm long, 1.1 g each (density 8.5 g/cm3, ASSUMPTION), at the pin axis, y 14.5 .. 24.5 mm |
+| battery x (centre) | 134.6 mm | 135.0 mm; spans x 99.0 .. 171.0 mm, **5.0 mm before the ESC** |
+| total mass | 0.7517 kg | 0.7737 kg |
+
+Why the saddle: the pod is narrower than the root rib plane. The document lets the wing start at y 0, the construction tool
+puts the root rib at y 24.5 mm. Along the root chord the pod half-width falls from 21.5 mm (x 150 .. 175) to the 5 mm boom
+(x 320), so the gap to the root rib grows from 3 mm to 19.5 mm; at the pin the skin is at about y 15 mm and the pin
+(from y 14.5 mm) would not be seated. Found by the simulation side, checked on the V10 sections.
+
+Saddle mass: plan area between pod skin (at z 12 mm) and y 24.5 mm over x 150 .. 262 mm about 850 mm2, mean height 12 mm,
+about 10 cm3 envelope; 40 % of it material (walls plus solid seats for rod and pin) at 1.24 g/cm3 gives 5 g per side. Fill
+share and density are ASSUMPTIONS, the part is not designed.
+
+`put_geometry`: 0 warnings, geometry_sha256 1dbac768...728e. Balance CG [0.22170, 0, 0.00790] m at 0.7737 kg.
+Kernel (main, without the fix for #1637): neutral point unchanged; stall 7.42 m/s; best-glide speed 9.97 m/s, L/D max 20.45;
+weathercock 0.0854 .. 0.0878; dihedral effect -0.0770 .. -0.0771; spiral doubling 6.0 s. Touchdown trim and roll rate not recomputed.
+
+Open, this version is not ready to build:
+- **Nose sheeting not decided.** With balsa 1.0 mm the wing fails torsion at 4.2 Nm per half (construction tool F-S12, safety
+  0.16, stiffness 69 N/mm against a proposed 1000 N/mm). The candidate (one ply carbon fabric 80 g/m2 at +-45 deg, two plies
+  at the root, about +15.6 g, ESTIMATE) is not in the wing entry. Shear buckling between ribs and flutter are not checked.
+- **The saddle's shape is not in the document.** The format holds the pod as superellipse sections; the saddle is only a mass
+  with a box size. Its drag and its effect on the wing root flow are in no number here. Its extent aft of x 262 mm is open.
+- No sourced allowable for the printed seat: bearing under the sleeve about 2.5 MPa mean at 127 N (simulation side), no
+  safety stated. The seat for the rod (D8 at x 192.8, z 10.9 mm) is part of the saddle and not sized.
+- The pin axis (x 226) lies beside the elevator servo (x 223 .. 246, y +-5.8 mm); 8.7 mm stay per side. A sleeve through from
+  left to right does not fit (servo top z 12.0 mm).
+- The pin's load point in the pod (middle of the 10 mm seat) is an ASSUMPTION of the construction side; the butt joint of the
+  doublers to the side web is not computed there.
+- Unchanged: battery reserve aft is the 5 mm to the ESC; covering and magnet masses are estimates.
