@@ -364,3 +364,44 @@ Open, this version is not ready to build:
 - The pin's load point in the pod (middle of the 10 mm seat) is an ASSUMPTION of the construction side; the butt joint of the
   doublers to the side web is not computed there.
 - Unchanged: battery reserve aft is the 5 mm to the ESC; covering and magnet masses are estimates.
+
+## Variant HANG_150_V12 (2027-01-01), PROPOSAL: carbon fabric on the nose sheeting, reworked root saddle
+
+`hang_150_v12.airplane.json` is `HANG_150_V11` (same geometry, loads, `xyz_ref`) with two changes.
+
+| change | HANG_150_V11 | HANG_150_V12 |
+|---|---|---|
+| `main_wing` entry | 246.8 g | 268.8 g = bk 253.846 g (bk 0.18.24, merged) + covering 15 g (ESTIMATE, tensor scaled by 1.0591); CG [221.8, 0, 14.1] mm. New in the bk part: carbon fabric 80 g/m2 at +-45 deg on the 1 mm balsa D-box sheeting, in one piece from cap to cap around the nose, two plies up to s 150 mm, one ply outboard; 11.0 g per half with resin |
+| root saddles | 5 g each, z 6 .. 18 mm, one 40 % fill share | 6.1 g each (ESTIMATE), z 3.9 .. 18 mm so that 3 mm stay below the D8 bore (proposal of the simulation side, not proven); solid material around the rod seat and the pin sleeve |
+| battery x (centre) | 135.0 mm | 135.0 mm, NOT moved (see below) |
+| total mass | 0.7737 kg | 0.7979 kg |
+
+Saddle mass in three parts per side, PLA 1.24 g/cm3 (ASSUMPTION): rod seat 14 x 10 x 14 mm minus the D8 bore, 1.46 cm3, 1.8 g;
+pin seat 11 x 10 x 11 mm minus the 5 mm sleeve bore, 1.01 cm3, 1.3 g; shell 0.8 mm over top, bottom (about 850 mm2 each) and
+the flat face (112 x 12 mm), 2.4 cm3, 3.0 g. The part is not designed; wall thickness and seat sizes are the author's choice.
+A run-out behind x 262 mm to the trailing edge (x 320 mm, gap 12 .. 19.5 mm) would add about 1.8 g per side as a shell
+(hand calculation); it is NOT in this version.
+
+**CG is 0.65 mm ahead of `xyz_ref`.** The wing became heavier and its CG moved 2.1 mm forward. Balancing to x 221.70 mm needs the
+battery centre at 139.7 mm; it would then end 0.3 mm before the ESC (x 176 mm). The battery therefore stays at 135.0 mm
+(5.0 mm before the ESC) and the balance gives CG [0.22105, 0, 0.00804] m at 0.7979 kg. 0.65 mm is 0.4 % of the root chord,
+toward the stable side. The kernel takes `xyz_ref` (221.70 mm) as the reference point, so its stability values below do not
+contain this shift.
+
+`put_geometry`: 0 warnings, geometry_sha256 bad93037...8307.
+Kernel (main, without the fix for #1637): neutral point unchanged; stall 7.53 m/s; best-glide speed 10.15 m/s, L/D max 20.58;
+weathercock 0.0853 .. 0.0878; dihedral effect -0.0768 .. -0.0770; spiral doubling 6.1 .. 6.2 s. Touchdown trim and roll rate not recomputed.
+
+Torsion (construction tool, F-S12, 4.2 Nm per half): fabric safety 2.93 at the root, 4.07 at s 157 mm; stiffness G t 2739 N/mm
+against the proposed 1000 N/mm. Fabric shear modulus 30 GPa from a manufacturer table for heat-cured laminate at 50 % fibre
+volume; shear strength 100 MPa is an ASSUMPTION of the construction side.
+
+Open, this version is not ready to build:
+- Hand-laid laminate reaches less fibre volume than the table values (assessment of the construction side's reviewer, no source);
+  shear buckling of the thin skin and flutter are not checked.
+- The battery has no room to trim the CG aft; the CG sits 0.65 mm ahead of the design point. Moving the ESC or the servos, or a
+  few grams at the tail, would restore it. Not decided.
+- The saddle's shape is not in the document (mass and box only); its drag is in no number. No sourced allowable for the printed
+  seats: rod seat at most 233 N per side on 10 mm (106 N lift at 1.5 kg and 20 g plus 127 N from the couple with the pin,
+  whether they add is unchecked, simulation side), pin sleeve 127 N.
+- Unchanged: the covering mass is an estimate; pin load point in the pod is an assumption of the construction side.
