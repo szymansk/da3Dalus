@@ -405,3 +405,25 @@ Open, this version is not ready to build:
   seats: rod seat at most 233 N per side on 10 mm (106 N lift at 1.5 kg and 20 g plus 127 N from the couple with the pin,
   whether they add is unchecked, simulation side), pin sleeve 127 N.
 - Unchanged: the covering mass is an estimate; pin load point in the pod is an assumption of the construction side.
+
+### Addendum to HANG_150_V12 (2027-01-02): requirements from the flutter and buckling estimates
+
+The version file is unchanged. These are requirements on the build that the geometry format has no field for; they apply to
+the two aileron servos (`installations`, 9 g each at y +-0.50 m) and their linkages.
+
+- **Aileron linkage: at least 0.5 Nm/rad per aileron, measured at the surface with the servo holding, and free of play.**
+  Source: flutter estimate of the simulation side (da3Dalus-plugins#15, 2027-01-02; own code, beam elements with Theodorsen
+  strips, p-k iteration; an estimate, not a clearance to fly). With the aileron free or inside its play the estimate shows a
+  growing oscillation from about 14 m/s (12 m/s at 1.5 kg with 30 % less torsional stiffness); with 0.5 Nm/rad the lowest
+  value is 74 m/s without damping (58 / 48 m/s with 30 / 50 % less torsional stiffness), against 54 m/s = 1.2 x 45 m/s.
+  1 mm of play at a 10 mm horn is 5.7 deg.
+- Option, not in the document: about 3 g of balance weight 10 mm ahead of the hinge per aileron. Not decided.
+- Wing bending and torsion with the aileron fixed: flutter at 116 m/s (symmetric) and 130 m/s (antisymmetric), 78 m/s with
+  half the torsional stiffness; no divergence. The winglet block (7.2 g, 50 mm behind the axis) costs about 40 m/s and should
+  not get heavier.
+- Not covered by the estimate: flaps (taken as fixed), elevator, rudder, tail boom.
+- Buckling of the nose skin under shear and spanwise compression together (construction side, flat plate, curvature not
+  counted): load factor 1.44 in the bay s 221 .. 259 mm against 1.5 wanted, at least 1.65 elsewhere. Open; nose ribs in
+  mid-bay are the proposed remedy and would change the wing mass.
+- Hand-laid laminate at 35 % fibre volume: strength per width unchanged by the rule of mixtures (ASSUMPTION of the construction
+  side), about +7.6 g on the wing (ESTIMATE), not in `structure_mass`.
