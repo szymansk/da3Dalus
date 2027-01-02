@@ -346,6 +346,14 @@ Sources:
   polar's `C_D` declares it), `detail`: `k_e_d0` and `induced_drag_share_removed`
 - AVL mesh validity (ch. 8.8): `avl_mesh_not_converged` (`warning`; `detail`: both values and meshes) and
   `avl_refinement_unchecked` (`warning`)
+- joined surfaces in an AVL run (gh-1637, ch. 8.8, canon rule `avl-surface-joint`): `avl_joint_gap_bridged`
+  (`notice`; two surfaces separated by a gap inside AVL's core radius are written as one component, the
+  geometry unchanged), `avl_joint_off_station` (`warning`; a surface meets the main wing or a horizontal
+  tail between two of its stations, or two surfaces cross away from their ends; the two stay separate
+  components and the finite core damps their interaction) and `avl_joint_kept_apart` (`warning`; a
+  joint that would put the main wing and a horizontal tail into one component is not made). All three
+  carry the same `detail`: `first`, `second`, `gap_m`, `tolerance_m`, `offset_m`, `axis` and `at_m`
+  (where on `second`), `station_below_m`, `station_above_m`, `crossing`
 - the averaged hinge line of a roll device or deflected flap (`hinge_line_averaged`, `notice`, ch. 8.8):
   AeroBuildup holds one hinge per segment, so a tapered hinge line is replaced by the mean of its root and tip
   (`detail`: wing key, device, `root`, `tip`, `used`)
@@ -1052,10 +1060,100 @@ caller's responsibility.
     value, and declares `avl_mesh_not_converged` if the two differ by more than
     `avl_refinement_tolerance_mac` of the mean chord, `avl_refinement_unchecked` if the refined mesh
     overflows. Settings (`Provenance.solver_settings`, public keys): `avl_nchord` 10, `avl_nspan` 24,
-    `avl_airfoil_points_per_side` 80, `avl_core_ratio` 0.25, `avl_refine_factor` 2, `avl_refinement_tolerance_mac` 0.005, `avl_roll_refinement_tolerance` 0.01, `avl_roll_nchord_front` 12, `avl_roll_nchord_aft` 8, `avl_roll_branch_tolerance` 0.10; tool versions
+    `avl_airfoil_points_per_side` 80, `avl_core_ratio` 0.25, `avl_refine_factor` 2, `avl_refinement_tolerance_mac` 0.005, `avl_roll_refinement_tolerance` 0.01, `avl_roll_nchord_front` 12, `avl_roll_nchord_aft` 8, `avl_roll_branch_tolerance` 0.10, `avl_joint_gap_core_radii` 1.0, `avl_joint_offset_steps` 0.1; tool versions
     `avl-binary` and `aerosandbox`. The AVL world adds no regime warning: those come with the
     minimum-drag speed and are inherited. The reference value for BRYAN under these conditions is in
     `scripts/sim_export/crrcsim/AVL_CONVERGENCE.md`.
+  - **Joined surfaces share a `COMPONENT`** (`avl_mesh.surface_joints`, `avl_mesh.join_components`,
+    gh-1637; canon rule `avl-surface-joint`; every AVL run). AVL damps the influence between surfaces
+    of different components with a finite vortex core (`aic.f:96-99`: the larger of `avl_core_ratio`
+    times the chord and twice that times the strip width) and applies none inside a component; its manual
+    asks for one component where surfaces stand on each other, a T-tail or a winglet, because the core
+    "would seriously corrupt the calculation" there (`avl_doc.txt:403-416`). AVL's default gives every
+    surface its own component, so until gh-1637 the fin and the tail of a cross tail were damped against
+    each other. Measured on HANG_150_CROSS (lateral run, `C_L` 0.61, fin root on the tail root):
+    `C_n,beta` 0.0536 with separate components, **0.0752** with fin and tail in one (+40 %).
+    - **Why the wing must not share it.** The same measurement with all three surfaces in one component
+      is not a third opinion but a singular one: the wing's centre trailing leg (y = 0, z = 12 mm) then
+      passes 3 mm from the fin's lowest control points with nothing to damp it, and `C_n,beta` jumps
+      between 0.01 and 170 with the wing height. The core between surfaces that do **not** touch is
+      what keeps a control point next to a foreign trailing leg finite. A surface is therefore joined
+      only to what it meets, and a test per run pins that a wing and a tail group that do not touch
+      keep separate components (`test_solvers_avl_components.py`).
+    - **The wing and a horizontal tail never share a component, not even through a fin.** A dorsal fin
+      whose root chord reaches over the wing, or a fin on the wing root carrying a T-tail, meets both.
+      `join_components` makes the joints that do not involve the main wing first and a joint with the
+      main wing only if no horizontal tail comes with it; the joint not made is declared as
+      `avl_joint_kept_apart` (`warning`). Which link is cut was measured on HANG_150_CROSS with such
+      fins (`C_n,beta`, dorsal fin / fin on the wing root with a T-tail): fin and tail joined 0.0642 /
+      0.0235, the wing joined too 0.0644 / 0.0243, wing and fin without the tail 0.0338 / 0.0206, all
+      separate 0.0360 / 0.0199. The link between fin and tail carries the result; the one to the wing
+      is worth 0.3 % and 3.4 %. Pinned for both layouts in all six runs.
+    - **Core 0 is no cross-check.** Setting the core to zero for the whole configuration reproduces that
+      singular case and cannot be used to verify the joined result; the check that carries is the gap
+      scan below, which is continuous.
+    - **A joint is found on the geometry, not on a mesh.** An end station (root or tip) of one surface
+      meets another if, in the y-z plane, it lies no farther from the other's station line than the
+      tolerance below and the two chords overlap in x there. The sections of the document are read
+      through `oriented_chain`; a mesh interpolates between its stations, and on WIESEL (fin outline
+      cut out around the tail, tail trailing edge 3 mm ahead of the fin's leading edge at the tail's
+      height) the declared mesh saw a joint and the refined one none.
+    - **A joint must be a station of the surface met.** Without the core a trailing leg must not pass a
+      control point closely (`avl_doc.txt:1090-1098`). A tail that crosses a fin inside a fin strip puts
+      its centre trailing leg in the fin's plane beside the fin's control points: joined like that,
+      D520_DEWOITINE's `C_n,beta` fell from 0.0480 to 0.0411, with a fin station at the joint it rises
+      to 0.0540. A fin, a winglet or any other surface that is neither the main wing nor a horizontal
+      tail therefore gets a station where another surface meets it (`avl_mesh.joint_stations`, in the
+      aligned mesh and in the hinge and trim meshes; a uniform station within `SLIVER_STEPS` of it is
+      dropped). The stations of the main wing and of the horizontal tail follow the wing span and are
+      not moved: a joint between two of them (twin fins standing mid-span) is **not** joined, the core
+      stays, and the run declares `avl_joint_off_station` (`warning`) with the position of the meeting
+      and the stations on either side.
+    - **Near a station is on it, up to a tenth of a strip** (`JOINT_OFFSET_STEPS` 0.1, setting
+      `avl_joint_offset_steps`). A fin stored 0.1 mm beside the centreline has its root inside the
+      tail's first strip; with an exact test that was "off-station" and brought the 29 % step back in
+      y. Measured in one component on the 24-strip mesh: HANG_150_CROSS, fin 0.1 / 1 / 5 / 10 mm
+      beside the centreline (0.3 / 3 / 16 / 32 % of the tail's root strip): `C_n,beta` 0.0752 / 0.0751
+      / 0.0729 / 0.0679 against 0.0752 on it; HANG_150, winglet root 0.1 / 1 / 5 / 10 mm inboard of
+      the wing tip (0.3 / 3 / 16 / 33 % of the tip strip): `C_l,beta` +0.1 / +1.4 / +9 / +31 %, while
+      separate components are 5.5 % off at every offset. The error grows with the offset because the
+      leg runs towards the strip's control point (on it at half a strip), so the bound is a fraction
+      of the strip, not of the core radius. A pair is joined only if **every** meeting of the two
+      within the gap tolerance passes it (the fin's root against either half of the tail, and the
+      tail's root against the fin); the offset is declared with the gap in `avl_joint_gap_bridged`.
+      A meeting within that bound of an end of a fin or winglet makes no station there (WINDFREAK's
+      tip plate had a 0.5 mm strip). **What this does not give:** continuity beyond a tenth of a
+      strip. A fin 5 mm beside the centreline is computed with separate components (`C_n,beta`
+      0.0534 against 0.0729 joined) and declared; removing that step needs a station of the tail or
+      wing at the joint, which the aligned mesh does not make. SPECTRE is such a case: its tip fins
+      stand 20 mm inboard of the pointed wing tip, 3 mm from the tip strip's control point.
+    - **Crossings are declared, not joined.** Surfaces whose station lines cross away from the ends of
+      both (twin fins running through a tail at mid-span) get `avl_joint_off_station` with
+      `crossing: true`; nothing is measured that would justify joining them.
+    - **The refinement check keeps the declared grouping** (`avl_mesh.components_like`). Whether a
+      meeting is on a station depends on the mesh, so the refined mesh of the neutral-point and roll
+      runs takes the components of the declared one: the check compares one model on two meshes.
+    - **A gap inside the core radius is a joint.** With the identity tolerance (`join_tolerance`,
+      1e-8 m) a drawing gap of 0.1 mm moved `C_n,beta` by 29 %. The tolerance is
+      `gap_core_radii` (canon rule `avl-surface-joint`, 1.0, **a proposal awaiting the maintainer's
+      decision**) times `avl_core_ratio` times the larger of the two chords at the joint. Gap scan on
+      HANG_150_CROSS (core radius 0.25 x 0.13 m = 32 mm), `C_n,beta` in one component / in two: 0 mm
+      0.0752 / 0.0536, 1 mm 0.0725 / 0.0535, 5 mm 0.0642 / 0.0530, 10 mm 0.0584 / 0.0525, 20 mm
+      0.0535 / 0.0516, 30 mm 0.0518 / 0.0510, 60 mm 0.0504 / 0.0503. In one component the value is
+      continuous in the gap, and the step where the rule stops joining is 1.6 % at one core radius. The
+      geometry is written as stored, the gap stays in the lattice; a bridged gap larger than
+      `join_tolerance` is declared as `avl_joint_gap_bridged` (`notice`, ADR 0020).
+    - **The chords at a joint need not match.** Measured on HANG_150_CROSS, joined, difference between
+      the declared and the refined mesh in `C_n,beta` / `C_n,r`: leading edges and chords equal 0.3 % /
+      1.2 %, as designed (leading edge 20 mm apart, chords 130 / 110 mm) 0.5 % / 1.3 %, grossly unequal
+      (60 mm, +80 mm) 1.2 % / 1.9 %; separate components before the fix: 8 %. No declaration is made for
+      it. What does matter is the strip width across the joint: with the wing and the tail on the
+      declared mesh, 2 / 5 / 10 / 20 fin strips give `C_n,beta` 0.0816 / 0.0752 / 0.0718 / 0.0696. The
+      aligned mesh gives a fin the wing's strip width (5 strips here); the hinge and trim meshes give
+      it at least `MIN_REST_STRIPS`.
+    - Surfaces that already share a component (the front and aft piece of a surface split at its
+      hinge, Drela's rule 3) keep sharing it; components are numbered from 1 in file order, so no
+      surface takes AVL's default.
   - **The hinge moments** (`avl.hinge_moments`, `avl_hinge.hinge_mesh`, #1399; canon
     `control-surface-hinge-moments`). One AVL run per role (aileron, elevator, rudder, flap) at the lift
     coefficient `n m g / (q S_ref)`, no pitch trim, only the surfaces of the role deflected. AVL's `HM`

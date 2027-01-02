@@ -105,6 +105,7 @@ async def state_at(airplane: AirplaneGeometry, alpha_deg: float, x_cg: float) ->
             N_SPAN,
             number,
             join_tolerance_m=adapter.join_tolerance_m(),
+            joint_gap_per_chord=adapter.joint_gap_per_chord(),
             axis_tolerance=adapter.axis_tolerance(),
             split_n_chord=SPLIT_N_CHORD,
         )

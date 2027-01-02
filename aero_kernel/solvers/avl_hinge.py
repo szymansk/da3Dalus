@@ -35,18 +35,21 @@ from aero_kernel.geometry import Airfoil, AirplaneGeometry, Wing
 from aero_kernel.graph import AILERON_ROLES, ELEVATOR_ROLES, FLAP_ROLES, RUDDER_ROLES
 from aero_kernel.solvers.avl_mesh import (
     FLAP_CONTROL,
-    MESH_DECIMALS,
     MIN_REST_STRIPS,
     SLIVER_STEPS,
     MeshControl,
     MeshSection,
     MeshSurface,
+    SurfaceJoint,
+    joint_stations,
     root_station,
     section_at,
     sine_to_tip,
     split_at_hinge_runs,
+    surface_joints,
     uniform_stations,
     wing_axis,
+    with_breaks,
 )
 from aero_kernel.solvers.devices import roll_deflection
 from aero_kernel.surface_chain import ChainDevice, ChainPoint, oriented_chain
@@ -598,14 +601,6 @@ def _ends(runs: Sequence[_Run]) -> list[float]:
     ]
 
 
-def _with_breaks(stations: Sequence[float], breaks: Sequence[float], sliver: float) -> list[float]:
-    """The stations with the breaks added and every station within ``sliver`` of one dropped."""
-    first, last = stations[0], stations[-1]
-    inner = sorted({round(b, MESH_DECIMALS) for b in breaks if first < b < last})
-    kept = [s for s in stations if s in (first, last) or all(abs(s - b) >= sliver for b in inner)]
-    return sorted({*kept, *inner})
-
-
 def _control_for(
     at: float,
     run: _Run,
@@ -713,6 +708,7 @@ def _half_surface(
         name=wing.name if half.suffix is None else f"{wing.name} {half.suffix}",
         symmetric=False,
         sections=tuple(stations),
+        wing=wing.name,
     )
     return surface, aheads
 
@@ -762,20 +758,28 @@ def _tail_stations(
     """The stations of a horizontal tail: the main wing's inside its span, and its own breaks."""
     root, tip = root_station(wing, chain), chain[-1].y
     inside = [y for y in main_stations if root < y < tip - SLIVER_STEPS * abs(step)]
-    return _with_breaks([root, *inside, tip], breaks, SLIVER_STEPS * abs(step))
+    return with_breaks([root, *inside, tip], breaks, SLIVER_STEPS * abs(step))
 
 
 def _rest_stations(
-    chain: Sequence[ChainPoint], axis: int, step: float, breaks: Sequence[float]
+    wing: Wing,
+    chain: Sequence[ChainPoint],
+    step: float,
+    breaks: Sequence[float],
+    meetings: Sequence[SurfaceJoint],
 ) -> list[float]:
     """The stations of any other surface (a fin).
 
     Uniform, at least ``MIN_REST_STRIPS`` strips and never wider than the main wing's strip width,
-    and its own breaks (gh-1538).
+    and its own breaks (gh-1538): the ends of its devices and the joints with other surfaces
+    (gh-1637).
     """
+    axis = wing_axis(wing)
     start, end = _along(chain[0], axis), _along(chain[-1], axis)
     count = max(MIN_REST_STRIPS, round(abs(end - start) / abs(step)))
-    return _with_breaks(uniform_stations(start, end, count), breaks, SLIVER_STEPS * abs(step))
+    stations = uniform_stations(start, end, count)
+    joints = joint_stations(meetings, wing, (end - start) / count)
+    return with_breaks(stations, [*breaks, *joints], SLIVER_STEPS * abs(step))
 
 
 def _halves(
@@ -830,6 +834,7 @@ def hinge_mesh(
     airfoil_index: Callable[[Airfoil], int],
     *,
     join_tolerance_m: float,
+    joint_gap_per_chord: float,
     axis_tolerance: float,
     split_n_chord: tuple[int, int],
 ) -> HingeMesh:
@@ -842,6 +847,9 @@ def hinge_mesh(
         airfoil_index: Numbers an airfoil for the adapter's coordinate files.
         join_tolerance_m: Two positions closer than this (m) are the same rib (canon rule
             ``hinge-line-continuity``).
+        joint_gap_per_chord: The largest gap between two surfaces that is still a joint, per
+            metre of the larger chord there; a fin or winglet gets a station where another
+            surface meets it (:func:`aero_kernel.solvers.avl_mesh.surface_joints`).
         axis_tolerance: The largest distance of an axis point from the straight axis of a run
             with an axis ahead of a leading edge, as a fraction of the run's largest chord
             (canon rule ``hinge-moment-axis-straight``).
@@ -867,6 +875,7 @@ def hinge_mesh(
         n_wing,
         airfoil_index,
         join_tolerance_m=join_tolerance_m,
+        joint_gap_per_chord=joint_gap_per_chord,
         axis_tolerance=axis_tolerance,
         split_n_chord=split_n_chord,
     )
@@ -880,6 +889,7 @@ def _mesh(
     airfoil_index: Callable[[Airfoil], int],
     *,
     join_tolerance_m: float,
+    joint_gap_per_chord: float,
     axis_tolerance: float,
     split_n_chord: tuple[int, int],
 ) -> HingeMesh:
@@ -909,6 +919,9 @@ def _mesh(
     at_leading_edge: list[AxisAtLeadingEdge] = []
     keys: set[str] = set()
     main_stations: list[float] = []
+    joints = surface_joints(
+        airplane, join_tolerance_m=join_tolerance_m, gap_per_chord=joint_gap_per_chord
+    )
     for component, wing in enumerate([main, *tails, *others], start=_FIRST_COMPONENT):
         axis = 1 if (wing is main or wing in tails) else wing_axis(wing)
         chain = main_chain if wing is main else oriented_chain(wing, axis)
@@ -927,7 +940,7 @@ def _mesh(
         elif wing in tails:
             stations = _tail_stations(wing, chain, main_stations, step, _ends(runs))
         else:
-            stations = _rest_stations(chain, axis, step, _ends(runs))
+            stations = _rest_stations(wing, chain, step, _ends(runs), joints)
         sections = [section_at(chain, axis, at, airfoil_index) for at in stations]
         for half in _halves(wing, signs, runs, axis, controls, keys):
             piece, aheads = _half_surface(wing, half, sections, runs, axis, join_tolerance_m)
@@ -980,6 +993,7 @@ def trim_mesh(
     airfoil_index: Callable[[Airfoil], int],
     *,
     join_tolerance_m: float,
+    joint_gap_per_chord: float,
     axis_tolerance: float,
     split_n_chord: tuple[int, int],
 ) -> TrimMesh:
@@ -997,6 +1011,7 @@ def trim_mesh(
         n_wing: Strips over the main wing's half span.
         airfoil_index: Numbers an airfoil for the adapter's coordinate files.
         join_tolerance_m: As :func:`hinge_mesh`.
+        joint_gap_per_chord: As :func:`hinge_mesh`.
         axis_tolerance: As :func:`hinge_mesh`.
         split_n_chord: As :func:`hinge_mesh`.
 
@@ -1020,6 +1035,7 @@ def trim_mesh(
         n_wing,
         airfoil_index,
         join_tolerance_m=join_tolerance_m,
+        joint_gap_per_chord=joint_gap_per_chord,
         axis_tolerance=axis_tolerance,
         split_n_chord=split_n_chord,
     )

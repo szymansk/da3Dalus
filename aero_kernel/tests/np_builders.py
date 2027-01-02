@@ -20,6 +20,7 @@ from aero_kernel.solvers.avl import (
     AvlTrim,
 )
 from aero_kernel.solvers.avl_hinge import hinge_mesh
+from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD
 
 # Hand fixture: main wing half span 0.7 m, chord 0.2 m, leading edge x = 0.05 m (S = 0.28 m^2,
 # AR = 7, c_MAC = 0.2 m, x_ac = 0.10 m); tail half span 0.2 m, chord 0.1 m, leading edge x = 0.60 m
@@ -174,6 +175,7 @@ class StubAvl(AvlAdapter):
             4,
             lambda _airfoil: 0,
             join_tolerance_m=rules.value("hinge-line-continuity", "join_tolerance"),
+            joint_gap_per_chord=JOINT_GAP_PER_CHORD,
             axis_tolerance=rules.value("hinge-moment-axis-straight", "axis_tolerance"),
             split_n_chord=(2, 2),
         )

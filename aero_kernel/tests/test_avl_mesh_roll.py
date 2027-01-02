@@ -226,7 +226,14 @@ def test_the_hinge_line_refusal_states_the_jump_and_the_tolerance() -> None:
 
     airplane = AirplaneGeometry.model_validate(two_segment_document(0.70))
     with pytest.raises(FormulaError) as raised:
-        raw_mesh_surfaces(airplane, 12, lambda _a: 0, drive_roll=True, join_tolerance_m=1e-8)
+        raw_mesh_surfaces(
+            airplane,
+            12,
+            lambda _a: 0,
+            drive_roll=True,
+            joint_gap_per_chord=0.25,
+            join_tolerance_m=1e-8,
+        )
     detail = {k: v for k, v in raised.value.detail.items() if isinstance(v, float)}
     assert set(detail) == {"y_m", "jump_m", "join_tolerance_m"}
     assert math.isclose(detail["y_m"], 0.4, abs_tol=1e-12)
@@ -294,7 +301,16 @@ def test_the_join_tolerance_decides_whether_a_small_hinge_jump_is_a_discontinuit
 
     airplane = AirplaneGeometry.model_validate(two_segment_document(0.7800005))
     with pytest.raises(FormulaError) as raised:
-        raw_mesh_surfaces(airplane, 12, lambda _a: 0, drive_roll=True, join_tolerance_m=1e-8)
+        raw_mesh_surfaces(
+            airplane,
+            12,
+            lambda _a: 0,
+            drive_roll=True,
+            joint_gap_per_chord=0.25,
+            join_tolerance_m=1e-8,
+        )
     assert raised.value.code == "hinge_line_discontinuous"
-    surfaces = raw_mesh_surfaces(airplane, 12, lambda _a: 0, drive_roll=True, join_tolerance_m=1e-5)
+    surfaces = raw_mesh_surfaces(
+        airplane, 12, lambda _a: 0, drive_roll=True, joint_gap_per_chord=0.25, join_tolerance_m=1e-5
+    )
     assert surfaces

@@ -1,6 +1,7 @@
 """The AVL lateral derivatives against a fake executable through the real ``run_process`` (fast tier)."""
 
 import json
+import math
 import stat
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ from aero_kernel.schema import WarningSeverity
 from aero_kernel.solvers.avl import AvlAdapter, AvlLateral, Contour
 from aero_kernel.tests.formula_builders import all_near
 from aero_kernel.tests.np_builders import CONVENTIONAL, airplane_with
+from aero_kernel.tests.test_avl_mesh import airplane as fin_on_tail
 from aero_kernel.tests.test_solvers_avl_flap import FLAP, device, wing
 
 SCRIPT = """#!{python}
@@ -188,3 +190,114 @@ async def test_a_flap_without_an_echo_is_a_defect_of_ours(fake: Path) -> None:
     airplane = flapped()
     with pytest.raises(RuntimeError, match="echoed the flap at None"):
         await lateral(airplane)
+
+
+def cross_tail(fin_y: float = 0.0, fin_z: float = 0.0) -> AirplaneGeometry:
+    """The mesh test's main wing and tail with its fin (root chord 0.12 m) at ``fin_y``, ``fin_z`` (gh-1637)."""
+    dumped: dict[str, Any] = fin_on_tail().model_dump(mode="json")
+    for section in dumped["wings"]["Fin"]["x_secs"]:
+        section["xyz_le"][1] += fin_y
+        section["xyz_le"][2] += fin_z
+    return AirplaneGeometry.model_validate(dumped)
+
+
+def written_components(fake: Path) -> dict[str, int]:
+    seen = json.loads((fake / "seen.json").read_text())["geometry"].splitlines()
+    names = [seen[i + 1] for i, line in enumerate(seen) if line == "SURFACE"]
+    comps = [int(seen[i + 1]) for i, line in enumerate(seen) if line == "COMPONENT"]
+    assert len(comps) == len(names)  # every surface declares its component, none takes a default
+    return dict(zip(names, comps, strict=True))
+
+
+@pytest.mark.asyncio
+async def test_a_fin_standing_on_the_tail_is_one_component_with_it_without_a_declaration(
+    fake: Path,
+) -> None:
+    found = await lateral(cross_tail())
+    by_name = written_components(fake)
+    assert by_name["Fin"] == by_name["Tail"] != by_name["Main"]
+    # the fin's root chord (0.12 m) is not the tail's (0.10 m); measured harmless, not declared
+    assert found.warnings == ()
+
+
+@pytest.mark.asyncio
+async def test_a_gap_inside_the_vortex_core_is_bridged_and_declared_with_its_size(
+    fake: Path,
+) -> None:
+    """The fin 5 mm above the tail; AVL's core there is 0.25 * 0.12 m = 0.03 m."""
+    found = await lateral(cross_tail(fin_z=0.005))
+    by_name = written_components(fake)
+    assert by_name["Fin"] == by_name["Tail"] != by_name["Main"]
+    (warning,) = found.warnings
+    assert warning.code == "avl_joint_gap_bridged"
+    assert warning.severity is WarningSeverity.NOTICE
+    gap, tolerance = warning.detail["gap_m"], warning.detail["tolerance_m"]
+    assert isinstance(gap, float)
+    assert isinstance(tolerance, float)
+    assert all_near([gap, tolerance], [0.005, 0.03])
+    assert sorted([str(warning.detail["first"]), str(warning.detail["second"])]) == ["Fin", "Tail"]
+    # the geometry is written as stored: the fin's root is still 5 mm above the tail
+    geometry = json.loads((fake / "seen.json").read_text())["geometry"]
+    assert "0.005" in geometry.split("SURFACE\nFin")[1].split("SECTION")[1].splitlines()[2]
+
+
+@pytest.mark.asyncio
+async def test_a_fin_between_two_stations_of_the_tail_keeps_its_component_and_that_is_a_warning(
+    fake: Path,
+) -> None:
+    """The tail's stations follow the wing's (every 0.025 m): 0.03 m is between two of them."""
+    found = await lateral(cross_tail(fin_y=0.03))
+    by_name = written_components(fake)
+    assert len({by_name["Fin"], by_name["Tail"], by_name["Main"]}) == 3
+    (warning,) = found.warnings
+    assert warning.code == "avl_joint_off_station"
+    assert warning.severity is WarningSeverity.WARNING
+    assert (warning.detail["first"], warning.detail["second"]) == ("Fin", "Tail")
+    assert (warning.detail["axis"], warning.detail["crossing"]) == ("y", False)
+    position = [warning.detail[key] for key in ("station_below_m", "at_m", "station_above_m")]
+    assert all(isinstance(value, float) for value in position)
+    assert all_near(position, [0.025, 0.03, 0.05])  # type: ignore[arg-type]
+
+
+@pytest.mark.asyncio
+async def test_a_fin_a_tenth_of_a_millimetre_beside_the_centreline_is_joined_like_one_on_it(
+    fake: Path,
+) -> None:
+    """The fin's root is 0.1 mm inside the tail's first strip (25 mm wide), far less than a tenth
+    of it, so the two are joined at the tail's root station. Measured on HANG_150_CROSS:
+    ``C_n,beta`` 0.07523 on the centreline and 0.1 mm beside it; kept apart it is 0.05362."""
+    found = await lateral(cross_tail(fin_y=1e-4))
+    by_name = written_components(fake)
+    assert by_name["Fin"] == by_name["Tail"] != by_name["Main"]
+    (warning,) = found.warnings
+    assert warning.code == "avl_joint_gap_bridged"
+    assert (warning.detail["first"], warning.detail["second"]) == ("Fin", "Tail")
+    offset = warning.detail["offset_m"]
+    assert isinstance(offset, float)
+    assert math.isclose(offset, 1e-4)
+    assert warning.detail["gap_m"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_fins_running_through_the_tail_at_mid_span_are_declared_and_not_joined(
+    fake: Path,
+) -> None:
+    """Neither surface ends at the other: no joint, but the crossing is declared (ADR 0020)."""
+    found = await lateral(cross_tail(fin_y=0.04, fin_z=-0.06))
+    by_name = written_components(fake)
+    assert len({by_name["Fin"], by_name["Tail"], by_name["Main"]}) == 3
+    (warning,) = found.warnings
+    assert warning.code == "avl_joint_off_station"
+    assert warning.detail["crossing"] is True
+    assert "crosses" in warning.message
+
+
+@pytest.mark.asyncio
+async def test_a_conventional_airplane_without_touching_surfaces_has_separate_components(
+    fake: Path,
+) -> None:
+    found = await lateral()
+    seen = json.loads((fake / "seen.json").read_text())["geometry"].splitlines()
+    comps = [int(seen[i + 1]) for i, line in enumerate(seen) if line == "COMPONENT"]
+    assert comps == [1, 2]
+    assert found.warnings == ()

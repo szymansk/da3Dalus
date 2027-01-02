@@ -32,6 +32,7 @@ from aero_kernel.solvers.avl_mesh import MeshSurface, mesh_surfaces
 from aero_kernel.solvers.devices import roll_segments
 from aero_kernel.surface_chain import on_chord, oriented_chain
 from aero_kernel.tests.hinge_builders import conventional, device, wing_document
+from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD
 from aero_kernel.validate import validate_aircraft
 
 SPLIT = (12, 8)
@@ -51,6 +52,7 @@ def mesh_of(airplane: AirplaneGeometry, role: str, n_wing: int = 12) -> HingeMes
         n_wing,
         number,
         join_tolerance_m=RULES.value("hinge-line-continuity", "join_tolerance"),
+        joint_gap_per_chord=JOINT_GAP_PER_CHORD,
         axis_tolerance=RULES.value("hinge-moment-axis-straight", "axis_tolerance"),
         split_n_chord=SPLIT,
     )
@@ -318,6 +320,7 @@ def _roll_mesh(hinge: float) -> tuple[MeshSurface, ...]:
         12,
         lambda _airfoil: 0,
         join_tolerance_m=RULES.value("hinge-line-continuity", "join_tolerance"),
+        joint_gap_per_chord=JOINT_GAP_PER_CHORD,
         drive_roll=True,
     )
 

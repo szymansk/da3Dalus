@@ -22,6 +22,7 @@ from aero_kernel.tests.hinge_builders import (
     v_tail_plane,
     wing_document,
 )
+from aero_kernel.tests.mesh_helpers import JOINT_GAP_PER_CHORD
 
 SPLIT = (12, 8)
 
@@ -42,6 +43,7 @@ def mesh_of(airplane: AirplaneGeometry, role: str, n_wing: int = 12) -> HingeMes
         n_wing,
         number,
         join_tolerance_m=join,
+        joint_gap_per_chord=JOINT_GAP_PER_CHORD,
         axis_tolerance=axis,
         split_n_chord=SPLIT,
     )

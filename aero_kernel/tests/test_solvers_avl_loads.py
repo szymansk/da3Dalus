@@ -11,6 +11,7 @@ from aero_kernel.errors import ErrorCategory, FormulaError
 from aero_kernel.runtime import SolverRuntime
 from aero_kernel.solvers.avl import AvlLoads
 from aero_kernel.tests.formula_builders import all_near
+from aero_kernel.tests.hinge_builders import fin_lifted
 from aero_kernel.tests.np_builders import CONVENTIONAL, airplane_with
 from aero_kernel.tests.solver_builders import airplane
 from aero_kernel.tests.test_avl_writer_loads import SHEAR_MOMENT, STRIPS, strip_table
@@ -128,3 +129,12 @@ async def test_a_deflected_control_surface_is_refused_the_controls_are_undeflect
             await FakeAvl(runtime).spanwise_loads(deflected, TRIMMED_CL)
     assert caught.value.category is ErrorCategory.UNSUPPORTED_CONFIGURATION
     assert not (fake / "seen.json").exists()
+
+
+async def test_the_loads_run_declares_a_bridged_gap(fake: Path) -> None:
+    """Every run declares its joints (gh-1637): the fin 5 mm above the tail."""
+    async with SolverRuntime() as runtime:
+        found = await FakeAvl(runtime).spanwise_loads(fin_lifted(0.005), TRIMMED_CL)
+    (warning,) = [w for w in found.warnings if w.code.startswith("avl_joint")]
+    assert warning.code == "avl_joint_gap_bridged"
+    assert (warning.detail["first"], warning.detail["second"]) == ("Tail", "Fin")
